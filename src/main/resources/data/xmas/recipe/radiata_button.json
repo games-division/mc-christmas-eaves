@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "xmas:radiata_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:radiata_button"
+  }
+}

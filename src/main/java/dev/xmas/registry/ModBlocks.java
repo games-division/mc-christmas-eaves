@@ -1,0 +1,169 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.registry;
+
+import dev.xmas.Xmas;
+import dev.xmas.block.RadiataRootLogBlock;
+import dev.xmas.block.RadiataSaplingBlock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+/** The radiata wood set, its sapling and the growing root log. */
+public final class ModBlocks {
+	private ModBlocks() {}
+
+	/** Items in creative-tab order. */
+	public static final List<Item> TAB_ITEMS = new ArrayList<>();
+
+	public static final BlockSetType RADIATA_SET = BlockSetTypeBuilder.copyOf(BlockSetType.SPRUCE).register(Xmas.id("radiata"));
+	public static final WoodType RADIATA_WOOD_TYPE = WoodTypeBuilder.copyOf(WoodType.SPRUCE).register(Xmas.id("radiata"), RADIATA_SET);
+
+	// Map colours: bark is reddish brown, the cut wood pale yellow-tan, needles dark green.
+	private static final MapColor BARK = MapColor.TERRACOTTA_BROWN;
+	private static final MapColor WOOD = MapColor.SAND;
+
+	public static final Block RADIATA_LOG = block("radiata_log", RotatedPillarBlock::new, log(WOOD, BARK));
+	public static final Item RADIATA_LOG_ITEM = item("radiata_log", RADIATA_LOG);
+	public static final Block RADIATA_WOOD = block("radiata_wood", RotatedPillarBlock::new, log(BARK, BARK));
+	public static final Item RADIATA_WOOD_ITEM = item("radiata_wood", RADIATA_WOOD);
+	public static final Block STRIPPED_RADIATA_LOG = block("stripped_radiata_log", RotatedPillarBlock::new, log(WOOD, WOOD));
+	public static final Item STRIPPED_RADIATA_LOG_ITEM = item("stripped_radiata_log", STRIPPED_RADIATA_LOG);
+	public static final Block STRIPPED_RADIATA_WOOD = block("stripped_radiata_wood", RotatedPillarBlock::new, log(WOOD, WOOD));
+	public static final Item STRIPPED_RADIATA_WOOD_ITEM = item("stripped_radiata_wood", STRIPPED_RADIATA_WOOD);
+
+	/** No item: it only exists as the bottom of a living tree, and drops a radiata log. */
+	public static final Block RADIATA_ROOT_LOG = block("radiata_root_log", RadiataRootLogBlock::new,
+			log(BARK, BARK).randomTicks());
+
+	public static final Block RADIATA_PLANKS = block("radiata_planks", Block::new, planks());
+	public static final Item RADIATA_PLANKS_ITEM = item("radiata_planks", RADIATA_PLANKS);
+
+	public static final Block RADIATA_NEEDLES = block("radiata_needles",
+			p -> new LeavesBlock(AmbientLeavesBlockSoundPlayer.noAmbientSound(), p), needles());
+	public static final Item RADIATA_NEEDLES_ITEM = item("radiata_needles", RADIATA_NEEDLES);
+
+	public static final Block RADIATA_SAPLING = block("radiata_sapling", RadiataSaplingBlock::new,
+			Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
+					.sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
+	public static final Item RADIATA_SAPLING_ITEM = item("radiata_sapling", RADIATA_SAPLING);
+	public static final Block POTTED_RADIATA_SAPLING = block("potted_radiata_sapling",
+			p -> new FlowerPotBlock(RADIATA_SAPLING, p),
+			Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED));
+
+	public static final Block RADIATA_STAIRS = block("radiata_stairs",
+			p -> new StairBlock(RADIATA_PLANKS.defaultBlockState(), p) {}, planks());
+	public static final Item RADIATA_STAIRS_ITEM = item("radiata_stairs", RADIATA_STAIRS);
+	public static final Block RADIATA_SLAB = block("radiata_slab", SlabBlock::new, planks());
+	public static final Item RADIATA_SLAB_ITEM = item("radiata_slab", RADIATA_SLAB);
+	public static final Block RADIATA_FENCE = block("radiata_fence", FenceBlock::new, planks());
+	public static final Item RADIATA_FENCE_ITEM = item("radiata_fence", RADIATA_FENCE);
+	public static final Block RADIATA_FENCE_GATE = block("radiata_fence_gate",
+			p -> new FenceGateBlock(RADIATA_WOOD_TYPE, p), planks().forceSolidOn());
+	public static final Item RADIATA_FENCE_GATE_ITEM = item("radiata_fence_gate", RADIATA_FENCE_GATE);
+	public static final Block RADIATA_DOOR = block("radiata_door",
+			p -> new DoorBlock(RADIATA_SET, p) {}, planks().strength(3.0f).noOcclusion().pushReaction(PushReaction.POPPED));
+	public static final Item RADIATA_DOOR_ITEM = item("radiata_door", RADIATA_DOOR, DoubleHighBlockItem::new);
+	public static final Block RADIATA_TRAPDOOR = block("radiata_trapdoor",
+			p -> new TrapDoorBlock(RADIATA_SET, p) {},
+			planks().strength(3.0f).noOcclusion().isValidSpawn(Blocks2::never));
+	public static final Item RADIATA_TRAPDOOR_ITEM = item("radiata_trapdoor", RADIATA_TRAPDOOR);
+	public static final Block RADIATA_PRESSURE_PLATE = block("radiata_pressure_plate",
+			p -> new PressurePlateBlock(RADIATA_SET, p) {},
+			Properties.of().mapColor(WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision()
+					.strength(0.5f).ignitedByLava().pushReaction(PushReaction.POPPED));
+	public static final Item RADIATA_PRESSURE_PLATE_ITEM = item("radiata_pressure_plate", RADIATA_PRESSURE_PLATE);
+	public static final Block RADIATA_BUTTON = block("radiata_button",
+			p -> new ButtonBlock(RADIATA_SET, 30, p) {},
+			Properties.of().noCollision().strength(0.5f).pushReaction(PushReaction.POPPED));
+	public static final Item RADIATA_BUTTON_ITEM = item("radiata_button", RADIATA_BUTTON);
+
+	private static Properties log(MapColor top, MapColor side) {
+		return Properties.of()
+				.mapColor(state -> state.hasProperty(RotatedPillarBlock.AXIS)
+						&& state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y ? side
+						: state.hasProperty(RotatedPillarBlock.AXIS) ? top : side)
+				.instrument(NoteBlockInstrument.BASS).strength(2.0f).sound(SoundType.WOOD).ignitedByLava();
+	}
+
+	private static Properties planks() {
+		return Properties.of().mapColor(WOOD).instrument(NoteBlockInstrument.BASS)
+				.strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava();
+	}
+
+	private static Properties needles() {
+		return Properties.of().mapColor(MapColor.PLANT).strength(0.2f).randomTicks().sound(SoundType.GRASS)
+				.noOcclusion().isValidSpawn(Blocks2::ocelotOrParrot).isSuffocating(Blocks2::never)
+				.ignitedByLava().pushReaction(PushReaction.POPPED)
+				.isRedstoneConductor(Blocks2::never);
+	}
+
+	private static Block block(String name, Function<Properties, Block> factory, Properties props) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Xmas.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));
+	}
+
+	private static Item item(String name, Block block) {
+		return item(name, block, BlockItem::new);
+	}
+
+	private static Item item(String name, Block block, BiFunction<Block, Item.Properties, Item> factory) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key,
+				factory.apply(block, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+		TAB_ITEMS.add(item);
+		return item;
+	}
+
+	/** Property predicates, as vanilla's private ones in Blocks. */
+	private static final class Blocks2 {
+		static boolean never(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter g,
+				net.minecraft.core.BlockPos p) {
+			return false;
+		}
+
+		static Boolean never(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter g,
+				net.minecraft.core.BlockPos p, net.minecraft.world.entity.EntityType<?> t) {
+			return false;
+		}
+
+		static Boolean ocelotOrParrot(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter g,
+				net.minecraft.core.BlockPos p, net.minecraft.world.entity.EntityType<?> t) {
+			return t == net.minecraft.world.entity.EntityTypes.OCELOT || t == net.minecraft.world.entity.EntityTypes.PARROT;
+		}
+	}
+
+	public static void init() {}
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "xmas:block/radiata_planks",
+    "side": "xmas:block/radiata_planks",
+    "top": "xmas:block/radiata_planks"
+  }
+}

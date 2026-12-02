@@ -1,1 +1,21 @@
-{}
+{
+  "itemGroup.xmas": "XMAS",
+  "tag.item.xmas.radiata_logs": "Radiata Logs",
+  "block.xmas.radiata_log": "Radiata Log",
+  "block.xmas.radiata_wood": "Radiata Wood",
+  "block.xmas.stripped_radiata_log": "Stripped Radiata Log",
+  "block.xmas.stripped_radiata_wood": "Stripped Radiata Wood",
+  "block.xmas.radiata_root_log": "Radiata Log",
+  "block.xmas.radiata_planks": "Radiata Planks",
+  "block.xmas.radiata_needles": "Radiata Needles",
+  "block.xmas.radiata_sapling": "Radiata Sapling",
+  "block.xmas.potted_radiata_sapling": "Potted Radiata Sapling",
+  "block.xmas.radiata_stairs": "Radiata Stairs",
+  "block.xmas.radiata_slab": "Radiata Slab",
+  "block.xmas.radiata_fence": "Radiata Fence",
+  "block.xmas.radiata_fence_gate": "Radiata Fence Gate",
+  "block.xmas.radiata_door": "Radiata Door",
+  "block.xmas.radiata_trapdoor": "Radiata Trapdoor",
+  "block.xmas.radiata_button": "Radiata Button",
+  "block.xmas.radiata_pressure_plate": "Radiata Pressure Plate"
+}

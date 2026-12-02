@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "xmas:block/radiata_door_bottom",
+    "top": "xmas:block/radiata_door_top"
+  }
+}

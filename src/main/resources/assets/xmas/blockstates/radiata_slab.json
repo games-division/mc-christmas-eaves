@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "xmas:block/radiata_slab"
+    },
+    "type=double": {
+      "model": "xmas:block/radiata_planks"
+    },
+    "type=top": {
+      "model": "xmas:block/radiata_slab_top"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#xmas:radiata_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:radiata_planks"
+  }
+}

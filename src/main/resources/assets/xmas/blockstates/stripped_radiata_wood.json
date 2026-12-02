@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "xmas:block/stripped_radiata_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "xmas:block/stripped_radiata_wood"
+    },
+    "axis=z": {
+      "model": "xmas:block/stripped_radiata_wood",
+      "x": 90
+    }
+  }
+}

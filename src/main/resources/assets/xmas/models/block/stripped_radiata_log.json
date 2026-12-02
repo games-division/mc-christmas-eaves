@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "xmas:block/stripped_radiata_log_top",
+    "side": "xmas:block/stripped_radiata_log"
+  }
+}
