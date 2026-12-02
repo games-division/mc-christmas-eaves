@@ -45,6 +45,9 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - or from the **upper edge** down across the face of the blocks below.
   - **Adding more** to a hanging light makes it hang further down, so players can build an icicle effect of mixed lengths.
 
+- **Lights extend from themselves** (owner, 2026-12-02): using a light item on an existing light continues the run from it, along the same edge into the next space, or further down for hanging kinds. Players don't need a host block for every space.
+- **Walk-through** (owner, 2026-12-02): lights have **no collision**. Players and mobs pass through them, like vines or string, but they can still be clicked and broken.
+
 ### Power and patterns
 
 - Lights need **redstone power**: powered = on, unpowered = off.
