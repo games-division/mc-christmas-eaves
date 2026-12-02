@@ -153,3 +153,31 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 - **Presents:**
   - A block entity that isn't a vanilla `Container`, so hoppers and pipes can't reach it.
   - It drops whole like a shulker box (`minecraft:container` component) and resists pistons and explosions.
+
+### Phase 1 status (2026-12-02, version 0.2.0)
+
+**Built:** the radiata wood set, staged growth and wild trees.
+
+- **Blocks and their state counts** (all match vanilla's equivalents):
+  - `radiata_log`, `radiata_wood`, `stripped_radiata_log`, `stripped_radiata_wood`: 3 each (`axis`).
+  - `radiata_root_log`: **1** (growth data is in its block entity: seed, height, max height, frozen).
+  - `radiata_planks`: 1. `potted_radiata_sapling`: 1. `radiata_pressure_plate`: 2. `radiata_sapling`: 2 (vanilla `stage`).
+  - `radiata_needles`: 28 (vanilla `LeavesBlock`: distance 7 × persistent 2 × waterlogged 2).
+  - `radiata_slab`: 6. `radiata_button`: 24. `radiata_fence`: 32. `radiata_fence_gate`: 32. `radiata_door`: 64. `radiata_trapdoor`: 64. `radiata_stairs`: 80.
+- **Also:** tags (logs, logs_that_burn, planks, leaves, saplings, wooden_*, `c:stripped_*`, `#xmas:radiata_logs`), recipes, loot tables, axe stripping, flammability, lang, the "XMAS" creative tab.
+- **Assets:** original 16×16 textures drawn by `tools/build_textures.py`; all JSON written by `tools/build_data.py`. Models use vanilla parent models only.
+- **Shape:** `RadiataShape.shape(seed, height)`, heights 4–20. A JUnit test checks that growth only adds blocks (the only change is the needle leader turning into log as the trunk extends).
+- **Growth:** the root log random-ticks, with a 1 in 8 chance per tick of one step: about 0.55 in-game days per step at the default `random_tick_speed` 3, so a sapling-grown tree takes roughly 3–9 days to reach its 10–20 max. It needs light 9 at the top, an intact upright trunk and room on the axis. New blocks only go into air or replaceable blocks.
+- **Wild trees:** the `xmas:radiata_pine` feature sets the root's block entity during generation (confirmed working in 26.3). A root without data initialises itself from its trunk on its first tick.
+
+**Skipped for now:** signs, hanging signs, boats, chest boats, shelf.
+
+**Proposed** (defaults chosen while building; the owner may change them):
+- The root log has no item. Breaking it drops a radiata log, and an axe can't strip it, so a living tree isn't killed by accident.
+- Bone meal works on saplings only, not on growing trees.
+- **Density:**
+  - Common biomes (taiga, old-growth pine taiga, windswept forest, grove): one attempt every 2 chunks.
+  - Sparse biomes (snowy taiga, forest, windswept hills, meadow): one attempt every 12 chunks.
+  - Attempts fail under other trees' canopies, so the real count is lower (2 trees in a 5×5-chunk taiga test area).
+- **Crown look:** because growth only adds blocks, low branches stay. Tall trees get a long, fairly even crown over small tufts near the ground, not a bare trunk under a rounded top. This is a first pass to tune by eye.
+- **Dev server:** RCON is on port 25597, not 25599, because the Sorting Pipes dev server already uses 25599 as its game port.
