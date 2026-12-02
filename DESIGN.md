@@ -14,7 +14,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - Labelled presents become openable (§5).
 - **Client and server mod**, like Sorting Pipes: every player installs it.
 - **Minimal block states:** appearance (light pattern phase, colours) comes from block entity data and is drawn at render time. See the block-state rule in the Sorting Pipes design.
-- **Original assets only:** textures, models and sounds are made for the mod. No songs or assets from other games or mods.
+- **Original assets only** (owner, 2026-12-02): **never reuse anyone's assets**. Textures, models, sounds and music are all made for this mod (by hand, or generated and then edited). Nothing is copied from other mods, resource packs or games, and no copyrighted songs are used. Pointing at vanilla Minecraft's own textures from a model (for example a vanilla parent model) is allowed, because those files come from the player's game and aren't redistributed. Vanilla files are never copied into the mod.
 
 ## 2. Radiata pine and the Christmas tree (decided)
 
