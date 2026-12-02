@@ -51,7 +51,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 ### Power and patterns
 
 - Lights need **redstone power**: powered = on, unpowered = off.
-- **Light controller** (an item or block, **open**): wired to the lights, it picks their **pattern**:
+- **Light controller** (a block, built in phase 3): placed touching the lights, it picks their **pattern**:
   - steady
   - twinkle
   - rainbow
@@ -59,7 +59,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - chase
   - **open:** more patterns
 - **Lighting:** when on, lights give **real light**, like a lamp (on/off only, so placed lights can stand in for torches). The patterns are visual only and don't change the light level each tick, which would cause lag.
-- **Open:** how a controller is "wired": through connected light strings, through redstone dust, or linked by clicking.
+- **Wiring** (built in phase 3): through connected light strings (any touching cell, up to 256). See §9 Phase 3 status.
 
 ## 4. Decorations (decided)
 
@@ -214,3 +214,58 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 - the break event itself: durability, the item going to the inventory, the client seeing the blocks vanish
 - the tooltip, the item and pot models, and the creative tab icon
 - the enchanting table and librarian screens in use
+
+### Phase 3 status (2026-12-02, version 0.4.0)
+
+**Built:** lights (string, icicle and star kinds) and the light controller with its five patterns.
+
+- **New blocks and their state counts:**
+  - `lights`: **2** (`lit`). No waterlogging. No item of its own: the light items place it.
+  - `light_controller`: **2** (`powered`). Its pattern and seed are in its block entity.
+- **Items:** `string_lights` (multicoloured), `warm_white_string_lights`, `icicle_lights`, `star_lights`, `light_controller`. Each tooltip has "Hold Shift for controls".
+- **Lights block entity:** a 4-bit kind for each of the 12 edges, an optional hanging piece (face, kind, piece, attachment), the controller's position and the cell's first bulb index along the strand.
+  - Pieces are single, top, middle and bottom. Attachment is "from a lower edge" or "from an upper edge".
+  - The edge encoding and pattern colour functions are pure Java with JUnit tests (`dev.xmas.lights`).
+- **Placing:**
+  - **String lights** on a block face go along that face's edge nearest the click, in the space in front of the face.
+  - **Hanging lights** used under a block, or low on its side, hang into the space below the block. Used on top of a block, or high on its side, they hang down across the face.
+  - Using a light item **on lights** carries the run on. String lights go into the next space along the same edge, toward the end nearest the click, skipping cells that already have that edge. Hanging lights add one cell below the strand's bottom; the kind must match, up to 16 cells.
+  - No collision; the outline is a thin bar per edge and a thin slab for a hanging piece.
+- **Holding on:**
+  - An edge holds if a real block (not air, not replaceable, not lights) is on either face beside it, or the run carries on in the next cell along the edge.
+  - A hanging top piece holds by its host. Lower pieces hold by the cell above.
+  - When a part loses its hold, it drops its item. Broken middle icicles drop everything below, and the piece above becomes the new bottom.
+  - Breaking a cell gives back one item per edge and per hanging piece.
+- **Controller:**
+  - It fills outward through touching lights (all 26 neighbours), capped at 256 cells. It links each cell in fill order, giving the bulb index for chase.
+  - A cell that another live controller drives isn't taken. Smoke shows there and players within 16 blocks see "Those lights already have a controller".
+  - Re-linking runs on the next tick, batched, after a controller or light is placed, changed or removed. That includes removal by `/setblock` or `/fill`, which skip block entity side effects. When a controller goes, its lights go dark, and another controller touching them takes them over.
+  - Redstone into it switches `lit` on its lights only (no shape updates). Right-click moves to the next pattern and sneak + right-click moves back, with the name in the action bar.
+- **Light:** lit cells give light **14** (checked: 14 in the cell, 12 two blocks away, 0 when unpowered).
+- **Rendering:**
+  - The wire and dark bulb sockets are drawn in the chunk mesh by a `fabric:type` model (`LightsModel`, raw `QuadEmitter` boxes on one tinted texture).
+  - Lit bulbs are drawn by a block entity renderer (`LightsRenderer`): one `submitCustomGeometry` call per cell, `RenderTypes.entityTranslucentEmissive` with full-bright light, view distance 96.
+  - Colour comes from (pattern, controller seed, first bulb + bulb index, game time), so nothing is sent per frame and nothing is re-meshed.
+  - `entityTranslucentEmissive` was chosen by reading 26.3's render types (`eyes` is additive and washes out in daylight), not by looking at it in game.
+- **Checked on the dev server** (RCON, with a temporary command calling the item's placing code, since removed):
+  - placing on faces and extending both ways
+  - icicle top/middle/bottom pieces, mixed kinds refused, upper-edge stars
+  - controller linking, power on and off, the 256 cap, the second controller refused, handover when the first is removed
+  - unsupported lights dropping their items
+  - 0 errors in the log
+
+**Proposed** (defaults chosen while building):
+- Lights without a controller stay off; the controller is the "plug".
+- Patterns: twinkle dims about 1 bulb in 6 for 8 ticks; rainbow takes 6 s per turn; fade breathes every 3 s; chase steps every 4 ticks, lighting 1 bulb in 3.
+- Recipes (shapeless, 4 lights each): string + glowstone dust + glass pane, plus:
+  - red + lime + blue dye (multicoloured)
+  - white + yellow dye (warm white)
+  - white + light blue dye (icicle)
+  - two gold nuggets (star)
+  - Controller: redstone, comparator, redstone / 3 radiata planks.
+- Strand cap 256 cells; drop length cap 16 cells; light level 14.
+
+**Not yet tested with a player:**
+- everything drawn on the client: the wire and socket mesh, lit bulbs, the patterns' look and smoothness, whether the bulb render type looks right, item icons, the controller model, and the tooltips
+- clicking with a real player: hit positions, outlines, sneak-click, the action-bar message, conflict particles
+- performance with hundreds of lit bulbs
