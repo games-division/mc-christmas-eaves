@@ -1,0 +1,126 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.xmas.Xmas;
+import dev.xmas.block.entity.LightControllerBlockEntity;
+import dev.xmas.block.entity.LightsBlockEntity;
+import dev.xmas.lights.LightGeometry;
+import dev.xmas.lights.Pattern;
+import java.util.List;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Lit bulbs, drawn full-bright every frame over the dark sockets in the chunk mesh. Each bulb's colour is worked out
+ * here from the controller's pattern and seed, the bulb's index along the strand and the level's game time, so
+ * nothing is sent per frame. Unlit cells submit nothing. One render type for every bulb, so they batch.
+ */
+public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEntity, LightsRenderer.State> {
+	/**
+	 * Emissive and translucent: the colour isn't shaded by the world light or face direction, and the texture's soft
+	 * rim shows. (The other candidate, {@code eyes}, is additive and washes out in daylight.)
+	 */
+	private static final RenderType TYPE = RenderTypes.entityTranslucentEmissive(Xmas.id("textures/entity/light_bulb.png"));
+	/** Lit bulbs are drawn a little bigger than their sockets, so the socket doesn't show through. */
+	private static final float GROW = 0.15f / 16;
+	/** Game time wraps here so the float keeps its precision (a jump every ~14 hours of play). */
+	private static final long WRAP = 1_000_000L;
+
+	public static final class State extends BlockEntityRenderState {
+		List<LightGeometry.Bulb> bulbs = List.of();
+		Pattern pattern = Pattern.STEADY;
+		long seed;
+		int firstBulb;
+		float time;
+	}
+
+	@Override
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	public void extractRenderState(LightsBlockEntity be, State s, float partialTick, Vec3 camera,
+			ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+		BlockEntityRenderState.extractBase(be, s, crumbling);
+		Level level = be.getLevel();
+		if (!be.isLit() || level == null) {
+			s.bulbs = List.of();
+			return;
+		}
+		s.bulbs = be.layout().bulbs();
+		s.firstBulb = be.firstBulb();
+		BlockPos c = be.controller();
+		if (c != null && level.getBlockEntity(c) instanceof LightControllerBlockEntity ctrl) {
+			s.pattern = ctrl.pattern();
+			s.seed = ctrl.seed();
+		} else {
+			s.pattern = Pattern.STEADY;
+			s.seed = 0;
+		}
+		s.time = (level.getGameTime() % WRAP) + partialTick;
+	}
+
+	@Override
+	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		List<LightGeometry.Bulb> bulbs = s.bulbs;
+		if (bulbs.isEmpty()) {
+			return;
+		}
+		Pattern pattern = s.pattern;
+		long seed = s.seed;
+		int first = s.firstBulb;
+		float time = s.time;
+		collector.submitCustomGeometry(pose, TYPE, (p, vc) -> {
+			for (LightGeometry.Bulb b : bulbs) {
+				int argb = pattern.colour(b.box().rgb(), seed, first + b.index(), time);
+				cube(p, vc, b.box(), argb);
+			}
+		});
+	}
+
+	@Override
+	public int getViewDistance() {
+		return 96;
+	}
+
+	private static void cube(PoseStack.Pose p, VertexConsumer vc, LightGeometry.Box b, int argb) {
+		float x0 = b.x0() - GROW, y0 = b.y0() - GROW, z0 = b.z0() - GROW;
+		float x1 = b.x1() + GROW, y1 = b.y1() + GROW, z1 = b.z1() + GROW;
+		face(p, vc, argb, 0, -1, 0, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+		face(p, vc, argb, 0, 1, 0, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+		face(p, vc, argb, 0, 0, -1, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+		face(p, vc, argb, 0, 0, 1, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+		face(p, vc, argb, -1, 0, 0, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+		face(p, vc, argb, 1, 0, 0, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+	}
+
+	private static void face(PoseStack.Pose p, VertexConsumer vc, int argb, float nx, float ny, float nz,
+			float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz) {
+		vertex(p, vc, argb, nx, ny, nz, ax, ay, az, 0, 0);
+		vertex(p, vc, argb, nx, ny, nz, bx, by, bz, 0, 1);
+		vertex(p, vc, argb, nx, ny, nz, cx, cy, cz, 1, 1);
+		vertex(p, vc, argb, nx, ny, nz, dx, dy, dz, 1, 0);
+	}
+
+	private static void vertex(PoseStack.Pose p, VertexConsumer vc, int argb, float nx, float ny, float nz,
+			float x, float y, float z, float u, float v) {
+		vc.addVertex(p, x, y, z).setColor(argb).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+				.setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, nx, ny, nz);
+	}
+}

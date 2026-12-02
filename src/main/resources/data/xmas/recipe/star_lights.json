@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "xmas_lights",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:glowstone_dust",
+    "minecraft:glass_pane",
+    "minecraft:gold_nugget",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:star_lights"
+  }
+}

@@ -1,0 +1,169 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.block.entity;
+
+import dev.xmas.block.LightsBlock;
+import dev.xmas.lights.LightGeometry;
+import dev.xmas.lights.LightsData;
+import dev.xmas.registry.ModBlockEntities;
+import dev.xmas.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * One cell of lights: which of its 12 edges carry string lights (and of which kind), an optional hanging piece, and
+ * the controller it's linked to with the index of its first bulb along the strand. Only {@code lit} is a block state.
+ */
+public class LightsBlockEntity extends BlockEntity {
+	/** How a hanging strand's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
+	public static final int ATTACH_LOWER = 0, ATTACH_UPPER = 1;
+
+	private LightsData data = LightsData.EMPTY;
+	private int attach;
+	private @Nullable BlockPos controller;
+	private int firstBulb;
+	/** Worked out from the data when first needed (server: bulb counts; client: the renderer). */
+	private LightGeometry.@Nullable Layout layout;
+
+	public LightsBlockEntity(BlockPos pos, BlockState state) {
+		super(ModBlockEntities.LIGHTS, pos, state);
+	}
+
+	public LightsData data() {
+		return data;
+	}
+
+	public int attach() {
+		return attach;
+	}
+
+	public @Nullable BlockPos controller() {
+		return controller;
+	}
+
+	public int firstBulb() {
+		return firstBulb;
+	}
+
+	public LightGeometry.Layout layout() {
+		LightGeometry.Layout l = layout;
+		if (l == null) {
+			l = LightGeometry.layout(data, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+			layout = l;
+		}
+		return l;
+	}
+
+	public void setEdge(int edge, int kind) {
+		data = new LightsData(LightsData.withEdge(data.edgeKinds(), edge, kind), data.drapeFace(), data.drapeKind(), data.piece());
+		synced();
+	}
+
+	public void setDrape(int face, int kind, LightsData.Piece piece, int attach) {
+		data = new LightsData(data.edgeKinds(), face, kind, piece.ordinal());
+		this.attach = attach;
+		synced();
+	}
+
+	public void setPiece(LightsData.Piece piece) {
+		setDrape(data.drapeFace(), data.drapeKind(), piece, attach);
+	}
+
+	public void clearDrape() {
+		data = new LightsData(data.edgeKinds(), -1, 0, 0);
+		synced();
+	}
+
+	/** Link to a controller (or unlink with null). Returns whether anything changed. */
+	public boolean link(@Nullable BlockPos controller, int firstBulb) {
+		if (java.util.Objects.equals(this.controller, controller) && this.firstBulb == firstBulb) {
+			return false;
+		}
+		this.controller = controller == null ? null : controller.immutable();
+		this.firstBulb = firstBulb;
+		synced();
+		return true;
+	}
+
+	/** Save and send to clients (they draw the data). */
+	private void synced() {
+		layout = null;
+		setChanged();
+		if (level != null && !level.isClientSide()) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** A light that's removed asks its controller to re-link what's left (next tick, so changes batch). */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide() && controller != null
+				&& level.getBlockState(controller).is(ModBlocks.LIGHT_CONTROLLER)) {
+			level.scheduleTick(controller, ModBlocks.LIGHT_CONTROLLER, 1);
+		}
+	}
+
+	@Override
+	public Object getRenderData() {
+		return data;
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput out) {
+		super.saveAdditional(out);
+		write(out);
+	}
+
+	private void write(ValueOutput out) {
+		out.putLong("edges", data.edgeKinds());
+		out.putInt("drape_face", data.drapeFace());
+		out.putInt("drape_kind", data.drapeKind());
+		out.putInt("piece", data.piece());
+		out.putInt("attach", attach);
+		if (controller != null) {
+			out.putLong("controller", controller.asLong());
+		}
+		out.putInt("first_bulb", firstBulb);
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput in) {
+		super.loadAdditional(in);
+		LightsData before = data;
+		data = new LightsData(in.getLongOr("edges", 0L), in.getIntOr("drape_face", -1), in.getIntOr("drape_kind", 0),
+				in.getIntOr("piece", 0));
+		attach = in.getIntOr("attach", ATTACH_LOWER);
+		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
+		firstBulb = in.getIntOr("first_bulb", 0);
+		layout = null;
+		if (level != null && level.isClientSide() && !before.equals(data)) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-mesh now
+		}
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		return saveCustomOnly(registries);
+	}
+
+	public boolean isLit() {
+		return getBlockState().hasProperty(LightsBlock.LIT) && getBlockState().getValue(LightsBlock.LIT);
+	}
+}

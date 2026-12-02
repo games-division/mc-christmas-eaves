@@ -3,10 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.client;
 
+import dev.xmas.registry.ModBlockEntities;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
+/** Client-only setup: the lights' chunk-mesh model and bulb renderer, and the control hints in tooltips. */
 public class XmasClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
+		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());
+		ControlHints.register();
 	}
 }

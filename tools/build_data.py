@@ -41,6 +41,8 @@ DOOR, TRAPDOOR, BUTTON, PLATE = f"{W}_door", f"{W}_trapdoor", f"{W}_button", f"{
 
 SWOOD_SLAB, SWOOD_STAIRS = f"stripped_{W}_wood_slab", f"stripped_{W}_wood_stairs"
 POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
+LIGHTS, CONTROLLER = "lights", "light_controller"
+LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
 
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}  # rotation for models facing north
 FACING_Y_E = {"east": 0, "south": 90, "west": 180, "north": 270}  # rotation for models facing east
@@ -251,7 +253,23 @@ def tree_pot():
     item_def(POT, b(POT))
 
 
+def lights():
+    # One custom model for both lit states: the wire and sockets come from the block entity (LightsModel).
+    put(f"assets/{NS}/blockstates/{LIGHTS}.json", {"variants": {"": {"fabric:type": x(LIGHTS)}}})
+    for name in LIGHT_ITEMS:
+        put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
+        item_def(name, f"{NS}:item/{name}")
+    for on in (False, True):
+        top = b(f"{CONTROLLER}_top_on" if on else f"{CONTROLLER}_top")
+        model(f"{CONTROLLER}_on" if on else CONTROLLER, mc("block/cube_bottom_top"),
+              {"top": top, "bottom": b(PLANKS), "side": b(f"{CONTROLLER}_side")})
+    put(f"assets/{NS}/blockstates/{CONTROLLER}.json", {"variants": {
+        "powered=false": variant(b(CONTROLLER)), "powered=true": variant(b(f"{CONTROLLER}_on"))}})
+    item_def(CONTROLLER, b(CONTROLLER))
+
+
 def assets():
+    lights()
     pillar(LOG, LOG, f"{LOG}_top")
     pillar(SLOG, SLOG, f"{SLOG}_top")
     bark_block(WOOD, LOG)
@@ -301,6 +319,7 @@ def loot_tables():
         drop_self(n)
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
+    drop_self(CONTROLLER)
     for sl in (SLAB, SWOOD_SLAB):
         loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
             {"type": "minecraft:set_count", "count": 2,
@@ -361,6 +380,18 @@ def recipes():
     # Proposed: two bricks for the rim, dirt in the middle, three terracotta for the body.
     shaped(POT, "misc", None, ["B B", "TDT", " T "],
            {"B": mc("brick"), "D": mc("dirt"), "T": mc("terracotta")})
+    # Lights (proposed): string + glowstone dust + a glass pane, coloured with dyes (or gold for stars). Four per craft.
+    def lights_recipe(name, extra):
+        recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "xmas_lights",
+                      "ingredients": [mc("string"), mc("glowstone_dust"), mc("glass_pane")] + [mc(i) for i in extra],
+                      "result": {"count": 4, "id": x(name)}})
+    lights_recipe("string_lights", ["red_dye", "lime_dye", "blue_dye"])
+    lights_recipe("warm_white_string_lights", ["white_dye", "yellow_dye"])
+    lights_recipe("icicle_lights", ["white_dye", "light_blue_dye"])
+    lights_recipe("star_lights", ["gold_nugget", "gold_nugget"])
+    # The controller (proposed): a comparator between two redstone, on radiata planks.
+    shaped(CONTROLLER, "redstone", None, ["RCR", "PPP"],
+           {"R": mc("redstone"), "C": mc("comparator"), "P": p})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -393,6 +424,7 @@ def tags():
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     tag("block", "minecraft", "mineable/pickaxe", [x(POT)])
+    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
     # XMAS: the enchanting table and librarian trades only. Not #non_treasure, which would also put it in
     # random loot, traded equipment and mob equipment.
     tag("enchantment", "minecraft", "in_enchanting_table", [x(ENCH)])
@@ -461,6 +493,41 @@ def lang():
     out[f"item.{NS}.{TREE_ITEM}.height"] = "Height: %s blocks"
     out[f"enchantment.{NS}.{ENCH}"] = "XMAS"
     out[f"message.{NS}.no_room"] = "Not enough room for this tree"
+    out[f"block.{NS}.{LIGHTS}"] = "Christmas Lights"
+    out[f"block.{NS}.{CONTROLLER}"] = "Light Controller"
+    out[f"item.{NS}.string_lights"] = "Multicoloured String Lights"
+    out[f"item.{NS}.warm_white_string_lights"] = "Warm White String Lights"
+    out[f"item.{NS}.icicle_lights"] = "Icicle Lights"
+    out[f"item.{NS}.star_lights"] = "Hanging Star Lights"
+    for k, v in {"steady": "Steady", "twinkle": "Twinkle", "rainbow": "Rainbow", "fade": "Fade in/out", "chase": "Chase"}.items():
+        out[f"pattern.{NS}.{k}"] = v
+    out[f"message.{NS}.pattern"] = "Pattern: %s"
+    out[f"message.{NS}.two_controllers"] = "Those lights already have a controller"
+    out[f"message.{NS}.same_kind"] = "Use the same kind of lights to make it longer"
+    out[f"message.{NS}.too_long"] = "These lights can't hang any lower"
+    hints = {
+        "shift": ["Hold Shift for controls"],
+        "string_lights": [
+            "Use on a block face near an edge: lights along that edge",
+            "Use on lights: carry the run on into the next space",
+            "Needs a Light Controller touching the lights, and redstone",
+        ],
+        "hanging_lights": [
+            "Use under a block, or low on its side: hang into the space below",
+            "Use on top of a block, or high on its side: hang down the face",
+            "Use on the lights again: hang one block lower",
+            "Needs a Light Controller touching the lights, and redstone",
+        ],
+        "light_controller": [
+            "Place touching lights: it drives every light joined to them (up to 256)",
+            "Redstone signal: lights on",
+            "Right-click: next pattern. Sneak + right-click: back",
+        ],
+    }
+    out[f"{NS}.hint.shift"] = hints.pop("shift")[0]
+    for k, lines in hints.items():
+        for i, line in enumerate(lines, 1):
+            out[f"{NS}.hint.{k}.{i}"] = line
     put(f"assets/{NS}/lang/en_us.json", out)
 
 

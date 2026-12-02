@@ -1,0 +1,119 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.client;
+
+import com.mojang.serialization.MapCodec;
+import dev.xmas.Xmas;
+import dev.xmas.lights.LightGeometry;
+import dev.xmas.lights.LightsData;
+import java.util.List;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * The chunk-mesh model of a light cell: the wire and the dark bulb sockets, built from the block entity's render data
+ * ({@link LightsData}) with {@link LightGeometry}. It changes only when lights are added or removed; lit bulbs and
+ * their patterns are drawn on top by {@link LightsRenderer}, so animation never re-meshes the chunk.
+ */
+public final class LightsModel implements BlockStateModel {
+	public static final Identifier TYPE = Xmas.id("lights");
+	/** A plain light texture, tinted per box. */
+	private static final Identifier WIRE = Xmas.id("block/light_wire");
+
+	/** Referenced from the blockstate file: {"variants": {"": {"fabric:type": "xmas:lights"}}}. */
+	public record Unbaked() implements CustomUnbakedBlockStateModel {
+		public static final MapCodec<Unbaked> CODEC = MapCodec.unit(new Unbaked());
+
+		@Override
+		public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public void resolveDependencies(ResolvableModel.Resolver resolver) {}
+
+		@Override
+		public BlockStateModel bake(ModelBaker baker) {
+			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"));
+		}
+	}
+
+	private final Material.Baked wire;
+
+	private LightsModel(Material.Baked wire) {
+		this.wire = wire;
+	}
+
+	@Override
+	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+			Predicate<Direction> cullTest) {
+		if (!(level.getBlockEntityRenderData(pos) instanceof LightsData d) || d.isEmpty()) {
+			return;
+		}
+		LightGeometry.Layout layout = LightGeometry.layout(d, pos.getX(), pos.getY(), pos.getZ());
+		for (LightGeometry.Box b : layout.wire()) {
+			box(emitter, b, b.rgb());
+		}
+		for (LightGeometry.Bulb b : layout.bulbs()) {
+			box(emitter, b.box(), socket(b.box().rgb()));
+		}
+	}
+
+	/** An unlit bulb: its colour, darkened. */
+	static int socket(int rgb) {
+		int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+		return (r * 2 / 5 + 20) << 16 | (g * 2 / 5 + 20) << 8 | (b * 2 / 5 + 20);
+	}
+
+	private void box(QuadEmitter e, LightGeometry.Box b, int rgb) {
+		int argb = 0xFF000000 | rgb;
+		float x0 = b.x0(), y0 = b.y0(), z0 = b.z0(), x1 = b.x1(), y1 = b.y1(), z1 = b.z1();
+		quad(e, Direction.DOWN, argb, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+		quad(e, Direction.UP, argb, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+		quad(e, Direction.NORTH, argb, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+		quad(e, Direction.SOUTH, argb, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+		quad(e, Direction.WEST, argb, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+		quad(e, Direction.EAST, argb, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+	}
+
+	private void quad(QuadEmitter e, Direction face, int argb, float ax, float ay, float az, float bx, float by, float bz,
+			float cx, float cy, float cz, float dx, float dy, float dz) {
+		e.pos(0, ax, ay, az).pos(1, bx, by, bz).pos(2, cx, cy, cz).pos(3, dx, dy, dz);
+		e.nominalFace(face);
+		e.cullFace(null);
+		e.materialBake(wire, MutableQuadView.BAKE_LOCK_UV);
+		e.color(0, argb).color(1, argb).color(2, argb).color(3, argb);
+		e.chunkLayer(ChunkSectionLayer.CUTOUT);
+		e.ambientOcclusion(TriState.FALSE);
+		e.emit();
+	}
+
+	@Override
+	public void collectParts(RandomSource random, List<BlockStateModelPart> out) {}
+
+	@Override
+	public Material.Baked particleMaterial() {
+		return wire;
+	}
+
+	@Override
+	public int materialFlags() {
+		return 0;
+	}
+}

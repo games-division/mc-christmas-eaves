@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "xmas:block/light_controller_top_on",
+    "bottom": "xmas:block/radiata_planks",
+    "side": "xmas:block/light_controller_side"
+  }
+}

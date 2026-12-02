@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:comparator",
+    "P": "xmas:radiata_planks"
+  },
+  "pattern": [
+    "RCR",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:light_controller"
+  }
+}

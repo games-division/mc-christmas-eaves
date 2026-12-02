@@ -402,6 +402,150 @@ def pot_bottom(rng):
     return px
 
 
+# ---------------------------------------------------------------- lights (phase 3)
+
+WIRE_GREEN = [(0x12, 0x26, 0x16), (0x1E, 0x3A, 0x22), (0x2C, 0x50, 0x30)]
+WIRE_WHITE = [(0xA8, 0xB4, 0xBE), (0xD8, 0xE2, 0xEA), (0xF4, 0xF8, 0xFC)]
+WIRE_GOLD = [(0x4E, 0x3E, 0x1E), (0x6E, 0x5A, 0x2E), (0x92, 0x7A, 0x42)]
+MULTI = [(0xFF, 0x2B, 0x2B), (0x2E, 0xE0, 0x4E), (0x3F, 0x6B, 0xFF), (0xFF, 0xC2, 0x1F), (0xE2, 0x4B, 0xFF)]
+WARM = (0xFF, 0xD6, 0x9A)
+ICE = [(0xEE, 0xF8, 0xFF), (0xA6, 0xDC, 0xFF)]
+METAL = [(0x3A, 0x3C, 0x42), (0x52, 0x55, 0x5C), (0x6C, 0x70, 0x78), (0x8A, 0x8E, 0x96)]
+
+
+def light_wire(rng):
+    """Near-white with a faint grain: the chunk mesh tints it per box (wire colour, or a dark bulb socket)."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            v = 0xE4 + rng.randrange(-10, 11)
+            px[y][x] = (v, v, v)
+    return px
+
+
+def light_bulb(rng):
+    """The lit bulb's texture (tinted per bulb at render time): white, with a slightly softer rim."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            if d > 6.5:
+                px[y][x] = (0xD8, 0xD8, 0xD8, 0xD0)
+            elif d > 5:
+                px[y][x] = (0xF0, 0xF0, 0xF0, 0xF0)
+            else:
+                px[y][x] = (0xFF, 0xFF, 0xFF, 0xFF)
+    return px
+
+
+def bulb_at(px, x, y, c, big=False):
+    """A 1x2 bulb (pointing down) with a highlight, or a 2x2 one."""
+    hi = tuple(min(255, v + 70) for v in c)
+    lo = tuple(v * 3 // 4 for v in c)
+    px[y][x] = hi
+    px[y + 1][x] = c
+    if big:
+        px[y][x + 1] = c
+        px[y + 1][x + 1] = lo
+
+
+def string_lights_icon(rng, colours):
+    """A loose coil of green wire with bulbs hanging off it."""
+    px = grid()
+    # Two loops of wire: a wavy line across, and a second lower one, joined at the right.
+    path = []
+    for x in range(1, 15):
+        path.append((x, 4 + (1 if x % 6 in (2, 3, 4) else 0)))
+    for y in range(5, 10):
+        path.append((14, y))
+    for x in range(14, 0, -1):
+        path.append((x, 10 + (1 if x % 6 in (0, 1, 5) else 0)))
+    for (x, y) in path:
+        px[y][x] = WIRE_GREEN[1 if (x + y) % 3 else 2]
+    i = 0
+    for x in range(2, 14, 3):
+        y = 4 + (1 if x % 6 in (2, 3, 4) else 0)
+        bulb_at(px, x, y + 1, colours[i % len(colours)])
+        i += 1
+    for x in range(12, 1, -3):
+        y = 10 + (1 if x % 6 in (0, 1, 5) else 0)
+        bulb_at(px, x, y + 1, colours[i % len(colours)])
+        i += 1
+    return px
+
+
+def icicle_lights_icon(rng):
+    """A white wire along the top with drops of mixed lengths, cool white and pale blue bulbs."""
+    px = grid()
+    for x in range(0, 16):
+        px[2][x] = WIRE_WHITE[1 if x % 2 else 2]
+    lengths = [9, 5, 12, 7, 10, 4, 8]
+    for i, x in enumerate(range(1, 15, 2)):
+        n = lengths[i]
+        for y in range(3, 3 + n):
+            px[y][x] = WIRE_WHITE[0]
+        c = ICE[1] if i % 3 == 2 else ICE[0]
+        for y in range(3 + n - 2, 3, -4):
+            px[y][x] = c
+            px[y + 1][x] = tuple(v * 7 // 8 for v in c)
+    return px
+
+
+def star_lights_icon(rng):
+    """A wire along the top with three drops, each ending in a gold star."""
+    px = grid()
+    for x in range(0, 16):
+        px[1][x] = WIRE_GOLD[1 if x % 2 else 2]
+    for (x, n) in ((3, 6), (8, 10), (13, 4)):
+        for y in range(2, 2 + n):
+            px[y][x] = WIRE_GOLD[0]
+        cy = 2 + n + 1
+        for (dx, dy) in ((0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (-1, 0), (-2, 0), (1, 0), (2, 0), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+            xx, yy = x + dx, cy + dy
+            if 0 <= xx < 16 and 0 <= yy < 16:
+                far = abs(dx) == 2 or abs(dy) == 2 or (dx and dy)
+                px[yy][xx] = STAR[2] if far else STAR[0] if (dx, dy) == (0, 0) else STAR[1]
+    return px
+
+
+def controller_side(rng):
+    """Radiata planks with a dark metal band and a redstone strip."""
+    px = planks(rng)
+    for y in range(0, 4):
+        for x in range(16):
+            px[y][x] = METAL[1 if y in (1, 2) else 0]
+    for x in range(2, 14, 4):
+        px[1][x] = METAL[3]
+    for x in range(16):
+        px[5][x] = (0x8C, 0x10, 0x0C) if x % 2 else (0x6A, 0x0A, 0x08)
+    return px
+
+
+def controller_top(rng, on):
+    """A metal panel: a dial in the middle and five coloured lamps around it (bright when powered)."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            px[y][x] = METAL[0] if edge else METAL[1 if (x + y) % 5 else 2]
+    # dial
+    for y in range(5, 11):
+        for x in range(5, 11):
+            d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+            if d < 9.5:
+                px[y][x] = METAL[3] if d < 4 else METAL[2]
+    px[5][7] = px[6][7] = (0x20, 0x20, 0x24)
+    px[5][8] = px[6][8] = (0x20, 0x20, 0x24)
+    # lamps
+    for (x, y), c in zip(((2, 2), (13, 2), (2, 13), (13, 13), (7, 13)), MULTI):
+        col = c if on else tuple(v * 2 // 5 + 16 for v in c)
+        px[y][x] = col
+        px[y][x + 1 if x < 15 else x] = col
+    # power lamp
+    px[2][7] = px[2][8] = (0xFF, 0x30, 0x20) if on else (0x50, 0x14, 0x10)
+    return px
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -423,6 +567,15 @@ def main():
     write_png(os.path.join(block, "tree_pot_side.png"), pot_side(rng("tree_pot_side")))
     write_png(os.path.join(block, "tree_pot_top.png"), pot_top(rng("tree_pot_top")))
     write_png(os.path.join(block, "tree_pot_bottom.png"), pot_bottom(rng("tree_pot_bottom")))
+    write_png(os.path.join(block, "light_wire.png"), light_wire(rng("light_wire")))
+    write_png(os.path.join(OUT, "entity", "light_bulb.png"), light_bulb(rng("light_bulb")))
+    write_png(os.path.join(item, "string_lights.png"), string_lights_icon(rng("string_lights"), MULTI))
+    write_png(os.path.join(item, "warm_white_string_lights.png"), string_lights_icon(rng("warm_white"), [WARM]))
+    write_png(os.path.join(item, "icicle_lights.png"), icicle_lights_icon(rng("icicle_lights")))
+    write_png(os.path.join(item, "star_lights.png"), star_lights_icon(rng("star_lights")))
+    write_png(os.path.join(block, "light_controller_side.png"), controller_side(rng("light_controller_side")))
+    write_png(os.path.join(block, "light_controller_top.png"), controller_top(rng("light_controller_top"), False))
+    write_png(os.path.join(block, "light_controller_top_on.png"), controller_top(rng("light_controller_top"), True))
     print("textures written to", os.path.normpath(OUT))
 
 

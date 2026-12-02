@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "xmas_lights",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:glowstone_dust",
+    "minecraft:glass_pane",
+    "minecraft:white_dye",
+    "minecraft:light_blue_dye"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:icicle_lights"
+  }
+}

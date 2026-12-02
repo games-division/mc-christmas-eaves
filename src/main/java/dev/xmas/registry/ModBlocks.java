@@ -123,6 +123,17 @@ public final class ModBlocks {
 			Properties.of().noCollision().strength(0.5f).pushReaction(PushReaction.POPPED));
 	public static final Item RADIATA_BUTTON_ITEM = item("radiata_button", RADIATA_BUTTON);
 
+	/** Christmas lights: one cell (no item of its own; placed by the light items). 2 states: lit. */
+	public static final Block LIGHTS = block("lights", dev.xmas.block.LightsBlock::new,
+			Properties.of().noCollision().noOcclusion().dynamicShape().strength(0.2f).sound(SoundType.LANTERN)
+					.lightLevel(s -> s.getValue(dev.xmas.block.LightsBlock.LIT) ? dev.xmas.block.LightsBlock.LIGHT_LEVEL : 0)
+					.pushReaction(PushReaction.POPPED).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never)
+					.isViewBlocking((s, g, p, b) -> false));
+	/** The light controller. 2 states: powered. */
+	public static final Block LIGHT_CONTROLLER = block("light_controller", dev.xmas.block.LightControllerBlock::new,
+			Properties.of().mapColor(WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5f).sound(SoundType.WOOD));
+	public static final Item LIGHT_CONTROLLER_ITEM = item("light_controller", LIGHT_CONTROLLER);
+
 	private static Properties log(MapColor top, MapColor side) {
 		return Properties.of()
 				.mapColor(state -> state.hasProperty(RotatedPillarBlock.AXIS)

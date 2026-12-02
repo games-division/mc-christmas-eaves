@@ -28,6 +28,26 @@ public final class ModItems {
 	public static final Item CHRISTMAS_TREE = Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_TREE_KEY,
 			new ChristmasTreeItem(new Item.Properties().setId(CHRISTMAS_TREE_KEY).stacksTo(1)));
 
+	/** The light items, one per kind (string kinds first). */
+	private static final java.util.Map<dev.xmas.lights.LightKind, Item> LIGHT_ITEMS = new java.util.EnumMap<>(dev.xmas.lights.LightKind.class);
+	public static final Item STRING_LIGHTS = light(dev.xmas.lights.LightKind.MULTI);
+	public static final Item WARM_WHITE_STRING_LIGHTS = light(dev.xmas.lights.LightKind.WARM_WHITE);
+	public static final Item ICICLE_LIGHTS = light(dev.xmas.lights.LightKind.ICICLE);
+	public static final Item STAR_LIGHTS = light(dev.xmas.lights.LightKind.STAR);
+
+	private static Item light(dev.xmas.lights.LightKind kind) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(kind.itemName));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key,
+				new dev.xmas.item.LightItem(kind, new Item.Properties().setId(key)));
+		LIGHT_ITEMS.put(kind, item);
+		ModBlocks.TAB_ITEMS.add(item);
+		return item;
+	}
+
+	public static Item lightItem(dev.xmas.lights.LightKind kind) {
+		return LIGHT_ITEMS.getOrDefault(kind, net.minecraft.world.item.Items.AIR);
+	}
+
 	/** The creative tab's sample: a full 10-block tree. */
 	public static ItemStack sampleTree() {
 		ItemStack stack = new ItemStack(CHRISTMAS_TREE);
