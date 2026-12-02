@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "xmas:block/stripped_radiata_wood_slab"
+    },
+    "type=double": {
+      "model": "xmas:block/stripped_radiata_wood"
+    },
+    "type=top": {
+      "model": "xmas:block/stripped_radiata_wood_slab_top"
+    }
+  }
+}

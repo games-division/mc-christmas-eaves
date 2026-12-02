@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "xmas:block/stripped_radiata_log",
+    "side": "xmas:block/stripped_radiata_log",
+    "top": "xmas:block/stripped_radiata_log"
+  }
+}

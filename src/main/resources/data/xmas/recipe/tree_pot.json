@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "D": "minecraft:dirt",
+    "T": "minecraft:terracotta"
+  },
+  "pattern": [
+    "B B",
+    "TDT",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:tree_pot"
+  }
+}

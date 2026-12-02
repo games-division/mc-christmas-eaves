@@ -22,7 +22,9 @@ public final class ModContent {
 		fire.add(ModBlocks.RADIATA_ROOT_LOG, 5, 5);
 		fire.add(ModBlocks.RADIATA_PLANKS, 5, 20);
 		fire.add(ModBlocks.RADIATA_SLAB, 5, 20);
+		fire.add(ModBlocks.STRIPPED_RADIATA_WOOD_SLAB, 5, 20);
 		fire.add(ModBlocks.RADIATA_STAIRS, 5, 20);
+		fire.add(ModBlocks.STRIPPED_RADIATA_WOOD_STAIRS, 5, 20);
 		fire.add(ModBlocks.RADIATA_FENCE, 5, 20);
 		fire.add(ModBlocks.RADIATA_FENCE_GATE, 5, 20);
 		fire.add(ModBlocks.RADIATA_NEEDLES, 30, 60);

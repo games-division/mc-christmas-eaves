@@ -46,16 +46,24 @@ public class RadiataRootLogBlock extends Block implements EntityBlock {
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (!(level.getBlockEntity(pos) instanceof RadiataRootBlockEntity root)) return;
 		if (!root.isInitialised()) {
-			// A tree whose block entity couldn't be set where it was made (e.g. some worldgen paths).
-			int height = RadiataTree.measureHeight(level, pos);
-			long seed = RadiataTree.seedFromPos(pos);
-			int max = RadiataTree.MIN_MAX_HEIGHT + (int) Math.floorMod(seed, (long) (RadiataTree.MAX_MAX_HEIGHT - RadiataTree.MIN_MAX_HEIGHT + 1));
-			root.init(seed, height, max);
+			ensureInitialised(level, pos, root);
 			return;
 		}
 		if (root.frozen() || root.height() >= root.maxHeight()) return;
 		if (random.nextInt(GROWTH_CHANCE) != 0) return;
 		tryGrow(level, pos, root);
+	}
+
+	/**
+	 * A tree whose block entity couldn't be set where it was made (e.g. some worldgen paths) works out its
+	 * data from its trunk, with a seed from its position.
+	 */
+	public static void ensureInitialised(LevelReader level, BlockPos pos, RadiataRootBlockEntity root) {
+		if (root.isInitialised()) return;
+		int height = RadiataTree.measureHeight(level, pos);
+		long seed = RadiataTree.seedFromPos(pos);
+		int max = RadiataTree.MIN_MAX_HEIGHT + (int) Math.floorMod(seed, (long) (RadiataTree.MAX_MAX_HEIGHT - RadiataTree.MIN_MAX_HEIGHT + 1));
+		root.init(seed, height, max);
 	}
 
 	/** Grows the tree by one height step if it can. Returns true if it grew. */

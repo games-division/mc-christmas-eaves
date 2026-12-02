@@ -33,6 +33,8 @@ public final class RadiataShape {
 
 	public static final int MIN_HEIGHT = 4;
 	public static final int MAX_HEIGHT = 20;
+	/** Bump if {@link #shape} ever changes for an existing (seed, height): stored Christmas trees index it. */
+	public static final int VERSION = 1;
 
 	public enum Kind { LOG, NEEDLES }
 

@@ -87,7 +87,7 @@ public final class RadiataTree {
 		return placed;
 	}
 
-	private static BlockState stateFor(RadiataShape.Part part, LevelAccessor level, BlockPos p) {
+	public static BlockState stateFor(RadiataShape.Part part, LevelAccessor level, BlockPos p) {
 		if (part.kind() == RadiataShape.Kind.LOG) {
 			return ModBlocks.RADIATA_LOG.defaultBlockState();
 		}

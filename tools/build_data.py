@@ -1,4 +1,4 @@
-"""Write the radiata wood set's JSON: blockstates, block/item models, item definitions, loot tables,
+"""Write the radiata wood set's JSON (and the tree pot, Christmas tree item and XMAS enchantment): blockstates, block/item models, item definitions, loot tables,
 recipes, tags, worldgen and lang. Hand-written rules (no vanilla files are copied).
 
 Usage: python3 -I tools/build_data.py
@@ -38,6 +38,9 @@ ROOT_LOG = f"{W}_root_log"
 PLANKS, NEEDLES, SAPLING, POTTED = f"{W}_planks", f"{W}_needles", f"{W}_sapling", f"potted_{W}_sapling"
 STAIRS, SLAB, FENCE, GATE = f"{W}_stairs", f"{W}_slab", f"{W}_fence", f"{W}_fence_gate"
 DOOR, TRAPDOOR, BUTTON, PLATE = f"{W}_door", f"{W}_trapdoor", f"{W}_button", f"{W}_pressure_plate"
+
+SWOOD_SLAB, SWOOD_STAIRS = f"stripped_{W}_wood_slab", f"stripped_{W}_wood_stairs"
+POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
 
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}  # rotation for models facing north
 FACING_Y_E = {"east": 0, "south": 90, "west": 180, "north": 270}  # rotation for models facing east
@@ -90,16 +93,17 @@ def simple(name, parent, textures):
     put(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variant(b(name))}})
 
 
-def stairs():
-    t = {"bottom": b(PLANKS), "side": b(PLANKS), "top": b(PLANKS)}
-    model(STAIRS, mc("block/stairs"), t)
-    model(f"{STAIRS}_inner", mc("block/inner_stairs"), t)
-    model(f"{STAIRS}_outer", mc("block/outer_stairs"), t)
+def stairs(name=None, tex=PLANKS):
+    STAIRS_ = name or STAIRS
+    t = {"bottom": b(tex), "side": b(tex), "top": b(tex)}
+    model(STAIRS_, mc("block/stairs"), t)
+    model(f"{STAIRS_}_inner", mc("block/inner_stairs"), t)
+    model(f"{STAIRS_}_outer", mc("block/outer_stairs"), t)
     vs = {}
     for facing, fy in FACING_Y_E.items():
         for half in ("bottom", "top"):
             for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
-                m = b(STAIRS) if shape == "straight" else b(f"{STAIRS}_{shape.split('_')[0]}")
+                m = b(STAIRS_) if shape == "straight" else b(f"{STAIRS_}_{shape.split('_')[0]}")
                 yr = fy
                 if half == "bottom" and shape in ("inner_left", "outer_left"):
                     yr -= 90
@@ -107,20 +111,21 @@ def stairs():
                     yr += 90
                 xr = 180 if half == "top" else 0
                 vs[f"facing={facing},half={half},shape={shape}"] = variant(m, xr, yr, uvlock=bool(xr or yr % 360))
-    put(f"assets/{NS}/blockstates/{STAIRS}.json", {"variants": vs})
-    item_def(STAIRS, b(STAIRS))
+    put(f"assets/{NS}/blockstates/{STAIRS_}.json", {"variants": vs})
+    item_def(STAIRS_, b(STAIRS_))
 
 
-def slab():
-    t = {"bottom": b(PLANKS), "side": b(PLANKS), "top": b(PLANKS)}
-    model(SLAB, mc("block/slab"), t)
-    model(f"{SLAB}_top", mc("block/slab_top"), t)
-    put(f"assets/{NS}/blockstates/{SLAB}.json", {"variants": {
-        "type=bottom": variant(b(SLAB)),
-        "type=double": variant(b(PLANKS)),
-        "type=top": variant(b(f"{SLAB}_top")),
+def slab(name=None, tex=PLANKS, double=PLANKS):
+    name = name or SLAB
+    t = {"bottom": b(tex), "side": b(tex), "top": b(tex)}
+    model(name, mc("block/slab"), t)
+    model(f"{name}_top", mc("block/slab_top"), t)
+    put(f"assets/{NS}/blockstates/{name}.json", {"variants": {
+        "type=bottom": variant(b(name)),
+        "type=double": variant(b(double)),
+        "type=top": variant(b(f"{name}_top")),
     }})
-    item_def(SLAB, b(SLAB))
+    item_def(name, b(name))
 
 
 def fence():
@@ -225,6 +230,27 @@ def pressure_plate():
     item_def(PLATE, b(PLATE))
 
 
+def tree_pot():
+    """A tapered pot body (2..14, 0..12) under a wide rim (1..15, 12..16) whose top shows the soil."""
+    side, top, bottom = b(f"{POT}_side"), b(f"{POT}_top"), b(f"{POT}_bottom")
+
+    def faces(x0, y0, x1, y1, up, down):
+        sides = {d: {"uv": [x0, 16 - y1, x1, 16 - y0], "texture": "#side"} for d in ("north", "south", "east", "west")}
+        sides["up"] = {"uv": [x0, x0, x1, x1], "texture": up}
+        sides["down"] = {"uv": [x0, x0, x1, x1], "texture": down, **({"cullface": "down"} if y0 == 0 else {})}
+        return sides
+
+    put(f"assets/{NS}/models/block/{POT}.json", {
+        "parent": mc("block/block"),
+        "textures": {"particle": side, "side": side, "top": top, "bottom": bottom},
+        "elements": [
+            {"from": [2, 0, 2], "to": [14, 12, 14], "faces": faces(2, 0, 14, 12, "#bottom", "#bottom")},
+            {"from": [1, 12, 1], "to": [15, 16, 15], "faces": faces(1, 12, 15, 16, "#top", "#side")},
+        ]})
+    put(f"assets/{NS}/blockstates/{POT}.json", {"variants": {"": variant(b(POT))}})
+    item_def(POT, b(POT))
+
+
 def assets():
     pillar(LOG, LOG, f"{LOG}_top")
     pillar(SLOG, SLOG, f"{SLOG}_top")
@@ -240,8 +266,14 @@ def assets():
     put(f"assets/{NS}/models/item/{SAPLING}.json", {"parent": mc("item/generated"), "textures": {"layer0": b(SAPLING)}})
     item_def(SAPLING, f"{NS}:item/{SAPLING}")
     simple(POTTED, mc("block/flower_pot_cross"), {"plant": b(SAPLING)})
+    tree_pot()
+    put(f"assets/{NS}/models/item/{TREE_ITEM}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{TREE_ITEM}"}})
+    item_def(TREE_ITEM, f"{NS}:item/{TREE_ITEM}")
     stairs()
     slab()
+    # The pale bark side on every face; the double slab is the stripped wood block itself.
+    slab(SWOOD_SLAB, SLOG, SWOOD)
+    stairs(SWOOD_STAIRS, SLOG)
     fence()
     fence_gate()
     door()
@@ -265,13 +297,15 @@ def drop_self(name, item=None):
 
 
 def loot_tables():
-    for n in (LOG, WOOD, SLOG, SWOOD, PLANKS, STAIRS, FENCE, GATE, TRAPDOOR, BUTTON, PLATE, SAPLING):
+    for n in (LOG, WOOD, SLOG, SWOOD, PLANKS, STAIRS, SWOOD_STAIRS, FENCE, GATE, TRAPDOOR, BUTTON, PLATE, SAPLING):
         drop_self(n)
     drop_self(ROOT_LOG, LOG)
-    loot(SLAB, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(SLAB), "modifier": [
-        {"type": "minecraft:set_count", "count": 2,
-         "condition": {"type": "minecraft:match_block", "blocks": x(SLAB), "state": {"type": "double"}}},
-        {"type": "minecraft:explosion_decay"}]}]}])
+    drop_self(POT)
+    for sl in (SLAB, SWOOD_SLAB):
+        loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
+            {"type": "minecraft:set_count", "count": 2,
+             "condition": {"type": "minecraft:match_block", "blocks": x(sl), "state": {"type": "double"}}},
+            {"type": "minecraft:explosion_decay"}]}]}])
     loot(DOOR, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(DOOR),
         "condition": {"type": "minecraft:match_block", "blocks": x(DOOR), "state": {"half": "lower"}}}]}])
     loot(POTTED, [
@@ -303,7 +337,9 @@ def shaped(name, category, group, pattern, key, count=1):
     r = {"type": "minecraft:crafting_shaped"}
     if category:
         r["category"] = category
-    r.update({"group": group, "key": key, "pattern": pattern, "result": {"count": count, "id": x(name)}})
+    if group:
+        r["group"] = group
+    r.update({"key": key, "pattern": pattern, "result": {"count": count, "id": x(name)}})
     recipe(name, r)
 
 
@@ -314,12 +350,17 @@ def recipes():
     shaped(WOOD, "building", "bark", ["##", "##"], {"#": x(LOG)}, 3)
     shaped(SWOOD, "building", "bark", ["##", "##"], {"#": x(SLOG)}, 3)
     shaped(SLAB, "building", "wooden_slab", ["###"], {"#": p}, 6)
+    shaped(SWOOD_SLAB, "building", "wooden_slab", ["###"], {"#": x(SWOOD)}, 6)
+    shaped(SWOOD_STAIRS, "building", "wooden_stairs", ["#  ", "## ", "###"], {"#": x(SWOOD)}, 4)
     shaped(STAIRS, "building", "wooden_stairs", ["#  ", "## ", "###"], {"#": p}, 4)
     shaped(FENCE, "misc", "wooden_fence", ["W#W", "W#W"], {"#": mc("stick"), "W": p}, 3)
     shaped(GATE, "redstone", "wooden_fence_gate", ["#W#", "#W#"], {"#": mc("stick"), "W": p})
     shaped(DOOR, "redstone", "wooden_door", ["##", "##", "##"], {"#": p}, 3)
     shaped(TRAPDOOR, "redstone", "wooden_trapdoor", ["###", "###"], {"#": p}, 2)
     shaped(PLATE, "redstone", "wooden_pressure_plate", ["##"], {"#": p})
+    # Proposed: two bricks for the rim, dirt in the middle, three terracotta for the body.
+    shaped(POT, "misc", None, ["B B", "TDT", " T "],
+           {"B": mc("brick"), "D": mc("dirt"), "T": mc("terracotta")})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -339,8 +380,8 @@ def tags():
         tag(kind, "minecraft", "planks", [x(PLANKS)])
         tag(kind, "minecraft", "leaves", [x(NEEDLES)])
         tag(kind, "minecraft", "saplings", [x(SAPLING)])
-        tag(kind, "minecraft", "wooden_slabs", [x(SLAB)])
-        tag(kind, "minecraft", "wooden_stairs", [x(STAIRS)])
+        tag(kind, "minecraft", "wooden_slabs", [x(SLAB), x(SWOOD_SLAB)])
+        tag(kind, "minecraft", "wooden_stairs", [x(STAIRS), x(SWOOD_STAIRS)])
         tag(kind, "minecraft", "wooden_fences", [x(FENCE)])
         tag(kind, "minecraft", "fence_gates", [x(GATE)])
         tag(kind, "minecraft", "wooden_doors", [x(DOOR)])
@@ -351,6 +392,12 @@ def tags():
         tag(kind, "c", "stripped_woods", [x(SWOOD)])
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
+    tag("block", "minecraft", "mineable/pickaxe", [x(POT)])
+    # XMAS: the enchanting table and librarian trades only. Not #non_treasure, which would also put it in
+    # random loot, traded equipment and mob equipment.
+    tag("enchantment", "minecraft", "in_enchanting_table", [x(ENCH)])
+    tag("enchantment", "minecraft", "tradeable", [x(ENCH)])
+    tag("enchantment", NS, "takes_whole_tree", [x(ENCH)])
     # Worldgen: where wild radiatas grow. Common among the other trees, or the odd one.
     tag("worldgen/biome", NS, "has_radiata_pine", [
         mc("taiga"), mc("old_growth_pine_taiga"), mc("windswept_forest"), mc("grove")])
@@ -379,6 +426,23 @@ def worldgen():
     placed("trees_radiata_sparse", 12)
 
 
+# ---------------------------------------------------------------- enchantment
+
+def enchantment():
+    # Field names and layout follow the 26.3 format (checked against the vanilla files' fields, not copied).
+    # No effects: the code checks #xmas:takes_whole_tree when a radiata log is broken.
+    put(f"data/{NS}/enchantment/{ENCH}.json", {
+        "anvil_cost": 4,
+        "description": {"translate": f"enchantment.{NS}.{ENCH}"},
+        "max_cost": {"base": 65, "per_level_above_first": 0},
+        "max_level": 1,
+        "min_cost": {"base": 15, "per_level_above_first": 0},
+        "slots": ["mainhand"],
+        "supported_items": "#minecraft:axes",
+        "weight": 2,
+    })
+
+
 # ---------------------------------------------------------------- lang
 
 def lang():
@@ -387,11 +451,16 @@ def lang():
         ROOT_LOG: "Radiata Log", PLANKS: "Radiata Planks", NEEDLES: "Radiata Needles", SAPLING: "Radiata Sapling",
         POTTED: "Potted Radiata Sapling", STAIRS: "Radiata Stairs", SLAB: "Radiata Slab", FENCE: "Radiata Fence",
         GATE: "Radiata Fence Gate", DOOR: "Radiata Door", TRAPDOOR: "Radiata Trapdoor", BUTTON: "Radiata Button",
-        PLATE: "Radiata Pressure Plate",
+        PLATE: "Radiata Pressure Plate", POT: "Tree Pot", SWOOD_SLAB: "Stripped Radiata Wood Slab",
+        SWOOD_STAIRS: "Stripped Radiata Wood Stairs",
     }
     out = {"itemGroup.xmas": "XMAS", f"tag.item.{NS}.{W}_logs": "Radiata Logs"}
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
+    out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"
+    out[f"item.{NS}.{TREE_ITEM}.height"] = "Height: %s blocks"
+    out[f"enchantment.{NS}.{ENCH}"] = "XMAS"
+    out[f"message.{NS}.no_room"] = "Not enough room for this tree"
     put(f"assets/{NS}/lang/en_us.json", out)
 
 
@@ -401,5 +470,6 @@ if __name__ == "__main__":
     recipes()
     tags()
     worldgen()
+    enchantment()
     lang()
     print("data written under", os.path.normpath(ROOT))

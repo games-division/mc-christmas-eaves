@@ -1,4 +1,4 @@
-"""Draw the XMAS radiata pine textures procedurally (16x16, palette-limited, original pixel art).
+"""Draw the XMAS textures (radiata pine, tree pot, Christmas tree icon) procedurally (16x16, palette-limited, original pixel art).
 
 Usage: python3 -I tools/build_textures.py [<out_assets_dir>]
 Default output: src/main/resources/assets/xmas/textures. Deterministic: the same script gives the same PNGs.
@@ -311,6 +311,97 @@ def door_item(rng):
     return px
 
 
+# ---------------------------------------------------------------- Christmas tree item + tree pot
+
+POT = [(0x4A, 0x1F, 0x14), (0x6E, 0x2E, 0x1C), (0x93, 0x40, 0x25), (0xB0, 0x55, 0x30), (0xC8, 0x6E, 0x42)]
+SOIL = [(0x2E, 0x1E, 0x14), (0x3E, 0x2A, 0x1B), (0x52, 0x38, 0x24)]
+STAR = [(0xFF, 0xF2, 0x6E), (0xFF, 0xD4, 0x2A), (0xD9, 0xA0, 0x10)]
+RED, BLUE, GOLD = (0xE0, 0x24, 0x2C), (0x2E, 0x6C, 0xF0), (0xF2, 0xB8, 0x24)
+LIGHT = (0xFF, 0xFF, 0xD8)
+
+
+def christmas_tree_icon(rng):
+    """A decorated tree for the item and the creative tab: a cone in green tiers, a yellow star,
+    red, blue and gold baubles, a few light dots, and a red pot."""
+    px = grid()
+    # Cone: rows 3..11, half-width grows down with a small step at each tier for a layered look.
+    for y in range(3, 12):
+        half = (y - 2) * 6 // 9 + (1 if y in (6, 9) else 0)
+        half = min(half, 6)
+        for x in range(7 - half, 9 + half):
+            edge = x in (7 - half, 8 + half)
+            shade = 1 if edge else (3 if (x + y) % 3 else 2)
+            if x < 8 and not edge and rng.random() < 0.3:
+                shade = 4
+            px[y][x] = NEEDLE[shade]
+    # Star on top (rows 0..2).
+    px[0][7] = STAR[0]
+    px[0][8] = STAR[1]
+    for x in range(6, 10):
+        px[1][x] = STAR[1] if x in (6, 9) else STAR[0]
+    px[2][7] = STAR[2]
+    px[2][8] = STAR[2]
+    # Baubles and lights.
+    for (x, y, c) in ((6, 5, RED), (9, 7, BLUE), (5, 8, GOLD), (10, 10, RED), (7, 10, BLUE), (3, 10, GOLD), (8, 4, GOLD)):
+        px[y][x] = c
+    for (x, y) in ((9, 4), (7, 7), (11, 9), (5, 10), (4, 9)):
+        px[y][x] = LIGHT
+    # Trunk and pot.
+    px[12][7] = BARK[2]
+    px[12][8] = BARK[1]
+    for x in range(4, 12):
+        px[13][x] = POT[4] if x == 4 else POT[3]
+    for y in (14, 15):
+        for x in range(5, 11):
+            px[y][x] = POT[1] if x == 10 else POT[2]
+    px[13][11] = POT[1]
+    return px
+
+
+def pot_side(rng):
+    """Terracotta-red pot: a lighter rim band (rows 0..3) and a body with one darker stripe."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            if y < 4:
+                c = 4 if y == 0 else 3
+                if y == 3:
+                    c = 1
+            else:
+                c = 2
+                if y in (8, 9):
+                    c = 1
+                if y == 15:
+                    c = 0
+            if rng.random() < 0.1:
+                c = max(0, c - 1)
+            px[y][x] = POT[c]
+    # small light dashes on the stripe, as painted decoration
+    for x in range(1, 16, 4):
+        px[8][x] = POT[4]
+    return px
+
+
+def pot_top(rng):
+    """Rim ring (2 px) around dark soil."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            if x < 2 or y < 2 or x > 13 or y > 13:
+                px[y][x] = POT[4 if (x in (0, 15) or y in (0, 15)) else 3]
+            else:
+                px[y][x] = SOIL[rng.choice([0, 1, 1, 2])]
+    return px
+
+
+def pot_bottom(rng):
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = POT[rng.choice([1, 2, 2])]
+    return px
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -328,6 +419,10 @@ def main():
     write_png(os.path.join(block, "radiata_door_bottom.png"), door_half(rng("radiata_door_bottom"), False))
     write_png(os.path.join(block, "radiata_trapdoor.png"), trapdoor(rng("radiata_trapdoor")))
     write_png(os.path.join(item, "radiata_door.png"), door_item(rng("radiata_door_item")))
+    write_png(os.path.join(item, "christmas_tree.png"), christmas_tree_icon(rng("christmas_tree")))
+    write_png(os.path.join(block, "tree_pot_side.png"), pot_side(rng("tree_pot_side")))
+    write_png(os.path.join(block, "tree_pot_top.png"), pot_top(rng("tree_pot_top")))
+    write_png(os.path.join(block, "tree_pot_bottom.png"), pot_bottom(rng("tree_pot_bottom")))
     print("textures written to", os.path.normpath(OUT))
 
 

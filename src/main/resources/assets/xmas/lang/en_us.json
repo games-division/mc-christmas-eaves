@@ -17,5 +17,12 @@
   "block.xmas.radiata_door": "Radiata Door",
   "block.xmas.radiata_trapdoor": "Radiata Trapdoor",
   "block.xmas.radiata_button": "Radiata Button",
-  "block.xmas.radiata_pressure_plate": "Radiata Pressure Plate"
+  "block.xmas.radiata_pressure_plate": "Radiata Pressure Plate",
+  "block.xmas.tree_pot": "Tree Pot",
+  "block.xmas.stripped_radiata_wood_slab": "Stripped Radiata Wood Slab",
+  "block.xmas.stripped_radiata_wood_stairs": "Stripped Radiata Wood Stairs",
+  "item.xmas.christmas_tree": "Christmas Tree",
+  "item.xmas.christmas_tree.height": "Height: %s blocks",
+  "enchantment.xmas.xmas": "XMAS",
+  "message.xmas.no_room": "Not enough room for this tree"
 }

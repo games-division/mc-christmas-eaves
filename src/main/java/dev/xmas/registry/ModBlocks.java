@@ -6,6 +6,7 @@ package dev.xmas.registry;
 import dev.xmas.Xmas;
 import dev.xmas.block.RadiataRootLogBlock;
 import dev.xmas.block.RadiataSaplingBlock;
+import dev.xmas.block.TreePotBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -83,11 +84,23 @@ public final class ModBlocks {
 			p -> new FlowerPotBlock(RADIATA_SAPLING, p),
 			Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED));
 
+	/** A large pot for a Christmas tree (one state, no block entity). */
+	public static final Block TREE_POT = block("tree_pot", TreePotBlock::new,
+			Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM)
+					.strength(1.0f, 4.2f).sound(SoundType.DECORATED_POT).noOcclusion());
+	public static final Item TREE_POT_ITEM = item("tree_pot", TREE_POT);
+
 	public static final Block RADIATA_STAIRS = block("radiata_stairs",
 			p -> new StairBlock(RADIATA_PLANKS.defaultBlockState(), p) {}, planks());
 	public static final Item RADIATA_STAIRS_ITEM = item("radiata_stairs", RADIATA_STAIRS);
 	public static final Block RADIATA_SLAB = block("radiata_slab", SlabBlock::new, planks());
 	public static final Item RADIATA_SLAB_ITEM = item("radiata_slab", RADIATA_SLAB);
+	/** A slab with the stripped wood's pale bark side on every face. */
+	public static final Block STRIPPED_RADIATA_WOOD_SLAB = block("stripped_radiata_wood_slab", SlabBlock::new, planks());
+	public static final Item STRIPPED_RADIATA_WOOD_SLAB_ITEM = item("stripped_radiata_wood_slab", STRIPPED_RADIATA_WOOD_SLAB);
+	public static final Block STRIPPED_RADIATA_WOOD_STAIRS = block("stripped_radiata_wood_stairs",
+			p -> new StairBlock(STRIPPED_RADIATA_WOOD.defaultBlockState(), p) {}, planks());
+	public static final Item STRIPPED_RADIATA_WOOD_STAIRS_ITEM = item("stripped_radiata_wood_stairs", STRIPPED_RADIATA_WOOD_STAIRS);
 	public static final Block RADIATA_FENCE = block("radiata_fence", FenceBlock::new, planks());
 	public static final Item RADIATA_FENCE_ITEM = item("radiata_fence", RADIATA_FENCE);
 	public static final Block RADIATA_FENCE_GATE = block("radiata_fence_gate",

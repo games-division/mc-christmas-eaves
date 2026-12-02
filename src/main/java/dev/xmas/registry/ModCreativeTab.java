@@ -23,9 +23,10 @@ public final class ModCreativeTab {
 	public static void init() {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, KEY, FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.xmas"))
-				.icon(() -> new ItemStack(ModBlocks.RADIATA_SAPLING_ITEM))
+				.icon(() -> new ItemStack(ModItems.CHRISTMAS_TREE))
 				.displayItems((params, output) -> {
 					for (Item item : ModBlocks.TAB_ITEMS) output.accept(item);
+					output.accept(ModItems.sampleTree());
 				})
 				.build());
 	}

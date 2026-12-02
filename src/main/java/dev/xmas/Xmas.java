@@ -3,10 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas;
 
+import dev.xmas.item.XmasAxe;
 import dev.xmas.registry.ModBlockEntities;
 import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModContent;
 import dev.xmas.registry.ModCreativeTab;
+import dev.xmas.registry.ModItems;
 import dev.xmas.registry.ModWorldgen;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -26,7 +28,9 @@ public class Xmas implements ModInitializer {
 	public void onInitialize() {
 		ModBlocks.init();
 		ModBlockEntities.init();
+		ModItems.init();
 		ModContent.init();
+		XmasAxe.init();
 		ModWorldgen.init();
 		ModCreativeTab.init();
 		LOG.info("XMAS loaded");
