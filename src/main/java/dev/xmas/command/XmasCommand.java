@@ -8,16 +8,30 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.xmas.gift.XmasDate;
+import dev.xmas.santa.Santa;
+import dev.xmas.santa.SantaData;
+import dev.xmas.santa.SantaLedger;
+import dev.xmas.santa.SantaRules;
 import java.time.MonthDay;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * {@code /xmas date} (ops only): show the date the mod uses; {@code /xmas date MM-DD} pretends it is that day (this
  * year); {@code /xmas date real} goes back to the server clock. Kept in memory only.
+ *
+ * <p>{@code /xmas santa status} lists this Christmas's players and gifts; {@code /xmas santa run} wraps this year's
+ * gifts now (whatever the date) and delivers to online players; {@code /xmas santa reset} forgets this year's gifts
+ * and stockings, unclaimed gifts included (for testing). "This year" is the season's Christmas (25 Dec – 6 Jan) or the
+ * calendar year, from {@link XmasDate#today()}.
  */
 public final class XmasCommand {
 	private XmasCommand() {}
@@ -35,7 +49,52 @@ public final class XmasCommand {
 				.then(Commands.literal("date")
 						.executes(XmasCommand::show)
 						.then(Commands.argument("day", StringArgumentType.word()).suggests(DAYS)
-								.executes(XmasCommand::set))));
+								.executes(XmasCommand::set)))
+				.then(Commands.literal("santa")
+						.then(Commands.literal("status").executes(XmasCommand::santaStatus))
+						.then(Commands.literal("run").executes(XmasCommand::santaRun))
+						.then(Commands.literal("reset").executes(XmasCommand::santaReset))));
+	}
+
+	private static int santaStatus(CommandContext<CommandSourceStack> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		SantaData data = SantaData.get(server);
+		SantaLedger l = data.ledger();
+		int year = SantaRules.currentYear(XmasDate.today());
+		SantaLedger.Year y = l.year(year);
+		long pending = data.pending().stream().filter(p -> p.year() == year).count();
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.status", year,
+				XmasDate.today().toString(), y.seen().size(), names(l, y.seen()), y.generated().size(), pending,
+				y.claimed().size(), y.stockings().size(), data.pending().size(), l.lastSeen().size()), false);
+		return y.seen().size();
+	}
+
+	private static String names(SantaLedger l, Set<UUID> ids) {
+		return ids.isEmpty() ? "-" : ids.stream().map(l::name).collect(Collectors.joining(", "));
+	}
+
+	private static int santaRun(CommandContext<CommandSourceStack> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		SantaData data = SantaData.get(server);
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			Santa.seen(data, p);
+		}
+		int year = SantaRules.currentYear(XmasDate.today());
+		int made = Santa.generate(server, data, year);
+		int delivered = 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			delivered += Santa.deliver(data, p, 0);
+		}
+		int d = delivered;
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.run", made, year, d), true);
+		return made;
+	}
+
+	private static int santaReset(CommandContext<CommandSourceStack> ctx) {
+		int year = SantaRules.currentYear(XmasDate.today());
+		SantaData.get(ctx.getSource().getServer()).reset(year);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.reset", year), true);
+		return 1;
 	}
 
 	private static int show(CommandContext<CommandSourceStack> ctx) {

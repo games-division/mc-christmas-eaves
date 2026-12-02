@@ -412,6 +412,68 @@ def loot_tables():
                                    {"type": "minecraft:explosion_decay"}]}]}])
 
 
+def item(name, weight, lo=1, hi=None, extra=None):
+    e = {"type": "minecraft:item", "name": mc(name), "weight": weight}
+    mods = []
+    if hi is not None and hi != lo or lo != 1:
+        mods.append({"type": "minecraft:set_count",
+                     "count": lo if hi is None or hi == lo else {"type": "minecraft:uniform", "min": lo, "max": hi}})
+    if extra:
+        mods.append(extra)
+    if mods:
+        e["modifier"] = mods if len(mods) > 1 else mods[0]
+    return e
+
+
+# Santa's gift: one rare-but-not-game-breaking item, or (9 in 100) a lump of coal. Proposed (DESIGN §9).
+SANTA_GIFT = [
+    item("coal", 9),
+    item("diamond", 12, 1, 3),
+    item("emerald", 12, 4, 10),
+    item("book", 12, extra={"type": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}),
+    item("golden_apple", 8, 1, 2),
+    item("enchanted_golden_apple", 1),
+    item("name_tag", 6),
+    item("saddle", 5),
+    item("nautilus_shell", 5, 1, 3),
+    item("heart_of_the_sea", 1),
+    *[item(f"music_disc_{d}", 1) for d in
+      ("cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "wait", "otherside")],
+    item("experience_bottle", 6, 8, 16),
+    item("echo_shard", 2, 1, 2),
+    item("trident", 1),
+    item("diamond_horse_armor", 2),
+    item("netherite_scrap", 1),
+    *[item(f"{t}_armor_trim_smithing_template", 1) for t in ("coast", "wild", "dune")],
+    item("sniffer_egg", 1),
+    item("golden_carrot", 3, 4, 8),
+]
+
+# A stocking: 2-3 small treats, and a 1 in 10 chance of a lump of coal on top. Proposed (DESIGN §9).
+STOCKING_TREATS = [
+    item("cookie", 18, 2, 6),
+    item("sweet_berries", 12, 4, 8),
+    item("glow_berries", 8, 2, 6),
+    item("pumpkin_pie", 8, 1, 2),
+    item("honey_bottle", 6),
+    item("apple", 10, 1, 3),
+    item("gold_nugget", 8, 3, 8),
+    item("firework_rocket", 8, 3, 6),
+    item("snowball", 8, 4, 8),
+    item("candle", 3),
+    item("emerald", 3),
+]
+
+
+def gameplay_loot():
+    put(f"data/{NS}/loot_table/santa_gift.json", {"type": "minecraft:chest", "random_sequence": x("santa_gift"),
+        "pools": [{"rolls": 1, "entries": SANTA_GIFT}]})
+    put(f"data/{NS}/loot_table/stocking.json", {"type": "minecraft:chest", "random_sequence": x("stocking"),
+        "pools": [{"rolls": {"type": "minecraft:uniform", "min": 2, "max": 3}, "entries": STOCKING_TREATS},
+                  {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.1},
+                   "entries": [item("coal", 1)]}]})
+
+
 # ---------------------------------------------------------------- recipes
 
 def recipe(name, obj):
@@ -609,6 +671,13 @@ def lang():
     out[f"message.{NS}.cant_break"] = "You can't take it."
     out[f"commands.{NS}.date.real"] = "XMAS date: %s (the server clock)"
     out[f"commands.{NS}.date.pretend"] = "XMAS date: pretending it is %s (/xmas date real to stop)"
+    out[f"message.{NS}.santa_tree"] = "Santa left you a present under the Christmas tree!"
+    out[f"message.{NS}.santa_inventory"] = "Santa left you a present!"
+    out[f"commands.{NS}.santa.status"] = ("Christmas %s (today %s): %s seen in the window (%s); %s gifts wrapped, "
+                                          "%s waiting, %s claimed; %s stockings filled. All years: %s waiting; "
+                                          "%s players known")
+    out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new gift(s) for Christmas %s and left %s under trees"
+    out[f"commands.{NS}.santa.reset"] = "Forgot Christmas %s's gifts and stockings"
     out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
     hints = {
         "present": [
@@ -653,6 +722,7 @@ def lang():
 if __name__ == "__main__":
     assets()
     loot_tables()
+    gameplay_loot()
     recipes()
     tags()
     worldgen()

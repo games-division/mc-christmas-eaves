@@ -35,6 +35,7 @@ public class Xmas implements ModInitializer {
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();
+		dev.xmas.santa.Santa.init();
 		LOG.info("XMAS loaded");
 	}
 }

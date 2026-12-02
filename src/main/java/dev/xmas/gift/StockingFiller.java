@@ -8,8 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Fills a named stocking on Christmas Day. Santa's phase sets {@link #set} to the real filler; until then it does
- * nothing. Use {@link GiftBlockEntity#insert} to put items in (it bypasses the owner check, server side only).
+ * Fills a named stocking on Christmas Day. A named stocking's ticker calls it every 10 s; {@code dev.xmas.santa.Santa}
+ * sets the real filler at start-up (it checks the season and the once-a-year rule itself). Use
+ * {@link GiftBlockEntity#insert} to put items in (it bypasses the owner check, server side only).
  */
 @FunctionalInterface
 public interface StockingFiller {
