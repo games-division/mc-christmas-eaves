@@ -76,9 +76,10 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 ## 5. Presents made by players (decided)
 
 - Players craft presents in **different sizes and colours** and put **any items** inside.
-- A present can be **labelled** for another player (name tag or anvil label, **open**). **Only that player can open it.**
-- **Locked until Christmas:** a labelled present can't be opened until 25 December (owner: "possible exception", so confirm).
-- **Opening** works like a crate: the owner opens it and takes items out, and **can keep the present as a container** afterwards.
+- A present can be **labelled** for another player with a **name tag renamed to their name** (built in phase 5, **proposed**). **Only that player can open it.**
+- **Locked until Christmas** (owner wants this lock): a labelled present can't be opened until 25 December.
+- **Opening** works like a crate: the owner opens it and takes items out, and **can keep the present as a container** afterwards (it stays theirs alone, **proposed**).
+- **Decorations:** an unlabelled, empty present is the decorative present (§4); there's no separate block.
 - **Security:**
   - Hoppers and Sorting Pipes extractors can't pull from labelled presents.
   - Breaking one doesn't spill its contents to someone else; it drops whole.
@@ -94,10 +95,10 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - Gifts appear under **potted Christmas trees**, and under the occasional **wild radiata pine**, which is decorated with presents underneath as an easter egg.
   - **Open:** which tree each player's gift goes under (a tree they placed, the nearest to where they log in, or any tree). Also: what happens if a player has no tree (does the gift go to their inventory, or appear beside them?).
 - **Stockings:**
-  - Hung up and **named with a label**.
+  - Hung up and **named with a label** (a renamed name tag, as for presents; built in phase 5).
   - Filled on the 25th with items and the occasional coal.
   - **Open:** the same 7-day rule as gifts?
-- **Testing:** an op command fakes the date (for example `/xmas date 12-25`), so everything can be tested before the 25th.
+- **Testing:** an op command fakes the date (`/xmas date 12-25`, `/xmas date real`; built in phase 5), so everything can be tested before the 25th.
 - **Time zone:** the server's clock decides the date (AEDT on The Farm).
 
 ## 7. Ideas not yet decided (proposed)
@@ -269,3 +270,55 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 - everything drawn on the client: the wire and socket mesh, lit bulbs, the patterns' look and smoothness, whether the bulb render type looks right, item icons, the controller model, and the tooltips
 - clicking with a real player: hit positions, outlines, sneak-click, the action-bar message, conflict particles
 - performance with hundreds of lit bulbs
+
+### Presents phase status (2026-12-02, version 0.5.0)
+
+**Built:** player presents in three sizes, stockings, name-tag labels, the Christmas lock and `/xmas date`.
+
+- **New blocks and their state counts:**
+  - `small_present`, `medium_present`, `large_present`: **1 each** (9, 18 and 27 slots; boxes 8, 10 and 14 px wide). No facing: the box is square and the bow symmetric.
+  - `stocking`: **4** (`facing`, away from the wall). 9 slots.
+  - All four share one block entity type, `xmas:gift`: items, colour, label. Colour is drawn by a block tint read from the block entity.
+- **Item data:** `minecraft:container`, `minecraft:dyed_color` and `xmas:gift_label` (to name/UUID, from name/UUID, unlock day, opened). Items stack to 1, never list their contents in the tooltip, and can't go in bundles, shulker boxes or other presents.
+- **Colours:** wrapping (and stocking) colour is `minecraft:dyed_color`, set with the vanilla `crafting_dye` recipe, which keeps the items and label. Default red. The ribbon is always gold.
+- **Labelling:** use a name tag renamed in an anvil to the player's name on the placed present or stocking (like naming a mob; the tag is used up). The UUID comes from the online player, or from the server's profile cache off the main thread, or from the recipient the first time they open it.
+- **Opening:**
+  - Unlabelled: anyone opens it (a vanilla chest screen, 1–3 rows).
+  - Labelled: only the recipient, and only from the unlock day (the next 25 December on or after labelling). Others see "This present is for X — no peeking!", the recipient before the day "Not until Christmas!" (action bar).
+  - Opened once: it's the recipient's container from then on.
+  - Looking at a labelled present shows "To: X / From: Y" under the crosshair; the item tooltip shows the same. Stockings show "X's stocking".
+- **The date:** `XmasDate.today()` is the one function every lock asks (server clock and time zone). `/xmas date <MM-DD|real>` (gamemaster level) pretends it's that day this year, kept in memory.
+- **Security:**
+  - The block entity isn't a `Container` or `WorldlyContainer` and isn't registered with Fabric's `ItemStorage.SIDED`. Only a menu opened after the checks sees the items.
+  - Clients get the colour and label, never the items.
+  - Breaking drops it whole (loot `copy_components`; creative breaking drops it too, as for a shulker box). Contents never spill.
+  - Blast resistance 3,600,000; in `#minecraft:wither_immune` and `#minecraft:dragon_immune`; pistons can't move it (`IMMOVEABLE`).
+- **Santa hooks:** `Gifts.makePresent(size, colour, label, items)`, `GiftBlockEntity.insert(stack)`, and `StockingFiller` (no-op until Santa's phase). A label with an empty "from" reads "From: Santa".
+- **Checked on the dev server** (RCON, with a temporary fake-player command, since removed):
+  - Hoppers under and beside filled presents: nothing pulled, nothing pushed in.
+  - `setblock … destroy`, `loot spawn … mine` and an owner's survival break: one whole present with its items, colour and label.
+  - Non-owner break: no progress, block stays. Two primed TNT beside a filled present: it survived with its items. A piston didn't move one.
+  - Labels: unnamed tag refused, giver relabels, others refused, giver takes the label off and gets the tag back.
+  - Lock: recipient refused on 12-02, opened after `/xmas date 12-25`, then the giver was refused.
+  - Stockings: naming, owner-only opening and breaking, staying up after the wall was removed.
+  - The menu refuses presents and shulker boxes in its slots. Placing a present item restores its items and label.
+  - `/xmas` is op-only: a data pack function using it failed to load at function permission level 1 while a level-0 command loaded.
+  - JUnit: the date lock and label rules (`GiftLogicTest`). 0 errors in the log.
+
+**Proposed** (defaults chosen while building):
+- Name tags label (not anvil-renamed paper): it's what vanilla players already use to name things.
+- The unlock day is the next 25 December on or after labelling. A present labelled on 26 December waits a year.
+- After opening, the present stays the recipient's alone. To share it, they sneak + right-click with empty hands to take the label off, and then anyone can use it. They can also relabel it to regift it.
+- Breaking: unlabelled, anyone; labelled and unopened, the giver or the recipient; opened (or a named stocking), the owner only. Ops can break any; it still drops whole.
+- Stockings need a wall to hang on but stay if the wall goes, so breaking the wall can't be used to carry someone's stocking away. No Christmas lock on stockings: the owner can open theirs any time.
+- Recipes:
+  - Small: paper, string, paper / paper, gold nugget, paper.
+  - Medium: the same with a row of 3 paper below.
+  - Large: paper, string, paper / paper, chest, paper / paper, gold nugget, paper.
+  - Stocking: white wool above 3 wool, in a sock shape.
+
+**Not yet tested with a player:**
+- everything drawn on the client: the models, colours (block tint and item tint), the HUD "To / From" text, tooltips and item icons
+- real clicks: the chest screen, shift-clicking items, action-bar messages, creative breaking, the name tag being used up in survival
+- placing a stocking against each wall direction, and the dye recipes in a crafting table
+- a known gap: a recipient's hacked client could read a labelled present's items while it's in their own inventory (the item carries `minecraft:container`)
