@@ -181,3 +181,36 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
   - Attempts fail under other trees' canopies, so the real count is lower (2 trees in a 5×5-chunk taiga test area).
 - **Crown look:** because growth only adds blocks, low branches stay. Tall trees get a long, fairly even crown over small tufts near the ground, not a bare trunk under a rounded top. This is a first pass to tune by eye.
 - **Dev server:** RCON is on port 25597, not 25599, because the Sorting Pipes dev server already uses 25599 as its game port.
+
+### Phase 2 status (2026-12-02, version 0.3.0)
+
+**Built:** the XMAS enchantment, taking a whole tree, the Christmas tree item, the tree pot, and two extra wood blocks.
+
+- **New blocks and their state counts:**
+  - `tree_pot`: **1** (no block entity).
+  - `stripped_radiata_wood_slab`: 6 (vanilla slab). `stripped_radiata_wood_stairs`: 80 (vanilla stairs). Both show the stripped wood's pale bark side on every face, for table-top builds.
+- **XMAS enchantment** (`data/xmas/enchantment/xmas.json`): axes (`#minecraft:axes`), max level 1, no effects (the code checks `#xmas:takes_whole_tree`).
+  - Added to `#minecraft:in_enchanting_table` and `#minecraft:tradeable` only. Not `#non_treasure`, which in 26.3 also feeds `on_random_loot`, `on_traded_equipment` and `on_mob_spawn_equipment`.
+  - Checked on the dev server: in the table and tradeable tags, not in the loot or equipment tags. 400 rolls of vanilla `enchant_randomly` over `#tradeable` (what librarian book trades use) gave 13 XMAS books; over `#on_random_loot`, none.
+- **Taking a tree:** breaking a `radiata_log` or the root log with an XMAS axe searches the connected radiata logs and needles (logs first; at most 400 blocks and 24 blocks out) for a root whose shape has a log at that spot.
+  - If there's no such root (a log build, or a log the player added), it breaks normally.
+  - If there is, it removes exactly that tree's blocks that are still there, with no drops (water stays). The axe takes 1 damage, and the player gets a `xmas:christmas_tree` item (dropped if the inventory is full).
+- **The item** (`xmas:christmas_tree` component): `seed`, `height`, `max_height`, `shape_version` and `present`, a bitset over `shape(seed, height)` marking which positions were really there. The tooltip reads "Height: N blocks". It stacks to 1.
+  - Hooks are left in `TreeCapture.read` and `TreePlacing.place` for decorations, which will be a new optional field.
+  - The icon is an original decorated tree (star, baubles, lights, red pot) and is now the XMAS creative tab icon. The tab also has a sample 10-block tree.
+- **Placing:**
+  - **Ground** (anywhere a sapling survives): a growing root, keeping its stored max height (or rolling 10–20 if unknown), never below the current height.
+  - **On a `tree_pot`:** the root sits on top of the pot and is frozen.
+  - Every present position must be air or replaceable and inside the world height. Otherwise nothing is placed and the player sees "Not enough room for this tree".
+  - Needles are normal non-persistent leaves. The root log is in `#minecraft:logs`, which 26.3's `prevents_nearby_leaf_decay` uses. Checked: a potted tree kept all its needles through heavy random ticking, and didn't grow.
+- **Pot and tree:** they aren't linked. Breaking the pot leaves the tree standing, still frozen. Taking a potted tree with the XMAS axe gives the same item back and leaves the pot.
+
+**Proposed** (defaults chosen while building):
+- XMAS weight 2, cost 15–65, anvil cost 4. At table level 30 it was on about 29% of iron-axe results and about 3% of books. Lower the weight to 1 if that's too common.
+- The tree pot recipe: brick, space, brick / terracotta, dirt, terracotta / space, terracotta, space. Strength 1.0, pickaxe-mineable, decorated-pot sounds.
+- Only logs start a capture. Breaking needles with an XMAS axe is a normal break.
+
+**Not yet tested with a player** (RCON can't break or click as a player):
+- the break event itself: durability, the item going to the inventory, the client seeing the blocks vanish
+- the tooltip, the item and pot models, and the creative tab icon
+- the enchanting table and librarian screens in use
