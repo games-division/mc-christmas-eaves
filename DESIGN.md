@@ -24,8 +24,9 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - **Open:** how players get it: the enchanting table, books from villagers or loot, or all of these. Does it also work on other trees? Proposed: radiata only.
 - **The Christmas tree is as big as the one cut down** (owner, 2026-12-02): the item remembers the tree's size and shape. A 4-block sapling-grown tree gives a small table-top tree; a 15-block wild one gives a grand tree.
 - **Potting it:** placed on or in a **pot**, the tree is rebuilt at full size as a **potted Christmas tree**, ready for lights and decorations.
-  - **Open:** what the pot is (a new large pot block, or a vanilla decorated pot or flower pot), and whether a tree that doesn't fit (ceiling or blocks in the way) is refused with a message.
-  - **Open:** whether a potted tree stays the same size, or can still grow.
+  - **Too tall is refused** (owner, 2026-12-02): if the tree doesn't fit (a ceiling or blocks in the way), placing it is refused with a message.
+  - **Ground or pot** (owner, 2026-12-02): **planted in the ground**, the tree **keeps growing**. **Put in a pot**, it's **frozen** at its size.
+  - **Open:** what the pot is (a new large pot block, or a vanilla decorated pot or flower pot).
 - **Open:** how decorations attach to the tree. Right-click with a decoration puts it on the next free spot on the tree, or the player clicks a chosen spot.
 
 ## 3. Lights (decided)

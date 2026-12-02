@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "xmas",
+	"version": "${version}",
+	"name": "XMAS",
+	"description": "Christmas lights with patterns, radiata pines that become Christmas trees, decorations, presents and stockings, and a visit from Santa on 25 December.",
+	"authors": [
+		"Games Division"
+	],
+	"contact": {
+		"sources": "https://github.com/games-division/xmas"
+	},
+	"license": "MPL-2.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.xmas.Xmas"
+		],
+		"client": [
+			"dev.xmas.client.XmasClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
