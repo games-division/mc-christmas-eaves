@@ -1,4 +1,4 @@
-"""Draw the XMAS textures (radiata pine, tree pot, Christmas tree icon) procedurally (16x16, palette-limited, original pixel art).
+"""Draw the XMAS textures (radiata pine, tree pot, Christmas tree icon, lights, presents, stockings) procedurally (16x16, palette-limited, original pixel art).
 
 Usage: python3 -I tools/build_textures.py [<out_assets_dir>]
 Default output: src/main/resources/assets/xmas/textures. Deterministic: the same script gives the same PNGs.
@@ -546,6 +546,93 @@ def controller_top(rng, on):
     return px
 
 
+# ---------------------------------------------------------------- presents and stockings
+
+# Light greys: tinted by the wrapping colour (minecraft:dyed_color), so these only carry the pattern's light and shade.
+PAPER = [(0xB8, 0xB8, 0xB8), (0xD2, 0xD2, 0xD2), (0xE6, 0xE6, 0xE6), (0xF4, 0xF4, 0xF4), (0xFF, 0xFF, 0xFF)]
+RIBBON = [(0x8A, 0x5E, 0x12), (0xB8, 0x82, 0x1C), (0xDC, 0xA8, 0x2E), (0xF2, 0xCC, 0x52), (0xFF, 0xEA, 0x96)]
+FLEECE = [(0xC8, 0xC8, 0xC4), (0xDC, 0xDC, 0xD8), (0xEC, 0xEC, 0xE8), (0xFA, 0xFA, 0xF6)]
+
+
+def present_paper(rng):
+    """Wrapping paper: a soft sheen with small white snowflake-crosses on a diagonal grid."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            c = 2 if (x + y) % 7 else 1
+            if rng.random() < 0.08:
+                c = 1
+            px[y][x] = PAPER[c]
+    for (cx, cy) in ((3, 3), (11, 3), (7, 7), (15, 7), (3, 11), (11, 11), (7, 15), (15, 15)):
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            px[(cy + dy) % 16][(cx + dx) % 16] = PAPER[4 if (dx, dy) == (0, 0) else 3]
+    return px
+
+
+def present_ribbon(rng):
+    """Gold satin ribbon: lengthwise shading with a bright middle line."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            band = (0, 1, 2, 3, 4, 3, 2, 1)[x % 8]
+            c = min(4, max(0, band - (1 if rng.random() < 0.1 else 0)))
+            px[y][x] = RIBBON[c]
+    return px
+
+
+def stocking_knit(rng):
+    """Knitted wool (grey, tinted): rows of little V stitches, and a light band of stars."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            v = (x + (y // 2) * 0) % 4
+            c = 2 if v in (1, 2) else 1
+            if (y % 2 == 0) == (x % 4 in (0, 3)):
+                c = 0 if c == 1 else c
+            px[y][x] = PAPER[c]
+    for x in range(16):
+        for y in (6, 7, 8):
+            px[y][x] = PAPER[4 if (y == 7 and x % 4 == 1) or (y != 7 and x % 4 == 1 and False) else 3]
+    for x in range(1, 16, 4):
+        px[6][x] = px[8][x] = PAPER[4]
+        px[7][(x - 1) % 16] = px[7][(x + 1) % 16] = PAPER[4]
+    return px
+
+
+def stocking_cuff(rng):
+    """The white fleece cuff: soft lumpy white."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = FLEECE[rng.choice([1, 2, 2, 3, 3])]
+    return px
+
+
+def stocking_icon(rng, layer):
+    """Item icon in two layers: 0 = the sock (grey, tinted), 1 = the white cuff and a gold hanging loop."""
+    px = grid()
+    sock = set()
+    for y in range(4, 12):
+        for x in range(6, 11):
+            sock.add((x, y))
+    for y in range(11, 15):
+        for x in range(2, 11):
+            if not (y == 14 and x in (2, 10)) and not (y == 11 and x < 5):
+                sock.add((x, y))
+    cuff = {(x, y) for y in range(1, 4) for x in range(5, 12)}
+    loop = {(11, 0), (12, 0), (12, 1)}
+    if layer == 0:
+        for (x, y) in sock:
+            edge = (x - 1, y) not in sock or (x, y + 1) not in sock
+            px[y][x] = PAPER[0 if edge else (2 if (x + y) % 3 else 3)]
+    else:
+        for (x, y) in cuff:
+            px[y][x] = FLEECE[0 if y == 3 or x in (5, 11) else rng.choice([2, 3])]
+        for (x, y) in loop:
+            px[y][x] = RIBBON[2]
+    return px
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -576,6 +663,12 @@ def main():
     write_png(os.path.join(block, "light_controller_side.png"), controller_side(rng("light_controller_side")))
     write_png(os.path.join(block, "light_controller_top.png"), controller_top(rng("light_controller_top"), False))
     write_png(os.path.join(block, "light_controller_top_on.png"), controller_top(rng("light_controller_top"), True))
+    write_png(os.path.join(block, "present_paper.png"), present_paper(rng("present_paper")))
+    write_png(os.path.join(block, "present_ribbon.png"), present_ribbon(rng("present_ribbon")))
+    write_png(os.path.join(block, "stocking_knit.png"), stocking_knit(rng("stocking_knit")))
+    write_png(os.path.join(block, "stocking_cuff.png"), stocking_cuff(rng("stocking_cuff")))
+    write_png(os.path.join(item, "stocking.png"), stocking_icon(rng("stocking_icon"), 0))
+    write_png(os.path.join(item, "stocking_cuff.png"), stocking_icon(rng("stocking_icon"), 1))
     print("textures written to", os.path.normpath(OUT))
 
 

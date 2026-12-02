@@ -1,0 +1,153 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "xmas:block/present_paper",
+    "paper": "xmas:block/present_paper",
+    "ribbon": "xmas:block/present_ribbon"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#paper",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#paper",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#paper",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#paper",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#paper",
+          "tintindex": 0,
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0.95,
+        -0.0,
+        6.5
+      ],
+      "to": [
+        15.05,
+        13.05,
+        9.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#ribbon"
+        },
+        "west": {
+          "texture": "#ribbon"
+        },
+        "up": {
+          "texture": "#ribbon"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        0.95
+      ],
+      "to": [
+        9.5,
+        13.1,
+        15.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ribbon"
+        },
+        "south": {
+          "texture": "#ribbon"
+        },
+        "up": {
+          "texture": "#ribbon"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0999999999999996,
+        13,
+        8
+      ],
+      "to": [
+        12.9,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          13,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "texture": "#ribbon"
+        },
+        "south": {
+          "texture": "#ribbon"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0999999999999996,
+        13,
+        8
+      ],
+      "to": [
+        12.9,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          13,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#ribbon"
+        },
+        "south": {
+          "texture": "#ribbon"
+        }
+      }
+    }
+  ]
+}

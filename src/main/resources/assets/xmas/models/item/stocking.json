@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xmas:item/stocking",
+    "layer1": "xmas:item/stocking_cuff"
+  }
+}

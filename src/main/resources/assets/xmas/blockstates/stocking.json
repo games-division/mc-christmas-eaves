@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xmas:block/stocking"
+    },
+    "facing=east": {
+      "model": "xmas:block/stocking",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xmas:block/stocking",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xmas:block/stocking",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "xmas_present",
+  "key": {
+    "P": "minecraft:paper",
+    "S": "minecraft:string",
+    "G": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "PSP",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:small_present"
+  }
+}

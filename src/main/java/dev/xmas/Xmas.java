@@ -33,6 +33,8 @@ public class Xmas implements ModInitializer {
 		XmasAxe.init();
 		ModWorldgen.init();
 		ModCreativeTab.init();
+		dev.xmas.gift.Gifts.init();
+		dev.xmas.command.XmasCommand.init();
 		LOG.info("XMAS loaded");
 	}
 }

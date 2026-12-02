@@ -26,5 +26,11 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("light_controller"),
 			new BlockEntityType<>(dev.xmas.block.entity.LightControllerBlockEntity::new, Set.of(ModBlocks.LIGHT_CONTROLLER)));
 
+	/** Presents and stockings (one type; the block says how many slots and whether it waits for Christmas). */
+	public static final BlockEntityType<dev.xmas.block.entity.GiftBlockEntity> GIFT = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("gift"),
+			new BlockEntityType<>(dev.xmas.block.entity.GiftBlockEntity::new, Set.of(ModBlocks.SMALL_PRESENT,
+					ModBlocks.MEDIUM_PRESENT, ModBlocks.LARGE_PRESENT, ModBlocks.STOCKING)));
+
 	public static void init() {}
 }

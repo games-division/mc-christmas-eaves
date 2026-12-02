@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:stocking",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "minecraft:custom_name",
+              "minecraft:container",
+              "minecraft:dyed_color",
+              "xmas:gift_label"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/stocking"
+}

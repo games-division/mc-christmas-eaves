@@ -24,6 +24,12 @@ public final class ModItems {
 			DataComponentType.<ChristmasTree>builder().persistent(ChristmasTree.CODEC)
 					.networkSynchronized(ChristmasTree.STREAM_CODEC).cacheEncoding().build());
 
+	/** Who a present or stocking is for (and who it's from, and whether it's been opened). */
+	public static final DataComponentType<dev.xmas.gift.GiftLabel> GIFT_LABEL = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, Xmas.id("gift_label"),
+			DataComponentType.<dev.xmas.gift.GiftLabel>builder().persistent(dev.xmas.gift.GiftLabel.CODEC)
+					.networkSynchronized(dev.xmas.gift.GiftLabel.STREAM_CODEC).cacheEncoding().build());
+
 	private static final ResourceKey<Item> CHRISTMAS_TREE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("christmas_tree"));
 	public static final Item CHRISTMAS_TREE = Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_TREE_KEY,
 			new ChristmasTreeItem(new Item.Properties().setId(CHRISTMAS_TREE_KEY).stacksTo(1)));

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:block/small_present",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -5038038
+      }
+    ]
+  }
+}

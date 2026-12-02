@@ -26,7 +26,11 @@ public final class ControlHints {
 				ModItems.WARM_WHITE_STRING_LIGHTS, "string_lights",
 				ModItems.ICICLE_LIGHTS, "hanging_lights",
 				ModItems.STAR_LIGHTS, "hanging_lights",
-				ModBlocks.LIGHT_CONTROLLER_ITEM, "light_controller");
+				ModBlocks.LIGHT_CONTROLLER_ITEM, "light_controller",
+				ModBlocks.SMALL_PRESENT_ITEM, "present",
+				ModBlocks.MEDIUM_PRESENT_ITEM, "present",
+				ModBlocks.LARGE_PRESENT_ITEM, "present",
+				ModBlocks.STOCKING_ITEM, "stocking");
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = keys.get(stack.getItem());
 			if (key == null) {

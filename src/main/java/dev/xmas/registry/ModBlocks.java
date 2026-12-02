@@ -134,6 +134,38 @@ public final class ModBlocks {
 			Properties.of().mapColor(WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5f).sound(SoundType.WOOD));
 	public static final Item LIGHT_CONTROLLER_ITEM = item("light_controller", LIGHT_CONTROLLER);
 
+	/** Presents, one block per size (1 state each); colour, label and items are in the block entity. */
+	public static final Block SMALL_PRESENT = presentBlock(dev.xmas.gift.PresentSize.SMALL);
+	public static final Item SMALL_PRESENT_ITEM = item("small_present", SMALL_PRESENT, dev.xmas.item.GiftItem::new);
+	public static final Block MEDIUM_PRESENT = presentBlock(dev.xmas.gift.PresentSize.MEDIUM);
+	public static final Item MEDIUM_PRESENT_ITEM = item("medium_present", MEDIUM_PRESENT, dev.xmas.item.GiftItem::new);
+	public static final Block LARGE_PRESENT = presentBlock(dev.xmas.gift.PresentSize.LARGE);
+	public static final Item LARGE_PRESENT_ITEM = item("large_present", LARGE_PRESENT, dev.xmas.item.GiftItem::new);
+	/** A stocking on a wall. 4 states: facing. */
+	public static final Block STOCKING = block("stocking", dev.xmas.block.StockingBlock::new, giftProps(MapColor.COLOR_RED));
+	public static final Item STOCKING_ITEM = item("stocking", STOCKING, dev.xmas.item.GiftItem::new);
+
+	public static Block present(dev.xmas.gift.PresentSize size) {
+		return switch (size) {
+			case SMALL -> SMALL_PRESENT;
+			case MEDIUM -> MEDIUM_PRESENT;
+			case LARGE -> LARGE_PRESENT;
+		};
+	}
+
+	private static Block presentBlock(dev.xmas.gift.PresentSize size) {
+		return block(size.blockName, p -> new dev.xmas.block.PresentBlock(size, p), giftProps(MapColor.COLOR_RED));
+	}
+
+	/**
+	 * Presents and stockings: soft to break for those allowed, but blast-proof (like bedrock: explosions never
+	 * destroy them) and pistons can't move them.
+	 */
+	private static Properties giftProps(MapColor colour) {
+		return Properties.of().mapColor(colour).strength(0.8f, 3_600_000f).sound(SoundType.WOOL).noOcclusion()
+				.pushReaction(PushReaction.IMMOVEABLE);
+	}
+
 	private static Properties log(MapColor top, MapColor side) {
 		return Properties.of()
 				.mapColor(state -> state.hasProperty(RotatedPillarBlock.AXIS)

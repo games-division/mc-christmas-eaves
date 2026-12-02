@@ -43,6 +43,11 @@ SWOOD_SLAB, SWOOD_STAIRS = f"stripped_{W}_wood_slab", f"stripped_{W}_wood_stairs
 POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
 LIGHTS, CONTROLLER = "lights", "light_controller"
 LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
+# Presents: name -> (half width, box height, bow height, ribbon half width), in pixels; see PresentSize.java.
+PRESENTS = {"small_present": (4, 7, 2, 1), "medium_present": (5, 10, 2, 1), "large_present": (7, 13, 3, 1.5)}
+STOCKING = "stocking"
+# Default wrapping / stocking colour (PresentBlock.DEFAULT_COLOUR), as a signed ARGB int for item tints.
+GIFT_RED = 0xB3202A - (1 << 32) + (0xFF << 24)
 
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}  # rotation for models facing north
 FACING_Y_E = {"east": 0, "south": 90, "west": 180, "north": 270}  # rotation for models facing east
@@ -268,7 +273,63 @@ def lights():
     item_def(CONTROLLER, b(CONTROLLER))
 
 
+def presents():
+    """A square box (tint 0: the wrapping colour) with a gold ribbon both ways and a crossed bow on top."""
+    for name, (h, H, B, r) in PRESENTS.items():
+        lo, hi = 8 - h, 8 + h
+        paper = {"texture": "#paper", "tintindex": 0}
+        body = {"from": [lo, 0, lo], "to": [hi, H, hi], "faces": {
+            "north": {**paper}, "south": {**paper}, "east": {**paper}, "west": {**paper},
+            "up": {**paper}, "down": {**paper, "cullface": "down"}}}
+        e = 0.05
+        band_x = {"from": [lo - e, -0.0, 8 - r], "to": [hi + e, H + e, 8 + r], "faces": {
+            "east": {"texture": "#ribbon"}, "west": {"texture": "#ribbon"}, "up": {"texture": "#ribbon"}}}
+        band_z = {"from": [8 - r, 0, lo - e], "to": [8 + r, H + 2 * e, hi + e], "faces": {
+            "north": {"texture": "#ribbon"}, "south": {"texture": "#ribbon"}, "up": {"texture": "#ribbon"}}}
+        loop = round(h * 0.7, 2)
+
+        def bow(angle):
+            return {"from": [8 - loop, H, 8], "to": [8 + loop, H + B, 8],
+                    "rotation": {"origin": [8, H, 8], "axis": "y", "angle": angle},
+                    "faces": {"north": {"texture": "#ribbon"}, "south": {"texture": "#ribbon"}}}
+        put(f"assets/{NS}/models/block/{name}.json", {
+            "parent": mc("block/block"),
+            "textures": {"particle": b("present_paper"), "paper": b("present_paper"), "ribbon": b("present_ribbon")},
+            "elements": [body, band_x, band_z, bow(45), bow(-45)]})
+        put(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variant(b(name))}})
+        put(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": b(name),
+                                                          "tints": [{"type": "minecraft:dye", "default": GIFT_RED}]}})
+
+
+def stocking():
+    """Hung on the wall behind it (south, for facing=north): a knitted leg and foot (tint 0) under a white cuff."""
+    knit = {"texture": "#knit", "tintindex": 0}
+
+    def box(frm, to, face):
+        faces = {d: dict(face) for d in ("north", "east", "west", "up", "down")}
+        faces["south"] = {**face, "cullface": "south"}
+        return {"from": frm, "to": to, "faces": faces}
+    put(f"assets/{NS}/models/block/{STOCKING}.json", {
+        "parent": mc("block/block"),
+        "textures": {"particle": b("stocking_knit"), "knit": b("stocking_knit"), "cuff": b("stocking_cuff"),
+                     "ribbon": b("present_ribbon")},
+        "elements": [
+            box([6, 5, 14], [10, 12, 16], knit),
+            box([3, 1, 14], [10, 5, 16], knit),
+            box([5.5, 12, 13.5], [10.5, 15, 16], {"texture": "#cuff"}),
+            box([9.5, 15, 15], [10.5, 16, 16], {"texture": "#ribbon"}),
+        ]})
+    put(f"assets/{NS}/blockstates/{STOCKING}.json", {"variants": {
+        f"facing={f}": variant(b(STOCKING), 0, y) for f, y in FACING_Y.items()}})
+    put(f"assets/{NS}/models/item/{STOCKING}.json", {"parent": mc("item/generated"), "textures": {
+        "layer0": f"{NS}:item/{STOCKING}", "layer1": f"{NS}:item/{STOCKING}_cuff"}})
+    put(f"assets/{NS}/items/{STOCKING}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{STOCKING}",
+                                                          "tints": [{"type": "minecraft:dye", "default": GIFT_RED}]}})
+
+
 def assets():
+    presents()
+    stocking()
     lights()
     pillar(LOG, LOG, f"{LOG}_top")
     pillar(SLOG, SLOG, f"{SLOG}_top")
@@ -320,6 +381,11 @@ def loot_tables():
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
     drop_self(CONTROLLER)
+    # Presents and stockings drop whole, shulker-box style (no explosion condition: they can't be blown up).
+    for name in list(PRESENTS) + [STOCKING]:
+        loot(name, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(name), "modifier": {
+            "type": "minecraft:copy_components", "source": "block_entity",
+            "include": [mc("custom_name"), mc("container"), mc("dyed_color"), x("gift_label")]}}]}])
     for sl in (SLAB, SWOOD_SLAB):
         loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
             {"type": "minecraft:set_count", "count": 2,
@@ -392,6 +458,19 @@ def recipes():
     # The controller (proposed): a comparator between two redstone, on radiata planks.
     shaped(CONTROLLER, "redstone", None, ["RCR", "PPP"],
            {"R": mc("redstone"), "C": mc("comparator"), "P": p})
+    # Presents (proposed): paper wrapped round with string, a gold nugget for the bow; the large one has a chest inside.
+    shaped("small_present", "misc", "xmas_present", ["PSP", "PGP"],
+           {"P": mc("paper"), "S": mc("string"), "G": mc("gold_nugget")})
+    shaped("medium_present", "misc", "xmas_present", ["PSP", "PGP", "PPP"],
+           {"P": mc("paper"), "S": mc("string"), "G": mc("gold_nugget")})
+    shaped("large_present", "misc", "xmas_present", ["PSP", "PCP", "PGP"],
+           {"P": mc("paper"), "S": mc("string"), "G": mc("gold_nugget"), "C": mc("chest")})
+    # Stocking (proposed): a white wool cuff on a sock of any wool.
+    shaped(STOCKING, "misc", None, [" C", " W", "WW"], {"C": mc("white_wool"), "W": "#minecraft:wool"})
+    # Any colour: the vanilla dye recipe (keeps the items and label inside).
+    for name in list(PRESENTS) + [STOCKING]:
+        recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
+                                "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -425,6 +504,10 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     tag("block", "minecraft", "mineable/pickaxe", [x(POT)])
     tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
+    # Presents and stockings: no wither or dragon breaking them either.
+    gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
+    tag("block", "minecraft", "wither_immune", gifts)
+    tag("block", "minecraft", "dragon_immune", gifts)
     # XMAS: the enchanting table and librarian trades only. Not #non_treasure, which would also put it in
     # random loot, traded equipment and mob equipment.
     tag("enchantment", "minecraft", "in_enchanting_table", [x(ENCH)])
@@ -505,7 +588,43 @@ def lang():
     out[f"message.{NS}.two_controllers"] = "Those lights already have a controller"
     out[f"message.{NS}.same_kind"] = "Use the same kind of lights to make it longer"
     out[f"message.{NS}.too_long"] = "These lights can't hang any lower"
+    for k, v in {"small_present": "Small Present", "medium_present": "Present", "large_present": "Large Present",
+                 STOCKING: "Christmas Stocking"}.items():
+        out[f"block.{NS}.{k}"] = v
+    out[f"{NS}.gift.to"] = "To: %s"
+    out[f"{NS}.gift.from"] = "From: %s"
+    out[f"{NS}.gift.santa"] = "Santa"
+    out[f"{NS}.gift.opened"] = "Opened"
+    out[f"{NS}.gift.filled"] = "Something's inside..."
+    out[f"{NS}.stocking.owner"] = "%s's stocking"
+    out[f"message.{NS}.rename_tag"] = "Rename the name tag to a player's name in an anvil first"
+    out[f"message.{NS}.not_a_name"] = "\"%s\" isn't a player's name"
+    out[f"message.{NS}.labelled"] = "Labelled for %s: they can open it on Christmas Day"
+    out[f"message.{NS}.named"] = "This is now %s's stocking"
+    out[f"message.{NS}.unlabelled"] = "Label taken off"
+    out[f"message.{NS}.no_peeking"] = "This present is for %s \u2014 no peeking!"
+    out[f"message.{NS}.not_yet"] = "Not until Christmas!"
+    out[f"message.{NS}.their_present"] = "This present belongs to %s"
+    out[f"message.{NS}.their_stocking"] = "This is %s's stocking"
+    out[f"message.{NS}.cant_break"] = "You can't take it."
+    out[f"commands.{NS}.date.real"] = "XMAS date: %s (the server clock)"
+    out[f"commands.{NS}.date.pretend"] = "XMAS date: pretending it is %s (/xmas date real to stop)"
+    out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
     hints = {
+        "present": [
+            "Right-click: open it and put presents inside",
+            "Use a name tag renamed to a player: label it for them",
+            "Labelled: only they can open it, from Christmas Day",
+            "Sneak + right-click (empty hands): take your label off",
+            "Breaking it keeps everything inside. Craft with dye to recolour",
+        ],
+        "stocking": [
+            "Hang it on a wall. Right-click: open it",
+            "Use a name tag renamed to a player: it's theirs",
+            "Named: only they can open it or take it down",
+            "Sneak + right-click (empty hands): take the name off",
+            "Craft with dye to recolour",
+        ],
         "shift": ["Hold Shift for controls"],
         "string_lights": [
             "Use on a block face near an edge: lights along that edge",

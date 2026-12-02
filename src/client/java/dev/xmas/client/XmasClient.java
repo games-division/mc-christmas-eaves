@@ -15,5 +15,6 @@ public class XmasClient implements ClientModInitializer {
 		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
 		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());
 		ControlHints.register();
+		GiftClient.register();
 	}
 }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_medium_present",
+  "result": {
+    "id": "xmas:medium_present"
+  },
+  "target": "xmas:medium_present"
+}
