@@ -21,7 +21,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - **Radiata pine:** a new tree type in the wild. It has logs, needles (leaves), saplings, planks and the usual wood set (**open:** how much of the set).
 - **Growing in stages** (owner, 2026-12-02): a radiata grows over time **from a few blocks high up to 10–20 blocks high**, rather than popping out full-size from a sapling as vanilla trees do. Wild ones generate at a mix of sizes.
 - **The XMAS enchantment** (owner, 2026-12-02): a new **axe enchantment, "XMAS"**. Chopping a radiata with an XMAS axe **takes the whole tree** as a **Christmas tree** item instead of breaking it into logs. Without the enchantment, an axe chops a radiata like any tree.
-  - **Open:** how players get it: the enchanting table, books from villagers or loot, or all of these. Does it also work on other trees? Proposed: radiata only.
+  - **How to get it** (owner, 2026-12-02): from the **enchanting table** or by **trading with a librarian villager** (enchanted books). Not from loot chests. It works on radiata pines only (proposed).
 - **The Christmas tree is as big as the one cut down** (owner, 2026-12-02): the item remembers the tree's size and shape. A 4-block sapling-grown tree gives a small table-top tree; a 15-block wild one gives a grand tree.
 - **Potting it:** placed on or in a **pot**, the tree is rebuilt at full size as a **potted Christmas tree**, ready for lights and decorations.
   - **Too tall is refused** (owner, 2026-12-02): if the tree doesn't fit (a ceiling or blocks in the way), placing it is refused with a message.
