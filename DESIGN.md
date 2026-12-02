@@ -93,11 +93,12 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - Gifts **persist**: a player who's offline claims theirs when they next log in.
   - A gift holds a **rare in-game item**, with the occasional **lump of coal**.
   - Gifts appear under **potted Christmas trees**, and under the occasional **wild radiata pine**, which is decorated with presents underneath as an easter egg.
-  - **Open:** which tree each player's gift goes under (a tree they placed, the nearest to where they log in, or any tree). Also: what happens if a player has no tree (does the gift go to their inventory, or appear beside them?).
+  - **Which tree** (built in Santa's phase, **proposed**): the nearest potted Christmas tree within 48 blocks of the player while they're online on or after the 25th (checked on login and every 30 s). With no tree near after 2 minutes online, the gift goes into their inventory (dropped at their feet if full) with "Santa left you a present!". See §9 Santa's gifts status.
+  - **How long gifts wait** (**proposed**): for ever, one Santa gift per player per year.
 - **Stockings:**
   - Hung up and **named with a label** (a renamed name tag, as for presents; built in phase 5).
   - Filled on the 25th with items and the occasional coal.
-  - **Open:** the same 7-day rule as gifts?
+  - **The same 7-day rule as gifts** (built in Santa's phase, **proposed**): once per player per year.
 - **Testing:** an op command fakes the date (`/xmas date 12-25`, `/xmas date real`; built in phase 5), so everything can be tested before the 25th.
 - **Time zone:** the server's clock decides the date (AEDT on The Farm).
 
@@ -322,3 +323,53 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 - real clicks: the chest screen, shift-clicking items, action-bar messages, creative breaking, the name tag being used up in survival
 - placing a stocking against each wall direction, and the dye recipes in a crafting table
 - a known gap: a recipient's hacked client could read a labelled present's items while it's in their own inventory (the item carries `minecraft:container`)
+
+### Santa's gifts status (2026-12-02, version 0.6.0)
+
+**Built:** the seen-player record, Santa's gifts and their delivery, stocking filling, and `/xmas santa`. No new blocks or block states (stockings gained a server-side ticker only).
+
+- **Saved data:** `xmas:santa` (`world/data/xmas/santa.dat`, 26.3 `SavedDataType` through `server.getDataStorage()`):
+  - each player's last-seen day and name
+  - per Christmas: who was seen in the window, who has had a gift generated, who claimed it, whose stocking was filled
+  - unclaimed gifts (the wrapped present item, with its year)
+- **Seen:** on join and every 30 s while online. A day from 18 to 25 December counts for that year's Christmas.
+- **Generated:** every 30 s (and on each join) in the season, each player due gets one gift from `data/xmas/loot_table/santa_gift.json`. It's wrapped in a small present in a random colour (red, green, blue, gold, purple or white), labelled To: the player, From: Santa (blank "from"), and unlocked from 25 December, so it opens straight away. The pure rules (`SantaRules`, `SantaLedger`) have JUnit tests: the window and season across the new year, and once per year.
+- **Delivered:** on join and every 30 s, to online players with gifts waiting:
+  - Santa looks for the nearest **potted** tree (a frozen root log on a `tree_pot`) within 48 blocks, through the block entities of loaded chunks nearby.
+  - The present goes on free ground round the pot (air or replaceable, no fluid, a sturdy block below), nearest ring first (up to 3 out, at the same level or one up or down).
+  - Otherwise, after 2 minutes online, it goes into the inventory (dropped at their feet if full). Either way a chat message tells them.
+  - A gift is only marked claimed once it's placed or handed over.
+- **Stockings:** a named stocking checks every 10 s. In the season, if its name (UUID, or the name last seen) is a player seen in the window and no stocking of theirs has been filled this year, it gets 2–3 treats from `data/xmas/loot_table/stocking.json`, plus a 1 in 10 chance of coal. Items that don't fit are left out.
+- **Commands** (gamemaster level):
+  - `/xmas santa status`: this Christmas's seen players, gifts wrapped, waiting and claimed, and stockings filled.
+  - `/xmas santa run`: wrap this year's gifts now, whatever the date, and deliver to online players near trees.
+  - `/xmas santa reset`: forget this year's gifts (unclaimed ones included) and stockings. Who was seen stays.
+- **Checked on the dev server** (RCON, with a temporary fake-player command, since removed):
+  - Seen on 12-17 (not counted), 12-20 and 12-25 (counted): 3 gifts wrapped.
+  - A fake player 3 and 42 blocks from a potted tree: presents placed round the pot with the right label and contents.
+  - 140 blocks away: nothing at 2399 ticks online, into the inventory at 2400.
+  - `run` again, and on 12-26 with a newly seen player: 0 new gifts.
+  - Stockings: one of two named "Alice"/"alice" filled; "Carol" (seen on the 17th) not.
+  - After a restart, 3 waiting gifts were still there and were delivered with their items, including with the date back to real (12-02).
+  - 200 rolls of `santa_gift`: 20 coal (10%), the rest spread over the list. 0 errors in the log.
+
+**Proposed** (defaults chosen while building):
+- The window is 18–25 December (the 7 days before, plus the day). Gifts are generated and stockings filled any time from 25 December to 6 January, so a server that's down on the day still delivers. Unclaimed gifts wait for ever, one per player per year.
+- The tree is the nearest potted tree within 48 blocks of the player, not one they placed. With none after 2 minutes online, the gift goes to the inventory. Wild radiatas don't get gifts yet (decorated wild pines are phase 8).
+- **Santa's gift list** (one item; weights out of 100):
+  - coal 9
+  - diamond (1–3) 12, emerald (4–10) 12, enchanted book (random, from `#on_random_loot`) 12
+  - golden apple (1–2) 8, bottle o' enchanting (8–16) 6, name tag 6, saddle 5, nautilus shell (1–3) 5, golden carrot (4–8) 3
+  - diamond horse armour 2, echo shard (1–2) 2
+  - ten music discs, 1 each (cat, blocks, chirp, far, mall, mellohi, stal, strad, wait, otherside)
+  - coast, wild and dune armour trims, 1 each
+  - enchanted golden apple, heart of the sea, trident, netherite scrap, sniffer egg: 1 each
+  - No elytra, totems or netherite blocks.
+- **Stocking list** (2–3 rolls): cookies, sweet berries, glow berries, pumpkin pie, honey bottle, apples, gold nuggets, firework rockets, snowballs, a candle, an emerald. Plus coal, 1 in 10.
+- One filled stocking per player per year, however many they hang. This stops farming by hanging many, or by breaking and rehanging.
+- Santa's presents are small presents (one item fits). Only the recipient (or an op) can break one.
+
+**Not yet tested with a player:**
+- a real login: the join hook, chat messages, the sound and snowflakes, the 2-minute timer from a real login
+- opening a Santa present and a filled stocking in game, and how the presents look round a real potted tree
+- worlds with many block entities near the player (the tree search walks the loaded chunks within 48 blocks every 30 s, only for players with a gift waiting)
