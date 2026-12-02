@@ -120,3 +120,36 @@ There's no rush: everything is to be built before Christmas 2026. This is just a
 7. Hanging icicle and star lights; candy canes; the giant candy cane and reindeer ornament; the other ornaments.
 8. Santa's sleigh fly-over; snowmen that come alive; decorated wild pines.
 
+
+## 9. How it's built (from the research, 2026-12-02)
+
+The detailed findings are in `research/lights-and-decorations.md` and `research/trees-santa-gifts.md`.
+
+- **Radiata pine:**
+  - One repeatable shape function, `shape(seed, height)`, only ever adds blocks as the height grows. Worldgen, saplings, growth and rebuilding a potted tree all use it.
+  - A custom worldgen `Feature`, because 26.3's trunk and foliage placers need access wideners. Added to taiga-type biomes through a biome tag.
+  - **Growth:** the bottom log is a `radiata_root_log` with a block entity (seed, height, max height). It random-ticks and adds one layer at a time. There are no growth states. Wild trees get heights from 4 to 20.
+- **XMAS axe:**
+  - `data/xmas/enchantment/xmas.json` on axes, tagged for the **enchanting table** and **villager trades** only (not loot, per the owner).
+  - Breaking a radiata's logs with it flood-fills the tree, but only if the fill reaches the root log, so log builds are safe. The tree is stored in an `xmas:christmas_tree` item component (seed, height, shape).
+- **Potted or planted tree:**
+  - Placing the item rebuilds the tree with the same shape. If anything is in the way, placing is refused with a message.
+  - In the ground it keeps growing; in a pot it's frozen.
+- **Lights:**
+  - One `xmas:lights` block in the open space next to a host block or another light. It has **no collision**.
+  - Its block entity stores which of the 12 edges carry lights, the kind, and the hanging piece (top, middle or bottom).
+  - Block states: `lit` (plus `waterlogged`), 2–4 in total. `lit` gives real light.
+  - The wire and sockets are drawn in the chunk mesh, as in Sorting Pipes. Lit bulbs are drawn full-bright each frame by a block entity renderer, with colour computed on the client from pattern, seed, bulb and game time, so there's no network traffic per frame.
+- **Controller:**
+  - A block with a `powered` state (2 states). It fills outward through touching lights, capped at 256, and links them.
+  - Redstone switches `lit` on the linked lights, and the pattern is read from the controller on the client.
+- **Tree ornaments:** clicking a needle block swaps it for `decorated_needles`, which stores up to about 4 ornaments, drawn in the chunk mesh. Dyeable ornaments use `minecraft:dyed_color` and the vanilla `crafting_dye` recipe.
+- **Santa:**
+  - **Fly-over:** not a server entity, because it would vanish outside view distance. On the night of 25 December the server tells each client, and the client draws the sleigh along a path near its player, with an original sleigh-bell sound.
+  - **Gifts:**
+    - Server-wide saved data (`SavedDataType`) holds last-seen dates, gifts per year and pending gifts.
+    - On join, gifts go under a potted tree near the player, or into the inventory.
+    - `/xmas date|santa|gifts` lets ops test.
+- **Presents:**
+  - A block entity that isn't a vanilla `Container`, so hoppers and pipes can't reach it.
+  - It drops whole like a shulker box (`minecraft:container` component) and resists pistons and explosions.
