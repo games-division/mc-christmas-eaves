@@ -19,9 +19,13 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 ## 2. Radiata pine and the Christmas tree (decided)
 
 - **Radiata pine:** a new tree type in the wild. It has logs, needles (leaves), saplings, planks and the usual wood set (**open:** how much of the set).
-- **Cutting one down for Christmas:** cutting a small pine (or a sapling-grown one) gives a **Christmas tree** item.
-- **Potting it:** placed in a **pot**, it becomes a **potted Christmas tree** that can be decorated with lights and decorations.
-- **Open:** how big the potted tree is. One block tall with a multi-block look (2–3 high), or a structure the player grows?
+- **Growing in stages** (owner, 2026-12-02): a radiata grows over time **from a few blocks high up to 10–20 blocks high**, rather than popping out full-size from a sapling as vanilla trees do. Wild ones generate at a mix of sizes.
+- **The XMAS enchantment** (owner, 2026-12-02): a new **axe enchantment, "XMAS"**. Chopping a radiata with an XMAS axe **takes the whole tree** as a **Christmas tree** item instead of breaking it into logs. Without the enchantment, an axe chops a radiata like any tree.
+  - **Open:** how players get it: the enchanting table, books from villagers or loot, or all of these. Does it also work on other trees? Proposed: radiata only.
+- **The Christmas tree is as big as the one cut down** (owner, 2026-12-02): the item remembers the tree's size and shape. A 4-block sapling-grown tree gives a small table-top tree; a 15-block wild one gives a grand tree.
+- **Potting it:** placed on or in a **pot**, the tree is rebuilt at full size as a **potted Christmas tree**, ready for lights and decorations.
+  - **Open:** what the pot is (a new large pot block, or a vanilla decorated pot or flower pot), and whether a tree that doesn't fit (ceiling or blocks in the way) is refused with a message.
+  - **Open:** whether a potted tree stays the same size, or can still grow.
 - **Open:** how decorations attach to the tree. Right-click with a decoration puts it on the next free spot on the tree, or the player clicks a chosen spot.
 
 ## 3. Lights (decided)
