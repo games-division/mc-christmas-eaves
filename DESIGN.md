@@ -1,0 +1,113 @@
+# XMAS mod — design (draft)
+
+Working name: "XMAS mod". A separate Fabric mod for Minecraft Java **26.3**, to be uploaded to Modrinth once the owner is happy with it. Licence: MPL-2.0.
+
+Status key: **decided** = the owner's call; **proposed** = waiting for the owner; **open** = still to decide.
+
+## 1. Principles (decided)
+
+- **Everything is permanent:** trees, lights, decorations, presents and stockings can be crafted, placed and kept all year.
+- **25 December is an easter egg** on the real calendar date:
+  - Santa flies over at night.
+  - Santa's gifts appear.
+  - The odd decorated wild pine appears (§6).
+  - Labelled presents become openable (§5).
+- **Client and server mod**, like Sorting Pipes: every player installs it.
+- **Minimal block states:** appearance (light pattern phase, colours) comes from block entity data and is drawn at render time. See the block-state rule in the Sorting Pipes design.
+- **Original assets only:** textures, models and sounds are made for the mod. No songs or assets from other games or mods.
+
+## 2. Radiata pine and the Christmas tree (decided)
+
+- **Radiata pine:** a new tree type in the wild. It has logs, needles (leaves), saplings, planks and the usual wood set (**open:** how much of the set).
+- **Cutting one down for Christmas:** cutting a small pine (or a sapling-grown one) gives a **Christmas tree** item.
+- **Potting it:** placed in a **pot**, it becomes a **potted Christmas tree** that can be decorated with lights and decorations.
+- **Open:** how big the potted tree is. One block tall with a multi-block look (2–3 high), or a structure the player grows?
+- **Open:** how decorations attach to the tree. Right-click with a decoration puts it on the next free spot on the tree, or the player clicks a chosen spot.
+
+## 3. Lights (decided)
+
+### Kinds
+
+- **Multi-coloured string lights.**
+- **Glowing icicle lights:** hang down in different lengths.
+- **Hanging star lights.**
+
+### Placing
+
+- Lights **run along the edge of a block**, the way lights are fixed along a roof gutter. There's no sagging between points (for now).
+- **Hanging kinds** (icicles, stars) hang **down one or more blocks**:
+  - either from the **lower edge** of a block down into open space,
+  - or from the **upper edge** down across the face of the blocks below.
+  - **Adding more** to a hanging light makes it hang further down, so players can build an icicle effect of mixed lengths.
+
+### Power and patterns
+
+- Lights need **redstone power**: powered = on, unpowered = off.
+- **Light controller** (an item or block, **open**): wired to the lights, it picks their **pattern**:
+  - steady
+  - twinkle
+  - rainbow
+  - fade in/out
+  - chase
+  - **open:** more patterns
+- **Lighting:** when on, lights give **real light**, like a lamp (on/off only, so placed lights can stand in for torches). The patterns are visual only and don't change the light level each tick, which would cause lag.
+- **Open:** how a controller is "wired": through connected light strings, through redstone dust, or linked by clicking.
+
+## 4. Decorations (decided)
+
+- **Tree decorations:**
+  - coloured **baubles** (dyeable)
+  - **miniature mobs**
+  - **reindeer** and **Santa** ornaments
+  - several kinds of **stars** (dyeable), including a tree-top star
+- **Larger decorations:** a **giant candy cane** and a **reindeer ornament** (a large one, for gardens and roofs).
+- **Present decorations:** decorative presents to place under a tree.
+- **Candy canes:** crafted from **sugar and sweet berries**. Edible (**proposed**).
+- **Snowmen:** built from the right ingredients (**open:** the recipe or build pattern, and how they differ from vanilla snow golems). They **come alive at night** (**open:** friendly, mischievous or hostile; what they do at dawn; whether they melt in warm biomes).
+
+## 5. Presents made by players (decided)
+
+- Players craft presents in **different sizes and colours** and put **any items** inside.
+- A present can be **labelled** for another player (name tag or anvil label, **open**). **Only that player can open it.**
+- **Locked until Christmas:** a labelled present can't be opened until 25 December (owner: "possible exception", so confirm).
+- **Opening** works like a crate: the owner opens it and takes items out, and **can keep the present as a container** afterwards.
+- **Security:**
+  - Hoppers and Sorting Pipes extractors can't pull from labelled presents.
+  - Breaking one doesn't spill its contents to someone else; it drops whole.
+  - Only the named player can open it.
+
+## 6. Santa's visit (decided)
+
+- **On the real date of 25 December, every in-game night**, Santa and his sleigh may be seen flying across the sky. It's rare enough to be a sighting, not a certainty.
+- **Santa's gifts:**
+  - **Every player seen on the server in the 7 days before Christmas** gets a gift generated on the 25th.
+  - Gifts **persist**: a player who's offline claims theirs when they next log in.
+  - A gift holds a **rare in-game item**, with the occasional **lump of coal**.
+  - Gifts appear under **potted Christmas trees**, and under the occasional **wild radiata pine**, which is decorated with presents underneath as an easter egg.
+  - **Open:** which tree each player's gift goes under (a tree they placed, the nearest to where they log in, or any tree). Also: what happens if a player has no tree (does the gift go to their inventory, or appear beside them?).
+- **Stockings:**
+  - Hung up and **named with a label**.
+  - Filled on the 25th with items and the occasional coal.
+  - **Open:** the same 7-day rule as gifts?
+- **Testing:** an op command fakes the date (for example `/xmas date 12-25`), so everything can be tested before the 25th.
+- **Time zone:** the server's clock decides the date (AEDT on The Farm).
+
+## 7. Ideas not yet decided (proposed)
+
+- Leave **cookies and milk** out on Christmas Eve, and Santa swaps them for a small gift.
+- Wreaths, garlands, tinsel and mistletoe; Christmas jumpers.
+- Snow in warm biomes during December (a seasonal toggle).
+- Gingerbread as food.
+
+## 8. Build order (proposed, for something to play by 25 December 2026)
+
+1. Radiata pine, Christmas tree item and potted tree.
+2. String lights along block edges, with redstone on/off and real light.
+3. The light controller and its patterns.
+4. Baubles and stars (dyeable), placed on the tree.
+5. Player presents (sizes, colours, labels, locked until the 25th) and stockings.
+6. Santa's gifts (the 7-day player record, claiming on login) and the date test command.
+7. Hanging icicle and star lights; candy canes; the giant candy cane and reindeer ornament; the other ornaments.
+8. Santa's sleigh fly-over; snowmen that come alive; decorated wild pines.
+
+Every item stays permanent; this order is only what gets built first.

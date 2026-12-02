@@ -1,0 +1,6 @@
+.gradle/
+build/
+run/
+.idea/
+*.DS_Store
+.claude/
