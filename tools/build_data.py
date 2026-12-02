@@ -425,28 +425,40 @@ def item(name, weight, lo=1, hi=None, extra=None):
     return e
 
 
-# Santa's gift: one rare-but-not-game-breaking item, or (9 in 100) a lump of coal. Proposed (DESIGN §9).
+# Santa's gift: one genuinely rare item, or (9 in 100) a lump of coal. Owner (2026-12-03): "rarer, things like
+# netherite armour, smithing templates, shulker box". Weights add up to 100.
+# Enchanting-table style enchants at levels 20-30 (often several), from #xmas:santa_enchantments: the vanilla
+# enchanting-table set, written out so it leaves out the XMAS enchantment (not from loot, per the owner).
+ENCHANT = {"type": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 20, "max": 30},
+           "options": "#xmas:santa_enchantments"}
+SANTA_ENCHANTMENTS = (
+    "protection", "fire_protection", "feather_falling", "blast_protection", "projectile_protection", "respiration",
+    "aqua_affinity", "thorns", "depth_strider", "sharpness", "smite", "bane_of_arthropods", "knockback",
+    "fire_aspect", "looting", "sweeping_edge", "efficiency", "silk_touch", "unbreaking", "fortune", "power", "punch",
+    "flame", "infinity", "luck_of_the_sea", "lure", "loyalty", "impaling", "riptide", "channeling", "multishot",
+    "quick_charge", "piercing", "density", "breach", "lunge")
+SHULKER_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray",
+                   "cyan", "purple", "blue", "brown", "green", "red", "black")
+RARE_TRIMS = ("silence", "ward", "eye", "vex", "spire", "rib", "snout", "tide", "wayfinder", "host", "raiser",
+              "shaper", "flow", "bolt")
 SANTA_GIFT = [
     item("coal", 9),
-    item("diamond", 12, 1, 3),
-    item("emerald", 12, 4, 10),
-    item("book", 12, extra={"type": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}),
-    item("golden_apple", 8, 1, 2),
-    item("enchanted_golden_apple", 1),
-    item("name_tag", 6),
-    item("saddle", 5),
-    item("nautilus_shell", 5, 1, 3),
-    item("heart_of_the_sea", 1),
-    *[item(f"music_disc_{d}", 1) for d in
-      ("cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "wait", "otherside")],
-    item("experience_bottle", 6, 8, 16),
-    item("echo_shard", 2, 1, 2),
-    item("trident", 1),
-    item("diamond_horse_armor", 2),
-    item("netherite_scrap", 1),
-    *[item(f"{t}_armor_trim_smithing_template", 1) for t in ("coast", "wild", "dune")],
+    *[item(f"netherite_{p}", 4, extra=ENCHANT) for p in ("helmet", "chestplate", "leggings", "boots")],
+    *[item(f"netherite_{t}", 3, extra=ENCHANT) for t in ("sword", "pickaxe", "axe", "shovel")],
+    item("netherite_upgrade_smithing_template", 8),
+    *[item(f"{t}_armor_trim_smithing_template", 1) for t in RARE_TRIMS],
+    item("shulker_box", 1),
+    *[item(f"{c}_shulker_box", 1) for c in SHULKER_COLOURS],
+    item("netherite_ingot", 4),
+    item("diamond", 4, 5, 10),
+    item("enchanted_golden_apple", 4),
+    item("totem_of_undying", 3),
+    item("elytra", 2),
+    item("heart_of_the_sea", 2),
+    item("trident", 2),
     item("sniffer_egg", 1),
-    item("golden_carrot", 3, 4, 8),
+    item("music_disc_pigstep", 1),
+    item("music_disc_otherside", 1),
 ]
 
 # A stocking: 2-3 small treats, and a 1 in 10 chance of a lump of coal on top. Proposed (DESIGN §9).
@@ -544,6 +556,8 @@ def tag(kind, ns, name, values):
 
 
 def tags():
+    tag("enchantment", NS, "santa_enchantments",
+        [{"id": mc(e), "required": False} for e in SANTA_ENCHANTMENTS])
     logs_items = [x(LOG), x(WOOD), x(SLOG), x(SWOOD)]
     tag("block", NS, f"{W}_logs", logs_items + [x(ROOT_LOG)])
     tag("item", NS, f"{W}_logs", logs_items)

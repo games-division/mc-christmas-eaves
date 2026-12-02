@@ -356,15 +356,17 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 **Proposed** (defaults chosen while building):
 - The window is 18–25 December (the 7 days before, plus the day). Gifts are generated and stockings filled any time from 25 December to 6 January, so a server that's down on the day still delivers. Unclaimed gifts wait for ever, one per player per year.
 - The tree is the nearest potted tree within 48 blocks of the player, not one they placed. With none after 2 minutes online, the gift goes to the inventory. Wild radiatas don't get gifts yet (decorated wild pines are phase 8).
-- **Santa's gift list** (one item; weights out of 100):
+- **Santa's gift list** (owner, 2026-12-03: "rarer, things like netherite armour, smithing templates, shulker box"). One item; weights out of 100:
   - coal 9
-  - diamond (1–3) 12, emerald (4–10) 12, enchanted book (random, from `#on_random_loot`) 12
-  - golden apple (1–2) 8, bottle o' enchanting (8–16) 6, name tag 6, saddle 5, nautilus shell (1–3) 5, golden carrot (4–8) 3
-  - diamond horse armour 2, echo shard (1–2) 2
-  - ten music discs, 1 each (cat, blocks, chirp, far, mall, mellohi, stal, strad, wait, otherside)
-  - coast, wild and dune armour trims, 1 each
-  - enchanted golden apple, heart of the sea, trident, netherite scrap, sniffer egg: 1 each
-  - No elytra, totems or netherite blocks.
+  - netherite helmet, chestplate, leggings, boots: 4 each (16)
+  - netherite sword, pickaxe, axe, shovel: 3 each (12)
+  - netherite upgrade template 8, netherite ingot 4
+  - rare armour trims, 1 each (14): silence, ward, eye, vex, spire, rib, snout, tide, wayfinder, host, raiser, shaper, flow, bolt
+  - shulker box, 1 each of the plain one and all 16 colours (17)
+  - diamonds (5–10) 4, enchanted golden apple 4, totem of undying 3
+  - elytra 2, heart of the sea 2, trident 2
+  - sniffer egg, Pigstep and Otherside discs: 1 each
+  - Netherite armour and tools come enchanted as from an enchanting table at levels 20–30, from `#xmas:santa_enchantments`: the vanilla table set written out, so no curses, no Mending and no XMAS enchantment. Checked: 162 rolls gave 38 enchanted items, none with those.
 - **Stocking list** (2–3 rolls): cookies, sweet berries, glow berries, pumpkin pie, honey bottle, apples, gold nuggets, firework rockets, snowballs, a candle, an emerald. Plus coal, 1 in 10.
 - One filled stocking per player per year, however many they hang. This stops farming by hanging many, or by breaking and rehanging.
 - Santa's presents are small presents (one item fits). Only the recipient (or an op) can break one.
