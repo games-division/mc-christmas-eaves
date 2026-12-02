@@ -99,7 +99,9 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - Snow in warm biomes during December (a seasonal toggle).
 - Gingerbread as food.
 
-## 8. Build order (proposed, for something to play by 25 December 2026)
+## 8. Build order (proposed)
+
+There's no rush: everything is to be built before Christmas 2026. This is just a sensible order, with each step building on the one before.
 
 1. Radiata pine, Christmas tree item and potted tree.
 2. String lights along block edges, with redstone on/off and real light.
@@ -110,4 +112,3 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 7. Hanging icicle and star lights; candy canes; the giant candy cane and reindeer ornament; the other ornaments.
 8. Santa's sleigh fly-over; snowmen that come alive; decorated wild pines.
 
-Every item stays permanent; this order is only what gets built first.
