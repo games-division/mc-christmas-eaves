@@ -206,6 +206,21 @@ class LightsLogicTest {
 	}
 
 	@Test
+	void cableIsWireOnly() {
+		LightsData cable = new LightsData(LightsData.withEdge(0, Edges.of(Edges.UP, Edges.NORTH), LightKind.CABLE.id), 0);
+		LightGeometry.Layout l = LightGeometry.layout(cable, 1, 2, 3);
+		assertEquals(0, l.bulbCount());
+		assertTrue(l.bulbs().isEmpty());
+		assertEquals(1, l.wire().size());
+		assertEquals(1, cable.itemCount(LightKind.CABLE));
+		assertFalse(LightKind.CABLE.hanging || LightKind.CABLE.bulbs());
+		assertEquals(LightKind.CABLE, LightKind.byId(LightKind.CABLE.id));
+		// Mixed with string lights, only the lights count toward the chase order.
+		LightsData mixed = cable.withEdge(Edges.of(Edges.DOWN, Edges.SOUTH), LightKind.MULTI.id);
+		assertEquals(LightGeometry.BULBS_PER_EDGE, LightGeometry.layout(mixed, 1, 2, 3).bulbCount());
+	}
+
+	@Test
 	void steadyIsTheBaseColour() {
 		assertEquals(0xFF123456, Pattern.STEADY.colour(0x123456, 9, 3, 1234.5f));
 	}

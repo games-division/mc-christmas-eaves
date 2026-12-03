@@ -9,9 +9,11 @@ public enum LightKind {
 	MULTI(1, "string_lights", false, 0x1E3A22, new int[] {0xFF2B2B, 0x2EE04E, 0x3F6BFF, 0xFFC21F, 0xE24BFF}),
 	WARM_WHITE(2, "warm_white_string_lights", false, 0x1E3A22, new int[] {0xFFD69A}),
 	ICICLE(3, "icicle_lights", true, 0x3C4046, new int[] {0xEEF8FF, 0xEEF8FF, 0xA6DCFF}),
-	STAR(4, "star_lights", true, 0x6E5A2E, new int[] {0xFFD84A, 0xFFE98A});
+	STAR(4, "star_lights", true, 0x6E5A2E, new int[] {0xFFD84A, 0xFFE98A}),
+	/** XMAS power cable: placed like string lights, but only a wire that carries the controller's link (no bulbs). */
+	CABLE(5, "power_cable", false, 0x24402C, new int[] {0x24402C});
 
-	private static final LightKind[] BY_ID = {NONE, MULTI, WARM_WHITE, ICICLE, STAR};
+	private static final LightKind[] BY_ID = {NONE, MULTI, WARM_WHITE, ICICLE, STAR, CABLE};
 
 	public final int id;
 	/** The item's registry path. */
@@ -31,6 +33,11 @@ public enum LightKind {
 
 	public static LightKind byId(int id) {
 		return id >= 0 && id < BY_ID.length ? BY_ID[id] : NONE;
+	}
+
+	/** Does this kind have bulbs? (Cable is only wire.) */
+	public boolean bulbs() {
+		return this != CABLE && this != NONE;
 	}
 
 	/** Bulb colour (RGB) for the n-th bulb along a run. */

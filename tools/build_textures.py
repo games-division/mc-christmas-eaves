@@ -508,6 +508,35 @@ def star_lights_icon(rng):
     return px
 
 
+CABLE = [(0x14, 0x24, 0x18), (0x24, 0x40, 0x2C), (0x36, 0x5A, 0x40)]
+COPPER = [(0x8A, 0x4B, 0x2C), (0xC0, 0x6C, 0x3E), (0xE8, 0x9A, 0x6A)]
+
+
+def power_cable_icon(rng):
+    """A coil of thick dark green cable with copper plugs at both ends."""
+    px = grid()
+    # A rounded loop (two pixels thick), open at the bottom left where the ends come out.
+    cx, cy, r = 8.0, 7.0, 5.0
+    for y in range(16):
+        for x in range(16):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if r - 1.0 <= d <= r + 1.0 and not (x < 7 and y > 9):
+                inner = d < r
+                px[y][x] = CABLE[1] if inner else CABLE[2] if (x + y) % 4 == 0 else CABLE[0] if y > 9 else CABLE[1]
+    # Two tails running down-left, each ending in a copper plug.
+    for (x0, y0) in ((6, 11), (4, 9)):
+        x, y = x0, y0
+        while x > 1 and y < 14:
+            px[y][x] = CABLE[1]
+            x -= 1
+            y += 1
+        px[y][x] = COPPER[1]
+        px[y - 1][x] = COPPER[2]
+        if x - 1 >= 0:
+            px[y][x - 1] = COPPER[0]
+    return px
+
+
 def controller_side(rng):
     """Radiata planks with a dark metal band and a redstone strip."""
     px = planks(rng)
@@ -660,6 +689,7 @@ def main():
     write_png(os.path.join(item, "warm_white_string_lights.png"), string_lights_icon(rng("warm_white"), [WARM]))
     write_png(os.path.join(item, "icicle_lights.png"), icicle_lights_icon(rng("icicle_lights")))
     write_png(os.path.join(item, "star_lights.png"), star_lights_icon(rng("star_lights")))
+    write_png(os.path.join(item, "power_cable.png"), power_cable_icon(rng("power_cable")))
     write_png(os.path.join(block, "light_controller_side.png"), controller_side(rng("light_controller_side")))
     write_png(os.path.join(block, "light_controller_top.png"), controller_top(rng("light_controller_top"), False))
     write_png(os.path.join(block, "light_controller_top_on.png"), controller_top(rng("light_controller_top"), True))

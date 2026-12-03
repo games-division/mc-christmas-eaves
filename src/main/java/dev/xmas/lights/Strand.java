@@ -19,18 +19,28 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Wiring lights to a controller (server only). A strand is the light cells connected through any of their 26
- * neighbours (faces, edges and corners), so runs that turn corners or step diagonally stay one strand. A controller
- * drives the strand it touches, up to {@link #CAP} cells; a cell another controller already drives is left alone.
+ * neighbours (faces, edges and corners), so runs that turn corners or step diagonally stay one strand. Power cable
+ * cells are light cells without bulbs, and redstone dust carries the link too: the fill runs along dust (to the dust
+ * beside it, or a step up or down) and picks up light cells touching it. A controller drives the strand it touches,
+ * up to {@link #CAP} light cells (cable included) and {@link #DUST_CAP} dust; a cell another controller already drives
+ * is left alone.
  */
 public final class Strand {
 	private Strand() {}
 
 	public static final int CAP = 256;
+	/** Redstone dust the fill will follow, on top of {@link #CAP} light cells. */
+	public static final int DUST_CAP = 1024;
+
+	public static boolean isDust(BlockState s) {
+		return s.is(Blocks.REDSTONE_WIRE);
+	}
 
 	/** Flood-fill from the controller, link what's reached (in order, for chase), unlink what isn't any more. */
 	public static void relink(ServerLevel level, BlockPos pos, LightControllerBlockEntity ctrl, boolean powered) {
@@ -39,10 +49,16 @@ public final class Strand {
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		visited.add(pos.asLong());
 		enqueue(level, pos, visited, queue);
-		int bulb = 0;
+		int bulb = 0, dust = 0;
 		BlockPos conflict = null;
 		while (!queue.isEmpty() && found.size() < CAP) {
 			BlockPos p = queue.poll();
+			if (isDust(level.getBlockState(p))) {
+				if (dust++ < DUST_CAP) {
+					enqueueFromDust(level, p, visited, queue);
+				}
+				continue;
+			}
 			if (!(level.getBlockEntity(p) instanceof LightsBlockEntity be)) {
 				continue;
 			}
@@ -93,8 +109,12 @@ public final class Strand {
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		visited.add(pos.asLong());
 		enqueue(level, pos, visited, queue);
-		for (int n = 0; !queue.isEmpty() && n < CAP; n++) {
+		for (int n = 0; !queue.isEmpty() && n < CAP + DUST_CAP; n++) {
 			BlockPos p = queue.poll();
+			if (isDust(level.getBlockState(p))) {
+				enqueueFromDust(level, p, visited, queue);
+				continue;
+			}
 			level.scheduleTick(p, ModBlocks.LIGHTS, 1);
 			enqueue(level, p, visited, queue);
 		}
@@ -126,10 +146,72 @@ public final class Strand {
 					} else if (s.is(ModBlocks.LIGHTS) && level.getBlockEntity(n) instanceof LightsBlockEntity be
 							&& be.controller() != null) {
 						controllers.add(be.controller());
+					} else if (isDust(s)) {
+						controllersAlongDust(level, n.immutable(), controllers);
 					}
 				}
 			}
 		}
+		schedule(level, controllers, except);
+	}
+
+	/**
+	 * Redstone dust was placed or removed at {@code pos} (from the dust mixin): the controllers whose strands run
+	 * through or touch the dust line there re-link next tick. Only on placing and removing, not on power changes.
+	 */
+	public static void dustChanged(Level level, BlockPos pos) {
+		if (level.isClientSide()) {
+			return;
+		}
+		Set<BlockPos> controllers = new HashSet<>();
+		controllersAlongDust(level, pos, controllers);
+		schedule(level, controllers, null);
+	}
+
+	/**
+	 * Follow the dust line from {@code start} (dust, or where dust just was), up to {@link #DUST_CAP}, collecting the
+	 * controllers it touches: controller blocks, and the controllers of light cells touching it.
+	 */
+	private static void controllersAlongDust(Level level, BlockPos start, Set<BlockPos> controllers) {
+		LongOpenHashSet visited = new LongOpenHashSet();
+		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+		visited.add(start.asLong());
+		queue.add(start);
+		BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
+		for (int count = 0; !queue.isEmpty() && count < DUST_CAP; count++) {
+			BlockPos p = queue.poll();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						if (dx == 0 && dy == 0 && dz == 0) {
+							continue;
+						}
+						n.setWithOffset(p, dx, dy, dz);
+						if (!level.isLoaded(n)) {
+							continue;
+						}
+						BlockState s = level.getBlockState(n);
+						if (s.is(ModBlocks.LIGHT_CONTROLLER)) {
+							controllers.add(n.immutable());
+						} else if (s.is(ModBlocks.LIGHTS)) {
+							if (level.getBlockEntity(n) instanceof LightsBlockEntity be && be.controller() != null) {
+								controllers.add(be.controller());
+							}
+						} else if (isDust(s) && dustStep(dx, dz) && visited.add(n.asLong())) {
+							queue.add(n.immutable());
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/** Dust joins dust beside it, or a step up or down: one horizontal step along x or z (not diagonal). */
+	private static boolean dustStep(int dx, int dz) {
+		return Math.abs(dx) + Math.abs(dz) == 1;
+	}
+
+	private static void schedule(Level level, Set<BlockPos> controllers, @Nullable BlockPos except) {
 		for (BlockPos c : controllers) {
 			if (!c.equals(except) && level.isLoaded(c) && level.getBlockState(c).is(ModBlocks.LIGHT_CONTROLLER)) {
 				level.scheduleTick(c, ModBlocks.LIGHT_CONTROLLER, 1);
@@ -145,7 +227,11 @@ public final class Strand {
 		return level.getBlockEntity(owner) instanceof LightControllerBlockEntity c && c.hasMember(p);
 	}
 
+	/** Switch a cell's {@code lit} (its light). A cell with no bulbs (only cable) is never lit. */
 	public static void setLit(Level level, BlockPos p, boolean lit) {
+		if (lit && level.getBlockEntity(p) instanceof LightsBlockEntity be && be.layout().bulbCount() == 0) {
+			lit = false;
+		}
 		BlockState s = level.getBlockState(p);
 		if (s.is(ModBlocks.LIGHTS) && s.getValue(LightsBlock.LIT) != lit) {
 			// No shape updates: toggling a strand mustn't make every neighbour re-check itself.
@@ -161,8 +247,33 @@ public final class Strand {
 						continue;
 					}
 					BlockPos n = from.offset(dx, dy, dz);
-					if (visited.add(n.asLong()) && level.isLoaded(n) && level.getBlockState(n).is(ModBlocks.LIGHTS)) {
-						queue.add(n);
+					if (!visited.contains(n.asLong()) && level.isLoaded(n)) {
+						BlockState s = level.getBlockState(n);
+						if (s.is(ModBlocks.LIGHTS) || isDust(s)) {
+							visited.add(n.asLong());
+							queue.add(n);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/** From dust: light cells touching it (26 neighbours), and the dust it joins (beside, or a step up or down). */
+	private static void enqueueFromDust(ServerLevel level, BlockPos from, LongOpenHashSet visited, ArrayDeque<BlockPos> queue) {
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (dx == 0 && dy == 0 && dz == 0) {
+						continue;
+					}
+					BlockPos n = from.offset(dx, dy, dz);
+					if (!visited.contains(n.asLong()) && level.isLoaded(n)) {
+						BlockState s = level.getBlockState(n);
+						if (s.is(ModBlocks.LIGHTS) || (isDust(s) && dustStep(dx, dz))) {
+							visited.add(n.asLong());
+							queue.add(n);
+						}
 					}
 				}
 			}

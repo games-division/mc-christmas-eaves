@@ -63,6 +63,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - **Lighting:** when on, lights give **real light**, like a lamp (on/off only, so placed lights can stand in for torches). The patterns are visual only and don't change the light level each tick, which would cause lag.
 - **Icicle drip** (owner, 2026-12-03): lit icicles show a drip, a bright pulse running down each icicle drop from the top of its strip to the drop's end, each drop on its own random timing. See §9 Lights update (0.6.2).
 - **Wiring** (built in phase 3): through connected light strings (any touching cell, up to 256). See §9 Phase 3 status.
+- **Longer power lines** (owner, 2026-12-03): a controller's link also carries through **XMAS power cable** (runs along block edges like string lights, no bulbs) and **redstone dust**. See §9 Power lines (0.6.3).
 
 ## 4. Decorations (decided)
 
@@ -311,6 +312,22 @@ From the owner's in-game testing of icicle lights.
   - a 3-block wall: straight twice, then round the end
   - a controller linked all the corner cells (26-neighbour fill), 0 errors in the log
 - **Not yet tested with a player:** the drip's look and timing, the new wire colour, how two or four strips in one cell look, clicking real hit positions for the round-the-corner rules.
+
+### Power lines (2026-12-03, version 0.6.3)
+
+- **XMAS power cable** (`power_cable`): a light kind (`CABLE`, id 5) with no bulbs. It places, extends, turns corners, mixes into runs, holds and drops exactly like string lights. Dark green wire (`0x24402C`), a little thicker than light wire. Original coil icon from `tools/build_textures.py`. Shift tooltip.
+  - A cell with no bulbs (only cable) is never set `lit`, so it gives no light. Still 2 block states.
+  - Cable cells add no bulbs, so chase order skips them.
+- **Redstone dust** carries the link. The controller's fill also runs along `minecraft:redstone_wire`: from dust to the dust beside it along x or z, at the same level or a step up or down, and to light cells touching it (any of 26 neighbours). Lights and cable touching the dust join the strand. Dust only carries the link: on and off still come from the controller's own redstone input.
+  - Placing or removing dust (not power changes) re-links the controllers whose strands touch that dust line, next tick, batched. Hooked with a mixin on `RedstoneWireBlock` (`onPlace`, `affectNeighborsAfterRemoval`), the mod's first. Placing lights next to dust also looks along the dust for a controller.
+- **Caps:** 256 light cells (cable cells count, they're members) plus up to 1024 dust, counted separately.
+- **Checked on the dev server** (RCON, a temporary placing command, since removed):
+  - controller, then 20 cable cells along the top of a floor, then string lights: the lights lit (14), the cable cells unlit (0 light at the controller end)
+  - breaking the 11th cable cell dropped 1 cable item; the far cable and lights left the strand and went dark; replacing it re-linked them
+  - controller, 11 dust, a step up, 5 more dust, then string lights: linked and lit; removing a dust in the lower run, and later one on the upper run, unlinked them; putting the dust back re-linked them
+  - 0 errors in the log
+- **Proposed:** recipe shapeless string + redstone dust + copper ingot → 8 cable (early game, copper for the wire). Dust cap 1024.
+- **Not yet tested with a player:** the cable's look and icon, the tooltip, the recipe in the book, big dust builds (each dust placed or removed walks the connected dust, up to 1024).
 
 ### Presents phase status (2026-12-02, version 0.5.0)
 

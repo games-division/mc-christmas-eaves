@@ -56,10 +56,11 @@ public final class LightGeometry {
 			int ca = Edges.coord(e, pa), cb = Edges.coord(e, pb);
 			float[] lo = new float[3], hi = new float[3];
 			set(lo, hi, a, 0, 16);
-			side(lo, hi, pa, ca, 0.25f, 1.25f);
-			side(lo, hi, pb, cb, 0.25f, 1.25f);
+			float thick = k.bulbs() ? 1.25f : 1.75f; // cable is a little thicker
+			side(lo, hi, pa, ca, 0.25f, thick);
+			side(lo, hi, pb, cb, 0.25f, thick);
 			wire.add(box(lo, hi, k.wire));
-			for (int i = 0; i < BULBS_PER_EDGE; i++) {
+			for (int i = 0; k.bulbs() && i < BULBS_PER_EDGE; i++) {
 				float c = 2 + 4 * i;
 				set(lo, hi, a, c - 1, c + 1);
 				side(lo, hi, pa, ca, 1.25f, 3.25f);

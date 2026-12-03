@@ -40,6 +40,7 @@ public final class ModItems {
 	public static final Item WARM_WHITE_STRING_LIGHTS = light(dev.xmas.lights.LightKind.WARM_WHITE);
 	public static final Item ICICLE_LIGHTS = light(dev.xmas.lights.LightKind.ICICLE);
 	public static final Item STAR_LIGHTS = light(dev.xmas.lights.LightKind.STAR);
+	public static final Item POWER_CABLE = light(dev.xmas.lights.LightKind.CABLE);
 
 	private static Item light(dev.xmas.lights.LightKind kind) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(kind.itemName));

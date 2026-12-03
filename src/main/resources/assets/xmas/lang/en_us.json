@@ -31,6 +31,7 @@
   "item.xmas.warm_white_string_lights": "Warm White String Lights",
   "item.xmas.icicle_lights": "Icicle Lights",
   "item.xmas.star_lights": "Hanging Star Lights",
+  "item.xmas.power_cable": "XMAS Power Cable",
   "pattern.xmas.steady": "Steady",
   "pattern.xmas.twinkle": "Twinkle",
   "pattern.xmas.rainbow": "Rainbow",
@@ -88,7 +89,11 @@
   "xmas.hint.hanging_lights.4": "Top half, near an end: add a strip round that side",
   "xmas.hint.hanging_lights.5": "Use on string lights: hang from that edge",
   "xmas.hint.hanging_lights.6": "Needs a Light Controller touching the lights, and redstone",
-  "xmas.hint.light_controller.1": "Place touching lights: it drives every light joined to them (up to 256)",
+  "xmas.hint.power_cable.1": "Carries a Light Controller's link to lights further away (no bulbs, no light)",
+  "xmas.hint.power_cable.2": "Use on a block face near an edge: cable along that edge",
+  "xmas.hint.power_cable.3": "Use on lights or cable: carry the run on, round the block's corners",
+  "xmas.hint.power_cable.4": "Redstone dust touching the lights or cable carries the link too",
+  "xmas.hint.light_controller.1": "Place touching lights: it drives every light joined to them (up to 256), also through power cable and redstone dust",
   "xmas.hint.light_controller.2": "Redstone signal: lights on",
   "xmas.hint.light_controller.3": "Right-click: next pattern. Sneak + right-click: back"
 }
