@@ -299,9 +299,9 @@ From the owner's in-game testing of icicle lights.
     - hanging on a strip: in the **top half of the strip's top cell, nearer another side than the strip's own**, add a strip on that side (round the corner); anywhere else, hang the nearest strip one cell lower
   - The "same kind" rule is gone: a strip's cells may differ in kind and still count as one strip (length cap 16, support, pieces).
 - **Icicle drip** (client only, `Drip` and `LightsRenderer`, no server ticks or block updates):
-  - Each icicle drop (4 per strip per cell) gets a pulse running from the top wire of its whole strip down to the drop's end at **1.25 px a tick** (a block in 0.64 s), with a **10 px** fading tail and a 1.5 px soft front.
-  - Between drips the drop's bulbs sit at **30%**. The pattern sets the level and colour; the drip scales within it, so fade and chase still read right.
-  - Each drop has its own pause of **30–90 ticks** (1.5–4.5 s, from a hash of the strip top's position, the face and the drop), its own phase, and every drip starts a further random 0..pause late, so the gaps between drips vary and neighbours don't move in step.
+  - **Reworked in 0.6.4** (owner, 2026-12-03: "a single bright light that runs down with the trail fading behind it … each light in the column goes full brightness then fades out, in a running sequence down"). The head moves **1 px a tick** (a bulb every 0.16 s, a block in 0.8 s). Each bulb jumps to **full** as the head reaches it, then fades (squared curve) over the next **16 px** of travel, about 4 bulbs, leaving a trail.
+  - Between drips the bulbs sit at **10%**. The drip takes the pattern's colour and overall level (steady, rainbow, fade); **chase and twinkle don't apply to icicle bulbs**, because switching single bulbs breaks the trail.
+  - Each drop has its own pause of **30–100 ticks** (1.5–5 s, from a hash of the strip top's position, the face and the drop), its own phase, and every drip starts a further random 0..pause late, so the gaps between drips vary and neighbours don't move in step.
   - Across cells: each cell finds its strip's top and bottom by walking up and down (at most 16 each way) and caches it for 10 ticks. In a mixed strip only icicle cells show the drip; the pulse runs on through other kinds unseen.
 - **Checked on the dev server** (RCON, a temporary command calling the item's placing code, since removed):
   - old-format cells (lower and upper attached, top/bottom pieces) load and hold
