@@ -8,7 +8,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xmas.Xmas;
 import dev.xmas.block.entity.LightControllerBlockEntity;
 import dev.xmas.block.entity.LightsBlockEntity;
+import dev.xmas.lights.Drip;
 import dev.xmas.lights.LightGeometry;
+import dev.xmas.lights.LightKind;
+import dev.xmas.lights.LightsData;
 import dev.xmas.lights.Pattern;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -47,6 +50,8 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 		long seed;
 		int firstBulb;
 		float time;
+		/** Per bulb: the icicle drip's brightness (1 = none), or null when the cell has no icicle drops. */
+		float @Nullable [] drip;
 	}
 
 	@Override
@@ -74,6 +79,46 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 			s.seed = 0;
 		}
 		s.time = (level.getGameTime() % WRAP) + partialTick;
+		s.drip = drip(be, s.bulbs, s.drip, level.getGameTime(), s.time);
+	}
+
+	/**
+	 * The icicle drip for each bulb of the cell (see {@link Drip}): its distance from the top of its whole strip
+	 * (walked up and down by the block entity, cached) and its drop's length decide when the pulse passes it.
+	 */
+	private static float @Nullable [] drip(LightsBlockEntity be, List<LightGeometry.Bulb> bulbs, float @Nullable [] out,
+			long now, float time) {
+		boolean any = false;
+		for (LightGeometry.Bulb b : bulbs) {
+			if (b.drop() >= 0) {
+				any = true;
+				break;
+			}
+		}
+		if (!any) {
+			return null;
+		}
+		if (out == null || out.length != bulbs.size()) {
+			out = new float[bulbs.size()];
+		}
+		BlockPos pos = be.getBlockPos();
+		int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+		for (int n = 0; n < out.length; n++) {
+			LightGeometry.Bulb b = bulbs.get(n);
+			if (b.drop() < 0) {
+				out[n] = 1;
+				continue;
+			}
+			int face = 2 + b.drop() / LightGeometry.DROPS, i = b.drop() % LightGeometry.DROPS;
+			int top = be.stripTop(face, now), bottom = be.stripBottom(face, now);
+			LightsData bd = be.stripBottomData(face, now);
+			float endPx = bd.drapeKind(face) == LightKind.ICICLE.id
+					? LightGeometry.icicleBottom(x, bottom, z, face, i, bd.piece(face)) : 0;
+			float d = (top - y) * 16 + LightGeometry.STRIP_TOP - (b.box().y0() + b.box().y1()) * 8;
+			float length = (top - bottom) * 16 + LightGeometry.STRIP_TOP - endPx;
+			out[n] = Drip.level(Drip.seed(x, top, z, face, i), d, length, time);
+		}
+		return out;
 	}
 
 	@Override
@@ -86,9 +131,14 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 		long seed = s.seed;
 		int first = s.firstBulb;
 		float time = s.time;
+		float[] drip = s.drip == null ? null : s.drip.clone();
 		collector.submitCustomGeometry(pose, TYPE, (p, vc) -> {
-			for (LightGeometry.Bulb b : bulbs) {
+			for (int n = 0; n < bulbs.size(); n++) {
+				LightGeometry.Bulb b = bulbs.get(n);
 				int argb = pattern.colour(b.box().rgb(), seed, first + b.index(), time);
+				if (drip != null && drip[n] < 1) {
+					argb = Pattern.scale(argb & 0xFFFFFF, drip[n]); // the pattern sets the level; the drip runs within it
+				}
 				cube(p, vc, b.box(), argb);
 			}
 		});

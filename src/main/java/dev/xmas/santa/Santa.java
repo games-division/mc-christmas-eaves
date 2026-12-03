@@ -76,8 +76,10 @@ public final class Santa {
 	public static final int CHECK_TICKS = 30 * 20;
 	public static final int INVENTORY_AFTER_TICKS = 2 * 60 * 20;
 
-	/** Wrapping colours for Santa's presents: red, green, blue, gold, purple, white. */
-	private static final int[] PAPER = {0xB3202A, 0x2E7D32, 0x1E4FA8, 0xD4A017, 0x6A2C91, 0xEDEDED};
+	/** Wrapping colours for Santa's presents: the default red plus all 16 dye colours. */
+	private static final int[] PAPER = java.util.stream.IntStream.concat(java.util.stream.IntStream.of(0xB3202A),
+			java.util.Arrays.stream(net.minecraft.world.item.DyeColor.values())
+					.mapToInt(c -> c.getTextureDiffuseColor() & 0xFFFFFF)).toArray();
 
 	/** Server tick each online player joined at (in memory: the 2-minute fallback counts from this login). */
 	private static final Map<UUID, Integer> joinedAt = new HashMap<>();

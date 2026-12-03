@@ -7,15 +7,22 @@ package dev.xmas.lights;
  * Everything a light cell's look depends on (its block entity's render data). Immutable, so the chunk mesher can read
  * it off-thread.
  *
+ * <p>A cell can hold string lights on any of its 12 edges and a hanging strip on each of its 4 side faces. Each
+ * hanging strip has its own kind, piece and attachment; a strip's cells may differ in kind (a strip is the run of
+ * cells hanging on the same face, one above the other).
+ *
  * @param edgeKinds 4 bits per edge (edge e at bits 4e..4e+3): the {@link LightKind} id of the string lights on it, 0 = none
- * @param drapeFace the face (2..5, as {@link Edges}) a hanging strand drapes down, or -1 for none
- * @param drapeKind the hanging strand's {@link LightKind} id
- * @param piece     the hanging strand's {@link Piece} ordinal
+ * @param drapes    8 bits per side face (face f, 2..5 as {@link Edges}, at bits 8(f-2)..): bits 0-3 the hanging
+ *                  strip's {@link LightKind} id (0 = none), bits 4-5 its {@link Piece}, bit 6 its attachment
+ *                  ({@link #ATTACH_LOWER} or {@link #ATTACH_UPPER})
  */
-public record LightsData(long edgeKinds, int drapeFace, int drapeKind, int piece) {
-	public static final LightsData EMPTY = new LightsData(0L, -1, 0, 0);
+public record LightsData(long edgeKinds, int drapes) {
+	public static final LightsData EMPTY = new LightsData(0L, 0);
 
-	/** The pieces of a hanging strand, one per cell. A strand one cell long is a single piece. */
+	/** How a hanging strip's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
+	public static final int ATTACH_LOWER = 0, ATTACH_UPPER = 1;
+
+	/** The pieces of a hanging strip, one per cell. A strip one cell long is a single piece. */
 	public enum Piece {
 		SINGLE, TOP, MIDDLE, BOTTOM;
 
@@ -44,6 +51,10 @@ public record LightsData(long edgeKinds, int drapeFace, int drapeKind, int piece
 		return cleared | ((long) (kind & 0xF) << (4 * edge));
 	}
 
+	public LightsData withEdge(int edge, int kind) {
+		return new LightsData(withEdge(edgeKinds, edge, kind), drapes);
+	}
+
 	/** Bit e set when edge e carries lights. */
 	public int edgeMask() {
 		int m = 0;
@@ -55,15 +66,82 @@ public record LightsData(long edgeKinds, int drapeFace, int drapeKind, int piece
 		return m;
 	}
 
+	/** Is edge e in use: string lights on it, or the top wire of a hanging strip running along it? */
+	public boolean edgeTaken(int edge) {
+		if (edgeKind(edge) != 0) {
+			return true;
+		}
+		if (Edges.axis(edge) == Edges.Y) {
+			return false;
+		}
+		int fa = Edges.faceA(edge), fb = Edges.faceB(edge);
+		int side = fa == Edges.UP ? fb : fb == Edges.UP ? fa : -1;
+		return side >= 2 && hasDrape(side) && piece(side).top();
+	}
+
+	private static boolean side(int face) {
+		return face >= 2 && face <= 5;
+	}
+
+	private int slot(int face) {
+		return side(face) ? (drapes >>> (8 * (face - 2))) & 0xFF : 0;
+	}
+
+	/** The kind id of the hanging strip on {@code face} (0 = none). */
+	public int drapeKind(int face) {
+		return slot(face) & 0xF;
+	}
+
+	public boolean hasDrape(int face) {
+		return drapeKind(face) != 0;
+	}
+
+	public Piece piece(int face) {
+		return Piece.byId((slot(face) >> 4) & 3);
+	}
+
+	public int attach(int face) {
+		return (slot(face) >> 6) & 1;
+	}
+
+	/** Any hanging strip at all? */
 	public boolean hasDrape() {
-		return drapeFace >= 2 && drapeFace <= 5 && drapeKind != 0;
+		return drapeMask() != 0;
+	}
+
+	/** Bit (f - 2) set when side face f has a hanging strip. */
+	public int drapeMask() {
+		int m = 0;
+		for (int f = 2; f <= 5; f++) {
+			if (hasDrape(f)) {
+				m |= 1 << (f - 2);
+			}
+		}
+		return m;
+	}
+
+	public LightsData withDrape(int face, int kind, Piece piece, int attach) {
+		if (!side(face)) {
+			throw new IllegalArgumentException("not a side face: " + face);
+		}
+		int s = kind == 0 ? 0 : (kind & 0xF) | piece.ordinal() << 4 | (attach & 1) << 6;
+		int shift = 8 * (face - 2);
+		return new LightsData(edgeKinds, (drapes & ~(0xFF << shift)) | s << shift);
+	}
+
+	public LightsData withPiece(int face, Piece piece) {
+		return withDrape(face, drapeKind(face), piece, attach(face));
+	}
+
+	public LightsData withoutDrape(int face) {
+		return withDrape(face, 0, Piece.SINGLE, 0);
 	}
 
 	public boolean isEmpty() {
-		return edgeKinds == 0 && !hasDrape();
+		return edgeKinds == 0 && drapes == 0;
 	}
 
-	/** Items this cell gives back when broken: one per lit edge and one for the hanging piece. */
+	/** Items this cell gives back when broken: one per lit edge and one per hanging strip. */
 	public int itemCount(LightKind kind) {
 		int n = 0;
 		for (int e = 0; e < Edges.COUNT; e++) {
@@ -71,9 +149,26 @@ public record LightsData(long edgeKinds, int drapeFace, int drapeKind, int piece
 				n++;
 			}
 		}
-		if (hasDrape() && drapeKind == kind.id) {
-			n++;
+		for (int f = 2; f <= 5; f++) {
+			if (drapeKind(f) == kind.id && kind != LightKind.NONE) {
+				n++;
+			}
 		}
 		return n;
+	}
+
+	/**
+	 * The saved data. Up to 0.6.1 a cell held one hanging piece ({@code drape_face}, {@code drape_kind}, {@code piece},
+	 * {@code attach}); from 0.6.2 the strips on all four sides are packed in {@code drapes} (null when absent).
+	 */
+	public static LightsData read(long edges, Integer drapes, int oldFace, int oldKind, int oldPiece, int oldAttach) {
+		if (drapes != null) {
+			return new LightsData(edges, drapes);
+		}
+		LightsData d = new LightsData(edges, 0);
+		if (side(oldFace) && oldKind != 0) {
+			d = d.withDrape(oldFace, oldKind, Piece.byId(oldPiece), oldAttach);
+		}
+		return d;
 	}
 }

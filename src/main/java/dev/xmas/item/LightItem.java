@@ -54,7 +54,7 @@ public class LightItem extends Item {
 			if (!(level.getBlockEntity(clicked) instanceof LightsBlockEntity be)) {
 				return InteractionResult.PASS;
 			}
-			t = kind.hanging ? extendDown(level, player, clicked, be, kind) : extendAlong(level, clicked, be, local);
+			t = onLights(level, player, clicked, be.data(), kind, local);
 		} else if (!LightsBlock.isHost(cs)) {
 			return InteractionResult.PASS;
 		} else {
@@ -69,7 +69,7 @@ public class LightItem extends Item {
 		}
 		if (there.is(ModBlocks.LIGHTS) && level.getBlockEntity(t.pos) instanceof LightsBlockEntity be) {
 			LightsData d = be.data();
-			if (t.edge >= 0 ? d.edgeKind(t.edge) != 0 : d.hasDrape()) {
+			if (t.edge >= 0 ? d.edgeTaken(t.edge) : d.hasDrape(t.face)) {
 				return InteractionResult.FAIL; // already taken
 			}
 		}
@@ -88,7 +88,7 @@ public class LightItem extends Item {
 			be.setDrape(t.face, kind.id, t.piece, t.attach);
 		}
 		if (t.above != null && level.getBlockEntity(t.above) instanceof LightsBlockEntity a) {
-			a.setPiece(a.data().piece() == LightsData.Piece.SINGLE.ordinal() ? LightsData.Piece.TOP : LightsData.Piece.MIDDLE);
+			a.setPiece(t.face, a.data().piece(t.face) == LightsData.Piece.SINGLE ? LightsData.Piece.TOP : LightsData.Piece.MIDDLE);
 		}
 		Strand.lightChanged(level, t.pos, null);
 		SoundType sound = ModBlocks.LIGHTS.defaultBlockState().getSoundType();
@@ -152,44 +152,216 @@ public class LightItem extends Item {
 		return best;
 	}
 
-	/** String lights on lights: continue the clicked run into the next free space along its edge, toward the click. */
-	private static @Nullable Target extendAlong(Level level, BlockPos clicked, LightsBlockEntity be, Vec3 local) {
-		int edge = Edges.nearest(be.data().edgeMask(), local.x, local.y, local.z);
+	/**
+	 * A light item used on lights, of any kind (kinds mix freely). The part clicked is the string edge or the hanging
+	 * strip nearest the click.
+	 * <ul>
+	 * <li>String item on an edge: carry the run on along it (round the host block's corner when the block ends).</li>
+	 * <li>String item on a strip: carry a run on along the strip's top edge.</li>
+	 * <li>Hanging item on an edge: hang a strip from that edge.</li>
+	 * <li>Hanging item on a strip: in the top half of the strip's top cell, near a side with no strip, add a strip on
+	 * that side of the cell (round the corner); anywhere else, hang the clicked strip one cell lower.</li>
+	 * </ul>
+	 */
+	private static @Nullable Target onLights(Level level, @Nullable Player player, BlockPos clicked, LightsData d,
+			LightKind kind, Vec3 local) {
+		int edge = Edges.nearest(d.edgeMask(), local.x, local.y, local.z);
+		double edgeDist = edge < 0 ? Double.MAX_VALUE : edgeDistance(edge, local);
+		int strip = -1;
+		double stripDist = Double.MAX_VALUE;
+		for (int f = 2; f <= 5; f++) {
+			double dist = faceDistance(f, local);
+			if (d.hasDrape(f) && dist < stripDist) {
+				strip = f;
+				stripDist = dist;
+			}
+		}
+		if (strip >= 0 && stripDist <= edgeDist) {
+			if (!kind.hanging) {
+				BlockPos top = stripTop(level, clicked, strip);
+				int e = Edges.of(Edges.UP, strip);
+				int axis = Edges.axis(e);
+				double along = axis == Edges.X ? local.x : local.z;
+				return extendAlong(level, top, e, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
+			}
+			if (d.piece(strip).top() && local.y >= 0.5) {
+				int side = nearestSide(local);
+				if (!d.hasDrape(side)) {
+					int attach = d.attach(strip);
+					if (!LightsBlock.drapeHeld(level, clicked, side, attach)) {
+						attach = 1 - attach;
+						if (!LightsBlock.drapeHeld(level, clicked, side, attach)) {
+							return null;
+						}
+					}
+					return new Target(clicked, -1, side, LightsData.Piece.SINGLE, attach, null);
+				}
+				strip = side;
+			}
+			return extendDown(level, player, clicked, strip);
+		}
 		if (edge < 0) {
 			return null;
 		}
+		if (kind.hanging) {
+			return hangFromEdge(level, clicked, edge);
+		}
 		int axis = Edges.axis(edge);
 		double along = axis == Edges.X ? local.x : axis == Edges.Y ? local.y : local.z;
-		Direction step = Direction.from3DDataValue(Edges.face(axis, along >= 0.5));
-		BlockPos p = clicked.relative(step);
+		return extendAlong(level, clicked, edge, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
+	}
+
+	/** How far a point in the cell is from an edge (across the edge's line). */
+	private static double edgeDistance(int edge, Vec3 local) {
+		double[] p = {local.x, local.y, local.z};
+		double da = p[Edges.axisA(edge)] - Edges.coord(edge, Edges.axisA(edge));
+		double db = p[Edges.axisB(edge)] - Edges.coord(edge, Edges.axisB(edge));
+		return Math.sqrt(da * da + db * db);
+	}
+
+	/** How far a point in the cell is from one of its side faces. */
+	private static double faceDistance(int face, Vec3 local) {
+		double c = local.get(Direction.from3DDataValue(face).getAxis());
+		return Edges.positive(face) ? 1 - c : c;
+	}
+
+	/** The side face (2..5) nearest a point in the cell. */
+	private static int nearestSide(Vec3 local) {
+		int best = 2;
+		for (int f = 3; f <= 5; f++) {
+			if (faceDistance(f, local) < faceDistance(best, local)) {
+				best = f;
+			}
+		}
+		return best;
+	}
+
+	/** The top cell of the hanging strip on {@code face} that {@code pos} is part of. */
+	private static BlockPos stripTop(Level level, BlockPos pos, int face) {
+		for (int i = 0; i < LightsBlock.MAX_DROP; i++) {
+			if (!(level.getBlockEntity(pos) instanceof LightsBlockEntity be) || be.data().piece(face).top()
+					|| !LightsBlock.sameDrape(level, pos.above(), face)) {
+				break;
+			}
+			pos = pos.above();
+		}
+		return pos;
+	}
+
+	/**
+	 * Hanging lights on a string-light edge: from a top edge, hang in the same cell down that side (held by the block
+	 * above, or the block beside); from a bottom edge against a block beside, hang into the space below that block.
+	 */
+	private static @Nullable Target hangFromEdge(Level level, BlockPos pos, int edge) {
+		if (Edges.axis(edge) == Edges.Y) {
+			return null;
+		}
+		int fa = Edges.faceA(edge), fb = Edges.faceB(edge);
+		int vertical = Edges.axisOfFace(fa) == Edges.Y ? fa : fb;
+		int side = vertical == fa ? fb : fa;
+		if (vertical == Edges.UP) {
+			for (int attach : new int[] {LightsBlockEntity.ATTACH_LOWER, LightsBlockEntity.ATTACH_UPPER}) {
+				if (LightsBlock.drapeHeld(level, pos, side, attach)) {
+					return new Target(pos, -1, side, LightsData.Piece.SINGLE, attach, null);
+				}
+			}
+			return null;
+		}
+		Direction s = Direction.from3DDataValue(side);
+		if (!LightsBlock.isHost(level.getBlockState(pos.relative(s)))) {
+			return null;
+		}
+		return new Target(pos.relative(s).below(), -1, s.getOpposite().get3DDataValue(), LightsData.Piece.SINGLE,
+				LightsBlockEntity.ATTACH_LOWER, null);
+	}
+
+	/** One step of a string run: the cell, the edge in it, and the direction the run carries on in. */
+	record Run(BlockPos pos, int edge, Direction dir) {}
+
+	/**
+	 * String lights on lights: from the run's cell, step to the next free place along the run (skipping places that
+	 * already have lights), turning round the host block's corners where the block ends.
+	 */
+	private static @Nullable Target extendAlong(Level level, BlockPos from, int edge, Direction dir) {
+		Run r = new Run(from, edge, dir);
 		for (int i = 0; i < 64; i++) {
-			if (level.getBlockEntity(p) instanceof LightsBlockEntity o && o.data().edgeKind(edge) != 0) {
-				p = p.relative(step);
+			r = step(level, r);
+			if (r == null) {
+				return null;
+			}
+			if (level.getBlockEntity(r.pos) instanceof LightsBlockEntity o && o.data().edgeTaken(r.edge)) {
 				continue;
 			}
-			return Target.edge(p, edge);
+			return Target.edge(r.pos, r.edge);
 		}
 		return null;
 	}
 
-	/** Hanging lights on a hanging strand: one more cell at the bottom (same kind; at most {@link LightsBlock#MAX_DROP}). */
-	private static @Nullable Target extendDown(Level level, @Nullable Player player, BlockPos clicked, LightsBlockEntity be,
-			LightKind kind) {
-		LightsData d = be.data();
-		if (!d.hasDrape()) {
-			return null;
+	/**
+	 * The next place along a run. Straight on if the next cell carries the run already or a block holds the edge there.
+	 * Otherwise the host block ends: follow its next edge round the corner, keeping to the same side of it (a run along
+	 * a block's bottom or top keeps to the bottom or top; an upright run turns onto the top or bottom edge of the face
+	 * it's on). Failing that, straight on into open air (held by the run), as before.
+	 */
+	static @Nullable Run step(Level level, Run r) {
+		BlockPos n = r.pos.relative(r.dir);
+		BlockState ns = level.getBlockState(n);
+		if (level.getBlockEntity(n) instanceof LightsBlockEntity o && o.data().edgeTaken(r.edge)) {
+			return new Run(n, r.edge, r.dir);
 		}
-		if (d.drapeKind() != kind.id) {
-			if (player != null) player.sendOverlayMessage(Component.translatable("message.xmas.same_kind"));
-			return null;
+		if (LightsBlock.isFree(ns) && hostHeld(level, n, r.edge)) {
+			return new Run(n, r.edge, r.dir);
 		}
+		int fa = Edges.faceA(r.edge), fb = Edges.faceB(r.edge);
+		// Prefer turning round a block beside (a wall) over one above or below.
+		int[] order = Edges.axisOfFace(fa) == Edges.Y ? new int[] {fb, fa} : new int[] {fa, fb};
+		for (int h : order) {
+			Direction toHost = Direction.from3DDataValue(h);
+			BlockPos host = r.pos.relative(toHost);
+			if (!LightsBlock.isHost(level.getBlockState(host))) {
+				continue;
+			}
+			int c = toHost.getOpposite().get3DDataValue(); // the host's face this cell is on
+			int o = h == fa ? fb : fa; // the edge's other face (the host's too)
+			int k, rep; // the host face kept round the corner, and the one replaced by the step direction
+			if (Edges.axis(r.edge) == Edges.Y) {
+				k = c;
+				rep = o;
+			} else {
+				k = Edges.axisOfFace(c) == Edges.Y ? c : o;
+				rep = k == c ? o : c;
+			}
+			int s = r.dir.get3DDataValue();
+			BlockPos cell;
+			int edge;
+			if (c == k) {
+				cell = r.pos;
+				edge = Edges.of(h, s);
+			} else {
+				cell = host.relative(r.dir);
+				edge = Edges.of(r.dir.getOpposite().get3DDataValue(), k);
+			}
+			if (LightsBlock.isFree(level.getBlockState(cell)) && hostHeld(level, cell, edge)) {
+				return new Run(cell, edge, Direction.from3DDataValue(rep).getOpposite());
+			}
+		}
+		return LightsBlock.isFree(ns) ? new Run(n, r.edge, r.dir) : null;
+	}
+
+	/** Is a block on either face beside this edge? */
+	private static boolean hostHeld(Level level, BlockPos pos, int edge) {
+		return LightsBlock.isHost(level.getBlockState(pos.relative(Direction.from3DDataValue(Edges.faceA(edge)))))
+				|| LightsBlock.isHost(level.getBlockState(pos.relative(Direction.from3DDataValue(Edges.faceB(edge)))));
+	}
+
+	/** Hanging lights on a hanging strip: one more cell at the bottom, any kind (at most {@link LightsBlock#MAX_DROP}). */
+	private static @Nullable Target extendDown(Level level, @Nullable Player player, BlockPos clicked, int face) {
 		BlockPos bottom = clicked;
 		int length = 1;
-		for (BlockPos p = clicked.above(); length < LightsBlock.MAX_DROP * 2
-				&& level.getBlockEntity(p) instanceof LightsBlockEntity o && same(o.data(), d); p = p.above()) {
+		for (BlockPos p = clicked.above(); length < LightsBlock.MAX_DROP * 2 && LightsBlock.sameDrape(level, p, face); p = p.above()) {
 			length++;
 		}
-		while (level.getBlockEntity(bottom.below()) instanceof LightsBlockEntity o && same(o.data(), d)) {
+		while (length < LightsBlock.MAX_DROP * 2 && LightsBlock.sameDrape(level, bottom.below(), face)) {
 			bottom = bottom.below();
 			length++;
 		}
@@ -197,11 +369,6 @@ public class LightItem extends Item {
 			if (player != null) player.sendOverlayMessage(Component.translatable("message.xmas.too_long"));
 			return null;
 		}
-		LightsBlockEntity b = (LightsBlockEntity) level.getBlockEntity(bottom);
-		return new Target(bottom.below(), -1, d.drapeFace(), LightsData.Piece.BOTTOM, b == null ? 0 : b.attach(), bottom);
-	}
-
-	private static boolean same(LightsData a, LightsData b) {
-		return a.hasDrape() && a.drapeFace() == b.drapeFace() && a.drapeKind() == b.drapeKind();
+		return new Target(bottom.below(), -1, face, LightsData.Piece.BOTTOM, LightsBlockEntity.ATTACH_LOWER, bottom);
 	}
 }

@@ -4,6 +4,7 @@
 package dev.xmas.lights;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,19 +62,19 @@ class LightsLogicTest {
 		for (int e = 0; e < Edges.COUNT; e++) {
 			k = LightsData.withEdge(k, e, (e % 4) + 1);
 		}
-		LightsData d = new LightsData(k, -1, 0, 0);
+		LightsData d = new LightsData(k, 0);
 		for (int e = 0; e < Edges.COUNT; e++) {
 			assertEquals((e % 4) + 1, d.edgeKind(e));
 		}
 		assertEquals(0xFFF, d.edgeMask());
-		LightsData cleared = new LightsData(LightsData.withEdge(k, 5, 0), -1, 0, 0);
+		LightsData cleared = new LightsData(LightsData.withEdge(k, 5, 0), 0);
 		assertEquals(0xFFF & ~(1 << 5), cleared.edgeMask());
 		assertEquals(3, d.itemCount(LightKind.MULTI));
 	}
 
 	@Test
 	void layoutCountsBulbsAndIndexesThemInOrder() {
-		LightsData two = new LightsData(LightsData.withEdge(LightsData.withEdge(0, 0, 1), 3, 2), -1, 0, 0);
+		LightsData two = new LightsData(LightsData.withEdge(LightsData.withEdge(0, 0, 1), 3, 2), 0);
 		LightGeometry.Layout l = LightGeometry.layout(two, 4, 64, -7);
 		assertEquals(2 * LightGeometry.BULBS_PER_EDGE, l.bulbCount());
 		assertEquals(2, l.wire().size());
@@ -90,7 +91,7 @@ class LightsLogicTest {
 	@Test
 	void stringColoursFollowTheRunAcrossCells() {
 		// Along x, cell x=1's first bulb continues where cell x=0's last left off.
-		LightsData d = new LightsData(LightsData.withEdge(0, Edges.of(Edges.UP, Edges.NORTH), LightKind.MULTI.id), -1, 0, 0);
+		LightsData d = new LightsData(LightsData.withEdge(0, Edges.of(Edges.UP, Edges.NORTH), LightKind.MULTI.id), 0);
 		int last0 = LightGeometry.layout(d, 0, 0, 0).bulbs().get(3).box().rgb();
 		int first1 = LightGeometry.layout(d, 1, 0, 0).bulbs().get(0).box().rgb();
 		assertEquals(LightKind.MULTI.colour(3), last0);
@@ -100,17 +101,108 @@ class LightsLogicTest {
 	@Test
 	void hangingPiecesAndStarsShareAnIndexPerStar() {
 		for (LightsData.Piece p : LightsData.Piece.values()) {
-			LightsData icicle = new LightsData(0, Edges.NORTH, LightKind.ICICLE.id, p.ordinal());
+			LightsData icicle = LightsData.EMPTY.withDrape(Edges.NORTH, LightKind.ICICLE.id, p, LightsData.ATTACH_LOWER);
 			LightGeometry.Layout l = LightGeometry.layout(icicle, 3, 70, 9);
 			assertTrue(l.bulbCount() >= 4, p + " has bulbs");
 			for (LightGeometry.Box b : l.wire()) {
 				assertTrue(b.z0() < 0.2f, "drapes against the north face");
 			}
-			LightsData star = new LightsData(0, Edges.EAST, LightKind.STAR.id, p.ordinal());
+			LightsData star = LightsData.EMPTY.withDrape(Edges.EAST, LightKind.STAR.id, p, LightsData.ATTACH_LOWER);
 			LightGeometry.Layout s = LightGeometry.layout(star, 3, 70, 9);
 			assertEquals(p.end() ? 2 : 0, s.bulbCount(), p + " stars");
 			assertEquals(p.end() ? 6 : 0, s.bulbs().size());
 		}
+	}
+
+	@Test
+	void eachSideFaceHoldsItsOwnStrip() {
+		LightsData d = LightsData.EMPTY
+				.withDrape(Edges.NORTH, LightKind.ICICLE.id, LightsData.Piece.TOP, LightsData.ATTACH_LOWER)
+				.withDrape(Edges.SOUTH, LightKind.STAR.id, LightsData.Piece.BOTTOM, LightsData.ATTACH_UPPER)
+				.withDrape(Edges.EAST, LightKind.ICICLE.id, LightsData.Piece.SINGLE, LightsData.ATTACH_UPPER);
+		assertEquals(0b1011, d.drapeMask());
+		assertEquals(LightKind.ICICLE.id, d.drapeKind(Edges.NORTH));
+		assertEquals(LightsData.Piece.TOP, d.piece(Edges.NORTH));
+		assertEquals(LightsData.ATTACH_LOWER, d.attach(Edges.NORTH));
+		assertEquals(LightKind.STAR.id, d.drapeKind(Edges.SOUTH));
+		assertEquals(LightsData.Piece.BOTTOM, d.piece(Edges.SOUTH));
+		assertEquals(LightsData.ATTACH_UPPER, d.attach(Edges.SOUTH));
+		assertFalse(d.hasDrape(Edges.WEST));
+		assertEquals(2, d.itemCount(LightKind.ICICLE));
+		assertEquals(1, d.itemCount(LightKind.STAR));
+		LightsData moved = d.withPiece(Edges.NORTH, LightsData.Piece.MIDDLE);
+		assertEquals(LightsData.Piece.MIDDLE, moved.piece(Edges.NORTH));
+		assertEquals(LightKind.ICICLE.id, moved.drapeKind(Edges.NORTH));
+		LightsData cut = d.withoutDrape(Edges.SOUTH);
+		assertEquals(0b1001, cut.drapeMask());
+		assertTrue(LightsData.EMPTY.withDrape(Edges.WEST, 3, LightsData.Piece.SINGLE, 0).withoutDrape(Edges.WEST).isEmpty());
+		assertThrows(IllegalArgumentException.class, () -> d.withDrape(Edges.UP, 3, LightsData.Piece.SINGLE, 0));
+	}
+
+	@Test
+	void theOldSingleDrapeFormatStillLoads() {
+		LightsData old = LightsData.read(5L, null, Edges.WEST, LightKind.ICICLE.id, LightsData.Piece.MIDDLE.ordinal(), 1);
+		assertEquals(5L, old.edgeKinds());
+		assertEquals(1 << (Edges.WEST - 2), old.drapeMask());
+		assertEquals(LightsData.Piece.MIDDLE, old.piece(Edges.WEST));
+		assertEquals(1, old.attach(Edges.WEST));
+		assertTrue(LightsData.read(0, null, -1, 0, 0, 0).isEmpty());
+		assertEquals(old, LightsData.read(5L, old.drapes(), -1, 0, 0, 0));
+	}
+
+	@Test
+	void topWiresOfStripsTakeTheirEdge() {
+		LightsData d = LightsData.EMPTY.withDrape(Edges.NORTH, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0);
+		assertTrue(d.edgeTaken(Edges.of(Edges.UP, Edges.NORTH)));
+		assertFalse(d.edgeTaken(Edges.of(Edges.UP, Edges.SOUTH)));
+		assertFalse(d.withPiece(Edges.NORTH, LightsData.Piece.BOTTOM).edgeTaken(Edges.of(Edges.UP, Edges.NORTH)));
+	}
+
+	@Test
+	void twoStripsInOneCellLayOutOnTheirOwnSides() {
+		LightsData d = LightsData.EMPTY
+				.withDrape(Edges.NORTH, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0)
+				.withDrape(Edges.SOUTH, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0);
+		LightGeometry.Layout l = LightGeometry.layout(d, 3, 70, 9);
+		Set<Integer> drops = new HashSet<>();
+		for (int i = 0; i < l.bulbs().size(); i++) {
+			LightGeometry.Bulb b = l.bulbs().get(i);
+			assertEquals(i, b.index());
+			drops.add(b.drop());
+			boolean north = b.drop() / LightGeometry.DROPS == Edges.NORTH - 2;
+			assertTrue(north ? b.box().z1() < 0.2f : b.box().z0() > 0.8f, "bulb on its own side");
+		}
+		assertEquals(8, drops.size(), "4 drops a side");
+		assertEquals(l.bulbs().size(), l.bulbCount());
+		assertEquals(2, LightGeometry.outline(0, d.drapeMask()).size());
+	}
+
+	@Test
+	void dripRestsDimAndRunsDownEachDropOnItsOwn() {
+		long seed = Drip.seed(10, 70, -4, Edges.NORTH, 1);
+		float length = 40;
+		// Over a long time every bulb on the drop is mostly at the base level, sometimes lit by the pulse.
+		int bright = 0, total = 0;
+		float firstTop = -1, firstLow = -1;
+		for (float t = 0; t < 4000; t += 0.5f) {
+			float top = Drip.level(seed, 2, length, t), low = Drip.level(seed, 30, length, t);
+			assertTrue(top >= Drip.BASE && top <= 1 && low >= Drip.BASE && low <= 1);
+			if (top > 0.95f && firstTop < 0) firstTop = t;
+			if (firstTop >= 0 && low > 0.95f && firstLow < 0) firstLow = t;
+			bright += low > 0.95f ? 1 : 0;
+			total++;
+		}
+		assertTrue(firstTop >= 0 && firstLow > firstTop, "the pulse reaches the lower bulb after the upper one");
+		assertEquals((30 - 2) / Drip.SPEED, firstLow - firstTop, 1.0f, "at the drip's speed");
+		assertTrue(bright > 0 && bright < total / 5, "bright share " + bright + "/" + total);
+		assertEquals(Drip.level(seed, 7, length, 123.5f), Drip.level(seed, 7, length, 123.5f));
+		// Neighbouring drops don't move in step.
+		long other = Drip.seed(10, 70, -4, Edges.NORTH, 2);
+		int differ = 0;
+		for (float t = 0; t < 2000; t += 1) {
+			if (Math.abs(Drip.level(seed, 10, length, t) - Drip.level(other, 10, length, t)) > 0.2f) differ++;
+		}
+		assertTrue(differ > 20, "drops differ " + differ);
 	}
 
 	@Test

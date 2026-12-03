@@ -27,13 +27,11 @@ public final class ModCreativeTab {
 				.displayItems((params, output) -> {
 					for (Item item : ModBlocks.TAB_ITEMS) output.accept(item);
 					output.accept(ModItems.sampleTree());
-					// A few wrapped colours to start with (any colour: craft with dyes).
-					for (net.minecraft.world.item.DyeColor c : new net.minecraft.world.item.DyeColor[] {
-							net.minecraft.world.item.DyeColor.GREEN, net.minecraft.world.item.DyeColor.BLUE,
-							net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.PURPLE}) {
-						for (Item present : new Item[] {ModBlocks.SMALL_PRESENT_ITEM, ModBlocks.MEDIUM_PRESENT_ITEM,
-								ModBlocks.LARGE_PRESENT_ITEM}) {
-							output.accept(net.minecraft.world.item.component.DyedItemColor.applyDyes(new ItemStack(present),
+					// Every dye colour for each present size and the stocking (more shades: mix dyes in a crafting grid).
+					for (Item gift : new Item[] {ModBlocks.SMALL_PRESENT_ITEM, ModBlocks.MEDIUM_PRESENT_ITEM,
+							ModBlocks.LARGE_PRESENT_ITEM, ModBlocks.STOCKING_ITEM}) {
+						for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
+							output.accept(net.minecraft.world.item.component.DyedItemColor.applyDyes(new ItemStack(gift),
 									java.util.List.of(c)));
 						}
 					}

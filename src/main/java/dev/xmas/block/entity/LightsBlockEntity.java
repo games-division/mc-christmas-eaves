@@ -26,11 +26,10 @@ import org.jspecify.annotations.Nullable;
  * the controller it's linked to with the index of its first bulb along the strand. Only {@code lit} is a block state.
  */
 public class LightsBlockEntity extends BlockEntity {
-	/** How a hanging strand's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
-	public static final int ATTACH_LOWER = 0, ATTACH_UPPER = 1;
+	/** How a hanging strip's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
+	public static final int ATTACH_LOWER = LightsData.ATTACH_LOWER, ATTACH_UPPER = LightsData.ATTACH_UPPER;
 
 	private LightsData data = LightsData.EMPTY;
-	private int attach;
 	private @Nullable BlockPos controller;
 	private int firstBulb;
 	/** Worked out from the data when first needed (server: bulb counts; client: the renderer). */
@@ -42,10 +41,6 @@ public class LightsBlockEntity extends BlockEntity {
 
 	public LightsData data() {
 		return data;
-	}
-
-	public int attach() {
-		return attach;
 	}
 
 	public @Nullable BlockPos controller() {
@@ -66,23 +61,86 @@ public class LightsBlockEntity extends BlockEntity {
 	}
 
 	public void setEdge(int edge, int kind) {
-		data = new LightsData(LightsData.withEdge(data.edgeKinds(), edge, kind), data.drapeFace(), data.drapeKind(), data.piece());
+		data = data.withEdge(edge, kind);
 		synced();
 	}
 
+	/** Put a hanging strip piece on side {@code face} (each side face holds its own). */
 	public void setDrape(int face, int kind, LightsData.Piece piece, int attach) {
-		data = new LightsData(data.edgeKinds(), face, kind, piece.ordinal());
-		this.attach = attach;
+		data = data.withDrape(face, kind, piece, attach);
 		synced();
 	}
 
-	public void setPiece(LightsData.Piece piece) {
-		setDrape(data.drapeFace(), data.drapeKind(), piece, attach);
+	public void setPiece(int face, LightsData.Piece piece) {
+		data = data.withPiece(face, piece);
+		synced();
 	}
 
-	public void clearDrape() {
-		data = new LightsData(data.edgeKinds(), -1, 0, 0);
+	public void clearDrape(int face) {
+		data = data.withoutDrape(face);
 		synced();
+	}
+
+	/** Client: per side face, the y of its strip's top and bottom cells, walked now and then for the icicle drip. */
+	private final int[] stripTop = new int[4], stripBottom = new int[4];
+	private final LightsData[] stripBottomData = new LightsData[4];
+	private long stripsAt = Long.MIN_VALUE;
+	/** How often (ticks) the client re-walks a strip, so a strip lengthened or cut shows in the drip soon after. */
+	private static final int STRIP_WALK_EVERY = 10;
+
+	private void walkStrips(long now) {
+		if (level == null || (stripsAt != Long.MIN_VALUE && now >= stripsAt && now - stripsAt < STRIP_WALK_EVERY)) {
+			return;
+		}
+		stripsAt = now;
+		for (int f = 2; f <= 5; f++) {
+			int top = worldPosition.getY(), bottom = top;
+			LightsData bd = data;
+			if (data.hasDrape(f)) {
+				BlockPos.MutableBlockPos p = worldPosition.mutable();
+				LightsData cur = data;
+				for (int i = 0; i < LightsBlock.MAX_DROP && !cur.piece(f).top(); i++) {
+					p.move(0, 1, 0);
+					if (!(level.getBlockEntity(p) instanceof LightsBlockEntity o) || !o.data.hasDrape(f)) {
+						break;
+					}
+					cur = o.data;
+					top = p.getY();
+				}
+				p.set(worldPosition);
+				cur = data;
+				for (int i = 0; i < LightsBlock.MAX_DROP && !cur.piece(f).end(); i++) {
+					p.move(0, -1, 0);
+					if (!(level.getBlockEntity(p) instanceof LightsBlockEntity o) || !o.data.hasDrape(f)) {
+						break;
+					}
+					cur = o.data;
+					bottom = p.getY();
+				}
+				bd = cur;
+			}
+			stripTop[f - 2] = top;
+			stripBottom[f - 2] = bottom;
+			stripBottomData[f - 2] = bd;
+		}
+	}
+
+	/** Client: the y of the top cell of the strip on side {@code face} this cell is part of. */
+	public int stripTop(int face, long now) {
+		walkStrips(now);
+		return stripTop[face - 2];
+	}
+
+	/** Client: the y of the bottom cell of the strip on side {@code face} this cell is part of. */
+	public int stripBottom(int face, long now) {
+		walkStrips(now);
+		return stripBottom[face - 2];
+	}
+
+	/** Client: the data of the bottom cell of the strip on side {@code face} (for where its drops end). */
+	public LightsData stripBottomData(int face, long now) {
+		walkStrips(now);
+		return stripBottomData[face - 2];
 	}
 
 	/** Link to a controller (or unlink with null). Returns whether anything changed. */
@@ -99,6 +157,7 @@ public class LightsBlockEntity extends BlockEntity {
 	/** Save and send to clients (they draw the data). */
 	private void synced() {
 		layout = null;
+		stripsAt = Long.MIN_VALUE;
 		setChanged();
 		if (level != null && !level.isClientSide()) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -128,10 +187,7 @@ public class LightsBlockEntity extends BlockEntity {
 
 	private void write(ValueOutput out) {
 		out.putLong("edges", data.edgeKinds());
-		out.putInt("drape_face", data.drapeFace());
-		out.putInt("drape_kind", data.drapeKind());
-		out.putInt("piece", data.piece());
-		out.putInt("attach", attach);
+		out.putInt("drapes", data.drapes());
 		if (controller != null) {
 			out.putLong("controller", controller.asLong());
 		}
@@ -142,12 +198,12 @@ public class LightsBlockEntity extends BlockEntity {
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
 		LightsData before = data;
-		data = new LightsData(in.getLongOr("edges", 0L), in.getIntOr("drape_face", -1), in.getIntOr("drape_kind", 0),
-				in.getIntOr("piece", 0));
-		attach = in.getIntOr("attach", ATTACH_LOWER);
+		data = LightsData.read(in.getLongOr("edges", 0L), in.getInt("drapes").orElse(null), in.getIntOr("drape_face", -1),
+				in.getIntOr("drape_kind", 0), in.getIntOr("piece", 0), in.getIntOr("attach", ATTACH_LOWER));
 		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
 		firstBulb = in.getIntOr("first_bulb", 0);
 		layout = null;
+		stripsAt = Long.MIN_VALUE;
 		if (level != null && level.isClientSide() && !before.equals(data)) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-mesh now
 		}

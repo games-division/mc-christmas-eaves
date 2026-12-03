@@ -61,7 +61,7 @@ public enum Pattern {
 		};
 	}
 
-	static int scale(int rgb, float b) {
+	public static int scale(int rgb, float b) {
 		int r = Math.round(((rgb >> 16) & 0xFF) * b);
 		int g = Math.round(((rgb >> 8) & 0xFF) * b);
 		int bl = Math.round((rgb & 0xFF) * b);

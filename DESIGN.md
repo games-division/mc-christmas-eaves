@@ -46,6 +46,8 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - **Adding more** to a hanging light makes it hang further down, so players can build an icicle effect of mixed lengths.
 
 - **Lights extend from themselves** (owner, 2026-12-02): using a light item on an existing light continues the run from it, along the same edge into the next space, or further down for hanging kinds. Players don't need a host block for every space.
+- **Round the block** (owner, 2026-12-03): lights go round **all sides of the same block**. A run carried past the end of its block turns the corner onto the block's next edge; hanging strips can go on all four sides of a space, e.g. along both the front and back edges under an arch's lintel.
+- **Any kinds mix** (owner, 2026-12-03): any light item used on any lights carries them on; a strip can change kind part way down.
 - **Walk-through** (owner, 2026-12-02): lights have **no collision**. Players and mobs pass through them, like vines or string, but they can still be clicked and broken.
 
 ### Power and patterns
@@ -59,6 +61,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - chase
   - **open:** more patterns
 - **Lighting:** when on, lights give **real light**, like a lamp (on/off only, so placed lights can stand in for torches). The patterns are visual only and don't change the light level each tick, which would cause lag.
+- **Icicle drip** (owner, 2026-12-03): lit icicles show a drip, a bright pulse running down each icicle drop from the top of its strip to the drop's end, each drop on its own random timing. See §9 Lights update (0.6.2).
 - **Wiring** (built in phase 3): through connected light strings (any touching cell, up to 256). See §9 Phase 3 status.
 
 ## 4. Decorations (decided)
@@ -75,7 +78,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 
 ## 5. Presents made by players (decided)
 
-- Players craft presents in **different sizes and colours** and put **any items** inside.
+- Players craft presents in **different sizes and colours** and put **any items** inside. The creative tab lists every size, and the stocking, in all 16 dye colours (0.6.2).
 - A present can be **labelled** for another player with a **name tag renamed to their name** (built in phase 5, **proposed**). **Only that player can open it.**
 - **Locked until Christmas** (owner wants this lock): a labelled present can't be opened until 25 December.
 - **Opening** works like a crate: the owner opens it and takes items out, and **can keep the present as a container** afterwards (it stays theirs alone, **proposed**).
@@ -225,13 +228,13 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
   - `lights`: **2** (`lit`). No waterlogging. No item of its own: the light items place it.
   - `light_controller`: **2** (`powered`). Its pattern and seed are in its block entity.
 - **Items:** `string_lights` (multicoloured), `warm_white_string_lights`, `icicle_lights`, `star_lights`, `light_controller`. Each tooltip has "Hold Shift for controls".
-- **Lights block entity:** a 4-bit kind for each of the 12 edges, an optional hanging piece (face, kind, piece, attachment), the controller's position and the cell's first bulb index along the strand.
+- **Lights block entity:** a 4-bit kind for each of the 12 edges, an optional hanging piece (face, kind, piece, attachment; from 0.6.2 one per side face, see Lights update), the controller's position and the cell's first bulb index along the strand.
   - Pieces are single, top, middle and bottom. Attachment is "from a lower edge" or "from an upper edge".
   - The edge encoding and pattern colour functions are pure Java with JUnit tests (`dev.xmas.lights`).
 - **Placing:**
   - **String lights** on a block face go along that face's edge nearest the click, in the space in front of the face.
   - **Hanging lights** used under a block, or low on its side, hang into the space below the block. Used on top of a block, or high on its side, they hang down across the face.
-  - Using a light item **on lights** carries the run on. String lights go into the next space along the same edge, toward the end nearest the click, skipping cells that already have that edge. Hanging lights add one cell below the strand's bottom; the kind must match, up to 16 cells.
+  - Using a light item **on lights** carries the run on. String lights go into the next space along the same edge, toward the end nearest the click, skipping cells that already have that edge. Hanging lights add one cell below the strand's bottom; the kind must match, up to 16 cells (from 0.6.2 any kind, and runs turn corners: see Lights update).
   - No collision; the outline is a thin bar per edge and a thin slab for a hanging piece.
 - **Holding on:**
   - An edge holds if a real block (not air, not replaceable, not lights) is on either face beside it, or the run carries on in the next cell along the edge.
@@ -271,6 +274,43 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
 - everything drawn on the client: the wire and socket mesh, lit bulbs, the patterns' look and smoothness, whether the bulb render type looks right, item icons, the controller model, and the tooltips
 - clicking with a real player: hit positions, outlines, sneak-click, the action-bar message, conflict particles
 - performance with hundreds of lit bulbs
+
+### Lights update (2026-12-03, version 0.6.2)
+
+From the owner's in-game testing of icicle lights.
+
+- **Icicle wire** is dark grey (`0x3C4046`, was near-white `0xD8E2EA`), so it doesn't stand out when the lights fade to black. The bulbs are unchanged.
+- **A hanging strip on each side of a cell.** A cell holds a strip on each of its 4 side faces, each with its own kind, piece and attachment, packed 8 bits a face in the block entity (`drapes`). Still 2 block states.
+  - Cells saved by 0.6.1 and earlier (one `drape_face`/`drape_kind`/`piece`/`attach`) load as that one strip (checked).
+  - Each strip holds or drops on its own; breaking a cell gives one item per edge and per strip piece.
+  - Icicle and star lengths now also depend on the face (so front and back strips differ). North-facing strips keep their old lengths; others get new random ones.
+  - The outline has a slab per strip. A strip's top wire counts as that top edge being taken, so string lights don't go on top of it.
+- **Placing, revised:**
+  - Under a block, near each of its 4 edges: a strip on each side of the space below.
+  - **String run round corners:** using string lights on lights carries the run on toward the end nearest the click. If the next space straight on has no block beside that edge, the run turns round its own block's corner and follows the block's next edge, keeping to the same side:
+    - a run along a block's bottom or top keeps to the bottom or top (under a block it turns in the same space; in front of a face it goes round the outside corner into the space beside the next face)
+    - an upright run turns onto the top or bottom edge of the face it's on
+    - a longer wall still runs straight; places that already have lights are skipped, so a block can be wrapped all round (the fifth use on a wrapped block fails)
+  - **Using a light item on lights** acts on the edge or strip nearest the click, any kinds:
+    - string on an edge: carry the run on (above)
+    - string on a strip: carry a run on along the strip's top edge
+    - hanging on an edge: from a top edge, hang a strip down that side of the same space (held by the block above, or beside); from a bottom edge against a block, hang into the space below that block
+    - hanging on a strip: in the **top half of the strip's top cell, nearer another side than the strip's own**, add a strip on that side (round the corner); anywhere else, hang the nearest strip one cell lower
+  - The "same kind" rule is gone: a strip's cells may differ in kind and still count as one strip (length cap 16, support, pieces).
+- **Icicle drip** (client only, `Drip` and `LightsRenderer`, no server ticks or block updates):
+  - Each icicle drop (4 per strip per cell) gets a pulse running from the top wire of its whole strip down to the drop's end at **1.25 px a tick** (a block in 0.64 s), with a **10 px** fading tail and a 1.5 px soft front.
+  - Between drips the drop's bulbs sit at **30%**. The pattern sets the level and colour; the drip scales within it, so fade and chase still read right.
+  - Each drop has its own pause of **30–90 ticks** (1.5–4.5 s, from a hash of the strip top's position, the face and the drop), its own phase, and every drip starts a further random 0..pause late, so the gaps between drips vary and neighbours don't move in step.
+  - Across cells: each cell finds its strip's top and bottom by walking up and down (at most 16 each way) and caches it for 10 ticks. In a mixed strip only icicle cells show the drip; the pulse runs on through other kinds unseen.
+- **Checked on the dev server** (RCON, a temporary command calling the item's placing code, since removed):
+  - old-format cells (lower and upper attached, top/bottom pieces) load and hold
+  - under a lintel: front and back strips, a third refused, each extended on its own, a star added below an icicle strip
+  - breaking the middle cell: the strip below on that side dropped (icicle + star), the other side untouched, the cell above back to single; breaking the lintel gave 2 icicle items
+  - a floating block wrapped all round: 4 strips under it (3 icicle, 1 star), and string lights round all 4 bottom edges (fifth refused); strips added round the corner from a top half click
+  - in front of a north face: the run went round all 4 outside corners; an upright run turned onto the top edge
+  - a 3-block wall: straight twice, then round the end
+  - a controller linked all the corner cells (26-neighbour fill), 0 errors in the log
+- **Not yet tested with a player:** the drip's look and timing, the new wire colour, how two or four strips in one cell look, clicking real hit positions for the round-the-corner rules.
 
 ### Presents phase status (2026-12-02, version 0.5.0)
 
@@ -333,7 +373,7 @@ The detailed findings are in `research/lights-and-decorations.md` and `research/
   - per Christmas: who was seen in the window, who has had a gift generated, who claimed it, whose stocking was filled
   - unclaimed gifts (the wrapped present item, with its year)
 - **Seen:** on join and every 30 s while online. A day from 18 to 25 December counts for that year's Christmas.
-- **Generated:** every 30 s (and on each join) in the season, each player due gets one gift from `data/xmas/loot_table/santa_gift.json`. It's wrapped in a small present in a random colour (red, green, blue, gold, purple or white), labelled To: the player, From: Santa (blank "from"), and unlocked from 25 December, so it opens straight away. The pure rules (`SantaRules`, `SantaLedger`) have JUnit tests: the window and season across the new year, and once per year.
+- **Generated:** every 30 s (and on each join) in the season, each player due gets one gift from `data/xmas/loot_table/santa_gift.json`. It's wrapped in a small present in a random colour (the default red or any of the 16 dye colours, from 0.6.2; was red, green, blue, gold, purple or white), labelled To: the player, From: Santa (blank "from"), and unlocked from 25 December, so it opens straight away. The pure rules (`SantaRules`, `SantaLedger`) have JUnit tests: the window and season across the new year, and once per year.
 - **Delivered:** on join and every 30 s, to online players with gifts waiting:
   - Santa looks for the nearest **potted** tree (a frozen root log on a `tree_pot`) within 48 blocks, through the block entities of loaded chunks nearby.
   - The present goes on free ground round the pot (air or replaceable, no fluid, a sturdy block below), nearest ring first (up to 3 out, at the same level or one up or down).

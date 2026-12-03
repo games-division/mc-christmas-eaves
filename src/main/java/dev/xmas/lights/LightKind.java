@@ -8,7 +8,7 @@ public enum LightKind {
 	NONE(0, "none", false, 0x000000, new int[] {0xFFFFFF}),
 	MULTI(1, "string_lights", false, 0x1E3A22, new int[] {0xFF2B2B, 0x2EE04E, 0x3F6BFF, 0xFFC21F, 0xE24BFF}),
 	WARM_WHITE(2, "warm_white_string_lights", false, 0x1E3A22, new int[] {0xFFD69A}),
-	ICICLE(3, "icicle_lights", true, 0xD8E2EA, new int[] {0xEEF8FF, 0xEEF8FF, 0xA6DCFF}),
+	ICICLE(3, "icicle_lights", true, 0x3C4046, new int[] {0xEEF8FF, 0xEEF8FF, 0xA6DCFF}),
 	STAR(4, "star_lights", true, 0x6E5A2E, new int[] {0xFFD84A, 0xFFE98A});
 
 	private static final LightKind[] BY_ID = {NONE, MULTI, WARM_WHITE, ICICLE, STAR};

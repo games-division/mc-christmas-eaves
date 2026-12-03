@@ -17,8 +17,20 @@ public final class LightGeometry {
 	/** An axis-aligned box and its colour (RGB). */
 	public record Box(float x0, float y0, float z0, float x1, float y1, float z1, int rgb) {}
 
-	/** One glowing part: a bulb, or one bar of a star (a star's bars share an index). */
-	public record Bulb(Box box, int index) {}
+	/**
+	 * One glowing part: a bulb, or one bar of a star (a star's bars share an index). {@code drop} names the icicle drop
+	 * it hangs on ((face - 2) * 4 + drop number, for the drip effect), or -1 for anything else.
+	 */
+	public record Bulb(Box box, int index, int drop) {
+		public Bulb(Box box, int index) {
+			this(box, index, -1);
+		}
+	}
+
+	/** Icicle drops per hanging strip per cell. */
+	public static final int DROPS = 4;
+	/** Height (pixels) of a strip's top wire in its top cell: drops are measured down from here. */
+	public static final float STRIP_TOP = 15;
 
 	public record Layout(List<Box> wire, List<Bulb> bulbs, int bulbCount) {
 		public static final Layout EMPTY = new Layout(List.of(), List.of(), 0);
@@ -55,21 +67,22 @@ public final class LightGeometry {
 				bulbs.add(new Bulb(box(lo, hi, k.colour(cell[a] * BULBS_PER_EDGE + i)), index++));
 			}
 		}
-		if (d.hasDrape()) {
-			index = drape(d, cell, wire, bulbs, index);
+		for (int f = 2; f <= 5; f++) {
+			if (d.hasDrape(f)) {
+				index = drape(d, f, cell, wire, bulbs, index);
+			}
 		}
 		return new Layout(List.copyOf(wire), List.copyOf(bulbs), index);
 	}
 
-	private static int drape(LightsData d, int[] cell, List<Box> wire, List<Bulb> bulbs, int index) {
-		LightKind k = LightKind.byId(d.drapeKind());
-		LightsData.Piece piece = LightsData.Piece.byId(d.piece());
-		int face = d.drapeFace();
+	private static int drape(LightsData d, int face, int[] cell, List<Box> wire, List<Bulb> bulbs, int index) {
+		LightKind k = LightKind.byId(d.drapeKind(face));
+		LightsData.Piece piece = d.piece(face);
 		int da = Edges.axisOfFace(face);
 		int ha = da == Edges.Z ? Edges.X : Edges.Z;
 		int cd = Edges.positive(face) ? 1 : 0;
 		float[] lo = new float[3], hi = new float[3];
-		float top = piece.top() ? 15 : 16;
+		float top = piece.top() ? STRIP_TOP : 16;
 		if (piece.top()) {
 			set(lo, hi, ha, 0, 16);
 			set(lo, hi, Edges.Y, 14.75f, 15.75f);
@@ -80,7 +93,7 @@ public final class LightGeometry {
 		if (k == LightKind.STAR) {
 			for (int i = 0; i < 2; i++) {
 				float hc = 4 + 8 * i;
-				int h = Pattern.hash(cell[0] * 31L + cell[2], i, cell[1]);
+				int h = Pattern.hash(cell[0] * 31L + cell[2], i + 2 * (face - 2), cell[1]);
 				float yc = piece == LightsData.Piece.SINGLE ? 16 - (7 + h % 5) : 16 - (4 + h % 9);
 				float wireBottom = piece.end() ? yc + 2.5f : 0;
 				if (wireBottom < top) {
@@ -108,10 +121,9 @@ public final class LightGeometry {
 			return index;
 		}
 		// Icicles (and any other hanging kind): four drops, every 4 pixels, of mixed lengths at the bottom.
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < DROPS; i++) {
 			float hc = 2 + 4 * i;
-			int h = Pattern.hash(cell[0] * 31L + cell[2], i, cell[1]);
-			float bottom = !piece.end() ? 0 : piece == LightsData.Piece.SINGLE ? 16 - (5 + h % 9) : 16 - (3 + h % 12);
+			float bottom = icicleBottom(cell[0], cell[1], cell[2], face, i, piece);
 			set(lo, hi, ha, hc - 0.4f, hc + 0.4f);
 			set(lo, hi, Edges.Y, bottom, top);
 			side(lo, hi, da, cd, 1.1f, 1.9f);
@@ -121,14 +133,26 @@ public final class LightGeometry {
 				set(lo, hi, ha, hc - 0.7f, hc + 0.7f);
 				set(lo, hi, Edges.Y, yc - 1.1f, yc + 1.1f);
 				side(lo, hi, da, cd, 0.8f, 2.2f);
-				bulbs.add(new Bulb(box(lo, hi, rgb), index++));
+				bulbs.add(new Bulb(box(lo, hi, rgb), index++, (face - 2) * DROPS + i));
 			}
 		}
 		return index;
 	}
 
-	/** Outline boxes in pixels (x0, y0, z0, x1, y1, z1): a 3-pixel bar per edge and a 3-pixel slab for a drape. */
-	public static List<float[]> outline(int edgeMask, int drapeFace) {
+	/** Where (pixels up from the cell's floor) icicle drop {@code i} of the strip on {@code face} ends in this cell. */
+	public static float icicleBottom(int x, int y, int z, int face, int i, LightsData.Piece piece) {
+		if (!piece.end()) {
+			return 0;
+		}
+		int h = Pattern.hash(x * 31L + z, i + DROPS * (face - 2), y);
+		return piece == LightsData.Piece.SINGLE ? 16 - (5 + h % 9) : 16 - (3 + h % 12);
+	}
+
+	/**
+	 * Outline boxes in pixels (x0, y0, z0, x1, y1, z1): a 3-pixel bar per edge and a 3-pixel slab per hanging strip
+	 * (bit f - 2 of {@code drapeMask} for side face f).
+	 */
+	public static List<float[]> outline(int edgeMask, int drapeMask) {
 		List<float[]> out = new ArrayList<>();
 		float[] lo = new float[3], hi = new float[3];
 		for (int e = 0; e < Edges.COUNT; e++) {
@@ -141,7 +165,10 @@ public final class LightGeometry {
 			side(lo, hi, pb, Edges.coord(e, pb), 0, 3);
 			out.add(new float[] {lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]});
 		}
-		if (drapeFace >= 2 && drapeFace <= 5) {
+		for (int drapeFace = 2; drapeFace <= 5; drapeFace++) {
+			if ((drapeMask & (1 << (drapeFace - 2))) == 0) {
+				continue;
+			}
 			int da = Edges.axisOfFace(drapeFace);
 			set(lo, hi, da == Edges.Z ? Edges.X : Edges.Z, 0, 16);
 			set(lo, hi, Edges.Y, 0, 16);

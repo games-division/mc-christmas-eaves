@@ -72,10 +72,10 @@ public class LightsBlock extends Block implements EntityBlock {
 			return FALLBACK;
 		}
 		LightsData d = be.data();
-		int key = d.edgeMask() | (d.hasDrape() ? d.drapeFace() + 1 : 0) << 12;
+		int key = d.edgeMask() | d.drapeMask() << 12;
 		return SHAPES.computeIfAbsent(key, k -> {
 			VoxelShape s = Shapes.empty();
-			for (float[] b : LightGeometry.outline(k & 0xFFF, (k >> 12) - 1)) {
+			for (float[] b : LightGeometry.outline(k & 0xFFF, k >> 12)) {
 				s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
 			}
 			return s.optimize();
@@ -92,7 +92,7 @@ public class LightsBlock extends Block implements EntityBlock {
 		return true;
 	}
 
-	/** One item back per lit edge and per hanging piece. */
+	/** One item back per lit edge and per hanging strip piece. */
 	@Override
 	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		BlockEntity be = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
@@ -143,28 +143,29 @@ public class LightsBlock extends Block implements EntityBlock {
 				changed = true;
 			}
 		}
-		d = be.data();
-		if (d.hasDrape()) {
-			BlockPos above = pos.above(), below = pos.below();
-			LightsData.Piece piece = LightsData.Piece.byId(d.piece());
-			boolean belowSame = sameDrape(level, below, d);
+		// Each hanging strip holds (or drops) on its own.
+		for (int f = 2; f <= 5; f++) {
+			d = be.data();
+			if (!d.hasDrape(f)) {
+				continue;
+			}
+			LightsData.Piece piece = d.piece(f);
+			boolean belowSame = sameDrape(level, pos.below(), f);
 			boolean held;
 			LightsData.Piece fixed;
 			if (piece.top()) {
-				Direction side = Direction.from3DDataValue(d.drapeFace());
-				held = be.attach() == LightsBlockEntity.ATTACH_UPPER ? isHost(level.getBlockState(pos.relative(side)))
-						: isHost(level.getBlockState(above));
+				held = drapeHeld(level, pos, f, d.attach(f));
 				fixed = belowSame ? LightsData.Piece.TOP : LightsData.Piece.SINGLE;
 			} else {
-				held = sameDrape(level, above, d);
+				held = sameDrape(level, pos.above(), f);
 				fixed = belowSame ? LightsData.Piece.MIDDLE : LightsData.Piece.BOTTOM;
 			}
 			if (!held) {
-				be.clearDrape();
-				Block.popResource(level, pos, new ItemStack(ModItems.lightItem(LightKind.byId(d.drapeKind()))));
+				be.clearDrape(f);
+				Block.popResource(level, pos, new ItemStack(ModItems.lightItem(LightKind.byId(d.drapeKind(f)))));
 				changed = true;
 			} else if (fixed != piece) {
-				be.setPiece(fixed);
+				be.setPiece(f, fixed);
 			}
 		}
 		if (be.data().isEmpty()) {
@@ -200,9 +201,16 @@ public class LightsBlock extends Block implements EntityBlock {
 		return false;
 	}
 
-	private static boolean sameDrape(LevelReader level, BlockPos p, LightsData d) {
-		return level.getBlockEntity(p) instanceof LightsBlockEntity o && o.data().hasDrape()
-				&& o.data().drapeFace() == d.drapeFace() && o.data().drapeKind() == d.drapeKind();
+	/** Is there a hanging strip on side {@code face} at {@code p}? Cells of one strip can differ in kind. */
+	public static boolean sameDrape(LevelReader level, BlockPos p, int face) {
+		return level.getBlockEntity(p) instanceof LightsBlockEntity o && o.data().hasDrape(face);
+	}
+
+	/** Would a strip's top piece on side {@code face} at {@code pos} hold, attached as given? */
+	public static boolean drapeHeld(LevelReader level, BlockPos pos, int face, int attach) {
+		return attach == LightsBlockEntity.ATTACH_UPPER
+				? isHost(level.getBlockState(pos.relative(Direction.from3DDataValue(face))))
+				: isHost(level.getBlockState(pos.above()));
 	}
 
 	/** Lights hang from any real block: not air, not something replaceable like grass or water, not other lights. */
