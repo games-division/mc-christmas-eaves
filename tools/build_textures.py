@@ -664,24 +664,28 @@ def stocking_icon(rng, layer):
 
 CANE_RED = [(0x7A, 0x0E, 0x14), (0xB0, 0x1A, 0x22), (0xD8, 0x2A, 0x30)]
 CANE_WHITE = [(0xC8, 0xC4, 0xC0), (0xEE, 0xEC, 0xE8), (0xFF, 0xFF, 0xFF)]
+# The other candy canes' stripe colours (owner, 2026-12-07), darkest first, by the fruit they're made with.
+CANE_STRIPES = {
+    "candy_cane": CANE_RED,                                                         # sweet berries
+    "glow_candy_cane": [(0xA8, 0x4A, 0x06), (0xE8, 0x80, 0x10), (0xFF, 0xB0, 0x30)],  # glow berries: orange
+    "chorus_candy_cane": [(0x4E, 0x1E, 0x6A), (0x7E, 0x3C, 0xA0), (0xA8, 0x68, 0xC8)],  # chorus fruit: purple
+    "watermelon_candy_cane": [(0xB0, 0x40, 0x68), (0xE8, 0x6A, 0x92), (0xFF, 0x9C, 0xB8)],  # melon: pink
+    "sour_apple_candy_cane": [(0x2E, 0x70, 0x12), (0x52, 0xA8, 0x22), (0x86, 0xD8, 0x44)],  # apple: sour green
+}
 
 
-def candy_cane_icon(rng):
-    """Candy cane: a crook at the top left, the shaft down the right, diagonal red and white stripes."""
+def candy_cane_icon(rng, stripe=CANE_RED):
+    """Candy cane: a round 2-pixel crook at the top left, the shaft down the right, diagonal stripes 3 pixels tall."""
     px = grid()
-    cane = set()
-    for y in range(5, 16):              # shaft, 2 wide
-        cane |= {(9, y), (10, y)}
-    cane |= {(x, y) for x in range(6, 11) for y in (2, 3)}   # top of the crook
-    cane |= {(5, 3), (5, 4), (4, 4), (4, 5), (5, 5), (4, 6), (5, 6)}  # crook curling down on the left
-    cane -= {(10, 2), (4, 4)}           # round the outer corners
+    cane = {(x, 1) for x in range(6, 10)} | {(x, 2) for x in range(5, 11)}   # top of the crook
+    cane |= {(x, y) for y in range(3, 7) for x in (4, 5)}                     # its end, curling down on the left
+    cane |= {(x, y) for y in range(3, 16) for x in (9, 10)}                   # shaft
     for (x, y) in cane:
-        red = ((x + y) // 2) % 2 == 0
+        coloured = ((x + y) // 3) % 2 == 0
         edge = (x + 1, y) not in cane or (x, y + 1) not in cane
-        pal = CANE_RED if red else CANE_WHITE
-        px[y][x] = pal[0 if edge else (2 if (x, y - 1) not in cane else 1)]
+        pal = stripe if coloured else CANE_WHITE
+        px[y][x] = pal[0 if edge else (2 if (x, y - 1) not in cane or (x - 1, y) not in cane else 1)]
     return px
-
 
 
 def ornament_thread(rng):
@@ -730,7 +734,8 @@ def main():
     write_png(os.path.join(block, "stocking_cuff.png"), stocking_cuff(rng("stocking_cuff")))
     write_png(os.path.join(item, "stocking.png"), stocking_icon(rng("stocking_icon"), 0))
     write_png(os.path.join(item, "stocking_cuff.png"), stocking_icon(rng("stocking_icon"), 1))
-    write_png(os.path.join(item, "candy_cane.png"), candy_cane_icon(rng("candy_cane")))
+    for name, stripe in CANE_STRIPES.items():
+        write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))
     print("textures written to", os.path.normpath(OUT))
 

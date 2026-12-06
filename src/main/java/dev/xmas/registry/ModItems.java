@@ -55,10 +55,24 @@ public final class ModItems {
 		return LIGHT_ITEMS.getOrDefault(kind, net.minecraft.world.item.Items.AIR);
 	}
 
-	/** Candy cane: edible like a cookie, and hooks straight over a branch when hung on a tree. */
-	private static final ResourceKey<Item> CANDY_CANE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("candy_cane"));
-	public static final Item CANDY_CANE = registerTab(Registry.register(BuiltInRegistries.ITEM, CANDY_CANE_KEY,
-			new Item(new Item.Properties().setId(CANDY_CANE_KEY).food(net.minecraft.world.food.Foods.COOKIE))));
+	/**
+	 * Candy canes: sugar and a fruit (owner, 2026-12-07), edible like a cookie, and hooked straight over a branch when
+	 * hung on a tree. The fruit picks the colour; the glow berry one lights up the tree where it hangs.
+	 */
+	public static final java.util.List<Item> CANDY_CANES = new java.util.ArrayList<>();
+	public static final Item CANDY_CANE = candyCane("candy_cane");
+	public static final Item GLOW_CANDY_CANE = candyCane("glow_candy_cane");
+	public static final Item CHORUS_CANDY_CANE = candyCane("chorus_candy_cane");
+	public static final Item WATERMELON_CANDY_CANE = candyCane("watermelon_candy_cane");
+	public static final Item SOUR_APPLE_CANDY_CANE = candyCane("sour_apple_candy_cane");
+
+	private static Item candyCane(String name) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		Item item = registerTab(Registry.register(BuiltInRegistries.ITEM, key,
+				new Item(new Item.Properties().setId(key).food(net.minecraft.world.food.Foods.COOKIE))));
+		CANDY_CANES.add(item);
+		return item;
+	}
 
 	private static Item registerTab(Item item) {
 		ModBlocks.TAB_ITEMS.add(item);

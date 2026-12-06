@@ -75,6 +75,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - **Larger decorations:** a **giant candy cane** and a **reindeer ornament** (a large one, for gardens and roofs).
 - **Present decorations:** decorative presents to place under a tree.
 - **Candy canes** (owner, 2026-12-07): crafted from **sugar and sweet berries**, **edible** (like a cookie), and when hung on a tree the crook **hooks straight over the branch** (no thread).
+  - **Other colours from other fruits** (owner, 2026-12-07; vanilla fruits only): glow berries make an **orange** and white cane that **gives off light**; chorus fruit **purple** and white; melon slices (watermelon) **pink** and white; apples **green** and white (sour apple). Oranges aren't in vanilla.
 - **Hung items** (owner, 2026-12-07): any item or block can be hung on a tree, the way items go in an item frame, but **hanging from a branch** rather than flat on a side.
   - **Any radiata needles**: potted, planted and wild trees.
   - **Fixed hooks**: one on each side of a needle block and one underneath. Right-clicking a face uses that face's hook (the top face: the side nearest the click). A hook needs open space to hang into, and takes one item.
@@ -447,7 +448,8 @@ From the owner's in-game testing of icicle lights.
 - **Hanging:** right-click needles holding any item hangs one of it (`#xmas:ornament_hosts`, the radiata needles). **Sneak + right-click** does what the item normally does, so blocks can still be placed against a tree. The XMAS lights and power cable keep their own use on needles. A taken hook or no room says so on the action bar.
 - **Taking it down:** hit it, like an item frame (creative: no drop).
 - **Drawing:** the item is drawn as in an item frame (fixed view) at 0.42 scale, under a short gold thread, facing out from the tree (under the block: turned to a random eighth). Sway: two slow swings of about 5 and 4 degrees on the item's own phase, worked out on the client. A candy cane has no thread and hangs by its crook.
-- **Candy cane** (`xmas:candy_cane`): 2 sugar + 1 sweet berries make 2 (**proposed**); food as a cookie (2 hunger). Original 16x16 icon (red and white diagonal stripes).
+- **Candy canes** (0.7.1): `candy_cane` (sweet berries, red), `glow_candy_cane` (glow berries, orange), `chorus_candy_cane` (purple), `watermelon_candy_cane` (melon slice, pink), `sour_apple_candy_cane` (apple, green). 1 sugar + 1 fruit make 2 (**proposed**); food as a cookie (2 hunger). Original 16x16 icons: a round crook, white and coloured diagonal stripes.
+- **Glow berry cane's light** (proposed): items can't give off light by themselves, so hung on a tree it puts an invisible `minecraft:light` block (level 10) in the space it hangs in, and removes it when taken down (unless another glowing cane shares the space). The 5-second check puts it back if it goes. On the tree it's also drawn full-bright. In the hand or on the ground it doesn't glow.
 - **Proposed** (defaults chosen while building): when an XMAS axe takes a whole tree, its hung items drop within 5 seconds (they aren't carried with the tree).
 - **Tested** on the dev server: items hang at the right points, drop when their space is blocked or the needles go, and survive a restart. Not tested yet: how they look and sway in game, and hanging by right-click (both need a player).
 

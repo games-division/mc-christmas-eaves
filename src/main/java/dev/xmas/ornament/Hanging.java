@@ -46,6 +46,7 @@ public final class Hanging {
 		if (!level.isClientSide() && level.mayInteract(player, pos)) {
 			HungItem item = new HungItem(level, pos, hook, stack);
 			level.addFreshEntity(item);
+			item.placeLight();
 			item.playPlacementSound();
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, item.position());
 			stack.consume(1, player);

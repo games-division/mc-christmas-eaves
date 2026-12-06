@@ -43,6 +43,8 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		public final ItemStackRenderState item = new ItemStackRenderState();
 		public Direction hook = Direction.DOWN;
 		public boolean candyCane;
+		/** Drawn full-bright (the glow berry cane). */
+		public boolean glow;
 		public int seed;
 	}
 
@@ -57,7 +59,8 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		ItemStack stack = entity.getItem();
 		itemModelResolver.updateForNonLiving(state.item, stack, ItemDisplayContext.FIXED, entity);
 		state.hook = entity.hook();
-		state.candyCane = stack.is(ModItems.CANDY_CANE);
+		state.candyCane = ModItems.CANDY_CANES.contains(stack.getItem());
+		state.glow = stack.is(ModItems.GLOW_CANDY_CANE);
 		state.seed = entity.getPos().hashCode() * 31 + entity.hook().ordinal();
 	}
 
@@ -75,10 +78,10 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		pose.rotateDegrees(Axis.ZP, 4.0F * (float) Math.sin(t * 0.041F + phase * 1.7F));
 		float yRot = state.hook.getAxis().isHorizontal() ? 180.0F - state.hook.toYRot() : (Math.floorMod(state.seed, 8) * 45.0F);
 		if (state.candyCane) {
-			// Hang by the crook: the hook point sits inside the crook (about pixel 7.5, 4.5 of the 16x16 icon).
+			// Hang by the crook: the hook point sits inside the crook (about pixel 7.5, 3.5 of the 16x16 icon).
 			pose.rotateDegrees(Axis.YP, yRot);
 			pose.scale(SCALE * 1.2F, SCALE * 1.2F, SCALE * 1.2F);
-			pose.translate(0.03F, -0.22F, 0.0F);
+			pose.translate(0.03F, -0.28F, 0.0F);
 		} else {
 			float half = THREAD_HALF_WIDTH;
 			collector.submitCustomGeometry(pose, THREAD, (p, vc) -> {
@@ -88,7 +91,7 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 			pose.rotateDegrees(Axis.YP, yRot);
 			pose.scale(SCALE, SCALE, SCALE);
 		}
-		state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+		state.item.submit(pose, collector, state.glow ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		pose.popPose();
 	}
 

@@ -33,7 +33,9 @@ public final class ControlHints {
 				ModBlocks.LARGE_PRESENT_ITEM, "present",
 				ModBlocks.STOCKING_ITEM, "stocking"));
 		keys.put(ModBlocks.RADIATA_NEEDLES_ITEM, "needles");
-		keys.put(ModItems.CANDY_CANE, "candy_cane");
+		for (Item cane : ModItems.CANDY_CANES) {
+			keys.put(cane, cane == ModItems.GLOW_CANDY_CANE ? "glow_candy_cane" : "candy_cane");
+		}
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = keys.get(stack.getItem());
 			if (key == null) {

@@ -348,8 +348,9 @@ def assets():
     tree_pot()
     put(f"assets/{NS}/models/item/{TREE_ITEM}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{TREE_ITEM}"}})
     item_def(TREE_ITEM, f"{NS}:item/{TREE_ITEM}")
-    put(f"assets/{NS}/models/item/candy_cane.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/candy_cane"}})
-    item_def("candy_cane", f"{NS}:item/candy_cane")
+    for cane in CANDY_CANES:
+        put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
+        item_def(cane, f"{NS}:item/{cane}")
     stairs()
     slab()
     # The pale bark side on every face; the double slab is the stripped wood block itself.
@@ -490,6 +491,15 @@ def gameplay_loot():
 
 # ---------------------------------------------------------------- recipes
 
+# Candy canes (owner, 2026-12-07): fruit -> name. Vanilla fruits only.
+CANDY_CANES = {
+    "candy_cane": ("sweet_berries", "Candy Cane"),
+    "glow_candy_cane": ("glow_berries", "Glow Berry Candy Cane"),
+    "chorus_candy_cane": ("chorus_fruit", "Chorus Candy Cane"),
+    "watermelon_candy_cane": ("melon_slice", "Watermelon Candy Cane"),
+    "sour_apple_candy_cane": ("apple", "Sour Apple Candy Cane"),
+}
+
 def recipe(name, obj):
     put(f"data/{NS}/recipe/{name}.json", obj)
 
@@ -547,10 +557,10 @@ def recipes():
     for name in list(PRESENTS) + [STOCKING]:
         recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
                                 "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
-    # Candy canes (the design): sugar and sweet berries, two per craft (proposed).
-    recipe("candy_cane", {"type": "minecraft:crafting_shapeless", "category": "misc",
-                          "ingredients": [mc("sugar"), mc("sugar"), mc("sweet_berries")],
-                          "result": {"count": 2, "id": x("candy_cane")}})
+    # Candy canes (owner, 2026-12-07): sugar and a fruit, which picks the colour. Two per craft (proposed).
+    for cane, (fruit, _name) in CANDY_CANES.items():
+        recipe(cane, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "xmas_candy_cane",
+                      "ingredients": [mc("sugar"), mc(fruit)], "result": {"count": 2, "id": x(cane)}})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -657,7 +667,8 @@ def lang():
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
     out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"
-    out[f"item.{NS}.candy_cane"] = "Candy Cane"
+    for cane, (_fruit, name) in CANDY_CANES.items():
+        out[f"item.{NS}.{cane}"] = name
     out[f"entity.{NS}.hung_item"] = "Hung Item"
     out[f"message.{NS}.no_room_to_hang"] = "No room to hang it there"
     out[f"message.{NS}.hook_taken"] = "Something is already hanging there"
@@ -739,6 +750,10 @@ def lang():
         ],
         "candy_cane": [
             "Hang it on a tree: it hooks over the branch by its crook",
+        ],
+        "glow_candy_cane": [
+            "Hang it on a tree: it hooks over the branch by its crook",
+            "Lights up the tree where it hangs",
         ],
         "light_controller": [
             "Place touching lights: it drives every light joined to them (up to 256)",

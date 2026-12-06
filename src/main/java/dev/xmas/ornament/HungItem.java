@@ -135,6 +135,50 @@ public class HungItem extends BlockAttachedEntity {
 		spawnAtLocation(level, stack.copy(), 0.0F);
 	}
 
+	/** The glow berry candy cane lights the space it hangs in (an invisible light block there). */
+	public static final int GLOW_LIGHT = 10;
+
+	public boolean glows() {
+		return getItem().is(dev.xmas.registry.ModItems.GLOW_CANDY_CANE);
+	}
+
+	/** Light the hang space if this glows and the space is empty air (placed on hanging; restored by the 5 s check). */
+	public void placeLight() {
+		BlockPos space = hangSpace(pos, hook);
+		if (glows() && level().getBlockState(space).isAir()) {
+			level().setBlock(space, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.LightBlock.LEVEL, GLOW_LIGHT), Block.UPDATE_ALL);
+		}
+	}
+
+	/** Take our light away, unless another glowing item hangs in the same space. */
+	private void clearLight() {
+		BlockPos space = hangSpace(pos, hook);
+		if (!level().getBlockState(space).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+			return;
+		}
+		boolean shared = !level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
+				e -> e != this && !e.isRemoved() && e.glows() && hangSpace(e.getPos(), e.hook).equals(space)).isEmpty();
+		if (!shared) {
+			level().setBlock(space, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+	}
+
+	@Override
+	protected void tickAtCheckInterval() {
+		placeLight(); // put the light back if something cleared it
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		boolean server = !level().isClientSide() && pos != null && hook != null;
+		boolean wasGlowing = server && glows();
+		super.remove(reason);
+		if (wasGlowing && reason.shouldDestroy()) {
+			clearLight(); // taken down, dropped or killed (not just unloaded)
+		}
+	}
+
 	public void playPlacementSound() {
 		playSound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F, 1.0F);
 	}
