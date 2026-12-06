@@ -557,10 +557,9 @@ def recipes():
     for name in list(PRESENTS) + [STOCKING]:
         recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
                                 "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
-    # Candy canes (owner, 2026-12-07): sugar and a fruit, which picks the colour. Two per craft (proposed).
+    # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
-        recipe(cane, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "xmas_candy_cane",
-                      "ingredients": [mc("sugar"), mc(fruit)], "result": {"count": 2, "id": x(cane)}})
+        shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 

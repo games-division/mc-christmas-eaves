@@ -1,13 +1,18 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "xmas_candy_cane",
-  "ingredients": [
-    "minecraft:sugar",
-    "minecraft:sweet_berries"
+  "key": {
+    "S": "minecraft:sugar",
+    "F": "minecraft:sweet_berries"
+  },
+  "pattern": [
+    "SF",
+    "FS",
+    "S "
   ],
   "result": {
-    "count": 2,
+    "count": 4,
     "id": "xmas:candy_cane"
   }
 }
