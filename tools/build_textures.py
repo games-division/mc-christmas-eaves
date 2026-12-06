@@ -662,6 +662,37 @@ def stocking_icon(rng, layer):
     return px
 
 
+CANE_RED = [(0x7A, 0x0E, 0x14), (0xB0, 0x1A, 0x22), (0xD8, 0x2A, 0x30)]
+CANE_WHITE = [(0xC8, 0xC4, 0xC0), (0xEE, 0xEC, 0xE8), (0xFF, 0xFF, 0xFF)]
+
+
+def candy_cane_icon(rng):
+    """Candy cane: a crook at the top left, the shaft down the right, diagonal red and white stripes."""
+    px = grid()
+    cane = set()
+    for y in range(5, 16):              # shaft, 2 wide
+        cane |= {(9, y), (10, y)}
+    cane |= {(x, y) for x in range(6, 11) for y in (2, 3)}   # top of the crook
+    cane |= {(5, 3), (5, 4), (4, 4), (4, 5), (5, 5), (4, 6), (5, 6)}  # crook curling down on the left
+    cane -= {(10, 2), (4, 4)}           # round the outer corners
+    for (x, y) in cane:
+        red = ((x + y) // 2) % 2 == 0
+        edge = (x + 1, y) not in cane or (x, y + 1) not in cane
+        pal = CANE_RED if red else CANE_WHITE
+        px[y][x] = pal[0 if edge else (2 if (x, y - 1) not in cane else 1)]
+    return px
+
+
+
+def ornament_thread(rng):
+    """A gold thread for hung items (drawn stretched over a thin box): mid gold with a lighter twist."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = RIBBON[2] if (x + y) % 4 else RIBBON[3 if len(RIBBON) > 3 else 2]
+    return px
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -699,6 +730,8 @@ def main():
     write_png(os.path.join(block, "stocking_cuff.png"), stocking_cuff(rng("stocking_cuff")))
     write_png(os.path.join(item, "stocking.png"), stocking_icon(rng("stocking_icon"), 0))
     write_png(os.path.join(item, "stocking_cuff.png"), stocking_icon(rng("stocking_icon"), 1))
+    write_png(os.path.join(item, "candy_cane.png"), candy_cane_icon(rng("candy_cane")))
+    write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))
     print("textures written to", os.path.normpath(OUT))
 
 

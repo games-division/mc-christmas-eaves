@@ -55,6 +55,16 @@ public final class ModItems {
 		return LIGHT_ITEMS.getOrDefault(kind, net.minecraft.world.item.Items.AIR);
 	}
 
+	/** Candy cane: edible like a cookie, and hooks straight over a branch when hung on a tree. */
+	private static final ResourceKey<Item> CANDY_CANE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("candy_cane"));
+	public static final Item CANDY_CANE = registerTab(Registry.register(BuiltInRegistries.ITEM, CANDY_CANE_KEY,
+			new Item(new Item.Properties().setId(CANDY_CANE_KEY).food(net.minecraft.world.food.Foods.COOKIE))));
+
+	private static Item registerTab(Item item) {
+		ModBlocks.TAB_ITEMS.add(item);
+		return item;
+	}
+
 	/** The creative tab's sample: a full 10-block tree. */
 	public static ItemStack sampleTree() {
 		ItemStack stack = new ItemStack(CHRISTMAS_TREE);

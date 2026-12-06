@@ -74,7 +74,12 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - several kinds of **stars** (dyeable), including a tree-top star
 - **Larger decorations:** a **giant candy cane** and a **reindeer ornament** (a large one, for gardens and roofs).
 - **Present decorations:** decorative presents to place under a tree.
-- **Candy canes:** crafted from **sugar and sweet berries**. Edible (**proposed**).
+- **Candy canes** (owner, 2026-12-07): crafted from **sugar and sweet berries**, **edible** (like a cookie), and when hung on a tree the crook **hooks straight over the branch** (no thread).
+- **Hung items** (owner, 2026-12-07): any item or block can be hung on a tree, the way items go in an item frame, but **hanging from a branch** rather than flat on a side.
+  - **Any radiata needles**: potted, planted and wild trees.
+  - **Fixed hooks**: one on each side of a needle block and one underneath. Right-clicking a face uses that face's hook (the top face: the side nearest the click). A hook needs open space to hang into, and takes one item.
+  - **Gentle sway**: each item swings slightly on its thread, on its own timing.
+  - See §9 Hung items status (0.7.0).
 - **Snowmen:** built from the right ingredients (**open:** the recipe or build pattern, and how they differ from vanilla snow golems). They **come alive at night** (**open:** friendly, mischievous or hostile; what they do at dawn; whether they melt in warm biomes).
 
 ## 5. Presents made by players (decided)
@@ -432,3 +437,17 @@ From the owner's in-game testing of icicle lights.
 - a real login: the join hook, chat messages, the sound and snowflakes, the 2-minute timer from a real login
 - opening a Santa present and a filled stocking in game, and how the presents look round a real potted tree
 - worlds with many block entities near the player (the tree search walks the loaded chunks within 48 blocks every 30 s, only for players with a gift waiting)
+
+### Hung items and candy canes status (2026-12-07, version 0.7.0)
+
+**Built:** hanging any item on radiata needles, and the candy cane.
+
+- **Hung item** (`xmas:hung_item`): an entity, like an item frame (Minecraft's `BlockAttachedEntity`, the base of fence lead knots). It stores the needle block, the hook (north, south, east, west or down) and one item. No block states and no block entity: the needles stay ordinary needles.
+- **Hooks:** a side hook sits at 10/16 of the face's height, a little out from the face; the bottom hook at the centre underneath. The item hangs into the next block space, which must have no collision. Every 5 seconds (vanilla's check for hanging things) an item whose needles have gone, or whose space has been filled, drops.
+- **Hanging:** right-click needles holding any item hangs one of it (`#xmas:ornament_hosts`, the radiata needles). **Sneak + right-click** does what the item normally does, so blocks can still be placed against a tree. The XMAS lights and power cable keep their own use on needles. A taken hook or no room says so on the action bar.
+- **Taking it down:** hit it, like an item frame (creative: no drop).
+- **Drawing:** the item is drawn as in an item frame (fixed view) at 0.42 scale, under a short gold thread, facing out from the tree (under the block: turned to a random eighth). Sway: two slow swings of about 5 and 4 degrees on the item's own phase, worked out on the client. A candy cane has no thread and hangs by its crook.
+- **Candy cane** (`xmas:candy_cane`): 2 sugar + 1 sweet berries make 2 (**proposed**); food as a cookie (2 hunger). Original 16x16 icon (red and white diagonal stripes).
+- **Proposed** (defaults chosen while building): when an XMAS axe takes a whole tree, its hung items drop within 5 seconds (they aren't carried with the tree).
+- **Tested** on the dev server: items hang at the right points, drop when their space is blocked or the needles go, and survive a restart. Not tested yet: how they look and sway in game, and hanging by right-click (both need a player).
+

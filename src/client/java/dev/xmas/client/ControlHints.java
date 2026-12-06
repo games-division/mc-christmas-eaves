@@ -21,7 +21,7 @@ public final class ControlHints {
 	private ControlHints() {}
 
 	public static void register() {
-		Map<Item, String> keys = Map.of(
+		Map<Item, String> keys = new java.util.HashMap<>(Map.of(
 				ModItems.STRING_LIGHTS, "string_lights",
 				ModItems.WARM_WHITE_STRING_LIGHTS, "string_lights",
 				ModItems.ICICLE_LIGHTS, "hanging_lights",
@@ -31,7 +31,9 @@ public final class ControlHints {
 				ModBlocks.SMALL_PRESENT_ITEM, "present",
 				ModBlocks.MEDIUM_PRESENT_ITEM, "present",
 				ModBlocks.LARGE_PRESENT_ITEM, "present",
-				ModBlocks.STOCKING_ITEM, "stocking");
+				ModBlocks.STOCKING_ITEM, "stocking"));
+		keys.put(ModBlocks.RADIATA_NEEDLES_ITEM, "needles");
+		keys.put(ModItems.CANDY_CANE, "candy_cane");
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = keys.get(stack.getItem());
 			if (key == null) {

@@ -29,6 +29,8 @@ public class Xmas implements ModInitializer {
 		ModBlocks.init();
 		ModBlockEntities.init();
 		ModItems.init();
+		dev.xmas.registry.ModEntities.init();
+		dev.xmas.ornament.Hanging.init();
 		ModContent.init();
 		XmasAxe.init();
 		ModWorldgen.init();

@@ -348,6 +348,8 @@ def assets():
     tree_pot()
     put(f"assets/{NS}/models/item/{TREE_ITEM}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{TREE_ITEM}"}})
     item_def(TREE_ITEM, f"{NS}:item/{TREE_ITEM}")
+    put(f"assets/{NS}/models/item/candy_cane.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/candy_cane"}})
+    item_def("candy_cane", f"{NS}:item/candy_cane")
     stairs()
     slab()
     # The pale bark side on every face; the double slab is the stripped wood block itself.
@@ -545,6 +547,10 @@ def recipes():
     for name in list(PRESENTS) + [STOCKING]:
         recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
                                 "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
+    # Candy canes (the design): sugar and sweet berries, two per craft (proposed).
+    recipe("candy_cane", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                          "ingredients": [mc("sugar"), mc("sugar"), mc("sweet_berries")],
+                          "result": {"count": 2, "id": x("candy_cane")}})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -578,6 +584,8 @@ def tags():
         tag(kind, "c", "stripped_woods", [x(SWOOD)])
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
+    # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
+    tag("block", NS, "ornament_hosts", [x(NEEDLES)])
     tag("block", "minecraft", "mineable/pickaxe", [x(POT)])
     tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
     # Presents and stockings: no wither or dragon breaking them either.
@@ -649,6 +657,10 @@ def lang():
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
     out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"
+    out[f"item.{NS}.candy_cane"] = "Candy Cane"
+    out[f"entity.{NS}.hung_item"] = "Hung Item"
+    out[f"message.{NS}.no_room_to_hang"] = "No room to hang it there"
+    out[f"message.{NS}.hook_taken"] = "Something is already hanging there"
     out[f"item.{NS}.{TREE_ITEM}.height"] = "Height: %s blocks"
     out[f"enchantment.{NS}.{ENCH}"] = "XMAS"
     out[f"message.{NS}.no_room"] = "Not enough room for this tree"
@@ -719,6 +731,14 @@ def lang():
             "Use on top of a block, or high on its side: hang down the face",
             "Use on the lights again: hang one block lower",
             "Needs a Light Controller touching the lights, and redstone",
+        ],
+        "needles": [
+            "Right-click needles with any item: hang one on that face's hook",
+            "One hook on each side and one underneath, each needs open space",
+            "Hit a hung item to take it down. Sneak to place blocks as normal",
+        ],
+        "candy_cane": [
+            "Hang it on a tree: it hooks over the branch by its crook",
         ],
         "light_controller": [
             "Place touching lights: it drives every light joined to them (up to 256)",
