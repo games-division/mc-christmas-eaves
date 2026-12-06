@@ -24,6 +24,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - **How to get it** (owner, 2026-12-02): from the **enchanting table** or by **trading with a librarian villager** (enchanted books). Not from loot chests. It **works on radiata pines only** (owner, 2026-12-02).
 - **The Christmas tree is as big as the one cut down** (owner, 2026-12-02): the item remembers the tree's size and shape. A 4-block sapling-grown tree gives a small table-top tree; a 15-block wild one gives a grand tree.
 - **Potting it:** placed on or in a **pot**, the tree is rebuilt at full size as a **potted Christmas tree**, ready for lights and decorations.
+  - **Superseded (owner, 2026-12-07): the potted tree is a scaled-down fir built for hanging things on**, not normal tree blocks. A **classic fir cone**: a straight trunk with tiers of drooping branches getting smaller towards the top. **One item places it** (the Christmas tree item from an XMAS axe, used on a tree pot), its size following the chopped tree, scaled down. **Every branch tip is a hook.** It **replaces** the full-size potted tree; planted (ground) and wild radiatas stay normal trees. See §9 Potted fir status (0.8.0).
   - **Too tall is refused** (owner, 2026-12-02): if the tree doesn't fit (a ceiling or blocks in the way), placing it is refused with a message.
   - **Ground or pot** (owner, 2026-12-02): **planted in the ground**, the tree **keeps growing**. **Put in a pot**, it's **frozen** at its size.
   - **Open:** what the pot is (a new large pot block, or a vanilla decorated pot or flower pot).
@@ -452,4 +453,18 @@ From the owner's in-game testing of icicle lights.
 - **Glow berry cane's light** (proposed): items can't give off light by themselves, so hung on a tree it puts an invisible `minecraft:light` block (level 10) in the space it hangs in, and removes it when taken down (unless another glowing cane shares the space). The 5-second check puts it back if it goes. On the tree it's also drawn full-bright. In the hand or on the ground it doesn't glow.
 - **Proposed** (defaults chosen while building): when an XMAS axe takes a whole tree, its hung items drop within 5 seconds (they aren't carried with the tree).
 - **Tested** on the dev server: items hang at the right points, drop when their space is blocked or the needles go, and survive a restart. Not tested yet: how they look and sway in game, and hanging by right-click (both need a player).
+
+### Potted fir status (2026-12-07, version 0.8.0)
+
+**Built:** the scaled-down potted Christmas tree, and hanging items on its branch tips.
+
+- **Size:** `1 + round(chopped height / 4)` blocks, from 2 to 6 (a 4-block sapling tree makes 2; a 20-block wild one 6) (**proposed**).
+- **Shape** (`FirTree`, deterministic from the tree's seed and size, so server and client agree without sending it): tiers every 0.4 blocks from 0.3 up; the bottom tier reaches `0.45 + 0.2 x size` blocks (0.85 to 1.65), shrinking to about 0.2 at the top; 4 to 12 branches per tier, alternate tiers turned half a step, each drooping by `0.1 + 0.08 x length`. A thin needle leader at the top. 37 hooks on a 2-block tree, 91 on a 4-block one, 148 on a 6-block one.
+- **Blocks:** a column on the tree pot: `christmas_tree` (the base, with a block entity holding the Christmas tree item's data) and `christmas_tree_part` above it. Both invisible (the base's renderer draws the whole tree); the outline is a narrow column for aiming and breaking, collision just the trunk. The column must be free to place it; branches may reach over neighbouring blocks.
+- **Breaking** any part breaks the whole tree, which drops as the same Christmas tree item (its data copied from the block entity). The pot stays. Hung items drop within 5 seconds.
+- **Drawing:** a block entity renderer: a bark trunk, and each branch as three tapering needle boughs (radiata needle and log textures). Static, drawn up to 96 blocks away.
+- **Hanging:** right-click with any item while aiming at a branch tip (within 0.3 blocks of your look, within reach; it works in the open air as well as on the tree) hangs one there. The nearest free tip along your look wins, and a tip in front of a block you click beats the block. Hung items on the fir are smaller than on needles (0.3 scale, a 0.07 thread), because the tiers are close together. They face out from the trunk.
+- **Santa** leaves gifts under the potted fir as he did under the full-size potted tree (older full-size potted trees still count).
+- **Tested** on the dev server: hooks at the right places, items survive a restart, breaking the tree gives back the same item and drops the hung items, the pot stays. Not tested yet (needs a player): how the tree looks, placing it with the item, and aiming at tips.
+- **Open:** a tree-top star hook (stars come with phase 4's ornaments).
 

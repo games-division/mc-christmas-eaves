@@ -31,6 +31,8 @@ import net.minecraft.world.item.ItemStack;
 public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.State> {
 	private static final RenderType THREAD = RenderTypes.entityCutout(Xmas.id("textures/entity/ornament_thread.png"));
 	private static final float THREAD_LENGTH = 0.12F, THREAD_HALF_WIDTH = 0.008F, SCALE = 0.42F;
+	/** On the potted fir, whose tiers are 0.4 blocks apart: smaller, on a shorter thread. */
+	private static final float TREE_THREAD_LENGTH = 0.07F, TREE_SCALE = 0.3F;
 
 	private final ItemModelResolver itemModelResolver;
 
@@ -46,6 +48,9 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		/** Drawn full-bright (the glow berry cane). */
 		public boolean glow;
 		public int seed;
+		/** The item's turn about the thread (degrees), facing out from the tree. */
+		public float facing;
+		public boolean onTree;
 	}
 
 	@Override
@@ -61,7 +66,16 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		state.hook = entity.hook();
 		state.candyCane = ModItems.CANDY_CANES.contains(stack.getItem());
 		state.glow = stack.is(ModItems.GLOW_CANDY_CANE);
-		state.seed = entity.getPos().hashCode() * 31 + entity.hook().ordinal();
+		state.seed = entity.getPos().hashCode() * 31 + (entity.onTree() ? 7 + entity.treeHook() : entity.hook().ordinal());
+		state.onTree = entity.onTree();
+		if (entity.onTree()) {
+			// Face out from the trunk: the yaw whose facing vector (-sin, cos) points from the trunk to the item.
+			net.minecraft.core.BlockPos a = entity.anchor();
+			double dx = entity.getX() - (a.getX() + 0.5), dz = entity.getZ() - (a.getZ() + 0.5);
+			state.facing = 180.0F - (float) Math.toDegrees(Math.atan2(-dx, dz));
+		} else {
+			state.facing = entity.hook().getAxis().isHorizontal() ? 180.0F - entity.hook().toYRot() : Math.floorMod(state.seed, 8) * 45.0F;
+		}
 	}
 
 	@Override
@@ -76,20 +90,22 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		float phase = (state.seed & 1023) / 1023.0F * (float) (Math.PI * 2);
 		pose.rotateDegrees(Axis.XP, 5.0F * (float) Math.sin(t * 0.055F + phase));
 		pose.rotateDegrees(Axis.ZP, 4.0F * (float) Math.sin(t * 0.041F + phase * 1.7F));
-		float yRot = state.hook.getAxis().isHorizontal() ? 180.0F - state.hook.toYRot() : (Math.floorMod(state.seed, 8) * 45.0F);
+		float yRot = state.facing;
+		float scale = state.onTree ? TREE_SCALE : SCALE;
+		float thread = state.onTree ? TREE_THREAD_LENGTH : THREAD_LENGTH;
 		if (state.candyCane) {
 			// Hang by the crook: the hook point sits inside the crook (about pixel 7.5, 3.5 of the 16x16 icon).
 			pose.rotateDegrees(Axis.YP, yRot);
-			pose.scale(SCALE * 1.2F, SCALE * 1.2F, SCALE * 1.2F);
+			pose.scale(scale * 1.2F, scale * 1.2F, scale * 1.2F);
 			pose.translate(0.03F, -0.28F, 0.0F);
 		} else {
 			float half = THREAD_HALF_WIDTH;
 			collector.submitCustomGeometry(pose, THREAD, (p, vc) -> {
-				box(p, vc, -half, -THREAD_LENGTH, -half, half, 0.0F, half, state.lightCoords);
+				box(p, vc, -half, -thread, -half, half, 0.0F, half, state.lightCoords);
 			});
-			pose.translate(0.0F, -THREAD_LENGTH - SCALE / 2, 0.0F);
+			pose.translate(0.0F, -thread - scale / 2, 0.0F);
 			pose.rotateDegrees(Axis.YP, yRot);
-			pose.scale(SCALE, SCALE, SCALE);
+			pose.scale(scale, scale, scale);
 		}
 		state.item.submit(pose, collector, state.glow ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		pose.popPose();

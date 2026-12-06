@@ -90,6 +90,16 @@ public final class ModBlocks {
 					.strength(1.0f, 4.2f).sound(SoundType.DECORATED_POT).noOcclusion());
 	public static final Item TREE_POT_ITEM = item("tree_pot", TREE_POT);
 
+	/** The potted Christmas tree: its base (holds the tree, draws it) and the parts above. No items: the tree item places them. */
+	public static final Block CHRISTMAS_TREE = block("christmas_tree", p -> new dev.xmas.block.ChristmasTreeBlock(true, p), treeProps());
+	public static final Block CHRISTMAS_TREE_PART = block("christmas_tree_part", p -> new dev.xmas.block.ChristmasTreeBlock(false, p), treeProps().noLootTable());
+
+	private static Properties treeProps() {
+		return Properties.of().mapColor(MapColor.PLANT).strength(0.4f).sound(SoundType.GRASS).noOcclusion()
+				.ignitedByLava().pushReaction(PushReaction.IMMOVEABLE).isSuffocating(Blocks2::never)
+				.isRedstoneConductor(Blocks2::never);
+	}
+
 	public static final Block RADIATA_STAIRS = block("radiata_stairs",
 			p -> new StairBlock(RADIATA_PLANKS.defaultBlockState(), p) {}, planks());
 	public static final Item RADIATA_STAIRS_ITEM = item("radiata_stairs", RADIATA_STAIRS);

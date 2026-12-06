@@ -200,8 +200,9 @@ public final class Santa {
 					continue;
 				}
 				for (BlockEntity be : chunk.getBlockEntities().values()) {
-					if (be instanceof RadiataRootBlockEntity root && root.frozen()) {
-						BlockPos pot = root.getBlockPos().below();
+					if (be instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity
+							|| (be instanceof RadiataRootBlockEntity root && root.frozen())) { // the fir, or an older full-size potted tree
+						BlockPos pot = be.getBlockPos().below();
 						double d = pot.distSqr(from);
 						if (d <= bestD && level.getBlockState(pot).is(ModBlocks.TREE_POT)) {
 							best = pot;

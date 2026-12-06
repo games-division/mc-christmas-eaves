@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:christmas_tree",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "xmas:christmas_tree"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/christmas_tree"
+}

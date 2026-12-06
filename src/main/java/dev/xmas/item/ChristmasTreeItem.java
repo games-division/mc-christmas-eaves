@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A whole radiata pine, taken with an XMAS axe. Used on the ground (where a sapling could grow) it is
- * rebuilt as a growing tree; used on a {@code tree_pot} it is rebuilt on top of the pot, frozen at its size.
+ * rebuilt as a growing tree; used on a {@code tree_pot} it becomes the scaled-down potted fir (FirTree).
  */
 public class ChristmasTreeItem extends Item {
 	public ChristmasTreeItem(Properties props) {
@@ -52,7 +52,8 @@ public class ChristmasTreeItem extends Item {
 		}
 		if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		Player player = ctx.getPlayer();
-		if (TreePlacing.place(server, root, tree, pot) == TreePlacing.Result.NO_ROOM) {
+		TreePlacing.Result result = pot ? TreePlacing.placeFir(server, root, tree) : TreePlacing.place(server, root, tree, false);
+		if (result == TreePlacing.Result.NO_ROOM) {
 			if (player != null) player.sendOverlayMessage(Component.translatable("message.xmas.no_room"));
 			return InteractionResult.FAIL;
 		}

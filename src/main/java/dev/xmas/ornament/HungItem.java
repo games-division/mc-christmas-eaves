@@ -33,22 +33,34 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One item hung on a tree branch (DESIGN.md §4, hung items). Attached to a needle block ({@link #getPos()}) on one of
- * its fixed hooks: the middle of a side face, or the centre of the bottom face ({@link #hook()}). The item hangs from
- * the hook on a short thread (a candy cane hooks straight over the branch) and sways on the client. Hit it to take it
- * down; it drops if the needles go or the space it hangs in is filled.
+ * One item hung on a tree branch (DESIGN.md §4, hung items). Either:
+ * <ul>
+ *   <li>on radiata needles: attached to a needle block ({@link #getPos()}) on one of its fixed hooks, the middle of a
+ *       side face or the centre of the bottom face ({@link #hook()}); or</li>
+ *   <li>on a potted Christmas tree (the fir): {@link #getPos()} is the tree's base block and {@link #treeHook()} the
+ *       branch tip it hangs from.</li>
+ * </ul>
+ * The item hangs from the hook on a short thread (a candy cane hooks straight over the branch) and sways on the
+ * client. Hit it to take it down; it drops if its needles or tree go, or the space it hangs in is filled.
  */
 public class HungItem extends BlockAttachedEntity {
 	/** Blocks items can hang from. */
 	public static final TagKey<Block> HOSTS = TagKey.create(Registries.BLOCK, dev.xmas.Xmas.id("ornament_hosts"));
 
 	private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(HungItem.class, EntityDataSerializers.ITEM_STACK);
+	/** The tree's base, for drawing a tree-hung item facing out from the trunk (clients only know its position). */
+	private static final EntityDataAccessor<BlockPos> DATA_ANCHOR = SynchedEntityData.defineId(HungItem.class, EntityDataSerializers.BLOCK_POS);
+	/** Packet data at or above this is a tree hook (data - TREE_DATA); below it, a needle hook's direction. */
+	private static final int TREE_DATA = 6;
 	/** Hook height on a side face, and how far out from the face the hook sits. */
 	public static final double SIDE_HOOK_Y = 0.625, HOOK_OUT = 0.08;
 	/** Rough size of the hanging item, for its hit box. */
 	private static final double SIZE = 0.4;
 
 	private Direction hook = Direction.DOWN;
+	/** Branch tip + 1 on a potted tree; 0 = hung on needles. (Stored +1 so the default 0 means needles, even while the
+	 * Entity constructor runs before our field initialisers.) */
+	private int treeHookPlusOne;
 
 	public HungItem(EntityType<? extends HungItem> type, Level level) {
 		super(type, level);
@@ -59,6 +71,40 @@ public class HungItem extends BlockAttachedEntity {
 		this.hook = hook;
 		setItem(item);
 		recalculateBoundingBox();
+	}
+
+	/** On a potted tree: hang from branch tip {@code index} of the tree whose base is {@code base}. */
+	public HungItem(Level level, BlockPos base, int index, ItemStack item) {
+		super(ModEntities.HUNG_ITEM, level, base);
+		this.treeHookPlusOne = index + 1;
+		getEntityData().set(DATA_ANCHOR, base);
+		setItem(item);
+		recalculateBoundingBox();
+	}
+
+	/** The branch tip it hangs from on a potted tree, or -1 if it hangs on needles. */
+	public int treeHook() {
+		return treeHookPlusOne - 1;
+	}
+
+	public boolean onTree() {
+		return treeHookPlusOne > 0;
+	}
+
+	/** The tree's base (synced; for drawing). */
+	public BlockPos anchor() {
+		return getEntityData().get(DATA_ANCHOR);
+	}
+
+	/** Hook {@code index} of the tree whose base is at {@code base}, in world coordinates; null if there's no such hook. */
+	public static @Nullable Vec3 treeHookPoint(Level level, BlockPos base, int index) {
+		return level.getBlockEntity(base) instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity tree ? tree.hookPoint(index) : null;
+	}
+
+	/** The item already on this tree hook, if any. */
+	public static Optional<HungItem> onTree(Level level, BlockPos base, int index) {
+		return level.getEntitiesOfClass(HungItem.class, new AABB(base).inflate(3.0),
+				e -> e.onTree() && e.treeHook() == index && e.getPos().equals(base) && !e.isRemoved()).stream().findFirst();
 	}
 
 	/** The hook it hangs on: a horizontal direction (that side face) or DOWN (under the block). */
@@ -101,12 +147,13 @@ public class HungItem extends BlockAttachedEntity {
 	/** The item already on this hook, if any. */
 	public static Optional<HungItem> on(Level level, BlockPos pos, Direction hook) {
 		return level.getEntitiesOfClass(HungItem.class, new AABB(pos).inflate(1.0),
-				e -> e.getPos().equals(pos) && e.hook == hook && !e.isRemoved()).stream().findFirst();
+				e -> !e.onTree() && e.getPos().equals(pos) && e.hook == hook && !e.isRemoved()).stream().findFirst();
 	}
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder data) {
 		data.define(DATA_ITEM, ItemStack.EMPTY);
+		data.define(DATA_ANCHOR, BlockPos.ZERO);
 	}
 
 	@Override
@@ -114,15 +161,45 @@ public class HungItem extends BlockAttachedEntity {
 		if (pos == null || hook == null) {
 			return; // the Entity constructor positions us before our fields are set
 		}
-		Vec3 h = hookPoint(pos, hook);
+		Vec3 h;
+		if (onTree()) {
+			h = treeHookPoint(level(), pos, treeHook());
+			if (h == null) {
+				h = position(); // tree not loaded yet (a client): keep the position we were sent
+			}
+		} else {
+			h = hookPoint(pos, hook);
+		}
 		setPosRaw(h.x, h.y, h.z);
 		double r = SIZE / 2;
 		setBoundingBox(new AABB(h.x - r, h.y - SIZE - 0.1, h.z - r, h.x + r, h.y, h.z + r));
 	}
 
+	/**
+	 * On a tree the anchor (the tree's base) never moves and the position is the hook point: worked out from the tree
+	 * where it's loaded (the server), else as sent (a client, whose packet carries the hook point).
+	 */
+	@Override
+	public void setPos(double x, double y, double z) {
+		if (onTree() && pos != null) {
+			Vec3 h = treeHookPoint(level(), pos, treeHook());
+			if (h != null) {
+				x = h.x;
+				y = h.y;
+				z = h.z;
+			}
+			setPosRaw(x, y, z);
+			double r = SIZE / 2;
+			setBoundingBox(new AABB(x - r, y - SIZE - 0.1, z - r, x + r, y, z + r));
+			needsSync = true;
+			return;
+		}
+		super.setPos(x, y, z);
+	}
+
 	@Override
 	public boolean survives() {
-		return canHang(level(), pos, hook);
+		return onTree() ? treeHookPoint(level(), pos, treeHook()) != null : canHang(level(), pos, hook);
 	}
 
 	@Override
@@ -144,7 +221,7 @@ public class HungItem extends BlockAttachedEntity {
 
 	/** Light the hang space if this glows and the space is empty air (placed on hanging; restored by the 5 s check). */
 	public void placeLight() {
-		BlockPos space = hangSpace(pos, hook);
+		BlockPos space = space();
 		if (glows() && level().getBlockState(space).isAir()) {
 			level().setBlock(space, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
 					.setValue(net.minecraft.world.level.block.LightBlock.LEVEL, GLOW_LIGHT), Block.UPDATE_ALL);
@@ -153,15 +230,20 @@ public class HungItem extends BlockAttachedEntity {
 
 	/** Take our light away, unless another glowing item hangs in the same space. */
 	private void clearLight() {
-		BlockPos space = hangSpace(pos, hook);
+		BlockPos space = space();
 		if (!level().getBlockState(space).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
 			return;
 		}
 		boolean shared = !level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
-				e -> e != this && !e.isRemoved() && e.glows() && hangSpace(e.getPos(), e.hook).equals(space)).isEmpty();
+				e -> e != this && !e.isRemoved() && e.glows() && e.space().equals(space)).isEmpty();
 		if (!shared) {
 			level().setBlock(space, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
+	}
+
+	/** The block space the item hangs in (for the glow cane's light). */
+	private BlockPos space() {
+		return onTree() ? BlockPos.containing(position().subtract(0, 0.25, 0)) : hangSpace(pos, hook);
 	}
 
 	@Override
@@ -197,6 +279,9 @@ public class HungItem extends BlockAttachedEntity {
 	protected void addAdditionalSaveData(ValueOutput out) {
 		super.addAdditionalSaveData(out);
 		out.store("hook", Direction.CODEC, hook);
+		if (onTree()) {
+			out.putInt("tree_hook", treeHook());
+		}
 		if (!getItem().isEmpty()) {
 			out.store("item", ItemStack.CODEC, getItem());
 		}
@@ -206,18 +291,31 @@ public class HungItem extends BlockAttachedEntity {
 	protected void readAdditionalSaveData(ValueInput in) {
 		super.readAdditionalSaveData(in);
 		hook = in.read("hook", Direction.CODEC).orElse(Direction.DOWN);
+		treeHookPlusOne = in.getIntOr("tree_hook", -1) + 1;
+		if (onTree() && pos != null) {
+			getEntityData().set(DATA_ANCHOR, pos);
+		}
 		setItem(in.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 		recalculateBoundingBox();
 	}
 
 	@Override
 	public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+		if (onTree()) {
+			return new ClientboundAddEntityPacket(this, serverEntity, TREE_DATA + treeHook()); // at the hook point itself
+		}
 		return new ClientboundAddEntityPacket(this, hook.get3DDataValue(), getPos());
 	}
 
 	@Override
 	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
-		hook = Direction.from3DDataValue(packet.getData());
+		int data = packet.getData();
+		if (data >= TREE_DATA) {
+			treeHookPlusOne = data - TREE_DATA + 1;
+			pos = BlockPos.containing(packet.getX(), packet.getY(), packet.getZ()); // until the anchor syncs; not used for drawing
+		} else {
+			hook = Direction.from3DDataValue(data);
+		}
 		super.recreateFromPacket(packet);
 		recalculateBoundingBox();
 	}

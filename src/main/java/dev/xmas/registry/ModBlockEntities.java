@@ -18,6 +18,10 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("radiata_root"),
 			new BlockEntityType<>(RadiataRootBlockEntity::new, Set.of(ModBlocks.RADIATA_ROOT_LOG)));
 
+	public static final BlockEntityType<dev.xmas.block.entity.ChristmasTreeBlockEntity> CHRISTMAS_TREE = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("christmas_tree"),
+			new BlockEntityType<>(dev.xmas.block.entity.ChristmasTreeBlockEntity::new, Set.of(ModBlocks.CHRISTMAS_TREE)));
+
 	public static final BlockEntityType<dev.xmas.block.entity.LightsBlockEntity> LIGHTS = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("lights"),
 			new BlockEntityType<>(dev.xmas.block.entity.LightsBlockEntity::new, Set.of(ModBlocks.LIGHTS)));

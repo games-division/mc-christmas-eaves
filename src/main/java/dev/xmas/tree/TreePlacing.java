@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
  * <ul>
  *   <li><b>Ground:</b> a fresh, growing root log. It keeps the max height it was growing towards (or rolls
  *       10-20 if unknown), never below the current height.</li>
- *   <li><b>Pot:</b> the root log sits on top of the {@code tree_pot} and is frozen: it never grows.</li>
+ *   <li><b>Pot:</b> the scaled-down fir ({@link #placeFir}), built for hanging things on.</li>
  * </ul>
  * Either way every present position must be free (air or replaceable, inside the world) before anything is
  * placed; otherwise nothing changes.
@@ -35,6 +35,25 @@ public final class TreePlacing {
 	public static int plantedMaxHeight(ChristmasTree tree, RandomSource random) {
 		int max = tree.maxHeight() > 0 ? tree.maxHeight() : RadiataTree.rollMaxHeight(random);
 		return Math.max(tree.height(), max);
+	}
+
+	/**
+	 * Pot: the scaled-down fir (owner, 2026-12-07). A column of {@link FirTree#blocksFor} tree blocks on the pot, the
+	 * bottom one holding the tree. The column must be free; branches may reach over neighbouring blocks.
+	 */
+	public static Result placeFir(ServerLevel level, BlockPos root, ChristmasTree tree) {
+		int blocks = FirTree.blocksFor(tree.height());
+		for (int i = 0; i < blocks; i++) {
+			if (!isFreeAt(level, root.above(i))) return Result.NO_ROOM;
+		}
+		level.setBlock(root, ModBlocks.CHRISTMAS_TREE.defaultBlockState(), Block.UPDATE_ALL);
+		if (level.getBlockEntity(root) instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity be) {
+			be.setTree(tree);
+		}
+		for (int i = 1; i < blocks; i++) {
+			level.setBlock(root.above(i), ModBlocks.CHRISTMAS_TREE_PART.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		return Result.PLACED;
 	}
 
 	public static Result place(ServerLevel level, BlockPos root, ChristmasTree tree, boolean frozen) {

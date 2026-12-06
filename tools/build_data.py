@@ -346,6 +346,10 @@ def assets():
     item_def(SAPLING, f"{NS}:item/{SAPLING}")
     simple(POTTED, mc("block/flower_pot_cross"), {"plant": b(SAPLING)})
     tree_pot()
+    # The potted fir is drawn by its renderer: its blocks only need a model for break particles.
+    put(f"assets/{NS}/models/block/christmas_tree.json", {"textures": {"particle": b(NEEDLES)}})
+    for name in ("christmas_tree", "christmas_tree_part"):
+        put(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variant(f"{NS}:block/christmas_tree")}})
     put(f"assets/{NS}/models/item/{TREE_ITEM}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{TREE_ITEM}"}})
     item_def(TREE_ITEM, f"{NS}:item/{TREE_ITEM}")
     for cane in CANDY_CANES:
@@ -384,6 +388,9 @@ def loot_tables():
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
     drop_self(CONTROLLER)
+    # Breaking the potted tree gives back the same Christmas tree item (the tree comes from the base's block entity).
+    loot("christmas_tree", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(TREE_ITEM), "modifier": {
+        "type": "minecraft:copy_components", "source": "block_entity", "include": [x(TREE_ITEM)]}}]}])
     # Presents and stockings drop whole, shulker-box style (no explosion condition: they can't be blown up).
     for name in list(PRESENTS) + [STOCKING]:
         loot(name, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(name), "modifier": {
@@ -666,6 +673,8 @@ def lang():
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
     out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"
+    out[f"block.{NS}.christmas_tree"] = "Christmas Tree"
+    out[f"block.{NS}.christmas_tree_part"] = "Christmas Tree"
     for cane, (_fruit, name) in CANDY_CANES.items():
         out[f"item.{NS}.{cane}"] = name
     out[f"entity.{NS}.hung_item"] = "Hung Item"
