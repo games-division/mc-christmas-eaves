@@ -98,7 +98,9 @@ public final class Gifts {
 						XmasDate.unlockFor(XmasDate.today()).toEpochDay(), false)
 				: new GiftLabel(to, toId, name(player), Optional.of(player.getUUID()), 0L, true);
 		be.setLabel(label);
-		if (toId.isEmpty()) {
+		if (toId.isEmpty() && server.usesAuthentication()) {
+			// Not on an offline server: its lookup makes up an id from the lower-cased name, which would lock the real
+			// player out. There the name alone decides until they open it.
 			resolveLater(server, level, pos, be, to);
 		}
 		if (!player.getAbilities().instabuild) {

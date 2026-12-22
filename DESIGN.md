@@ -468,3 +468,20 @@ From the owner's in-game testing of icicle lights.
 - **Tested** on the dev server: hooks at the right places, items survive a restart, breaking the tree gives back the same item and drops the hung items, the pot stays. Not tested yet (needs a player): how the tree looks, placing it with the item, and aiming at tips.
 - **Open:** a tree-top star hook (stars come with phase 4's ornaments).
 
+
+### Release test (2026-12-22, version 0.8.1)
+
+0.8.0 was tested with a real client joined to a separate dev server, by real clicks, alone and then alongside The Farm's Sorting Pipes, Mob Breeder, Lures and Polymer.
+
+- **Fixed in 0.8.1:**
+  - Aiming at the potted fir could hang an item on the back of the tree, out of sight. Tips whose branch points away from the player are now skipped, unless the player is above the tree.
+  - On a server that doesn't check accounts (offline, LAN), a label for an absent player was changed to a lower-case name with a made-up id, which would have locked the real player out. The lookup is now only done when the server checks accounts.
+- **Works:**
+  - planting a tree, and refusing without room; chopping with the XMAS axe (1 durability, no stray drops); a log build breaks normally
+  - the fir: placing, looks, breaking it (same tree back, hung items drop, pot stays)
+  - hanging on the fir and on needles, taking down, the glow cane; eating a candy cane
+  - string, icicle and star lights, the controller link, power on and off, all five patterns both ways
+  - presents: storing, labels, the Christmas lock, refusing others, taking the label off, breaking with contents, dyeing with contents
+  - stockings: hanging, naming, filling; Santa's gift under the fir, on login, and into the inventory with no tree; saved over a restart
+  - about 960 lit bulbs in view: about 197 fps against 290 without; server 1.2 ms a tick
+- **Not tested:** two real players at once, the enchanting table and librarian screens, wild trees up close, the sway and drip in motion, sounds.

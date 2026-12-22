@@ -81,7 +81,7 @@ public final class Hanging {
 						if (along <= 0 || along > reach || along >= before || (best != null && along >= best.along())) {
 							continue;
 						}
-						if (to.subtract(look.scale(along)).length() <= AIM && HungItem.onTree(level, base, i).isEmpty()) {
+						if (to.subtract(look.scale(along)).length() <= AIM && !behind(eye, base, d.blocks(), h) && HungItem.onTree(level, base, i).isEmpty()) {
 							best = new TreeHook(base, i, along);
 						}
 					}
@@ -89,6 +89,21 @@ public final class Hanging {
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * Is this tip on the back of the tree, hidden from the player: does its branch point away from them? Someone looking
+	 * down from above the tree sees every side, so nothing is behind for them.
+	 */
+	static boolean behind(Vec3 eye, BlockPos base, int blocks, Vec3 tip) {
+		if (eye.y > base.getY() + blocks) {
+			return false;
+		}
+		double cx = base.getX() + 0.5, cz = base.getZ() + 0.5;
+		double awayX = cx - eye.x, awayZ = cz - eye.z;
+		double outX = tip.x - cx, outZ = tip.z - cz;
+		double lengths = Math.hypot(awayX, awayZ) * Math.hypot(outX, outZ);
+		return awayX * outX + awayZ * outZ > 0.3 * lengths;
 	}
 
 	private static InteractionResult hangOnTree(Player player, Level level, ItemStack stack, TreeHook aim) {
