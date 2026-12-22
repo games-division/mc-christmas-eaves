@@ -25,7 +25,7 @@ public final class FirTree {
 	public record Branch(Vec3 root, Vec3 tip, float thickness) {}
 
 	/** The whole tree: height in blocks (the block column it fills), trunk top, branches in hook order. */
-	public record Design(int blocks, double trunkTop, double leaderTop, List<Branch> branches) {
+	public record Design(long seed, int blocks, double trunkTop, double leaderTop, List<Branch> branches) {
 		public Vec3 hook(int i) {
 			return branches.get(i).tip();
 		}
@@ -38,6 +38,8 @@ public final class FirTree {
 	/** Every tree is this tall, however big the one chopped: 3 blocks on the floor, 4 with a pot under it. */
 	public static final int BLOCKS = 3;
 	private static final double TIER_GAP = 0.4, FIRST_TIER = 0.3, TRUNK_RADIUS = 0.06;
+	/** How far the top tier reaches, and how much further the bottom one does. */
+	private static final double TOP_REACH = 0.24, BOTTOM_REACH = 0.88;
 
 	private FirTree() {}
 
@@ -52,16 +54,29 @@ public final class FirTree {
 		return CACHE.computeIfAbsent(seed, k -> build(seed, BLOCKS));
 	}
 
+	/** How far branches reach at height {@code y}: a cone with full sides (it narrows slowly at first, then faster). */
+	private static double reach(double y, double lastTier) {
+		double f = Math.clamp((y - FIRST_TIER) / (lastTier - FIRST_TIER), 0, 1);
+		return TOP_REACH + BOTTOM_REACH * Math.pow(1 - f, 0.8);
+	}
+
+	/** The same outline for drawing, carried on from the last tier to a point at the top of the tree. */
+	public static double outline(Design d, double y) {
+		double lastTier = d.trunkTop() - 0.05;
+		double above = Math.clamp((y - lastTier) / (d.leaderTop() - lastTier), 0, 1);
+		return reach(y, lastTier) * (1 - above);
+	}
+
 	private static Design build(long seed, int blocks) {
 		Random rnd = new Random(seed ^ 0x5EEDF12L);
 		double top = blocks - 0.45;
-		double rMax = 0.45 + 0.2 * blocks;
 		int tiers = (int) Math.floor((top - FIRST_TIER) / TIER_GAP) + 1;
+		double lastTier = FIRST_TIER + (tiers - 1) * TIER_GAP;
 		List<Branch> branches = new ArrayList<>();
 		for (int t = 0; t < tiers; t++) {
 			double y = FIRST_TIER + t * TIER_GAP;
-			double f = tiers == 1 ? 0 : (double) t / (tiers - 1);
-			double r = rMax * (1 - f) * 0.9 + 0.18;
+			double f = (double) t / (tiers - 1);
+			double r = reach(y, lastTier);
 			int n = (int) Math.max(4, Math.min(12, Math.round(2 * Math.PI * r / 0.32)));
 			double offset = rnd.nextDouble() * 2 * Math.PI / n + (t % 2) * Math.PI / n;
 			for (int b = 0; b < n; b++) {
@@ -74,6 +89,6 @@ public final class FirTree {
 			}
 		}
 		double trunkTop = FIRST_TIER + (tiers - 1) * TIER_GAP + 0.05;
-		return new Design(blocks, trunkTop, blocks - 0.05, List.copyOf(branches));
+		return new Design(seed, blocks, trunkTop, blocks - 0.05, List.copyOf(branches));
 	}
 }

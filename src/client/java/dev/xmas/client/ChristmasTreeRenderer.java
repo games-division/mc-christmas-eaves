@@ -20,15 +20,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the potted Christmas tree (the fir, {@link FirTree}): a bark trunk, a thin needle leader at the top, and every
- * branch as three tapering needle boughs from the trunk out to its tip, drooping a little. Static, so it's cheap;
- * it only changes when the tree is replaced.
+ * Draws the small Christmas tree ({@link FirTree}): a bark trunk and the foliage ({@link ChristmasTreeMesh}). Static, so it's
+ * cheap; it only changes when the tree is replaced.
  */
 public final class ChristmasTreeRenderer implements BlockEntityRenderer<ChristmasTreeBlockEntity, ChristmasTreeRenderer.State> {
-	private static final RenderType NEEDLES = RenderTypes.entityCutout(Xmas.id("textures/block/radiata_needles.png"));
+	private static final RenderType NEEDLES = RenderTypes.entityCutout(Xmas.id("textures/entity/fir_needles.png"));
 	private static final RenderType BARK = RenderTypes.entitySolid(Xmas.id("textures/block/radiata_log.png"));
-	/** Along each branch: where its three boughs start and end (fractions of the branch). */
-	private static final float[] SEGMENTS = {0.0F, 0.4F, 0.75F, 1.0F};
+	/** The same needles with no gaps, for the inside of the tree. */
+	private static final RenderType CORE = RenderTypes.entitySolid(Xmas.id("textures/entity/fir_needles.png"));
 
 	public static final class State extends BlockEntityRenderState {
 		FirTree.@Nullable Design design;
@@ -58,20 +57,9 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 		collector.submitCustomGeometry(pose, BARK, (p, vc) -> {
 			box(p, vc, light, new Vec3(0, 0, 0), new Vec3(0, d.trunkTop(), 0), 0.06, 0.06, 0.05, 0.05);
 		});
-		collector.submitCustomGeometry(pose, NEEDLES, (p, vc) -> {
-			box(p, vc, light, new Vec3(0, d.trunkTop() - 0.1, 0), new Vec3(0, d.leaderTop(), 0), 0.06, 0.06, 0.015, 0.015);
-			for (FirTree.Branch b : d.branches()) {
-				Vec3 a = b.root(), z = b.tip();
-				double t = b.thickness();
-				for (int i = 0; i < 3; i++) {
-					float f0 = SEGMENTS[i], f1 = SEGMENTS[i + 1];
-					Vec3 s0 = a.lerp(z, f0), s1 = a.lerp(z, f1);
-					double w0 = lerp(0.16 + t, 0.05, f0), w1 = lerp(0.16 + t, 0.05, f1);
-					double h0 = lerp(t, 0.035, f0), h1 = lerp(t, 0.035, f1);
-					box(p, vc, light, s0, s1, w0, h0, w1, h1);
-				}
-			}
-		});
+		ChristmasTreeMesh mesh = ChristmasTreeMesh.of(d);
+		collector.submitCustomGeometry(pose, CORE, (p, vc) -> ChristmasTreeMesh.draw(mesh.core, p, vc, light));
+		collector.submitCustomGeometry(pose, NEEDLES, (p, vc) -> ChristmasTreeMesh.draw(mesh.needles, p, vc, light));
 		pose.popPose();
 	}
 
@@ -83,10 +71,6 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 	@Override
 	public int getViewDistance() {
 		return 96;
-	}
-
-	private static double lerp(double a, double b, double f) {
-		return a + (b - a) * f;
 	}
 
 	/**

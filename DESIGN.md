@@ -495,3 +495,12 @@ From the owner's in-game testing of icicle lights.
 - The item still remembers the tree it was cut from ("Cut from a 16-block pine"), and breaking the small tree gives the same item back.
 - **Santa** also leaves gifts beside a small tree with no pot.
 - **Tested** with a real client: in the corner of a room, on grass, in a pot, sneak-planting, hanging items, breaking it (tree and hung items drop), Santa's gift.
+
+### Thicker small tree (2026-12-23, version 0.8.3)
+
+- **Owner:** the small tree was too sparse; Christmas trees are usually seen as thicker (shown photos of full, cone-shaped trees). Only the small tree changed; the full-size pines are untouched.
+- **Look** (`ChristmasTreeMesh`): a dark leafy core so nothing shows through, tiers of boughs with side twigs every 0.19 blocks, and the hook branches reaching slightly further. The cone has fuller sides and narrows to a point. No bare trunk shows.
+- **Colour:** its own lighter needle texture, `textures/entity/fir_needles.png`, made from the pine's by `tools/fir_needles.py`. Boughs go from dark inside to bright at the tips.
+- **Hooks:** same six tiers, 0.4 blocks apart, but the branches reach a little further in the middle, so hooks moved slightly from 0.8.2. Hung items sit 0.08 blocks out from the tip so the needles don't cover them.
+- **Cost:** the shape is worked out once per tree and kept; about 0.3 ms a frame per tree in view (28 trees: about 82 fps against 260).
+- **Tested** with a real client: in a room, on grass, in a pot, ten hung items all in view, breaking it.

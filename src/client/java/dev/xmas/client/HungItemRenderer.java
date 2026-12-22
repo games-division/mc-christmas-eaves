@@ -33,6 +33,7 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 	private static final float THREAD_LENGTH = 0.12F, THREAD_HALF_WIDTH = 0.008F, SCALE = 0.42F;
 	/** On the potted fir, whose tiers are 0.4 blocks apart: smaller, on a shorter thread. */
 	private static final float TREE_THREAD_LENGTH = 0.07F, TREE_SCALE = 0.3F;
+	private static final float TREE_OUT = 0.08F;
 
 	private final ItemModelResolver itemModelResolver;
 
@@ -85,6 +86,11 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 			return;
 		}
 		pose.pushPose();
+		if (state.onTree) {
+			// A little out from the branch tip, so the needles below don't cover it.
+			double out = Math.toRadians(180.0F - state.facing);
+			pose.translate((float) -Math.sin(out) * TREE_OUT, 0.0F, (float) Math.cos(out) * TREE_OUT);
+		}
 		// Sway about the hook: two slow swings on the item's own phase, a few degrees each way.
 		float t = state.ageInTicks;
 		float phase = (state.seed & 1023) / 1023.0F * (float) (Math.PI * 2);
