@@ -12,12 +12,13 @@ import java.util.Random;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The scaled-down Christmas tree a potted tree becomes (DESIGN.md §2, owner 2026-12-07): a classic fir cone, a straight
+ * The small Christmas tree a chopped tree becomes, on the floor or in a pot (DESIGN.md §2, owner 2026-12-07 and
+ * 2026-12-23: it fits in the corner of a room): a classic fir cone, a straight
  * trunk with tiers of drooping branches that get shorter towards the top, built for hanging things on. Every branch
- * tip is a hook. Deterministic from the chopped tree's seed and height, so the server (hooks) and client (drawing)
+ * tip is a hook. Deterministic from the chopped tree's seed, so the server (hooks) and client (drawing)
  * agree without sending the shape.
  *
- * <p>Coordinates are relative to the bottom centre of the tree's base block (the block on the pot), in blocks.
+ * <p>Coordinates are relative to the bottom centre of the tree's base block (the lowest one), in blocks.
  */
 public final class FirTree {
 	/** One branch: from its root on the trunk to its tip (the hook). */
@@ -34,15 +35,11 @@ public final class FirTree {
 		}
 	}
 
-	public static final int MIN_BLOCKS = 2, MAX_BLOCKS = 6;
+	/** Every tree is this tall, however big the one chopped: 3 blocks on the floor, 4 with a pot under it. */
+	public static final int BLOCKS = 3;
 	private static final double TIER_GAP = 0.4, FIRST_TIER = 0.3, TRUNK_RADIUS = 0.06;
 
 	private FirTree() {}
-
-	/** How many blocks tall the potted tree is: a chopped 4-block tree makes 2, a 20-block one makes 6. */
-	public static int blocksFor(int choppedHeight) {
-		return Math.max(MIN_BLOCKS, Math.min(MAX_BLOCKS, 1 + Math.round(choppedHeight / 4.0F)));
-	}
 
 	private static final Map<Long, Design> CACHE = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75F, true) {
 		@Override
@@ -51,8 +48,8 @@ public final class FirTree {
 		}
 	});
 
-	public static Design design(long seed, int blocks) {
-		return CACHE.computeIfAbsent(seed * 31 + blocks, k -> build(seed, blocks));
+	public static Design design(long seed) {
+		return CACHE.computeIfAbsent(seed, k -> build(seed, BLOCKS));
 	}
 
 	private static Design build(long seed, int blocks) {

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The potted Christmas tree (DESIGN.md §2): a column of these on a tree pot. The bottom one ({@code base}) holds the
+ * The small Christmas tree (DESIGN.md §2): a column of these on the floor or a tree pot. The bottom one ({@code base}) holds the
  * tree ({@link ChristmasTreeBlockEntity}) and its renderer draws the whole fir; the ones above only keep the space and
  * give something to aim at. Breaking any of them takes the whole tree, which drops as the same Christmas tree item.
  */

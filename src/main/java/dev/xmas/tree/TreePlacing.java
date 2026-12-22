@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.Block;
  * Rebuilding a Christmas tree item as a tree in the world.
  *
  * <ul>
- *   <li><b>Ground:</b> a fresh, growing root log. It keeps the max height it was growing towards (or rolls
+ *   <li><b>Planted</b> (sneaking, on soil): a fresh, growing root log. It keeps the max height it was growing towards (or rolls
  *       10-20 if unknown), never below the current height.</li>
- *   <li><b>Pot:</b> the scaled-down fir ({@link #placeFir}), built for hanging things on.</li>
+ *   <li><b>Anywhere else:</b> the small fir ({@link #placeFir}), built for hanging things on.</li>
  * </ul>
  * Either way every present position must be free (air or replaceable, inside the world) before anything is
  * placed; otherwise nothing changes.
@@ -38,11 +38,11 @@ public final class TreePlacing {
 	}
 
 	/**
-	 * Pot: the scaled-down fir (owner, 2026-12-07). A column of {@link FirTree#blocksFor} tree blocks on the pot, the
+	 * The small fir (owner, 2026-12-07): a column of {@link FirTree#BLOCKS} tree blocks on the floor or a pot, the
 	 * bottom one holding the tree. The column must be free; branches may reach over neighbouring blocks.
 	 */
 	public static Result placeFir(ServerLevel level, BlockPos root, ChristmasTree tree) {
-		int blocks = FirTree.blocksFor(tree.height());
+		int blocks = FirTree.BLOCKS;
 		for (int i = 0; i < blocks; i++) {
 			if (!isFreeAt(level, root.above(i))) return Result.NO_ROOM;
 		}

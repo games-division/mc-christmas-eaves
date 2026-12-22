@@ -10,6 +10,7 @@ import dev.xmas.tree.TreePlacing;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,8 +26,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A whole radiata pine, taken with an XMAS axe. Used on the ground (where a sapling could grow) it is
- * rebuilt as a growing tree; used on a {@code tree_pot} it becomes the scaled-down potted fir (FirTree).
+ * A whole radiata pine, taken with an XMAS axe. Used on any solid floor or a {@code tree_pot} it
+ * becomes the small Christmas tree (FirTree); used while sneaking where a sapling could grow, it is planted again as a
+ * full-size, growing tree.
  */
 public class ChristmasTreeItem extends Item {
 	public ChristmasTreeItem(Properties props) {
@@ -47,12 +49,13 @@ public class ChristmasTreeItem extends Item {
 			root = clickedState.canBeReplaced() ? clicked : clicked.relative(ctx.getClickedFace());
 		}
 		boolean pot = level.getBlockState(root.below()).is(ModBlocks.TREE_POT);
-		if (!pot && !ModBlocks.RADIATA_SAPLING.defaultBlockState().canSurvive(level, root)) {
+		boolean plant = !pot && ctx.isSecondaryUseActive() && ModBlocks.RADIATA_SAPLING.defaultBlockState().canSurvive(level, root);
+		if (!pot && !plant && !level.getBlockState(root.below()).isFaceSturdy(level, root.below(), Direction.UP)) {
 			return InteractionResult.PASS;
 		}
 		if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		Player player = ctx.getPlayer();
-		TreePlacing.Result result = pot ? TreePlacing.placeFir(server, root, tree) : TreePlacing.place(server, root, tree, false);
+		TreePlacing.Result result = plant ? TreePlacing.place(server, root, tree, false) : TreePlacing.placeFir(server, root, tree);
 		if (result == TreePlacing.Result.NO_ROOM) {
 			if (player != null) player.sendOverlayMessage(Component.translatable("message.xmas.no_room"));
 			return InteractionResult.FAIL;

@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The potted Christmas tree's base (the block on the pot): the chopped tree it was made from. The fir it draws and its
+ * The small Christmas tree's base (its lowest block): the chopped tree it was made from. The fir it draws and its
  * hooks come from {@link FirTree#design}. Carries the tree as the item's component, so breaking it gives the same tree.
  */
 public class ChristmasTreeBlockEntity extends BlockEntity {
@@ -44,7 +44,7 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 
 	/** The fir this tree draws as, or null before its data has arrived. */
 	public FirTree.@Nullable Design design() {
-		return tree == null ? null : FirTree.design(tree.seed(), FirTree.blocksFor(tree.height()));
+		return tree == null ? null : FirTree.design(tree.seed());
 	}
 
 	/** Hook {@code i} in world coordinates, or null if there's no such hook. */

@@ -25,6 +25,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - **The Christmas tree is as big as the one cut down** (owner, 2026-12-02): the item remembers the tree's size and shape. A 4-block sapling-grown tree gives a small table-top tree; a 15-block wild one gives a grand tree.
 - **Potting it:** placed on or in a **pot**, the tree is rebuilt at full size as a **potted Christmas tree**, ready for lights and decorations.
   - **Superseded (owner, 2026-12-07): the potted tree is a scaled-down fir built for hanging things on**, not normal tree blocks. A **classic fir cone**: a straight trunk with tiers of drooping branches getting smaller towards the top. **One item places it** (the Christmas tree item from an XMAS axe, used on a tree pot), its size following the chopped tree, scaled down. **Every branch tip is a hook.** It **replaces** the full-size potted tree; planted (ground) and wild radiatas stay normal trees. See §9 Potted fir status (0.8.0).
+  - **Always small** (owner, 2026-12-23): the Christmas tree must fit in the corner of a room, only 3-4 blocks high. The item makes the small tree **wherever it's used**, not only on a pot: 3 blocks high on any solid floor, 4 with a pot under it, however big the tree chopped. This replaces the size following the chopped tree. Planting it full-size again is now **sneak + use on soil** (**proposed**). See §9 Small tree status (0.8.2).
   - **Too tall is refused** (owner, 2026-12-02): if the tree doesn't fit (a ceiling or blocks in the way), placing it is refused with a message.
   - **Ground or pot** (owner, 2026-12-02): **planted in the ground**, the tree **keeps growing**. **Put in a pot**, it's **frozen** at its size.
   - **Open:** what the pot is (a new large pot block, or a vanilla decorated pot or flower pot).
@@ -485,3 +486,12 @@ From the owner's in-game testing of icicle lights.
   - stockings: hanging, naming, filling; Santa's gift under the fir, on login, and into the inventory with no tree; saved over a restart
   - about 960 lit bulbs in view: about 197 fps against 290 without; server 1.2 ms a tick
 - **Not tested:** two real players at once, the enchanting table and librarian screens, wild trees up close, the sway and drip in motion, sounds.
+
+### Small tree status (2026-12-23, version 0.8.2)
+
+- **Why:** used on soil, the item regrew the full-size pine; only a tree pot gave the small one, and that could be 6 blocks high.
+- **Placing:** on any block with a solid top, or a tree pot, the item makes the fir (`FirTree.BLOCKS` = 3). Sneaking where a sapling could grow plants the full-size, growing tree as before.
+- **Size:** 3 blocks high, within a 3 x 3 space (branches reach about 1.2 blocks), so it needs one block between it and each wall to keep every branch clear.
+- The item still remembers the tree it was cut from ("Cut from a 16-block pine"), and breaking the small tree gives the same item back.
+- **Santa** also leaves gifts beside a small tree with no pot.
+- **Tested** with a real client: in the corner of a room, on grass, in a pot, sneak-planting, hanging items, breaking it (tree and hung items drop), Santa's gift.

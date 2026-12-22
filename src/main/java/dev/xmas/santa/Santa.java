@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * Dec) who hasn't had one gets one gift, rolled from {@code xmas:santa_gift} and wrapped in a small present labelled
  * "To: them, From: Santa", openable from 25 December. One per player per year.</li>
  * <li><b>Delivered</b> (any later date, for ever): on join and every 30 s, an online player with a gift waiting gets it
- * under the nearest potted Christmas tree within 48 blocks, on free ground round the pot. With no tree near after 2
+ * under the nearest Christmas tree within 48 blocks, on free ground round its foot. With no tree near after 2
  * minutes online, it goes into their inventory (dropped at their feet if full).</li>
  * <li><b>Stockings</b> named for a player in the window are filled once per player per year from
  * {@code xmas:stocking} when loaded in the season ({@link #fillStocking}).</li>
@@ -159,7 +159,7 @@ public final class Santa {
 	}
 
 	/**
-	 * Hand over this player's waiting gifts: under the nearest potted tree in range, else (after
+	 * Hand over this player's waiting gifts: under the nearest Christmas tree in range, else (after
 	 * {@link #INVENTORY_AFTER_TICKS} online) into their inventory. Returns how many were delivered.
 	 */
 	public static int deliver(SantaData data, ServerPlayer player, int ticksOnline) {
@@ -169,9 +169,9 @@ public final class Santa {
 		}
 		ServerLevel level = player.level();
 		int n = 0;
-		BlockPos pot = nearestPottedTree(level, player.blockPosition(), TREE_RANGE);
+		BlockPos foot = nearestTree(level, player.blockPosition(), TREE_RANGE);
 		for (SantaData.Pending p : mine) {
-			BlockPos at = pot == null ? null : placeUnderTree(level, pot, p.gift());
+			BlockPos at = foot == null ? null : placeUnderTree(level, foot, p.gift());
 			if (at != null) {
 				data.claimed(p);
 				player.sendSystemMessage(Component.translatable("message.xmas.santa_tree").withStyle(ChatFormatting.GOLD));
@@ -187,8 +187,8 @@ public final class Santa {
 		return n;
 	}
 
-	/** The pot under the nearest potted Christmas tree (a frozen root log on a tree pot) within {@code range}. */
-	public static @Nullable BlockPos nearestPottedTree(ServerLevel level, BlockPos from, int range) {
+	/** The foot of the nearest Christmas tree within {@code range}: its pot, or its lowest block if it stands on the floor. */
+	public static @Nullable BlockPos nearestTree(ServerLevel level, BlockPos from, int range) {
 		BlockPos best = null;
 		double bestD = (double) range * range;
 		int c = (range >> 4) + 1;
@@ -200,12 +200,17 @@ public final class Santa {
 					continue;
 				}
 				for (BlockEntity be : chunk.getBlockEntities().values()) {
-					if (be instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity
-							|| (be instanceof RadiataRootBlockEntity root && root.frozen())) { // the fir, or an older full-size potted tree
-						BlockPos pot = be.getBlockPos().below();
-						double d = pot.distSqr(from);
-						if (d <= bestD && level.getBlockState(pot).is(ModBlocks.TREE_POT)) {
-							best = pot;
+					boolean small = be instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity;
+					if (small || (be instanceof RadiataRootBlockEntity root && root.frozen())) { // or an older full-size potted tree
+						BlockPos below = be.getBlockPos().below();
+						boolean pot = level.getBlockState(below).is(ModBlocks.TREE_POT);
+						if (!pot && !small) {
+							continue;
+						}
+						BlockPos foot = pot ? below : be.getBlockPos();
+						double d = foot.distSqr(from);
+						if (d <= bestD) {
+							best = foot;
 							bestD = d;
 						}
 					}
@@ -215,8 +220,8 @@ public final class Santa {
 		return best;
 	}
 
-	/** Place the present on free ground round the pot (nearest ring first). Returns where, or null if no room. */
-	public static @Nullable BlockPos placeUnderTree(ServerLevel level, BlockPos pot, ItemStack gift) {
+	/** Place the present on free ground round its foot (nearest ring first). Returns where, or null if no room. */
+	public static @Nullable BlockPos placeUnderTree(ServerLevel level, BlockPos foot, ItemStack gift) {
 		if (!(gift.getItem() instanceof BlockItem item)) {
 			return null;
 		}
@@ -226,7 +231,7 @@ public final class Santa {
 				for (int dz = -ring; dz <= ring; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) == ring) {
 						for (int dy : new int[] {0, -1, 1}) {
-							spots.add(pot.offset(dx, dy, dz));
+							spots.add(foot.offset(dx, dy, dz));
 						}
 					}
 				}

@@ -33,6 +33,7 @@ public final class ControlHints {
 				ModBlocks.LARGE_PRESENT_ITEM, "present",
 				ModBlocks.STOCKING_ITEM, "stocking"));
 		keys.put(ModBlocks.RADIATA_NEEDLES_ITEM, "needles");
+		keys.put(ModItems.CHRISTMAS_TREE, "christmas_tree");
 		for (Item cane : ModItems.CANDY_CANES) {
 			keys.put(cane, cane == ModItems.GLOW_CANDY_CANE ? "glow_candy_cane" : "candy_cane");
 		}
