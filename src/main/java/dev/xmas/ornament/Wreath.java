@@ -35,17 +35,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A holly wreath on one side of a door (owner, 2026-12-23). {@link #getPos()} is the door's lower half; where the wreath
- * is follows from the door's block state ({@link DoorFace}), on the server and on each client, so it swings with the
- * door. Right-clicking it works the door behind it; hitting it takes it down. It drops when the door goes.
+ * A holly wreath on one side of a door, or on the side of any other block (owner, 2026-12-23). {@link #getPos()} is the
+ * block, or the door's lower half. Where the wreath is follows from that block's state ({@link DoorFace},
+ * {@link WallFace}), on the server and on each client, so it swings with a door. Right-clicking it is right-clicking what
+ * it hangs on; hitting it takes it down. It drops when its door or block goes, or something covers it.
  */
 public class Wreath extends BlockAttachedEntity {
 	/** The middle of the wreath, this far out from the door; and half its width and its depth, for the hit box. */
 	public static final double OUT = 0.06;
+	/** Packet data at or above this is a wall side (data - WALL_DATA); below it, 1 for a door's front and 0 for its back. */
+	private static final int WALL_DATA = 2;
 	private static final double HALF = 0.38, HALF_DEPTH = 0.06;
 
 	private boolean front = true;
-	private @Nullable BlockState lastDoor;
+	/** The side of an ordinary block it hangs on; null on a door. */
+	private @Nullable Direction wall;
+	private @Nullable BlockState lastState;
 
 	public Wreath(EntityType<? extends Wreath> type, Level level) {
 		super(type, level);
@@ -55,6 +60,46 @@ public class Wreath extends BlockAttachedEntity {
 		super(ModEntities.WREATH, level, lower);
 		this.front = front;
 		recalculateBoundingBox();
+	}
+
+	public Wreath(Level level, BlockPos block, Direction side) {
+		super(ModEntities.WREATH, level, block);
+		this.wall = side;
+		recalculateBoundingBox();
+	}
+
+	/** Put this new wreath up, unless it has nothing to hang on or there's one there already. */
+	public static InteractionResult hang(Player player, ItemStack stack, Wreath wreath) {
+		Level level = wreath.level();
+		BlockPos at = wreath.getPos();
+		boolean taken = !level.getEntitiesOfClass(Wreath.class, new AABB(at).expandTowards(0, 1, 0).inflate(0.5),
+				w -> w.getPos().equals(at) && w.front == wreath.front && w.wall == wreath.wall && !w.isRemoved()).isEmpty();
+		if (taken || wreath.spot() == null) {
+			return InteractionResult.PASS;
+		}
+		if (!level.isClientSide() && level.mayInteract(player, at)) {
+			level.addFreshEntity(wreath);
+			wreath.playPlacementSound();
+			level.gameEvent(player, GameEvent.ENTITY_PLACE, wreath.position());
+			stack.consume(1, player);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Where the middle of a wreath is, and which way it looks. */
+	public record Spot(Vec3 at, Direction normal) {}
+
+	/** Where it hangs now, or null if what it hung on is gone (or its chunk isn't loaded). */
+	public @Nullable Spot spot() {
+		if (pos == null || !level().isLoaded(pos)) {
+			return null;
+		}
+		if (wall != null) {
+			Vec3 at = WallFace.point(level(), pos, wall, OUT);
+			return at == null ? null : new Spot(at, wall);
+		}
+		BlockState door = door();
+		return door == null ? null : new Spot(DoorFace.point(door, pos, front, OUT), DoorFace.normal(door, front));
 	}
 
 	/** Hang a wreath by right-clicking a door with one. A side that already has one works the door as usual. */
@@ -67,32 +112,12 @@ public class Wreath extends BlockAttachedEntity {
 			}
 			BlockPos lower = door.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? hit.getBlockPos().below() : hit.getBlockPos();
 			boolean front = DoorFace.inFront(door, lower, player.getEyePosition());
-			boolean taken = !level.getEntitiesOfClass(Wreath.class, new AABB(lower).expandTowards(0, 1, 0).inflate(0.5),
-					w -> w.getPos().equals(lower) && w.front == front && !w.isRemoved()).isEmpty();
-			if (taken || !(level.getBlockState(lower).getBlock() instanceof DoorBlock)) {
-				return InteractionResult.PASS;
-			}
-			if (!level.isClientSide() && level.mayInteract(player, lower)) {
-				Wreath wreath = new Wreath(level, lower, front);
-				level.addFreshEntity(wreath);
-				wreath.playPlacementSound();
-				level.gameEvent(player, GameEvent.ENTITY_PLACE, wreath.position());
-				stack.consume(1, player);
-			}
-			return InteractionResult.SUCCESS;
+			return hang(player, stack, new Wreath(level, lower, front));
 		});
 	}
 
-	/** On the front of the door (the side it was placed from) or the back? */
-	public boolean front() {
-		return front;
-	}
-
-	/** The door's lower half, or null if it's gone (or its chunk isn't loaded). */
-	public @Nullable BlockState door() {
-		if (pos == null || !level().isLoaded(pos)) {
-			return null;
-		}
+	/** The door's lower half, or null if it's gone. */
+	private @Nullable BlockState door() {
 		BlockState s = level().getBlockState(pos);
 		return s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? s : null;
 	}
@@ -102,21 +127,21 @@ public class Wreath extends BlockAttachedEntity {
 
 	@Override
 	protected void recalculateBoundingBox() {
-		BlockState door = door();
-		if (door == null) {
-			return; // still being made, or the door isn't there (yet)
+		Spot spot = spot();
+		if (spot == null) {
+			return; // still being made, or the block isn't there (yet)
 		}
-		lastDoor = door;
-		Vec3 c = DoorFace.point(door, pos, front, OUT);
-		boolean alongX = DoorFace.normal(door, front).getAxis() == Direction.Axis.X;
+		lastState = level().getBlockState(pos);
+		Vec3 c = spot.at();
+		boolean alongX = spot.normal().getAxis() == Direction.Axis.X;
 		setPosRaw(c.x, c.y, c.z);
 		setBoundingBox(AABB.ofSize(c, 2 * (alongX ? HALF_DEPTH : HALF), 2 * HALF, 2 * (alongX ? HALF : HALF_DEPTH)));
 	}
 
-	/** Once it's on a door, the door decides where it is. */
+	/** Once it's hung, what it hangs on decides where it is. */
 	@Override
 	public void setPos(double x, double y, double z) {
-		if (door() == null) {
+		if (spot() == null) {
 			super.setPos(x, y, z);
 		} else {
 			recalculateBoundingBox();
@@ -129,10 +154,10 @@ public class Wreath extends BlockAttachedEntity {
 		if (isRemoved()) {
 			return;
 		}
-		BlockState door = door();
-		if (door != null && door != lastDoor) {
+		if (level().isLoaded(pos) && level().getBlockState(pos) != lastState) {
 			recalculateBoundingBox();
-		} else if (!survives() && level() instanceof ServerLevel server) {
+		}
+		if (!survives() && level() instanceof ServerLevel server) {
 			discard();
 			dropItem(server, null);
 		}
@@ -140,19 +165,19 @@ public class Wreath extends BlockAttachedEntity {
 
 	@Override
 	public boolean survives() {
-		return !level().isLoaded(pos) || door() != null;
+		return !level().isLoaded(pos) || spot() != null;
 	}
 
-	/** Right-clicking the wreath is right-clicking the door (through the usual events, so claims are respected). */
+	/** Right-clicking the wreath is right-clicking what it hangs on (through the usual events, so claims are respected). */
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 at) {
-		BlockState door = door();
-		if (door == null || hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive()) {
+		Spot spot = spot();
+		if (spot == null || hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive()) {
 			return InteractionResult.PASS;
 		}
-		BlockHitResult hit = new BlockHitResult(position(), DoorFace.normal(door, front), pos.above(), false);
+		BlockHitResult hit = new BlockHitResult(position(), spot.normal(), wall == null ? pos.above() : pos, false);
 		InteractionResult event = UseBlockCallback.EVENT.invoker().interact(player, level(), hand, hit);
-		return event != InteractionResult.PASS ? event : level().getBlockState(pos.above()).useWithoutItem(level(), player, hit);
+		return event != InteractionResult.PASS ? event : level().getBlockState(hit.getBlockPos()).useWithoutItem(level(), player, hit);
 	}
 
 	@Override
@@ -181,24 +206,27 @@ public class Wreath extends BlockAttachedEntity {
 	protected void addAdditionalSaveData(ValueOutput out) {
 		super.addAdditionalSaveData(out);
 		out.putBoolean("front", front);
+		out.storeNullable("wall", Direction.CODEC, wall);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput in) {
 		super.readAdditionalSaveData(in);
 		front = in.getBooleanOr("front", true);
+		wall = in.read("wall", Direction.CODEC).orElse(null);
 		recalculateBoundingBox();
 	}
 
 	@Override
 	public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-		return new ClientboundAddEntityPacket(this, front ? 1 : 0, getPos());
+		return new ClientboundAddEntityPacket(this, wall != null ? WALL_DATA + wall.get3DDataValue() : front ? 1 : 0, getPos());
 	}
 
 	@Override
 	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
 		super.recreateFromPacket(packet);
-		front = packet.getData() == 1;
+		front = packet.getData() != 0; // as it is by default, on a wall
+		wall = packet.getData() >= WALL_DATA ? Direction.from3DDataValue(packet.getData() - WALL_DATA) : null;
 		pos = BlockPos.containing(packet.getX(), packet.getY(), packet.getZ());
 		recalculateBoundingBox();
 	}

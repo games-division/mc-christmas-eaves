@@ -132,7 +132,7 @@ public final class Hanging {
 		if (aim != null) {
 			return hangOnTree(player, level, stack, aim);
 		}
-		if (!level.getBlockState(pos).is(HungItem.HOSTS)) {
+		if (!level.getBlockState(pos).is(HungItem.HOSTS) || stack.getItem() instanceof dev.xmas.item.WreathItem) {
 			return InteractionResult.PASS;
 		}
 		Direction hook = hookFor(hit);

@@ -569,3 +569,8 @@ From the owner's in-game testing of icicle lights.
 - Recipe: 5 iron ingots, a snowball and red dye. Needs a pickaxe to break quickly, drops itself.
 - The wreath is an entity tied to the door's lower half and one side of it (front or back, so a door can have two), drawn from the door's state each frame. Any door, iron ones included. Right-clicking it works the door; hitting it takes it down; it drops when the door goes.
 - Wreath recipe: 4 leaves (any), 3 sweet berries, 1 red dye.
+
+### 0.13.1: wreaths on any block (owner, 2026-12-23)
+
+- **Decided by the owner:** a wreath can hang on any block, not only doors (which stay as they were).
+- **Proposed:** on the four sides, on the block's actual surface (so it sits right on fences, walls and slabs). Not on things you can walk through (flowers, torches). It drops when the block goes or a solid block covers it. A block that does something when clicked still does; sneak to hang a wreath on it.

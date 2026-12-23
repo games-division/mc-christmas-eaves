@@ -5,7 +5,6 @@ package dev.xmas.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.xmas.ornament.DoorFace;
 import dev.xmas.ornament.Wreath;
 import dev.xmas.registry.ModItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,10 +17,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
-/** Draws a wreath flat on its door, placed from the door's state each frame so it never lags behind the door. */
+/** Draws a wreath flat on its door or block, placed from the block's state each frame so it never lags behind the door. */
 public class WreathRenderer extends EntityRenderer<Wreath, WreathRenderer.State> {
 	private static final float SCALE = 0.85F, DEPTH = 1.8F;
 
@@ -46,13 +43,12 @@ public class WreathRenderer extends EntityRenderer<Wreath, WreathRenderer.State>
 	public void extractRenderState(Wreath wreath, State state, float partialTicks) {
 		super.extractRenderState(wreath, state, partialTicks);
 		itemModelResolver.updateForNonLiving(state.item, new ItemStack(ModItems.HOLLY_WREATH), ItemDisplayContext.FIXED, wreath);
-		BlockState door = wreath.door();
-		if (door != null) {
-			Vec3 at = DoorFace.point(door, wreath.getPos(), wreath.front(), Wreath.OUT);
-			state.x = at.x;
-			state.y = at.y;
-			state.z = at.z;
-			state.facing = 180.0F - DoorFace.normal(door, wreath.front()).toYRot();
+		Wreath.Spot spot = wreath.spot();
+		if (spot != null) {
+			state.x = spot.at().x;
+			state.y = spot.at().y;
+			state.z = spot.at().z;
+			state.facing = 180.0F - spot.normal().toYRot();
 		}
 	}
 

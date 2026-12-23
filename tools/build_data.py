@@ -952,8 +952,8 @@ def lang():
             "Santa picks one at random and brings it with your presents",
         ],
         "holly_wreath": [
-            "Right-click a door: hang it there. Each side can have one",
-            "It swings with the door, and the door still opens as usual",
+            "Right-click a door or the side of any block: hang it there",
+            "On a door it swings with it. Sneak to hang it on a chest",
             "Hit it: take it down",
         ],
         "north_pole_letterbox": [

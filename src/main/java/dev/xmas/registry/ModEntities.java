@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
-/** Entities: items hung on tree branches, and wreaths on doors. */
+/** Entities: items hung on tree branches, and wreaths on doors and walls. */
 public final class ModEntities {
 	private ModEntities() {}
 
@@ -29,7 +29,7 @@ public final class ModEntities {
 					.build(HUNG_ITEM_KEY));
 
 	private static final ResourceKey<EntityType<?>> WREATH_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id("wreath"));
-	/** A holly wreath on a door. Its position is never sent: both sides work it out from the door. */
+	/** A holly wreath on a door or wall. Its position is never sent: both sides work it out from the block. */
 	public static final EntityType<dev.xmas.ornament.Wreath> WREATH = Registry.register(BuiltInRegistries.ENTITY_TYPE, WREATH_KEY,
 			EntityType.Builder.<dev.xmas.ornament.Wreath>of(dev.xmas.ornament.Wreath::new, MobCategory.MISC)
 					.noLootTable()
