@@ -688,6 +688,58 @@ def candy_cane_icon(rng, stripe=CANE_RED):
     return px
 
 
+# Glass baubles (owner, 2026-12-23), one per stained glass colour: the middle of each ramp; the torch inside lightens the centre.
+BAUBLES = {
+    "white": (0xE8, 0xEC, 0xEE), "orange": (0xF2, 0x7C, 0x18), "magenta": (0xCC, 0x48, 0xBE), "light_blue": (0x42, 0xB2, 0xE0),
+    "yellow": (0xF8, 0xCE, 0x2C), "lime": (0x7A, 0xCC, 0x1E), "pink": (0xF4, 0x88, 0xAC), "gray": (0x5A, 0x62, 0x66),
+    "light_gray": (0xA4, 0xA6, 0xA0), "cyan": (0x16, 0x9C, 0x9E), "purple": (0x8E, 0x34, 0xBC), "blue": (0x34, 0x48, 0xC8),
+    "brown": (0x8A, 0x54, 0x2E), "green": (0x4E, 0x86, 0x1A), "red": (0xD0, 0x24, 0x24), "black": (0x30, 0x30, 0x3A),
+}
+
+
+def mix(a, b, t):
+    return tuple(round(p + (q - p) * t) for p, q in zip(a, b))
+
+
+def bauble_pixel(colour, d):
+    """Lit from inside: bright in the middle, the glass's own colour, then darker at the rim (d: 0 centre, 1 rim)."""
+    for limit, target, t in ((0.22, (0xFF, 0xF4, 0xD0), 0.72), (0.45, (0xFF, 0xF4, 0xD0), 0.38), (0.78, colour, 0)):
+        if d <= limit:
+            return mix(colour, target, t)
+    return mix(colour, (0, 0, 0), 0.28)
+
+
+def bauble_ball(rng, colour):
+    """The ball's faces: the texture spans the whole ball. A soft glow fading to a darker rim (no shine: every face shows it)."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
+            px[y][x] = mix(colour, (0xFF, 0xF4, 0xD0), 0.9 * (1 - d) ** 1.1) if d < 0.8 else mix(colour, (0, 0, 0), min(0.2, (d - 0.8) * 0.8))
+    return px
+
+
+def bauble_icon(rng, colour):
+    """The inventory icon: a 10-pixel ball under a gold cap and loop."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 9.5) ** 2) ** 0.5 / 5.2
+            if d <= 1:
+                px[y][x] = bauble_pixel(colour, d)
+    for x, y in ((5, 7), (6, 7), (5, 8)):
+        px[y][x] = mix(colour, (0xFF, 0xFF, 0xFF), 0.85)
+    for x in range(6, 10):
+        px[4][x] = RIBBON[2 if x < 9 else 1]
+    for x, y in ((7, 2), (8, 2), (6, 3), (9, 3)):
+        px[y][x] = RIBBON[2]
+    return px
+
+
+def bauble_cap(rng):
+    return [[RIBBON[2] if y < 3 else RIBBON[1] for _x in range(16)] for y in range(16)]
+
+
 def ornament_thread(rng):
     """A gold thread for hung items (drawn stretched over a thin box): mid gold with a lighter twist."""
     px = grid()
@@ -734,6 +786,10 @@ def main():
     write_png(os.path.join(block, "stocking_cuff.png"), stocking_cuff(rng("stocking_cuff")))
     write_png(os.path.join(item, "stocking.png"), stocking_icon(rng("stocking_icon"), 0))
     write_png(os.path.join(item, "stocking_cuff.png"), stocking_icon(rng("stocking_icon"), 1))
+    for name, colour in BAUBLES.items():
+        write_png(os.path.join(item, f"{name}_bauble.png"), bauble_icon(rng(name + "_bauble"), colour))
+        write_png(os.path.join(item, f"{name}_bauble_ball.png"), bauble_ball(rng(name + "_bauble_ball"), colour))
+    write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))
     for name, stripe in CANE_STRIPES.items():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))

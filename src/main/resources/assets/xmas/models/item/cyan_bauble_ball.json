@@ -1,0 +1,6 @@
+{
+  "parent": "xmas:item/bauble_ball",
+  "textures": {
+    "ball": "xmas:item/cyan_bauble_ball"
+  }
+}

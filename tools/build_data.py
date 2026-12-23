@@ -355,6 +355,7 @@ def assets():
     for cane in CANDY_CANES:
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
+    baubles()
     stairs()
     slab()
     # The pale bark side on every face; the double slab is the stripped wood block itself.
@@ -507,6 +508,11 @@ CANDY_CANES = {
     "sour_apple_candy_cane": ("apple", "Sour Apple Candy Cane"),
 }
 
+# Glass baubles (owner, 2026-12-23): one per stained glass colour, lit by the torch inside.
+BAUBLE_COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
+                  "purple", "blue", "brown", "green", "red", "black"]
+
+
 def recipe(name, obj):
     put(f"data/{NS}/recipe/{name}.json", obj)
 
@@ -519,6 +525,45 @@ def shaped(name, category, group, pattern, key, count=1):
         r["group"] = group
     r.update({"key": key, "pattern": pattern, "result": {"count": count, "id": x(name)}})
     recipe(name, r)
+
+
+def baubles():
+    """A flat icon in the inventory; a small round 3D ball with a gold cap everywhere else (hung, held, dropped)."""
+    # Overlapping boxes that together make a round ball of radius 4 (in sixteenths), centred at (8, 11, 8); the cap touches the thread at y 16.
+    halves = [(4, 1.5, 1.5), (1.5, 4, 1.5), (1.5, 1.5, 4), (3.5, 2.7, 1.5), (3.5, 1.5, 2.7), (2.7, 3.5, 1.5), (1.5, 3.5, 2.7),
+              (2.7, 1.5, 3.5), (1.5, 2.7, 3.5), (2.7, 2.7, 2.7)]
+
+    def uv(a, b):  # the ball texture covers the ball's 8 x 8 outline
+        return [round(8 - 2 * a, 2), round(8 - 2 * b, 2), round(8 + 2 * a, 2), round(8 + 2 * b, 2)]
+
+    elements = []
+    for hx, hy, hz in halves:
+        sizes = {"north": (hx, hy), "south": (hx, hy), "east": (hz, hy), "west": (hz, hy), "up": (hx, hz), "down": (hx, hz)}
+        elements.append({"from": [8 - hx, round(11 - hy, 2), 8 - hz], "to": [8 + hx, round(11 + hy, 2), 8 + hz], "light_emission": 15,
+                         "shade_direction_override": "up",  # evenly bright, as if lit from inside
+                         "faces": {f: {"uv": uv(*s), "texture": "#ball"} for f, s in sizes.items()}})
+    elements.append({"from": [7, 14.8, 7], "to": [9, 16, 9],
+                     "faces": {f: {"uv": [0, 0, 4, 4], "texture": "#cap"} for f in ("north", "south", "east", "west", "up")}})
+    hand = {"rotation": [0, 0, 0], "translation": [0, 0, 1], "scale": [0.4, 0.4, 0.4]}
+    first = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.35, 0.35, 0.35]}
+    put(f"assets/{NS}/models/item/bauble_ball.json", {
+        "textures": {"cap": f"{NS}:item/bauble_cap", "particle": "#ball"},
+        "elements": elements,
+        "display": {
+            "thirdperson_righthand": hand, "thirdperson_lefthand": hand,
+            "firstperson_righthand": first, "firstperson_lefthand": first,
+            "ground": {"translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
+            "head": {"translation": [0, 10, 0]},
+        },
+    })
+    for c in BAUBLE_COLOURS:
+        n = f"{c}_bauble"
+        put(f"assets/{NS}/models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{n}"}})
+        put(f"assets/{NS}/models/item/{n}_ball.json", {"parent": f"{NS}:item/bauble_ball", "textures": {"ball": f"{NS}:item/{n}_ball"}})
+        put(f"assets/{NS}/items/{n}.json", {"model": {
+            "type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": f"{NS}:item/{n}"}}],
+            "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{n}_ball"}}})
 
 
 def recipes():
@@ -567,6 +612,9 @@ def recipes():
     # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
+    # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
+    for c in BAUBLE_COLOURS:
+        shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -677,10 +725,12 @@ def lang():
     out[f"block.{NS}.christmas_tree_part"] = "Christmas Tree"
     for cane, (_fruit, name) in CANDY_CANES.items():
         out[f"item.{NS}.{cane}"] = name
+    for c in BAUBLE_COLOURS:
+        out[f"item.{NS}.{c}_bauble"] = c.replace("_", " ").title() + " Bauble"
     out[f"entity.{NS}.hung_item"] = "Hung Item"
     out[f"message.{NS}.no_room_to_hang"] = "No room to hang it there"
     out[f"message.{NS}.hook_taken"] = "Something is already hanging there"
-    out[f"item.{NS}.{TREE_ITEM}.height"] = "Height: %s blocks"
+    out[f"item.{NS}.{TREE_ITEM}.height"] = "Cut from a %s-block pine"
     out[f"enchantment.{NS}.{ENCH}"] = "XMAS"
     out[f"message.{NS}.no_room"] = "Not enough room for this tree"
     out[f"block.{NS}.{LIGHTS}"] = "Christmas Lights"
@@ -722,6 +772,8 @@ def lang():
                                           "%s waiting, %s claimed; %s stockings filled. All years: %s waiting; "
                                           "%s players known")
     out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new gift(s) for Christmas %s and left %s under trees"
+    out[f"commands.{NS}.santa.test.tree"] = "Test visit for %s: a present under the tree, %s stocking(s) filled. Their real gift isn't used up"
+    out[f"commands.{NS}.santa.test.inventory"] = "Test visit for %s: no tree with room nearby, so the present went to their inventory; %s stocking(s) filled. Their real gift isn't used up"
     out[f"commands.{NS}.santa.reset"] = "Forgot Christmas %s's gifts and stockings"
     out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
     hints = {
@@ -751,17 +803,28 @@ def lang():
             "Use on the lights again: hang one block lower",
             "Needs a Light Controller touching the lights, and redstone",
         ],
+        "christmas_tree": [
+            "Use on any floor: a small tree, 3 blocks high",
+            "Use on a Tree Pot: the same tree, 4 blocks high with the pot",
+            "Right-click a branch tip with any item: hang it there",
+            "Sneak + use on soil: plant it full-size, and it keeps growing",
+        ],
         "needles": [
             "Right-click needles with any item: hang one on that face's hook",
             "One hook on each side and one underneath, each needs open space",
             "Hit a hung item to take it down. Sneak to place blocks as normal",
         ],
         "candy_cane": [
+            "Eat it for its power, even when full. Another one restarts the time",
             "Hang it on a tree: it hooks over the branch by its crook",
         ],
         "glow_candy_cane": [
+            "Eat it for its power, even when full. Another one restarts the time",
             "Hang it on a tree: it hooks over the branch by its crook",
             "Lights up the tree where it hangs",
+        ],
+        "bauble": [
+            "Hang it on a tree: it lights up the branches round it",
         ],
         "light_controller": [
             "Place touching lights: it drives every light joined to them (up to 256)",

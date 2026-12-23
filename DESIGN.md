@@ -70,7 +70,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 ## 4. Decorations (decided)
 
 - **Tree decorations:**
-  - coloured **baubles** (dyeable)
+  - coloured **baubles** that light up (owner, 2026-12-23): four stained glass round a torch (` G ` / `GTG` / ` G `) make 4, and the glass sets the colour
   - **miniature mobs**
   - **reindeer** and **Santa** ornaments
   - several kinds of **stars** (dyeable), including a tree-top star
@@ -408,6 +408,7 @@ From the owner's in-game testing of icicle lights.
 - **Stockings:** a named stocking checks every 10 s. In the season, if its name (UUID, or the name last seen) is a player seen in the window and no stocking of theirs has been filled this year, it gets 2–3 treats from `data/xmas/loot_table/stocking.json`, plus a 1 in 10 chance of coal. Items that don't fit are left out.
 - **Commands** (gamemaster level):
   - `/xmas santa status`: this Christmas's seen players, gifts wrapped, waiting and claimed, and stockings filled.
+  - `/xmas santa test [players]` (0.10.0): a pretend visit on any date, as often as wanted, that uses nothing up (see below).
   - `/xmas santa run`: wrap this year's gifts now, whatever the date, and deliver to online players near trees.
   - `/xmas santa reset`: forget this year's gifts (unclaimed ones included) and stockings. Who was seen stays.
 - **Checked on the dev server** (RCON, with a temporary fake-player command, since removed):
@@ -512,3 +513,12 @@ From the owner's in-game testing of icicle lights.
 - **Tooltip:** the power and its time are always shown, in blue as on a potion.
 - **Tested** on the dev server with a simulated player: eating each cane when full and when hungry, eating a second one part-way through, the power running out, all five at once. `CandyCaneTest` checks the powers and times.
 - **Not tested:** eating one and reading the tooltip in a real client.
+
+### Glowing baubles and the Santa test command (2026-12-23, version 0.10.0)
+
+- **Baubles:** 16 items, `<colour>_bauble`, one per stained glass colour (plain glass makes none). A flat icon in the inventory, a small round ball with a gold cap when hung, held or dropped. Hung on the small tree or on needles, each is drawn full-bright and lights its space like a torch (level 14; the glow berry cane stays at 10). In the hand or on the ground a bauble gives no light.
+- **Shared light:** where glowing items share a space the brightest wins, and taking one down turns the light down to the next.
+- **Lowest hooks:** anything hung on the small tree now hangs from at least 0.36 blocks up. The lowest branches droop to the floor, and items there went through it.
+- **`/xmas santa test [players]`** (ops): straight away, on any date, leaves a present from `santa_gift` under the nearest tree in range (in the inventory at once if there's no tree or no room), openable at once, and fills the player's named stockings within 48 blocks. Nothing goes in the ledger, so their real gift and stocking still come at Christmas. `run` is different: it uses up the year's real gift.
+- **Tested** with a real client: crafting, hanging by hand on the small tree and on needles, 40 baubles on one tree at night, taking one down (light goes), a restart; test visits with a tree, with none, repeated, someone else's stocking left alone, opening the present, the ledger untouched.
+- **Not tested:** two real players at once.

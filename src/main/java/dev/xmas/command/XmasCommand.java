@@ -13,6 +13,7 @@ import dev.xmas.santa.SantaData;
 import dev.xmas.santa.SantaLedger;
 import dev.xmas.santa.SantaRules;
 import java.time.MonthDay;
+import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * {@code /xmas date} (ops only): show the date the mod uses; {@code /xmas date MM-DD} pretends it is that day (this
  * year); {@code /xmas date real} goes back to the server clock. Kept in memory only.
+ *
+ * <p>{@code /xmas santa test [players]}: a pretend visit now, whatever the date, that uses nothing up
+ * ({@link Santa#testVisit}).
  *
  * <p>{@code /xmas santa status} lists this Christmas's players and gifts; {@code /xmas santa run} wraps this year's
  * gifts now (whatever the date) and delivers to online players; {@code /xmas santa reset} forgets this year's gifts
@@ -52,6 +57,10 @@ public final class XmasCommand {
 								.executes(XmasCommand::set)))
 				.then(Commands.literal("santa")
 						.then(Commands.literal("status").executes(XmasCommand::santaStatus))
+						.then(Commands.literal("test")
+								.executes(ctx -> santaTest(ctx, java.util.List.of(ctx.getSource().getPlayerOrException())))
+								.then(Commands.argument("players", EntityArgument.players())
+										.executes(ctx -> santaTest(ctx, EntityArgument.getPlayers(ctx, "players")))))
 						.then(Commands.literal("run").executes(XmasCommand::santaRun))
 						.then(Commands.literal("reset").executes(XmasCommand::santaReset))));
 	}
@@ -71,6 +80,16 @@ public final class XmasCommand {
 
 	private static String names(SantaLedger l, Set<UUID> ids) {
 		return ids.isEmpty() ? "-" : ids.stream().map(l::name).collect(Collectors.joining(", "));
+	}
+
+	private static int santaTest(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
+		for (ServerPlayer p : players) {
+			Santa.TestVisit v = Santa.testVisit(p);
+			ctx.getSource().sendSuccess(() -> Component.translatable(
+					v.underTree() ? "commands.xmas.santa.test.tree" : "commands.xmas.santa.test.inventory",
+					p.getDisplayName(), v.stockings()), true);
+		}
+		return players.size();
 	}
 
 	private static int santaRun(CommandContext<CommandSourceStack> ctx) {

@@ -16,6 +16,9 @@ class FirTreeTest {
 			FirTree.Design d = FirTree.design(seed * 0x9E3779B97F4A7C15L);
 			assertEquals(3, d.blocks());
 			assertTrue(d.leaderTop() > 2.5 && d.leaderTop() <= 3);
+			for (int i = 0; i < d.hooks(); i++) {
+				assertTrue(d.hook(i).y >= FirTree.LOWEST_HOOK, "hung items would go through the floor");
+			}
 			for (FirTree.Branch b : d.branches()) {
 				assertTrue(Math.abs(b.tip().x) < 1.5 && Math.abs(b.tip().z) < 1.5, "reaches out of 3x3: " + b);
 				assertTrue(b.tip().y > 0 && b.tip().y < 3, "outside the height: " + b);

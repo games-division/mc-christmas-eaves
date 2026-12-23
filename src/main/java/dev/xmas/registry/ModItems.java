@@ -16,6 +16,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumables;
@@ -85,6 +86,23 @@ public final class ModItems {
 						.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(power, seconds * 20))).build()))));
 		CANDY_CANES.add(item);
 		return item;
+	}
+
+	/** Glass baubles, one per dye colour (owner, 2026-12-23): stained glass round a torch. They light up the tree where they hang. */
+	public static final java.util.Map<DyeColor, Item> BAUBLES = baubles();
+
+	private static java.util.Map<DyeColor, Item> baubles() {
+		java.util.Map<DyeColor, Item> all = new java.util.EnumMap<>(DyeColor.class);
+		for (DyeColor colour : DyeColor.values()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(colour.getName() + "_bauble"));
+			all.put(colour, registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)))));
+		}
+		return all;
+	}
+
+	/** How brightly this lights up the tree where it hangs (0: not at all): a bauble as its torch, the glow berry cane less. */
+	public static int treeLight(ItemStack stack) {
+		return BAUBLES.containsValue(stack.getItem()) ? 14 : stack.is(GLOW_CANDY_CANE) ? 10 : 0;
 	}
 
 	private static Item registerTab(Item item) {

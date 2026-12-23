@@ -25,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -212,36 +214,43 @@ public class HungItem extends BlockAttachedEntity {
 		spawnAtLocation(level, stack.copy(), 0.0F);
 	}
 
-	/** The glow berry candy cane lights the space it hangs in (an invisible light block there). */
-	public static final int GLOW_LIGHT = 10;
-
+	/** Glowing items (the glow berry candy cane, the baubles) light the space they hang in: an invisible light block there. */
 	public boolean glows() {
-		return getItem().is(dev.xmas.registry.ModItems.GLOW_CANDY_CANE);
+		return light() > 0;
 	}
 
-	/** Light the hang space if this glows and the space is empty air (placed on hanging; restored by the 5 s check). */
+	private int light() {
+		return dev.xmas.registry.ModItems.treeLight(getItem());
+	}
+
+	/**
+	 * Light the hang space if this glows and the space is empty air, or lit less brightly by another hung item (placed on
+	 * hanging; restored by the 5 s check).
+	 */
 	public void placeLight() {
-		BlockPos space = space();
-		if (glows() && level().getBlockState(space).isAir()) {
-			level().setBlock(space, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
-					.setValue(net.minecraft.world.level.block.LightBlock.LEVEL, GLOW_LIGHT), Block.UPDATE_ALL);
+		BlockState here = level().getBlockState(space());
+		boolean dimmer = here.is(Blocks.LIGHT) && here.getValue(LightBlock.LEVEL) < light();
+		if (glows() && (here.isAir() || dimmer)) {
+			setLight(light());
 		}
 	}
 
-	/** Take our light away, unless another glowing item hangs in the same space. */
+	/** Take our light away, or turn it down to the brightest other item hanging in the same space. */
 	private void clearLight() {
 		BlockPos space = space();
-		if (!level().getBlockState(space).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+		if (!level().getBlockState(space).is(Blocks.LIGHT)) {
 			return;
 		}
-		boolean shared = !level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
-				e -> e != this && !e.isRemoved() && e.glows() && e.space().equals(space)).isEmpty();
-		if (!shared) {
-			level().setBlock(space, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		}
+		setLight(level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
+				e -> e != this && !e.isRemoved() && e.space().equals(space)).stream().mapToInt(HungItem::light).max().orElse(0));
 	}
 
-	/** The block space the item hangs in (for the glow cane's light). */
+	private void setLight(int light) {
+		level().setBlock(space(), light == 0 ? Blocks.AIR.defaultBlockState()
+				: Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), Block.UPDATE_ALL);
+	}
+
+	/** The block space the item hangs in (for a glowing item's light). */
 	private BlockPos space() {
 		return onTree() ? BlockPos.containing(position().subtract(0, 0.25, 0)) : hangSpace(pos, hook);
 	}

@@ -46,7 +46,7 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		public final ItemStackRenderState item = new ItemStackRenderState();
 		public Direction hook = Direction.DOWN;
 		public boolean candyCane;
-		/** Drawn full-bright (the glow berry cane). */
+		/** Drawn full-bright (the glow berry cane and the baubles). */
 		public boolean glow;
 		public int seed;
 		/** The item's turn about the thread (degrees), facing out from the tree. */
@@ -66,7 +66,7 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		itemModelResolver.updateForNonLiving(state.item, stack, ItemDisplayContext.FIXED, entity);
 		state.hook = entity.hook();
 		state.candyCane = ModItems.CANDY_CANES.contains(stack.getItem());
-		state.glow = stack.is(ModItems.GLOW_CANDY_CANE);
+		state.glow = ModItems.treeLight(stack) > 0;
 		state.seed = entity.getPos().hashCode() * 31 + (entity.onTree() ? 7 + entity.treeHook() : entity.hook().ordinal());
 		state.onTree = entity.onTree();
 		if (entity.onTree()) {

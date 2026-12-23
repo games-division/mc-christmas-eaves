@@ -27,7 +27,8 @@ public final class FirTree {
 	/** The whole tree: height in blocks (the block column it fills), trunk top, branches in hook order. */
 	public record Design(long seed, int blocks, double trunkTop, double leaderTop, List<Branch> branches) {
 		public Vec3 hook(int i) {
-			return branches.get(i).tip();
+			Vec3 tip = branches.get(i).tip();
+			return tip.y >= LOWEST_HOOK ? tip : new Vec3(tip.x, LOWEST_HOOK, tip.z);
 		}
 
 		public int hooks() {
@@ -37,6 +38,8 @@ public final class FirTree {
 
 	/** Every tree is this tall, however big the one chopped: 3 blocks on the floor, 4 with a pot under it. */
 	public static final int BLOCKS = 3;
+	/** The lowest branches droop to the floor: hang things from this height there, so they stay clear of it. */
+	public static final double LOWEST_HOOK = 0.36;
 	private static final double TIER_GAP = 0.4, FIRST_TIER = 0.3, TRUNK_RADIUS = 0.06;
 	/** How far the top tier reaches, and how much further the bottom one does. */
 	private static final double TOP_REACH = 0.24, BOTTOM_REACH = 0.88;
