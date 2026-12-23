@@ -5,7 +5,6 @@ package dev.xmas.wish;
 
 import dev.xmas.gift.Gifts;
 import dev.xmas.registry.ModItems;
-import dev.xmas.santa.SantaData;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -24,8 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * The Christmas list (owner, 2026-12-23): write one item a line, and Santa brings one of them, picked at random, with
- * your presents. Writing it is enough: the server remembers each player's latest list, so the paper can go anywhere.
+ * The Christmas list (owner, 2026-12-23): write one item a line, post it in a North Pole letterbox
+ * ({@link dev.xmas.block.LetterboxBlock}), and Santa brings one of them, picked at random, with your presents.
  */
 public class ChristmasListItem extends Item {
 	/** Opens the writing screen; set by the client. */
@@ -58,9 +57,7 @@ public class ChristmasListItem extends Item {
 				.map(l -> new ChristmasList.Line(StringUtil.filterText(l.text()), l.items())).toList();
 		ChristmasList list = new ChristmasList(Gifts.name(player), Optional.of(player.getUUID()), lines);
 		stack.set(ModItems.CHRISTMAS_LIST_DATA, list);
-		SantaData.get(player.level().getServer()).setWishes(player.getUUID(),
-				lines.stream().map(ChristmasList.Line::items).filter(l -> !l.isEmpty()).toList());
 		player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.6F, 1.2F);
-		player.sendOverlayMessage(Component.translatable("message.xmas.list_sent", list.wishes()));
+		player.sendOverlayMessage(Component.translatable("message.xmas.list_written"));
 	}
 }

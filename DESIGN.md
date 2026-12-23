@@ -552,6 +552,20 @@ From the owner's in-game testing of icicle lights.
 - Medium (`santa_medium`): totem, rare trims, netherite upgrade, shulker boxes, enchanted golden apple, netherite ingot, elytra, heart of the sea, sniffer egg, rare discs, wither skeleton skull.
 - Small (`santa_small`): 2-3 potions; blocks of diamond, emerald or gold; golden apples; ender pearls; bottles o' enchanting; golden carrots; coal 8 in 100 (only the small present can be coal).
 - The wish is **extra**: one of the item, in the large present with the gear. An enchanted book comes with enchantments on it.
-- Recipe: paper + red dye. Ten lines. The server remembers each player's latest list when they close it, so the paper can be kept, lost or given away; only its author can change it.
+- Recipe: paper + red dye. Ten lines. Only its author can change it. (Closing it sent it to Santa in 0.12.0; since 0.13.0 it has to be posted.)
 - Capitals, spaces, "armour" and "grey" don't matter, and item ids work. For a name several items share ("Music Disc") Santa picks any of them; "music disc cat" asks for one.
 - **Orange** lines name something Santa can't bring: `#xmas:not_from_santa` (bedrock, command blocks, spawners, plain potions...) and all spawn eggs.
+
+### 0.13.0: North Pole letterbox, holly wreath, fuller sapling (owner, 2026-12-23)
+
+**Decided by the owner:**
+- **A North Pole letterbox**, used to post a Christmas list to Santa.
+- **A holly wreath that hangs on doors** and stays on the door as it opens and closes.
+- **The sapling's icon was too wiry**: redrawn as a solid, three-tiered little pine (icon, planted and potted alike).
+
+**Proposed:**
+- Posting is what sends a list: right-click the box with it. Writing it isn't enough. The paper goes in the box; the newest list posted counts, even if the paper was posted by someone else for them.
+- A list with nothing on it that Santa can bring isn't taken. An empty hand tells you whether he has your list.
+- Recipe: 5 iron ingots, a snowball and red dye. Needs a pickaxe to break quickly, drops itself.
+- The wreath is an entity tied to the door's lower half and one side of it (front or back, so a door can have two), drawn from the door's state each frame. Any door, iron ones included. Right-clicking it works the door; hitting it takes it down; it drops when the door goes.
+- Wreath recipe: 4 leaves (any), 3 sweet berries, 1 red dye.

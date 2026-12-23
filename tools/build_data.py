@@ -41,7 +41,7 @@ DOOR, TRAPDOOR, BUTTON, PLATE = f"{W}_door", f"{W}_trapdoor", f"{W}_button", f"{
 
 SWOOD_SLAB, SWOOD_STAIRS = f"stripped_{W}_wood_slab", f"stripped_{W}_wood_stairs"
 POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
-LIGHTS, CONTROLLER = "lights", "light_controller"
+LIGHTS, CONTROLLER, LETTERBOX = "lights", "light_controller", "north_pole_letterbox"
 LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
 # Presents: name -> (half width, box height, bow height, ribbon half width), in pixels; see PresentSize.java.
 PRESENTS = {"small_present": (4, 7, 2, 1), "medium_present": (5, 10, 2, 1), "large_present": (7, 13, 3, 1.5)}
@@ -258,6 +258,32 @@ def tree_pot():
     item_def(POT, b(POT))
 
 
+def letterbox():
+    """A pillar box: dark base, red body with the slot on its north face, a striped cap with snow on top."""
+    def box(a, y0, y1, tex, v=None, front=None):
+        z = 16 - a
+        uv = [a, *(v or (16 - y1, 16 - y0))]
+        faces = {d: {"uv": [a, uv[1], z, uv[2]], "texture": tex} for d in ("north", "south", "east", "west")}
+        if front:
+            faces["north"]["texture"] = front
+        end = {"uv": [a, 9, z, 15], "texture": tex} if tex == "#trim" else {"uv": [a, a, z, z], "texture": tex}
+        faces["up"], faces["down"] = dict(end), dict(end)
+        if y0 == 0:
+            faces["down"]["cullface"] = "down"
+        return {"from": [a, y0, a], "to": [z, y1, z], "faces": faces}
+
+    t = lambda part: b(f"{LETTERBOX}_{part}")
+    put(f"assets/{NS}/models/block/{LETTERBOX}.json", {
+        "parent": mc("block/block"),
+        "textures": {"particle": t("side"), "side": t("side"), "front": t("front"), "trim": t("trim"), "snow": t("snow")},
+        "elements": [box(2, 0, 2, "#trim", (10, 12)), box(3, 2, 12, "#side", None, "#front"),
+                     box(2, 12, 14, "#trim", (2, 4)), box(3, 14, 16, "#snow")]})
+    put(f"assets/{NS}/blockstates/{LETTERBOX}.json", {"variants": {
+        f"facing={d}": {"model": b(LETTERBOX), **({"y": y} if y else {})}
+        for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    item_def(LETTERBOX, b(LETTERBOX))
+
+
 def lights():
     # One custom model for both lit states: the wire and sockets come from the block entity (LightsModel).
     put(f"assets/{NS}/blockstates/{LIGHTS}.json", {"variants": {"": {"fabric:type": x(LIGHTS)}}})
@@ -330,6 +356,7 @@ def stocking():
 def assets():
     presents()
     stocking()
+    letterbox()
     lights()
     pillar(LOG, LOG, f"{LOG}_top")
     pillar(SLOG, SLOG, f"{SLOG}_top")
@@ -358,6 +385,8 @@ def assets():
     baubles()
     put(f"assets/{NS}/models/item/christmas_list.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/christmas_list"}})
     item_def("christmas_list", f"{NS}:item/christmas_list")
+    put(f"assets/{NS}/models/item/holly_wreath.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/holly_wreath"}})
+    item_def("holly_wreath", f"{NS}:item/holly_wreath")
     stairs()
     slab()
     # The pale bark side on every face; the double slab is the stripped wood block itself.
@@ -391,6 +420,7 @@ def loot_tables():
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
     drop_self(CONTROLLER)
+    drop_self(LETTERBOX)
     # Breaking the potted tree gives back the same Christmas tree item (the tree comes from the base's block entity).
     loot("christmas_tree", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(TREE_ITEM), "modifier": {
         "type": "minecraft:copy_components", "source": "block_entity", "include": [x(TREE_ITEM)]}}]}])
@@ -669,6 +699,10 @@ def recipes():
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
+    # A holly wreath (proposed): a ring of any leaves and sweet berries (the holly), with red dye for the bow.
+    shaped("holly_wreath", "misc", None, ["LBL", "B B", "LRL"], {"L": "#minecraft:leaves", "B": mc("sweet_berries"), "R": mc("red_dye")})
+    # The North Pole letterbox (proposed): iron painted red, with snow on top.
+    shaped(LETTERBOX, "misc", None, ["ISI", "IRI", " I "], {"I": mc("iron_ingot"), "S": mc("snowball"), "R": mc("red_dye")})
     # A Christmas list: paper and red dye (proposed).
     recipe("christmas_list", {"type": "minecraft:crafting_shapeless", "category": "misc",
                               "ingredients": [mc("paper"), mc("red_dye")], "result": {"count": 1, "id": x("christmas_list")}})
@@ -715,7 +749,7 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x(POT)])
+    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX)])
     tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
@@ -793,6 +827,8 @@ def lang():
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_bauble"] = c.replace("_", " ").title() + " Bauble"
     out[f"item.{NS}.christmas_list"] = "Christmas List"
+    out[f"item.{NS}.holly_wreath"] = "Holly Wreath"
+    out[f"entity.{NS}.wreath"] = "Holly Wreath"
     out[f"{NS}.list.heading"] = "Dear Santa, I would like..."
     out[f"{NS}.list.heading_of"] = "%s's Christmas List"
     out[f"{NS}.list.line"] = "Line %s"
@@ -800,7 +836,11 @@ def lang():
     out[f"{NS}.list.note.good"] = "Santa knows that one!"
     out[f"{NS}.list.note.unknown"] = "No item has that name yet"
     out[f"{NS}.list.note.cannot"] = "Santa can't bring that one"
-    out[f"message.{NS}.list_sent"] = "Santa has your list (%s wishes)"
+    out[f"message.{NS}.list_written"] = "Now post it in a North Pole letterbox"
+    out[f"message.{NS}.list_empty"] = "Write something Santa can bring on your list first"
+    out[f"message.{NS}.list_posted"] = "Posted! Wishes on their way to Santa: %s"
+    out[f"message.{NS}.letterbox_none"] = "Santa hasn't had a list from you. Post one here!"
+    out[f"message.{NS}.letterbox_has"] = "Santa has your list. Wishes: %s"
     out[f"entity.{NS}.hung_item"] = "Hung Item"
     out[f"message.{NS}.no_room_to_hang"] = "No room to hang it there"
     out[f"message.{NS}.hook_taken"] = "Something is already hanging there"
@@ -809,6 +849,7 @@ def lang():
     out[f"message.{NS}.no_room"] = "Not enough room for this tree"
     out[f"block.{NS}.{LIGHTS}"] = "Christmas Lights"
     out[f"block.{NS}.{CONTROLLER}"] = "Light Controller"
+    out[f"block.{NS}.{LETTERBOX}"] = "North Pole Letterbox"
     out[f"item.{NS}.string_lights"] = "Multicoloured String Lights"
     out[f"item.{NS}.warm_white_string_lights"] = "Warm White String Lights"
     out[f"item.{NS}.icicle_lights"] = "Icicle Lights"
@@ -907,7 +948,18 @@ def lang():
         "christmas_list": [
             "Right-click: write what you'd like, one item on each line",
             "Black: Santa knows it. Red: check the spelling",
-            "He picks one at random and brings it with your presents",
+            "Post it in a North Pole Letterbox",
+            "Santa picks one at random and brings it with your presents",
+        ],
+        "holly_wreath": [
+            "Right-click a door: hang it there. Each side can have one",
+            "It swings with the door, and the door still opens as usual",
+            "Hit it: take it down",
+        ],
+        "north_pole_letterbox": [
+            "Right-click with a Christmas List: post it to Santa",
+            "Empty hand: check whether he has your list",
+            "Post a new list to replace the old one",
         ],
         "light_controller": [
             "Place touching lights: it drives every light joined to them (up to 256)",

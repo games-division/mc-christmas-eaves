@@ -60,7 +60,7 @@ public final class SantaData extends SavedData {
 	private final SantaLedger ledger = new SantaLedger();
 	private final List<Pending> pending = new ArrayList<>();
 
-	/** Each player's latest Christmas list: for every line that names something, the items it could mean. */
+	/** Each player's latest posted Christmas list: for every line that names something, the items it could mean. */
 	private final Map<UUID, List<List<Identifier>>> wishes = new HashMap<>();
 
 	public SantaData() {}

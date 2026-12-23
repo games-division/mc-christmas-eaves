@@ -49,6 +49,8 @@ public final class ControlHints {
 			keys.put(bauble, "bauble");
 		}
 		keys.put(ModItems.CHRISTMAS_LIST, "christmas_list");
+		keys.put(ModBlocks.LETTERBOX_ITEM, "north_pole_letterbox");
+		keys.put(ModItems.HOLLY_WREATH, "holly_wreath");
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = keys.get(stack.getItem());
 			if (key == null) {

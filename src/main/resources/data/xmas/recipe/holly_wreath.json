@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:leaves",
+    "B": "minecraft:sweet_berries",
+    "R": "minecraft:red_dye"
+  },
+  "pattern": [
+    "LBL",
+    "B B",
+    "LRL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:holly_wreath"
+  }
+}

@@ -144,6 +144,11 @@ public final class ModBlocks {
 			Properties.of().mapColor(WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5f).sound(SoundType.WOOD));
 	public static final Item LIGHT_CONTROLLER_ITEM = item("light_controller", LIGHT_CONTROLLER);
 
+	/** The North Pole letterbox: post Christmas lists in it. 4 states: facing. */
+	public static final Block LETTERBOX = block("north_pole_letterbox", dev.xmas.block.LetterboxBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
+	public static final Item LETTERBOX_ITEM = item("north_pole_letterbox", LETTERBOX);
+
 	/** Presents, one block per size (1 state each); colour, label and items are in the block entity. */
 	public static final Block SMALL_PRESENT = presentBlock(dev.xmas.gift.PresentSize.SMALL);
 	public static final Item SMALL_PRESENT_ITEM = item("small_present", SMALL_PRESENT, dev.xmas.item.GiftItem::new);

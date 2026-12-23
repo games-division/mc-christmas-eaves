@@ -197,27 +197,30 @@ def needles(rng):
 
 
 def sapling(rng):
+    """A bushy little pine: three solid, overlapping tiers of needles on a short trunk (owner, 2026-12-23: not wiry)."""
     px = grid()
-    # stem
-    for y in range(9, 16):
-        px[y][7] = BARK[2]
-        if y > 12:
-            px[y][8] = BARK[1]
-    px[15][8] = BARK[1]
-    # layered tufts, widest at the bottom, a leader on top
-    tiers = [(2, 1), (5, 3), (8, 5), (11, 6)]
-    for ty, half in tiers:
-        for dx in range(-half, half + 1):
-            x = 7 + dx
-            yy = ty + abs(dx) // 2
-            if 0 <= x < 16 and yy < 16:
-                px[yy][x] = NEEDLE[rng.choice([2, 3, 3])]
-                if yy + 1 < 16 and rng.random() < 0.6:
-                    px[yy + 1][x] = NEEDLE[rng.choice([1, 2])]
-        px[ty][7 - half] = NEEDLE[4]
-        px[ty][7 + half if 7 + half < 16 else 15] = NEEDLE[4]
-    for y in range(0, 3):
-        px[y][7] = NEEDLE[3 if y else 4]
+    for y in (13, 14, 15):
+        px[y][7], px[y][8] = BARK[3], BARK[1]
+    # How far each row reaches either side of the middle; a tier's last row is its ragged, shaded fringe.
+    rows = [1, 1, 2, 3, 4, 2, 4, 5, 6, 3, 5, 6, 7, 7]
+    fringe = {4, 8, 13}
+    for y, half in enumerate(rows):
+        for d in range(-half, half):
+            x = 8 + d
+            out = max(-d - 1, d)  # 0 beside the middle, half - 1 at the tip
+            if y in fringe:
+                below = rows[y + 1] if y + 1 < len(rows) else 1
+                if out == half - 1 or (out >= below and (x + y) % 3 == 0) or (y == 13 and out < 1):
+                    continue
+                c = rng.choice([0, 1])
+            elif y - 1 in fringe:
+                c = 1  # in the shade of the tier above
+            elif out == half - 1:
+                c = 4 if d < 0 else 3
+            else:
+                c = rng.choice([2, 2, 3, 3, 4] if d < 0 else [1, 2, 2, 3])
+            px[y][x] = NEEDLE[c]
+    px[0][7], px[0][8] = NEEDLE[4], NEEDLE[3]
     return px
 
 
@@ -790,6 +793,65 @@ def list_paper(rng):
     return px
 
 
+def wreath(rng):
+    """A ring of holly: spiky dark leaves, red berries in threes, and a red bow at the bottom."""
+    px = grid()
+    ring = [(0x12, 0x34, 0x1A), (0x1C, 0x4E, 0x26), (0x2A, 0x6C, 0x32), (0x46, 0x8E, 0x44)]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = (dx * dx + dy * dy) ** 0.5
+            spiky = 0.4 if (x * 3 + y * 5) % 4 == 0 else 0
+            if 3.0 + spiky <= r <= 7.1 + spiky:
+                light = 2 if dy + dx * 0.4 < -1 else 1
+                if r < 4.4 or r > 7.2:
+                    light -= 1
+                px[y][x] = ring[max(0, min(3, light + rng.choice([0, 0, 0, 1])))]
+    for x, y in ((3, 3), (4, 3), (3, 4), (12, 5), (13, 6), (12, 6), (8, 1), (9, 2), (2, 9), (2, 10), (3, 10), (13, 10), (12, 11)):
+        px[y][x] = CANE_RED[2 if (x + y) % 3 else 1]
+    for x, y in ((3, 3), (12, 5), (8, 1), (2, 9)):
+        px[y][x] = (0xF4, 0x6A, 0x60)
+    # The bow: two loops, a knot and two tails.
+    for y, row in enumerate((".rr..rr.", "rRRddRRr", ".rrddrr.", "..rRRr..", ".rR..Rr.")):
+        for x, c in enumerate(row):
+            if c != ".":
+                px[11 + y][4 + x] = CANE_RED["drR".index(c)]
+    return px
+
+
+def letterbox(rng, front):
+    """The North Pole letterbox: glossy red, white bands; the front has the slot and "NP" (body is 3..12 across, 4..13 down)."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = CANE_RED[2 if x < 9 and rng.random() < 0.95 else 1]
+        px[y][12] = CANE_RED[0]
+        px[y][4] = (0xE8, 0x54, 0x58)
+    if front:
+        for x in range(4, 12):
+            px[5][x] = CANE_WHITE[0]
+            px[6][x] = (0x18, 0x0C, 0x0E)
+            px[7][x] = CANE_RED[0]
+        for y, row in enumerate(("#..#.##.", "##.#.#.#", "#.##.##.", "#..#.#..")):
+            for x, c in enumerate(row):
+                if c == "#":
+                    px[9 + y][4 + x] = CANE_WHITE[2]
+    else:
+        for x in range(16):
+            px[9][x], px[11][x] = CANE_WHITE[1], CANE_WHITE[1]
+    return px
+
+
+def letterbox_trim(rng):
+    """The base and cap: candy-cane stripes above (rows 0-7), dark iron below."""
+    return [[(CANE_RED[2] if ((x + y) // 2) % 2 else CANE_WHITE[1]) if y < 8 else
+             rng.choice([(0x2A, 0x24, 0x28), (0x34, 0x2E, 0x32)]) for x in range(16)] for y in range(16)]
+
+
+def snow(rng):
+    return [[rng.choice([(0xF4, 0xF8, 0xFC), (0xFF, 0xFF, 0xFF), (0xE6, 0xEE, 0xF6)]) for _x in range(16)] for _y in range(16)]
+
+
 def felt(rng):
     """Nearly white with a little grain, tinted when drawn: Santa's sleigh and reindeer."""
     return [[(v, v, v) for v in (rng.choice((0xE4, 0xEE, 0xF6, 0xFF)) for _x in range(16))] for _y in range(16)]
@@ -844,6 +906,11 @@ def main():
     for name, colour in BAUBLES.items():
         write_png(os.path.join(item, f"{name}_bauble.png"), bauble_icon(rng(name + "_bauble"), colour))
         write_png(os.path.join(item, f"{name}_bauble_ball.png"), bauble_ball(rng(name + "_bauble_ball"), colour))
+    write_png(os.path.join(block, "north_pole_letterbox_front.png"), letterbox(rng("letterbox"), True))
+    write_png(os.path.join(block, "north_pole_letterbox_side.png"), letterbox(rng("letterbox"), False))
+    write_png(os.path.join(block, "north_pole_letterbox_trim.png"), letterbox_trim(rng("letterbox_trim")))
+    write_png(os.path.join(block, "north_pole_letterbox_snow.png"), snow(rng("letterbox_snow")))
+    write_png(os.path.join(item, "holly_wreath.png"), wreath(rng("holly_wreath")))
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
     write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))

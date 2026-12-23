@@ -27,6 +27,7 @@ public final class Hanging {
 	private Hanging() {}
 
 	public static void init() {
+		Wreath.init();
 		UseBlockCallback.EVENT.register(Hanging::use);
 		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);

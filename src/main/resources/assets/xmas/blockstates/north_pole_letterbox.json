@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xmas:block/north_pole_letterbox"
+    },
+    "facing=east": {
+      "model": "xmas:block/north_pole_letterbox",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xmas:block/north_pole_letterbox",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xmas:block/north_pole_letterbox",
+      "y": 270
+    }
+  }
+}

@@ -116,6 +116,11 @@ public final class ModItems {
 	public static final Item CHRISTMAS_LIST = registerTab(Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_LIST_KEY,
 			new dev.xmas.wish.ChristmasListItem(new Item.Properties().setId(CHRISTMAS_LIST_KEY).stacksTo(1))));
 
+	private static final ResourceKey<Item> HOLLY_WREATH_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("holly_wreath"));
+	/** Hangs on doors ({@link dev.xmas.ornament.Wreath}). */
+	public static final Item HOLLY_WREATH = registerTab(Registry.register(BuiltInRegistries.ITEM, HOLLY_WREATH_KEY,
+			new Item(new Item.Properties().setId(HOLLY_WREATH_KEY))));
+
 	private static Item registerTab(Item item) {
 		ModBlocks.TAB_ITEMS.add(item);
 		return item;

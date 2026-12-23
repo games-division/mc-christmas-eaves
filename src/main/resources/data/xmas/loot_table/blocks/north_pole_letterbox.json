@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:north_pole_letterbox"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/north_pole_letterbox"
+}

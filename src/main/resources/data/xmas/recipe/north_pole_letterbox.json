@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:snowball",
+    "R": "minecraft:red_dye"
+  },
+  "pattern": [
+    "ISI",
+    "IRI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:north_pole_letterbox"
+  }
+}
