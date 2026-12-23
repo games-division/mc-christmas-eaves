@@ -774,6 +774,9 @@ def lang():
     out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new gift(s) for Christmas %s and left %s under trees"
     out[f"commands.{NS}.santa.test.tree"] = "Test visit for %s: a present under the tree, %s stocking(s) filled. Their real gift isn't used up"
     out[f"commands.{NS}.santa.test.inventory"] = "Test visit for %s: no tree with room nearby, so the present went to their inventory; %s stocking(s) filled. Their real gift isn't used up"
+    out[f"commands.{NS}.santa.fly"] = "Santa is flying over (%s player(s) in the Overworld)"
+    out[f"commands.{NS}.santa.fly.nobody"] = "Nobody is in the Overworld to see Santa"
+    out[f"subtitles.{NS}.santa.sleigh_bells"] = "Sleigh bells jingle"
     out[f"commands.{NS}.santa.reset"] = "Forgot Christmas %s's gifts and stockings"
     out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
     hints = {
@@ -848,4 +851,6 @@ if __name__ == "__main__":
     worldgen()
     enchantment()
     lang()
+    put(f"assets/{NS}/sounds.json", {"santa.sleigh_bells": {"subtitle": f"subtitles.{NS}.santa.sleigh_bells",
+                                                             "sounds": [{"name": f"{NS}:santa/sleigh_bells", "stream": True}]}})
     print("data written under", os.path.normpath(ROOT))

@@ -18,5 +18,6 @@ public class XmasClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.HUNG_ITEM, HungItemRenderer::new);
 		ControlHints.register();
 		GiftClient.register();
+		SantaFlightClient.register();
 	}
 }

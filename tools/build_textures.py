@@ -740,6 +740,11 @@ def bauble_cap(rng):
     return [[RIBBON[2] if y < 3 else RIBBON[1] for _x in range(16)] for y in range(16)]
 
 
+def felt(rng):
+    """Nearly white with a little grain, tinted when drawn: Santa's sleigh and reindeer."""
+    return [[(v, v, v) for v in (rng.choice((0xE4, 0xEE, 0xF6, 0xFF)) for _x in range(16))] for _y in range(16)]
+
+
 def ornament_thread(rng):
     """A gold thread for hung items (drawn stretched over a thin box): mid gold with a lighter twist."""
     px = grid()
@@ -792,6 +797,7 @@ def main():
     write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))
     for name, stripe in CANE_STRIPES.items():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
+    write_png(os.path.join(OUT, "entity", "felt.png"), felt(rng("felt")))
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))
     print("textures written to", os.path.normpath(OUT))
 

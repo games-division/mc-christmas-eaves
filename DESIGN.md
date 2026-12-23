@@ -101,6 +101,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 ## 6. Santa's visit (decided)
 
 - **On the real date of 25 December, every in-game night**, Santa and his sleigh may be seen flying across the sky. It's rare enough to be a sighting, not a certainty.
+  - **Scares mobs** (owner, 2026-12-23): hostile mobs run from him while he's overhead.
 - **Santa's gifts:**
   - **Every player seen on the server in the 7 days before Christmas** gets a gift generated on the 25th.
   - Gifts **persist**: a player who's offline claims theirs when they next log in.
@@ -522,3 +523,13 @@ From the owner's in-game testing of icicle lights.
 - **`/xmas santa test [players]`** (ops): straight away, on any date, leaves a present from `santa_gift` under the nearest tree in range (in the inventory at once if there's no tree or no room), openable at once, and fills the player's named stockings within 48 blocks. Nothing goes in the ledger, so their real gift and stocking still come at Christmas. `run` is different: it uses up the year's real gift.
 - **Tested** with a real client: crafting, hanging by hand on the small tree and on needles, 40 baubles on one tree at night, taking one down (light goes), a restart; test visits with a tree, with none, repeated, someone else's stocking left alone, opening the present, the ledger untouched.
 - **Not tested:** two real players at once.
+
+### Santa's fly-over (2026-12-23, version 0.11.0)
+
+- **When:** on 25 December, each in-game night has a 1 in 3 chance (**proposed**) of one fly-over, at a random time between 13000 and 22000. While an op pretends it's the 25th (`/xmas date 12-25`) he comes every night, 10 seconds after dark. `/xmas santa fly` sends him at once on any date; `/xmas santa test` does too, with the present and stockings.
+- **Look** (`SleighModel`): Santa waving from a red and gold sleigh with a sack of presents, eight reindeer in pairs and Rudolph in front with a glowing nose, and a trail of gold and white stars. Boxes in code, one grey texture (`felt.png`) tinted.
+- **How:** the server sends each Overworld player one small packet (`xmas:santa_flight`, a seed). Each client draws him for 24 seconds on a straight line past its own player, 22 blocks up (14 above any hill) and 30 to one side. Everyone sees the same direction at the same time. No entity, nothing saved.
+- **Bells:** `santa.sleigh_bells`, made by `tools/build_sounds.py`, from the direction of the sleigh; full volume within 35 blocks, silent by 135.
+- **Mobs:** while he's over, hostile mobs within 48 blocks of a player forget their targets and run from the nearest player; slimes, ghasts and phantoms are pushed away. Then they go back to normal. Not bosses (`c:bosses`), animals or villagers. A slime that touches you still hurts, and a creeper lit with flint and steel still goes off.
+- **Tested** with a real client: the flight and its look, the bells streaming, `test` and `fly`, a pretend Christmas night; zombie, husk, skeleton, creeper, spider, witch, pillager, enderman, slime, magma cube, ghast and phantom all fled, while the cow and villager stayed; a zombie attacked again afterwards. `SantaNightTest` checks the nightly chance.
+- **Not tested:** two real players at once; how the bells sound to a person.

@@ -1,0 +1,11 @@
+{
+  "santa.sleigh_bells": {
+    "subtitle": "subtitles.xmas.santa.sleigh_bells",
+    "sounds": [
+      {
+        "name": "xmas:santa/sleigh_bells",
+        "stream": true
+      }
+    ]
+  }
+}

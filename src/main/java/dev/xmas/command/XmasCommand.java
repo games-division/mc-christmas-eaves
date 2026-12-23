@@ -10,6 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.xmas.gift.XmasDate;
 import dev.xmas.santa.Santa;
 import dev.xmas.santa.SantaData;
+import dev.xmas.santa.SantaFlight;
 import dev.xmas.santa.SantaLedger;
 import dev.xmas.santa.SantaRules;
 import java.time.MonthDay;
@@ -31,7 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
  * year); {@code /xmas date real} goes back to the server clock. Kept in memory only.
  *
  * <p>{@code /xmas santa test [players]}: a pretend visit now, whatever the date, that uses nothing up
- * ({@link Santa#testVisit}).
+ * ({@link Santa#testVisit}), fly-over included; {@code /xmas santa fly} is just the fly-over.
  *
  * <p>{@code /xmas santa status} lists this Christmas's players and gifts; {@code /xmas santa run} wraps this year's
  * gifts now (whatever the date) and delivers to online players; {@code /xmas santa reset} forgets this year's gifts
@@ -61,6 +62,7 @@ public final class XmasCommand {
 								.executes(ctx -> santaTest(ctx, java.util.List.of(ctx.getSource().getPlayerOrException())))
 								.then(Commands.argument("players", EntityArgument.players())
 										.executes(ctx -> santaTest(ctx, EntityArgument.getPlayers(ctx, "players")))))
+						.then(Commands.literal("fly").executes(XmasCommand::santaFly))
 						.then(Commands.literal("run").executes(XmasCommand::santaRun))
 						.then(Commands.literal("reset").executes(XmasCommand::santaReset))));
 	}
@@ -89,7 +91,18 @@ public final class XmasCommand {
 					v.underTree() ? "commands.xmas.santa.test.tree" : "commands.xmas.santa.test.inventory",
 					p.getDisplayName(), v.stockings()), true);
 		}
+		SantaFlight.launch(ctx.getSource().getServer());
 		return players.size();
+	}
+
+	private static int santaFly(CommandContext<CommandSourceStack> ctx) {
+		int seeing = SantaFlight.launch(ctx.getSource().getServer());
+		if (seeing == 0) {
+			ctx.getSource().sendFailure(Component.translatable("commands.xmas.santa.fly.nobody"));
+		} else {
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.fly", seeing), true);
+		}
+		return seeing;
 	}
 
 	private static int santaRun(CommandContext<CommandSourceStack> ctx) {
