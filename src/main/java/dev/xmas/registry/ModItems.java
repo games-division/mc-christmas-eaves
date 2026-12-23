@@ -6,13 +6,20 @@ package dev.xmas.registry;
 import dev.xmas.Xmas;
 import dev.xmas.item.ChristmasTreeItem;
 import dev.xmas.tree.ChristmasTree;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 /** The Christmas tree item and its data component. */
 public final class ModItems {
@@ -58,18 +65,24 @@ public final class ModItems {
 	/**
 	 * Candy canes: sugar and a fruit (owner, 2026-12-07), edible like a cookie, and hooked straight over a branch when
 	 * hung on a tree. The fruit picks the colour; the glow berry one lights up the tree where it hangs.
+	 *
+	 * <p>Eating one gives its power for a while (owner, 2026-12-23), at level 1. They can be eaten on a full stomach, and
+	 * another of the same colour restarts the time.
 	 */
 	public static final java.util.List<Item> CANDY_CANES = new java.util.ArrayList<>();
-	public static final Item CANDY_CANE = candyCane("candy_cane");
-	public static final Item GLOW_CANDY_CANE = candyCane("glow_candy_cane");
-	public static final Item CHORUS_CANDY_CANE = candyCane("chorus_candy_cane");
-	public static final Item WATERMELON_CANDY_CANE = candyCane("watermelon_candy_cane");
-	public static final Item SOUR_APPLE_CANDY_CANE = candyCane("sour_apple_candy_cane");
+	/** As a cookie, but can be eaten on a full stomach. */
+	private static final FoodProperties CANE_FOOD = new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).alwaysEdible().build();
+	public static final Item CANDY_CANE = candyCane("candy_cane", MobEffects.SPEED, 60);
+	public static final Item GLOW_CANDY_CANE = candyCane("glow_candy_cane", MobEffects.NIGHT_VISION, 180);
+	public static final Item CHORUS_CANDY_CANE = candyCane("chorus_candy_cane", MobEffects.SLOW_FALLING, 60);
+	public static final Item WATERMELON_CANDY_CANE = candyCane("watermelon_candy_cane", MobEffects.REGENERATION, 10);
+	public static final Item SOUR_APPLE_CANDY_CANE = candyCane("sour_apple_candy_cane", MobEffects.JUMP_BOOST, 60);
 
-	private static Item candyCane(String name) {
+	private static Item candyCane(String name, Holder<MobEffect> power, int seconds) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
 		Item item = registerTab(Registry.register(BuiltInRegistries.ITEM, key,
-				new Item(new Item.Properties().setId(key).food(net.minecraft.world.food.Foods.COOKIE))));
+				new Item(new Item.Properties().setId(key).food(CANE_FOOD, Consumables.defaultFood()
+						.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(power, seconds * 20))).build()))));
 		CANDY_CANES.add(item);
 		return item;
 	}

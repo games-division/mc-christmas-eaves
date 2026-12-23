@@ -77,6 +77,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
 - **Larger decorations:** a **giant candy cane** and a **reindeer ornament** (a large one, for gardens and roofs).
 - **Present decorations:** decorative presents to place under a tree.
 - **Candy canes** (owner, 2026-12-07): crafted from **sugar and sweet berries**, **edible** (like a cookie), and when hung on a tree the crook **hooks straight over the branch** (no thread).
+  - **Powers** (owner, 2026-12-23): eating one gives a power for a while. Red **Speed** 1 min, orange **Night Vision** 3 min, purple **Slow Falling** 1 min, pink **Regeneration** 10 s, green **Jump Boost** 1 min.
   - **Other colours from other fruits** (owner, 2026-12-07; vanilla fruits only): glow berries make an **orange** and white cane that **gives off light**; chorus fruit **purple** and white; melon slices (watermelon) **pink** and white; apples **green** and white (sour apple). Oranges aren't in vanilla.
 - **Hung items** (owner, 2026-12-07): any item or block can be hung on a tree, the way items go in an item frame, but **hanging from a branch** rather than flat on a side.
   - **Any radiata needles**: potted, planted and wild trees.
@@ -504,3 +505,10 @@ From the owner's in-game testing of icicle lights.
 - **Hooks:** same six tiers, 0.4 blocks apart, but the branches reach a little further in the middle, so hooks moved slightly from 0.8.2. Hung items sit 0.08 blocks out from the tip so the needles don't cover them.
 - **Cost:** the shape is worked out once per tree and kept; about 0.3 ms a frame per tree in view (28 trees: about 82 fps against 260).
 - **Tested** with a real client: in a room, on grass, in a pot, ten hung items all in view, breaking it.
+
+### Candy cane powers (2026-12-23, version 0.9.0)
+
+- **Eating:** all five powers are level 1. Canes can be eaten on a full stomach (a cookie can't) and still fill 2 hunger. Another cane of the same colour restarts the time and doesn't make it stronger; different colours run together. Regeneration heals 2 hearts over its 10 seconds.
+- **Tooltip:** the power and its time are always shown, in blue as on a potion.
+- **Tested** on the dev server with a simulated player: eating each cane when full and when hungry, eating a second one part-way through, the power running out, all five at once. `CandyCaneTest` checks the powers and times.
+- **Not tested:** eating one and reading the tooltip in a real client.

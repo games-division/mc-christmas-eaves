@@ -5,13 +5,21 @@ package dev.xmas.client;
 
 import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModItems;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 
 /**
  * Item tooltips that teach the controls: "Hold Shift for controls", and with Shift held, how to use the item.
@@ -42,6 +50,7 @@ public final class ControlHints {
 			if (key == null) {
 				return;
 			}
+			addPowers(stack, lines);
 			if (!Minecraft.getInstance().hasShiftDown()) {
 				lines.add(Component.translatable("xmas.hint.shift").withStyle(ChatFormatting.DARK_GRAY));
 				return;
@@ -51,5 +60,21 @@ public final class ControlHints {
 				lines.add(Component.translatable("xmas.hint." + key + "." + i).withStyle(ChatFormatting.GRAY));
 			}
 		});
+	}
+
+	/** What eating a candy cane gives, and for how long, as on a potion: "Speed (01:00)". */
+	private static void addPowers(ItemStack stack, List<Component> lines) {
+		Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+		if (consumable == null) {
+			return;
+		}
+		for (ConsumeEffect effect : consumable.onConsumeEffects()) {
+			if (effect instanceof ApplyStatusEffectsConsumeEffect powers) {
+				for (MobEffectInstance power : powers.effects()) {
+					lines.add(Component.translatable("potion.withDuration", Component.translatable(power.getDescriptionId()),
+							MobEffectUtil.formatDuration(power, 1, 20)).withStyle(ChatFormatting.BLUE));
+				}
+			}
+		}
 	}
 }
