@@ -1,0 +1,839 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "xmas:santa_large",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_helmet",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:respiration": 3,
+              "minecraft:aqua_affinity": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_helmet",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:projectile_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:respiration": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_chestplate",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:thorns": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_chestplate",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:blast_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:unbreaking": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_leggings",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:swift_sneak": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_leggings",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:fire_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:swift_sneak": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_boots",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:feather_falling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:depth_strider": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_boots",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:feather_falling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:soul_speed": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_sword",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:looting": 3,
+              "minecraft:sweeping_edge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_sword",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:smite": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fire_aspect": 2,
+              "minecraft:looting": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_pickaxe",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_pickaxe",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:silk_touch": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_axe",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_axe",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_shovel",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_shovel",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:silk_touch": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_spear",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:lunge": 3,
+              "minecraft:looting": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_spear",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:smite": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:lunge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_helmet",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:respiration": 3,
+              "minecraft:aqua_affinity": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_helmet",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:projectile_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:respiration": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_chestplate",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:thorns": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_chestplate",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:blast_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:unbreaking": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_leggings",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:swift_sneak": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_leggings",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:fire_protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:swift_sneak": 3,
+              "minecraft:thorns": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_boots",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:feather_falling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:depth_strider": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_boots",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:feather_falling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:soul_speed": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_sword",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:looting": 3,
+              "minecraft:sweeping_edge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_sword",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:smite": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fire_aspect": 2,
+              "minecraft:looting": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_pickaxe",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_pickaxe",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:silk_touch": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_axe",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_axe",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_shovel",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fortune": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_shovel",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:silk_touch": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_spear",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:lunge": 3,
+              "minecraft:looting": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_spear",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:smite": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:lunge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bow",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:power": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:punch": 2,
+              "minecraft:flame": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bow",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:power": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:infinity": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crossbow",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:piercing": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:quick_charge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crossbow",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:multishot": 1,
+              "minecraft:quick_charge": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:trident",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:impaling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:loyalty": 3,
+              "minecraft:channeling": 1,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:trident",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:impaling": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:riptide": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:mace",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:density": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:wind_burst": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:mace",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:breach": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              },
+              "minecraft:fire_aspect": 2,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:fishing_rod",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:luck_of_the_sea": 3,
+              "minecraft:lure": 3,
+              "minecraft:unbreaking": 3
+            },
+            "add": false
+          }
+        }
+      ]
+    }
+  ]
+}

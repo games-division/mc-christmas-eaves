@@ -136,9 +136,15 @@ public class HungItem extends BlockAttachedEntity {
 		return pos.relative(hook);
 	}
 
-	/** Can an item hang on this hook? Needles here, and an open space for it to hang in. */
-	public static boolean canHang(Level level, BlockPos pos, Direction hook) {
-		if (hook == Direction.UP || !level.getBlockState(pos).is(HOSTS)) {
+	/**
+	 * Can this item hang on this hook? Needles here (or, for a bauble, a block a lantern could hang under), and an open
+	 * space for it to hang in.
+	 */
+	public static boolean canHang(Level level, BlockPos pos, Direction hook, ItemStack stack) {
+		boolean needles = hook != Direction.UP && level.getBlockState(pos).is(HOSTS);
+		boolean likeALantern = hook == Direction.DOWN && stack.getItem() instanceof dev.xmas.item.BaubleItem
+				&& Block.canSupportCenter(level, pos, Direction.DOWN);
+		if (!needles && !likeALantern) {
 			return false;
 		}
 		BlockPos space = hangSpace(pos, hook);
@@ -201,7 +207,7 @@ public class HungItem extends BlockAttachedEntity {
 
 	@Override
 	public boolean survives() {
-		return onTree() ? treeHookPoint(level(), pos, treeHook()) != null : canHang(level(), pos, hook);
+		return onTree() ? treeHookPoint(level(), pos, treeHook()) != null : canHang(level(), pos, hook, getItem());
 	}
 
 	@Override

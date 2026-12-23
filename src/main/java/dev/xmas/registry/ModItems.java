@@ -38,6 +38,12 @@ public final class ModItems {
 			DataComponentType.<dev.xmas.gift.GiftLabel>builder().persistent(dev.xmas.gift.GiftLabel.CODEC)
 					.networkSynchronized(dev.xmas.gift.GiftLabel.STREAM_CODEC).cacheEncoding().build());
 
+	/** What's written on a Christmas list. */
+	public static final DataComponentType<dev.xmas.wish.ChristmasList> CHRISTMAS_LIST_DATA = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, Xmas.id("christmas_list"),
+			DataComponentType.<dev.xmas.wish.ChristmasList>builder().persistent(dev.xmas.wish.ChristmasList.CODEC)
+					.networkSynchronized(dev.xmas.wish.ChristmasList.STREAM_CODEC).cacheEncoding().build());
+
 	private static final ResourceKey<Item> CHRISTMAS_TREE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("christmas_tree"));
 	public static final Item CHRISTMAS_TREE = Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_TREE_KEY,
 			new ChristmasTreeItem(new Item.Properties().setId(CHRISTMAS_TREE_KEY).stacksTo(1)));
@@ -95,7 +101,8 @@ public final class ModItems {
 		java.util.Map<DyeColor, Item> all = new java.util.EnumMap<>(DyeColor.class);
 		for (DyeColor colour : DyeColor.values()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(colour.getName() + "_bauble"));
-			all.put(colour, registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)))));
+			all.put(colour, registerTab(Registry.register(BuiltInRegistries.ITEM, key,
+					new dev.xmas.item.BaubleItem(new Item.Properties().setId(key)))));
 		}
 		return all;
 	}
@@ -104,6 +111,10 @@ public final class ModItems {
 	public static int treeLight(ItemStack stack) {
 		return BAUBLES.containsValue(stack.getItem()) ? 14 : stack.is(GLOW_CANDY_CANE) ? 10 : 0;
 	}
+
+	private static final ResourceKey<Item> CHRISTMAS_LIST_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("christmas_list"));
+	public static final Item CHRISTMAS_LIST = registerTab(Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_LIST_KEY,
+			new dev.xmas.wish.ChristmasListItem(new Item.Properties().setId(CHRISTMAS_LIST_KEY).stacksTo(1))));
 
 	private static Item registerTab(Item item) {
 		ModBlocks.TAB_ITEMS.add(item);

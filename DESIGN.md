@@ -409,6 +409,7 @@ From the owner's in-game testing of icicle lights.
 - **Stockings:** a named stocking checks every 10 s. In the season, if its name (UUID, or the name last seen) is a player seen in the window and no stocking of theirs has been filled this year, it gets 2–3 treats from `data/xmas/loot_table/stocking.json`, plus a 1 in 10 chance of coal. Items that don't fit are left out.
 - **Commands** (gamemaster level):
   - `/xmas santa status`: this Christmas's seen players, gifts wrapped, waiting and claimed, and stockings filled.
+  - `/xmas santa presents [players]` (owner, 2026-12-23; 0.12.0): leaves just the three presents, now, using nothing up.
   - `/xmas santa test [players]` (0.10.0): a pretend visit on any date, as often as wanted, that uses nothing up (see below).
   - `/xmas santa run`: wrap this year's gifts now, whatever the date, and deliver to online players near trees.
   - `/xmas santa reset`: forget this year's gifts (unclaimed ones included) and stockings. Who was seen stays.
@@ -424,7 +425,7 @@ From the owner's in-game testing of icicle lights.
 **Proposed** (defaults chosen while building):
 - The window is 18–25 December (the 7 days before, plus the day). Gifts are generated and stockings filled any time from 25 December to 6 January, so a server that's down on the day still delivers. Unclaimed gifts wait for ever, one per player per year.
 - The tree is the nearest potted tree within 48 blocks of the player, not one they placed. With none after 2 minutes online, the gift goes to the inventory. Wild radiatas don't get gifts yet (decorated wild pines are phase 8).
-- **Santa's gift list** (owner, 2026-12-03: "rarer, things like netherite armour, smithing templates, shulker box"). One item; weights out of 100:
+- **Santa's gift list, up to 0.11.0; replaced by the three presents of 0.12.0 below** (owner, 2026-12-03: "rarer, things like netherite armour, smithing templates, shulker box"). One item; weights out of 100:
   - coal 9
   - netherite helmet, chestplate, leggings, boots: 4 each (16)
   - netherite sword, pickaxe, axe, shovel: 3 each (12)
@@ -437,7 +438,7 @@ From the owner's in-game testing of icicle lights.
   - Netherite armour and tools come enchanted as from an enchanting table at levels 20–30, from `#xmas:santa_enchantments`: the vanilla table set written out, so no curses, no Mending and no XMAS enchantment. Checked: 162 rolls gave 38 enchanted items, none with those.
 - **Stocking list** (2–3 rolls): cookies, sweet berries, glow berries, pumpkin pie, honey bottle, apples, gold nuggets, firework rockets, snowballs, a candle, an emerald. Plus coal, 1 in 10.
 - One filled stocking per player per year, however many they hang. This stops farming by hanging many, or by breaking and rehanging.
-- Santa's presents are small presents (one item fits). Only the recipient (or an op) can break one.
+- Up to 0.11.0 Santa's present was a small one. Only the recipient (or an op) can break one.
 
 **Not yet tested with a player:**
 - a real login: the join hook, chat messages, the sound and snowflakes, the 2-minute timer from a real login
@@ -520,7 +521,7 @@ From the owner's in-game testing of icicle lights.
 - **Baubles:** 16 items, `<colour>_bauble`, one per stained glass colour (plain glass makes none). A flat icon in the inventory, a small round ball with a gold cap when hung, held or dropped. Hung on the small tree or on needles, each is drawn full-bright and lights its space like a torch (level 14; the glow berry cane stays at 10). In the hand or on the ground a bauble gives no light.
 - **Shared light:** where glowing items share a space the brightest wins, and taking one down turns the light down to the next.
 - **Lowest hooks:** anything hung on the small tree now hangs from at least 0.36 blocks up. The lowest branches droop to the floor, and items there went through it.
-- **`/xmas santa test [players]`** (ops): straight away, on any date, leaves a present from `santa_gift` under the nearest tree in range (in the inventory at once if there's no tree or no room), openable at once, and fills the player's named stockings within 48 blocks. Nothing goes in the ledger, so their real gift and stocking still come at Christmas. `run` is different: it uses up the year's real gift.
+- **`/xmas santa test [players]`** (ops): straight away, on any date, leaves the three presents under the nearest tree in range (in the inventory at once if there's no tree or no room), openable at once, and fills the player's named stockings within 48 blocks. Nothing goes in the ledger, so their real gift and stocking still come at Christmas. `run` is different: it uses up the year's real gift.
 - **Tested** with a real client: crafting, hanging by hand on the small tree and on needles, 40 baubles on one tree at night, taking one down (light goes), a restart; test visits with a tree, with none, repeated, someone else's stocking left alone, opening the present, the ledger untouched.
 - **Not tested:** two real players at once.
 
@@ -533,3 +534,24 @@ From the owner's in-game testing of icicle lights.
 - **Mobs:** while he's over, hostile mobs within 48 blocks of a player forget their targets and run from the nearest player; slimes, ghasts and phantoms are pushed away. Then they go back to normal. Not bosses (`c:bosses`), animals or villagers. A slime that touches you still hurts, and a creeper lit with flint and steel still goes off.
 - **Tested** with a real client: the flight and its look, the bells streaming, `test` and `fly`, a pretend Christmas night; zombie, husk, skeleton, creeper, spider, witch, pillager, enderman, slime, magma cube, ghast and phantom all fled, while the cow and villager stayed; a zombie attacked again afterwards. `SantaNightTest` checks the nightly chance.
 - **Not tested:** two real players at once; how the bells sound to a person.
+
+### 0.12.0: three presents, the Christmas list, baubles anywhere (owner, 2026-12-23)
+
+**Decided by the owner:**
+- **Baubles hang like lanterns**, under other blocks as well as on trees and needles.
+- **Three presents each from Santa**: a large, a medium and a small, so the presents are more varied and more show under the tree, even in single player.
+  - Large: a high-level item with several high-level enchantments (level 3 or 4).
+  - Medium: something unusual, such as a totem of undying or an armour trim.
+  - Small: something like a few potions or a diamond block.
+- **Christmas list**: one game item per line. A line that names an item is black, one that doesn't is red. Santa picks one thing from it at random.
+- **`/xmas santa presents`**: a command that just leaves the presents, for testing.
+
+**Proposed** (defaults chosen while building):
+- Only baubles hang under other blocks, wherever a lantern could (stone, fences, glass, chains). Other items still need a tree or needles.
+- Large (`santa_large`): diamond (about half) and netherite (1 in 3) armour, tools, swords and spears; also bows, crossbows, tridents, maces and fishing rods. Enchantments that stop below level 3 (Silk Touch, Flame, Punch...) are at their highest. No Mending or curses.
+- Medium (`santa_medium`): totem, rare trims, netherite upgrade, shulker boxes, enchanted golden apple, netherite ingot, elytra, heart of the sea, sniffer egg, rare discs, wither skeleton skull.
+- Small (`santa_small`): 2-3 potions; blocks of diamond, emerald or gold; golden apples; ender pearls; bottles o' enchanting; golden carrots; coal 8 in 100 (only the small present can be coal).
+- The wish is **extra**: one of the item, in the large present with the gear. An enchanted book comes with enchantments on it.
+- Recipe: paper + red dye. Ten lines. The server remembers each player's latest list when they close it, so the paper can be kept, lost or given away; only its author can change it.
+- Capitals, spaces, "armour" and "grey" don't matter, and item ids work. For a name several items share ("Music Disc") Santa picks any of them; "music disc cat" asks for one.
+- **Orange** lines name something Santa can't bring: `#xmas:not_from_santa` (bedrock, command blocks, spawners, plain potions...) and all spawn eggs.

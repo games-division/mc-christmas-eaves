@@ -48,6 +48,7 @@ public final class ControlHints {
 		for (Item bauble : ModItems.BAUBLES.values()) {
 			keys.put(bauble, "bauble");
 		}
+		keys.put(ModItems.CHRISTMAS_LIST, "christmas_list");
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = keys.get(stack.getItem());
 			if (key == null) {

@@ -1,201 +1,89 @@
 {
   "type": "minecraft:chest",
-  "random_sequence": "xmas:santa_gift",
+  "random_sequence": "xmas:santa_medium",
   "pools": [
     {
       "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:coal",
-          "weight": 9
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_helmet",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_chestplate",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_leggings",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_boots",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_sword",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_pickaxe",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_axe",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_shovel",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:enchant_with_levels",
-            "levels": {
-              "type": "minecraft:uniform",
-              "min": 20,
-              "max": 30
-            },
-            "options": "#xmas:santa_enchantments"
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_upgrade_smithing_template",
-          "weight": 8
+          "name": "minecraft:totem_of_undying",
+          "weight": 14
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:silence_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:ward_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:eye_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:vex_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:spire_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:rib_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:snout_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:tide_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:wayfinder_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:host_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:raiser_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:shaper_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:flow_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:bolt_armor_trim_smithing_template",
-          "weight": 1
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_upgrade_smithing_template",
+          "weight": 9
         },
         {
           "type": "minecraft:item",
@@ -284,61 +172,43 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:netherite_ingot",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 5,
-              "max": 10
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
           "name": "minecraft:enchanted_golden_apple",
-          "weight": 4
+          "weight": 8
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:totem_of_undying",
-          "weight": 3
+          "name": "minecraft:netherite_ingot",
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:elytra",
-          "weight": 2
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:heart_of_the_sea",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:trident",
-          "weight": 2
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:sniffer_egg",
-          "weight": 1
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:music_disc_pigstep",
-          "weight": 1
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:music_disc_otherside",
-          "weight": 1
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wither_skeleton_skull",
+          "weight": 2
         }
       ]
     }

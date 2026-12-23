@@ -31,6 +31,8 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code /xmas date} (ops only): show the date the mod uses; {@code /xmas date MM-DD} pretends it is that day (this
  * year); {@code /xmas date real} goes back to the server clock. Kept in memory only.
  *
+ * <p>{@code /xmas santa presents [players]}: leaves their three presents now, and nothing else; also uses nothing up.
+ *
  * <p>{@code /xmas santa test [players]}: a pretend visit now, whatever the date, that uses nothing up
  * ({@link Santa#testVisit}), fly-over included; {@code /xmas santa fly} is just the fly-over.
  *
@@ -58,6 +60,10 @@ public final class XmasCommand {
 								.executes(XmasCommand::set)))
 				.then(Commands.literal("santa")
 						.then(Commands.literal("status").executes(XmasCommand::santaStatus))
+						.then(Commands.literal("presents")
+								.executes(ctx -> santaPresents(ctx, java.util.List.of(ctx.getSource().getPlayerOrException())))
+								.then(Commands.argument("players", EntityArgument.players())
+										.executes(ctx -> santaPresents(ctx, EntityArgument.getPlayers(ctx, "players")))))
 						.then(Commands.literal("test")
 								.executes(ctx -> santaTest(ctx, java.util.List.of(ctx.getSource().getPlayerOrException())))
 								.then(Commands.argument("players", EntityArgument.players())
@@ -84,12 +90,20 @@ public final class XmasCommand {
 		return ids.isEmpty() ? "-" : ids.stream().map(l::name).collect(Collectors.joining(", "));
 	}
 
+	private static int santaPresents(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
+		for (ServerPlayer p : players) {
+			Santa.TestVisit v = Santa.leavePresents(p);
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.presents",
+					p.getDisplayName(), v.underTree(), v.carried()), true);
+		}
+		return players.size();
+	}
+
 	private static int santaTest(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
 		for (ServerPlayer p : players) {
 			Santa.TestVisit v = Santa.testVisit(p);
-			ctx.getSource().sendSuccess(() -> Component.translatable(
-					v.underTree() ? "commands.xmas.santa.test.tree" : "commands.xmas.santa.test.inventory",
-					p.getDisplayName(), v.stockings()), true);
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.test",
+					p.getDisplayName(), v.underTree(), v.carried(), v.stockings()), true);
 		}
 		SantaFlight.launch(ctx.getSource().getServer());
 		return players.size();

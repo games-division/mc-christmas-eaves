@@ -740,6 +740,56 @@ def bauble_cap(rng):
     return [[RIBBON[2] if y < 3 else RIBBON[1] for _x in range(16)] for y in range(16)]
 
 
+LIST_PAPER = [(0xC8, 0xB0, 0x86), (0xE4, 0xD2, 0xAC), (0xF2, 0xE6, 0xCA), (0xF8, 0xF0, 0xDC)]
+
+
+def list_icon(rng):
+    """The Christmas list: a curling sheet with red and black writing, tied with a red bow at the top."""
+    px = grid()
+    for y in range(1, 15):
+        for x in range(3, 13):
+            px[y][x] = LIST_PAPER[0] if x in (3, 12) or y in (1, 14) else LIST_PAPER[2 if (x + y) % 5 else 3]
+    for x in range(2, 14):
+        px[14][x] = LIST_PAPER[0]
+        px[13][x] = LIST_PAPER[1] if 2 < x < 13 else LIST_PAPER[0]
+    for i, y in enumerate((6, 8, 10)):
+        for x in range(5, 11 - i % 2 * 2):
+            px[y][x] = CANE_RED[1] if i == 1 else (0x2C, 0x26, 0x22)
+    for x, y in ((5, 2), (6, 3), (9, 3), (10, 2), (5, 3), (10, 3), (6, 2), (9, 2)):
+        px[y][x] = CANE_RED[2]
+    for x, y in ((7, 3), (8, 3), (6, 4), (9, 4)):
+        px[y][x] = CANE_RED[0]
+    return px
+
+
+def list_paper(rng):
+    """The writing screen's sheet: 196 x 208 of a 256 square, a candy-striped border, ten ruled lines and holly corners."""
+    w, h = 196, 208
+    px = [[CLEAR for _x in range(256)] for _y in range(256)]
+    for y in range(h):
+        for x in range(w):
+            edge = min(x, y, w - 1 - x, h - 1 - y)
+            if edge == 0:
+                px[y][x] = CANE_RED[0]
+            elif edge < 6:
+                px[y][x] = CANE_RED[2] if ((x + y) // 6) % 2 else CANE_WHITE[1]
+            elif edge == 6:
+                px[y][x] = LIST_PAPER[0]
+            else:
+                px[y][x] = LIST_PAPER[2] if rng.random() < 0.93 else LIST_PAPER[rng.choice((1, 3))]
+    for i in range(10):
+        for x in range(22 + 10, w - 22):
+            px[30 + i * 15 + 10][x] = (0xD6, 0xC4, 0x9E)
+    leaf, dark = (0x2E, 0x7A, 0x34), (0x1C, 0x52, 0x24)
+    for cx, cy, side in ((14, 14, 1), (w - 15, 14, -1)):
+        for dx, dy in ((-1, 0), (0, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (-1, 2), (0, 2)):
+            px[cy + dy][cx + side * (dx + 4)] = leaf if (dx + dy) % 2 else dark
+            px[cy + 4 + dx][cx + side * dy] = leaf if (dx + dy) % 2 else dark
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px[cy + dy][cx + side * dx] = CANE_RED[2 if dx + dy == 0 else 1]
+    return px
+
+
 def felt(rng):
     """Nearly white with a little grain, tinted when drawn: Santa's sleigh and reindeer."""
     return [[(v, v, v) for v in (rng.choice((0xE4, 0xEE, 0xF6, 0xFF)) for _x in range(16))] for _y in range(16)]
@@ -794,6 +844,8 @@ def main():
     for name, colour in BAUBLES.items():
         write_png(os.path.join(item, f"{name}_bauble.png"), bauble_icon(rng(name + "_bauble"), colour))
         write_png(os.path.join(item, f"{name}_bauble_ball.png"), bauble_ball(rng(name + "_bauble_ball"), colour))
+    write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
+    write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
     write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))
     for name, stripe in CANE_STRIPES.items():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))

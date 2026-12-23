@@ -21,9 +21,9 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-class CandyCaneTest {
+public class CandyCaneTest {
 	@BeforeAll
-	static void start() {
+	public static void start() {
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 		ModItems.init();

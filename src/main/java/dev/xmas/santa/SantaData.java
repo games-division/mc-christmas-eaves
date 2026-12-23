@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.xmas.Xmas;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -48,7 +50,9 @@ public final class SantaData extends SavedData {
 			Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).optionalFieldOf("names", Map.of())
 					.forGetter(d -> d.ledger.names()),
 			YearRecord.CODEC.listOf().optionalFieldOf("years", List.of()).forGetter(SantaData::yearRecords),
-			Pending.CODEC.listOf().optionalFieldOf("pending", List.of()).forGetter(d -> d.pending)
+			Pending.CODEC.listOf().optionalFieldOf("pending", List.of()).forGetter(d -> d.pending),
+			Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC.listOf().listOf()).optionalFieldOf("wishes", Map.of())
+					.forGetter(d -> d.wishes)
 	).apply(i, SantaData::new));
 
 	public static final SavedDataType<SantaData> TYPE = new SavedDataType<>(Xmas.id("santa"), SantaData::new, CODEC, null);
@@ -56,9 +60,13 @@ public final class SantaData extends SavedData {
 	private final SantaLedger ledger = new SantaLedger();
 	private final List<Pending> pending = new ArrayList<>();
 
+	/** Each player's latest Christmas list: for every line that names something, the items it could mean. */
+	private final Map<UUID, List<List<Identifier>>> wishes = new HashMap<>();
+
 	public SantaData() {}
 
-	private SantaData(Map<UUID, Long> lastSeen, Map<UUID, String> names, List<YearRecord> years, List<Pending> pending) {
+	private SantaData(Map<UUID, Long> lastSeen, Map<UUID, String> names, List<YearRecord> years, List<Pending> pending,
+			Map<UUID, List<List<Identifier>>> wishes) {
 		ledger.lastSeen().putAll(lastSeen);
 		ledger.names().putAll(names);
 		for (YearRecord r : years) {
@@ -69,6 +77,7 @@ public final class SantaData extends SavedData {
 			y.stockings().addAll(r.stockings());
 		}
 		this.pending.addAll(pending);
+		this.wishes.putAll(wishes);
 	}
 
 	private List<YearRecord> yearRecords() {
@@ -96,6 +105,19 @@ public final class SantaData extends SavedData {
 
 	public void addPending(Pending p) {
 		pending.add(p);
+		setDirty();
+	}
+
+	public List<List<Identifier>> wishes(UUID player) {
+		return wishes.getOrDefault(player, List.of());
+	}
+
+	public void setWishes(UUID player, List<List<Identifier>> list) {
+		if (list.isEmpty()) {
+			wishes.remove(player);
+		} else {
+			wishes.put(player, list);
+		}
 		setDirty();
 	}
 

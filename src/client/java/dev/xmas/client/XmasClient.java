@@ -19,5 +19,6 @@ public class XmasClient implements ClientModInitializer {
 		ControlHints.register();
 		GiftClient.register();
 		SantaFlightClient.register();
+		dev.xmas.wish.ChristmasListItem.openScreen = ChristmasListScreen::open;
 	}
 }

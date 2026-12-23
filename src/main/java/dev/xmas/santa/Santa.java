@@ -12,6 +12,7 @@ import dev.xmas.gift.PresentSize;
 import dev.xmas.gift.StockingFiller;
 import dev.xmas.gift.XmasDate;
 import dev.xmas.registry.ModBlocks;
+import dev.xmas.wish.Wishes;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,8 +58,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Seen:</b> every player is recorded on join and every 30 s while online ({@link SantaLedger#markSeen}).</li>
  * <li><b>Generated:</b> every 30 s in the season (25 Dec – 6 Jan), each player in that Christmas's window (seen 18–25
- * Dec) who hasn't had one gets one gift, rolled from {@code xmas:santa_gift} and wrapped in a small present labelled
- * "To: them, From: Santa", openable from 25 December. One per player per year.</li>
+ * Dec) who hasn't had theirs gets three presents, large, medium and small (owner, 2026-12-23), rolled from
+ * {@code xmas:santa_large} and so on, labelled "To: them, From: Santa" and openable from 25 December. One set per
+ * player per year. One thing at random from their Christmas list ({@link Wishes}) goes in the large one too.</li>
  * <li><b>Delivered</b> (any later date, for ever): on join and every 30 s, an online player with a gift waiting gets it
  * under the nearest Christmas tree within 48 blocks, on free ground round its foot. With no tree near after 2
  * minutes online, it goes into their inventory (dropped at their feet if full).</li>
@@ -69,7 +71,11 @@ import org.jspecify.annotations.Nullable;
 public final class Santa {
 	private Santa() {}
 
-	public static final ResourceKey<LootTable> GIFT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("santa_gift"));
+	/** What's in each present: great enchanted gear in the large one, rarities in the medium, treats in the small. */
+	private static final Map<PresentSize, ResourceKey<LootTable>> GIFT_TABLES = Map.of(
+			PresentSize.LARGE, ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("santa_large")),
+			PresentSize.MEDIUM, ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("santa_medium")),
+			PresentSize.SMALL, ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("santa_small")));
 	public static final ResourceKey<LootTable> STOCKING_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("stocking"));
 
 	public static final int TREE_RANGE = 48;
@@ -121,7 +127,7 @@ public final class Santa {
 		}
 	}
 
-	/** In the season, give everyone due one gift. Returns how many were generated. */
+	/** In the season, give everyone due their presents. Returns how many presents were wrapped. */
 	public static int generate(MinecraftServer server, SantaData data) {
 		OptionalInt year = SantaRules.seasonYear(XmasDate.today());
 		return year.isPresent() ? generate(server, data, year.getAsInt()) : 0;
@@ -131,23 +137,32 @@ public final class Santa {
 		int n = 0;
 		for (UUID id : data.ledger().due(year)) {
 			if (data.ledger().generate(id, year)) {
-				data.addPending(new SantaData.Pending(id, year, wrap(server, id, data.ledger().name(id), SantaRules.christmasDay(year))));
-				n++;
+				for (ItemStack gift : wrap(server, data, id, data.ledger().name(id), SantaRules.christmasDay(year))) {
+					data.addPending(new SantaData.Pending(id, year, gift));
+					n++;
+				}
 			}
 		}
 		if (n > 0) {
-			Xmas.LOG.info("Santa wrapped {} gift(s) for Christmas {}", n, year);
+			Xmas.LOG.info("Santa wrapped {} present(s) for Christmas {}", n, year);
 		}
 		return n;
 	}
 
-	/** One rolled gift, wrapped: To: the player, From: Santa (blank "from"), openable from {@code unlockDay} (0 = now). */
-	private static ItemStack wrap(MinecraftServer server, UUID id, String name, long unlockDay) {
+	/** A player's three presents, wrapped: To: them, From: Santa (blank "from"), openable from {@code unlockDay} (0 = now). */
+	private static List<ItemStack> wrap(MinecraftServer server, SantaData data, UUID id, String name, long unlockDay) {
 		ServerLevel level = server.overworld();
-		List<ItemStack> items = roll(level, GIFT_TABLE, null, Vec3.ZERO);
 		RandomSource r = level.getRandom();
 		GiftLabel label = new GiftLabel(name, Optional.of(id), "", Optional.empty(), unlockDay, false);
-		return Gifts.makePresent(PresentSize.SMALL, PAPER[r.nextInt(PAPER.length)], label, items);
+		List<ItemStack> presents = new ArrayList<>();
+		for (PresentSize size : new PresentSize[] {PresentSize.LARGE, PresentSize.MEDIUM, PresentSize.SMALL}) {
+			List<ItemStack> items = roll(level, GIFT_TABLES.get(size), null, Vec3.ZERO);
+			if (size == PresentSize.LARGE) {
+				Wishes.pick(data.wishes(id), level, r).ifPresent(items::add);
+			}
+			presents.add(Gifts.makePresent(size, PAPER[r.nextInt(PAPER.length)], label, items));
+		}
+		return presents;
 	}
 
 	private static List<ItemStack> roll(ServerLevel level, ResourceKey<LootTable> table, @Nullable ServerPlayer player, Vec3 at) {
@@ -168,52 +183,69 @@ public final class Santa {
 			return 0;
 		}
 		ServerLevel level = player.level();
-		int n = 0;
+		int under = 0, carried = 0;
 		BlockPos foot = nearestTree(level, player.blockPosition(), TREE_RANGE);
 		for (SantaData.Pending p : mine) {
-			BlockPos at = foot == null ? null : placeUnderTree(level, foot, p.gift());
-			if (at != null) {
+			if (foot != null && placeUnderTree(level, foot, p.gift()) != null) {
 				data.claimed(p);
-				player.sendSystemMessage(Component.translatable("message.xmas.santa_tree").withStyle(ChatFormatting.GOLD));
-				n++;
+				under++;
 			} else if (ticksOnline >= INVENTORY_AFTER_TICKS) {
 				handOver(player, p.gift());
 				data.claimed(p);
-				n++;
+				carried++;
 			}
 		}
-		return n;
+		tell(player, under, carried);
+		return under + carried;
+	}
+
+	private static void tell(ServerPlayer player, int underTree, int carried) {
+		if (underTree > 0) {
+			player.sendSystemMessage(Component.translatable("message.xmas.santa_tree").withStyle(ChatFormatting.GOLD));
+		}
+		if (carried > 0) {
+			player.sendSystemMessage(Component.translatable("message.xmas.santa_inventory").withStyle(ChatFormatting.GOLD));
+		}
 	}
 
 	private static void handOver(ServerPlayer player, ItemStack gift) {
 		player.getInventory().placeItemBackInInventory(gift.copy(), Prediction.SERVER_ONLY);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.6f);
-		player.sendSystemMessage(Component.translatable("message.xmas.santa_inventory").withStyle(ChatFormatting.GOLD));
 	}
 
-	/** What {@link #testVisit} did: whether the gift went under a tree, and how many stockings were filled. */
-	public record TestVisit(boolean underTree, int stockings) {}
+	/** What {@link #testVisit} did: how many presents went under a tree and into the inventory, and stockings filled. */
+	public record TestVisit(int underTree, int carried, int stockings) {}
 
 	/**
-	 * A pretend visit for op testing, on any date and as often as you like: one gift (openable straight away) under the
-	 * nearest tree, or into the inventory at once if there's none, and the player's stockings in range filled. Nothing
-	 * is written to the ledger, so the player still gets their real gift and stocking at Christmas.
+	 * A pretend visit for op testing, on any date and as often as you like: three presents (openable straight away) under
+	 * the nearest tree, or into the inventory at once if there's no tree or no room, and the player's stockings in range
+	 * filled. Nothing is written to the ledger, so the player still gets their real gifts and stocking at Christmas.
 	 */
 	public static TestVisit testVisit(ServerPlayer player) {
+		TestVisit presents = leavePresents(player);
 		ServerLevel level = player.level();
-		ItemStack gift = wrap(level.getServer(), player.getUUID(), Gifts.name(player), 0L);
-		BlockPos foot = nearestTree(level, player.blockPosition(), TREE_RANGE);
-		boolean underTree = foot != null && placeUnderTree(level, foot, gift) != null;
-		if (underTree) {
-			player.sendSystemMessage(Component.translatable("message.xmas.santa_tree").withStyle(ChatFormatting.GOLD));
-		} else {
-			handOver(player, gift);
-		}
 		List<GiftBlockEntity> stockings = stockingsOf(level, player);
 		for (GiftBlockEntity s : stockings) {
 			fill(level, s.getBlockPos(), s, player);
 		}
-		return new TestVisit(underTree, stockings.size());
+		return new TestVisit(presents.underTree(), presents.carried(), stockings.size());
+	}
+
+	/** Just the presents of a {@link #testVisit}: no stockings. */
+	public static TestVisit leavePresents(ServerPlayer player) {
+		ServerLevel level = player.level();
+		BlockPos foot = nearestTree(level, player.blockPosition(), TREE_RANGE);
+		int under = 0, carried = 0;
+		for (ItemStack gift : wrap(level.getServer(), SantaData.get(level.getServer()), player.getUUID(), Gifts.name(player), 0L)) {
+			if (foot != null && placeUnderTree(level, foot, gift) != null) {
+				under++;
+			} else {
+				handOver(player, gift);
+				carried++;
+			}
+		}
+		tell(player, under, carried);
+		return new TestVisit(under, carried, 0);
 	}
 
 	/** The stockings named for this player within {@link #TREE_RANGE}, in loaded chunks. */

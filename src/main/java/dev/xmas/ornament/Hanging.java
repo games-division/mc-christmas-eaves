@@ -135,7 +135,16 @@ public final class Hanging {
 			return InteractionResult.PASS;
 		}
 		Direction hook = hookFor(hit);
-		if (!HungItem.canHang(level, pos, hook)) {
+		return hang(player, level, stack, pos, hook);
+	}
+
+	/** Hang a bauble under a block, as a lantern would. Passes if this isn't somewhere a lantern could hang. */
+	public static InteractionResult hangUnder(Player player, Level level, ItemStack stack, BlockPos above) {
+		return HungItem.canHang(level, above, Direction.DOWN, stack) ? hang(player, level, stack, above, Direction.DOWN) : InteractionResult.PASS;
+	}
+
+	private static InteractionResult hang(Player player, Level level, ItemStack stack, BlockPos pos, Direction hook) {
+		if (!HungItem.canHang(level, pos, hook, stack)) {
 			tell(player, "message.xmas.no_room_to_hang");
 			return InteractionResult.FAIL;
 		}

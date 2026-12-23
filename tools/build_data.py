@@ -356,6 +356,8 @@ def assets():
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
     baubles()
+    put(f"assets/{NS}/models/item/christmas_list.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/christmas_list"}})
+    item_def("christmas_list", f"{NS}:item/christmas_list")
     stairs()
     slab()
     # The pale bark side on every face; the double slab is the stripped wood block itself.
@@ -436,12 +438,8 @@ def item(name, weight, lo=1, hi=None, extra=None):
     return e
 
 
-# Santa's gift: one genuinely rare item, or (9 in 100) a lump of coal. Owner (2026-12-03): "rarer, things like
-# netherite armour, smithing templates, shulker box". Weights add up to 100.
-# Enchanting-table style enchants at levels 20-30 (often several), from #xmas:santa_enchantments: the vanilla
-# enchanting-table set, written out so it leaves out the XMAS enchantment (not from loot, per the owner).
-ENCHANT = {"type": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 20, "max": 30},
-           "options": "#xmas:santa_enchantments"}
+# The enchantments an enchanted book from a Christmas list can have: the vanilla enchanting-table set, written out so it
+# leaves out the XMAS enchantment (not from loot, per the owner), curses and Mending.
 SANTA_ENCHANTMENTS = (
     "protection", "fire_protection", "feather_falling", "blast_protection", "projectile_protection", "respiration",
     "aqua_affinity", "thorns", "depth_strider", "sharpness", "smite", "bane_of_arthropods", "knockback",
@@ -452,24 +450,79 @@ SHULKER_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime",
                    "cyan", "purple", "blue", "brown", "green", "red", "black")
 RARE_TRIMS = ("silence", "ward", "eye", "vex", "spire", "rib", "snout", "tide", "wayfinder", "host", "raiser",
               "shaper", "flow", "bolt")
-SANTA_GIFT = [
-    item("coal", 9),
-    *[item(f"netherite_{p}", 4, extra=ENCHANT) for p in ("helmet", "chestplate", "leggings", "boots")],
-    *[item(f"netherite_{t}", 3, extra=ENCHANT) for t in ("sword", "pickaxe", "axe", "shovel")],
-    item("netherite_upgrade_smithing_template", 8),
-    *[item(f"{t}_armor_trim_smithing_template", 1) for t in RARE_TRIMS],
+
+
+def gear(name, weight, *enchantments):
+    """Enchanted gear. Each enchantment is "name" at level 3 or 4, or "name:level" where the most it goes to is lower."""
+    levels = {}
+    for e in enchantments:
+        n, _, level = e.partition(":")
+        levels[mc(n)] = int(level) if level else {"type": "minecraft:uniform", "min": 3, "max": 4}
+    return item(name, weight, extra={"type": "minecraft:set_enchantments", "enchantments": levels, "add": False})
+
+
+# Santa's three presents (owner, 2026-12-23). Large: a high-level item with several level 3-4 enchantments.
+# Netherite is a bit rarer than diamond. Each kind of gear comes in two or so sets of enchantments.
+GEAR = [
+    ("helmet", 3, ["protection", "respiration:3", "aqua_affinity:1", "unbreaking:3"], ["projectile_protection", "respiration:3", "thorns:3"]),
+    ("chestplate", 3, ["protection", "thorns:3", "unbreaking:3"], ["blast_protection", "unbreaking:3", "thorns:3"]),
+    ("leggings", 3, ["protection", "swift_sneak:3", "unbreaking:3"], ["fire_protection", "swift_sneak:3", "thorns:3"]),
+    ("boots", 3, ["protection", "feather_falling", "depth_strider:3", "unbreaking:3"], ["feather_falling", "soul_speed:3", "unbreaking:3"]),
+    ("sword", 4, ["sharpness", "looting:3", "sweeping_edge:3", "unbreaking:3"], ["smite", "fire_aspect:2", "looting:3"]),
+    ("pickaxe", 4, ["efficiency", "fortune:3", "unbreaking:3"], ["efficiency", "silk_touch:1", "unbreaking:3"]),
+    ("axe", 2, ["efficiency", "sharpness", "unbreaking:3"], ["efficiency", "fortune:3", "unbreaking:3"]),
+    ("shovel", 2, ["efficiency", "fortune:3", "unbreaking:3"], ["efficiency", "silk_touch:1", "unbreaking:3"]),
+    ("spear", 2, ["sharpness", "lunge:3", "looting:3", "unbreaking:3"], ["smite", "lunge:3", "unbreaking:3"]),
+]
+SANTA_LARGE = [
+    *[gear(f"{m}_{piece}", w * times, *es) for m, times in (("diamond", 3), ("netherite", 2)) for piece, w, *sets in GEAR for es in sets],
+    gear("bow", 12, "power", "punch:2", "flame:1", "unbreaking:3"),
+    gear("bow", 8, "power", "infinity:1", "unbreaking:3"),
+    gear("crossbow", 6, "piercing", "quick_charge:3", "unbreaking:3"),
+    gear("crossbow", 6, "multishot:1", "quick_charge:3", "unbreaking:3"),
+    gear("trident", 8, "impaling", "loyalty:3", "channeling:1", "unbreaking:3"),
+    gear("trident", 6, "impaling", "riptide:3", "unbreaking:3"),
+    gear("mace", 5, "density", "wind_burst:3", "unbreaking:3"),
+    gear("mace", 5, "breach", "fire_aspect:2", "unbreaking:3"),
+    gear("fishing_rod", 8, "luck_of_the_sea:3", "lure:3", "unbreaking:3"),
+]
+# Medium: the unusual things (from the owner's 2026-12-03 list, without the gear and coal). Weights add up to 100.
+SANTA_MEDIUM = [
+    item("totem_of_undying", 14),
+    *[item(f"{t}_armor_trim_smithing_template", 2) for t in RARE_TRIMS],
+    item("netherite_upgrade_smithing_template", 9),
     item("shulker_box", 1),
     *[item(f"{c}_shulker_box", 1) for c in SHULKER_COLOURS],
-    item("netherite_ingot", 4),
-    item("diamond", 4, 5, 10),
-    item("enchanted_golden_apple", 4),
-    item("totem_of_undying", 3),
-    item("elytra", 2),
-    item("heart_of_the_sea", 2),
-    item("trident", 2),
-    item("sniffer_egg", 1),
-    item("music_disc_pigstep", 1),
-    item("music_disc_otherside", 1),
+    item("enchanted_golden_apple", 8),
+    item("netherite_ingot", 5),
+    item("elytra", 4),
+    item("heart_of_the_sea", 4),
+    item("sniffer_egg", 3),
+    item("music_disc_pigstep", 3),
+    item("music_disc_otherside", 3),
+    item("wither_skeleton_skull", 2),
+]
+
+
+def potions(weight, *kinds):
+    """A few potions together: two or three of them, each any of these kinds."""
+    return {"type": "minecraft:loot_table", "weight": weight, "value": {"type": "minecraft:chest", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 3},
+         "entries": [{"type": "minecraft:item", "name": mc("potion"), "modifier": {"type": "minecraft:set_potion", "id": mc(k)}} for k in kinds]}]}}
+
+
+# Small: a few potions, a block of something precious, a handful of something useful, and now and then a lump of coal.
+SANTA_SMALL = [
+    potions(24, "strong_healing", "long_fire_resistance", "long_night_vision", "long_swiftness", "strong_regeneration",
+            "long_water_breathing", "long_invisibility", "strong_leaping", "long_slow_falling", "strong_strength"),
+    item("diamond_block", 12),
+    item("emerald_block", 9, 1, 2),
+    item("gold_block", 9, 1, 3),
+    item("golden_apple", 10, 2, 4),
+    item("ender_pearl", 9, 6, 12),
+    item("experience_bottle", 10, 12, 24),
+    item("golden_carrot", 9, 12, 24),
+    item("coal", 8),
 ]
 
 # A stocking: 2-3 small treats, and a 1 in 10 chance of a lump of coal on top. Proposed (DESIGN §9).
@@ -489,8 +542,9 @@ STOCKING_TREATS = [
 
 
 def gameplay_loot():
-    put(f"data/{NS}/loot_table/santa_gift.json", {"type": "minecraft:chest", "random_sequence": x("santa_gift"),
-        "pools": [{"rolls": 1, "entries": SANTA_GIFT}]})
+    for size, entries in (("large", SANTA_LARGE), ("medium", SANTA_MEDIUM), ("small", SANTA_SMALL)):
+        put(f"data/{NS}/loot_table/santa_{size}.json", {"type": "minecraft:chest", "random_sequence": x(f"santa_{size}"),
+            "pools": [{"rolls": 1, "entries": entries}]})
     put(f"data/{NS}/loot_table/stocking.json", {"type": "minecraft:chest", "random_sequence": x("stocking"),
         "pools": [{"rolls": {"type": "minecraft:uniform", "min": 2, "max": 3}, "entries": STOCKING_TREATS},
                   {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.1},
@@ -615,6 +669,9 @@ def recipes():
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
+    # A Christmas list: paper and red dye (proposed).
+    recipe("christmas_list", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                              "ingredients": [mc("paper"), mc("red_dye")], "result": {"count": 1, "id": x("christmas_list")}})
     recipe(BUTTON, {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "wooden_button",
                     "ingredients": [p], "result": {"count": 1, "id": x(BUTTON)}})
 
@@ -626,6 +683,14 @@ def tag(kind, ns, name, values):
 
 
 def tags():
+    # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
+    tag("item", NS, "not_from_santa", [mc(n) for n in (
+        "bedrock barrier command_block chain_command_block repeating_command_block command_block_minecart structure_block "
+        "structure_void jigsaw light debug_stick knowledge_book test_block test_instance_block end_portal_frame spawner "
+        "trial_spawner vault reinforced_deepslate budding_amethyst farmland chorus_plant petrified_oak_slab infested_stone "
+        "infested_cobblestone infested_stone_bricks infested_mossy_stone_bricks infested_cracked_stone_bricks "
+        "infested_chiseled_stone_bricks infested_deepslate suspicious_sand suspicious_gravel player_head potion splash_potion "
+        "lingering_potion tipped_arrow filled_map written_book suspicious_stew").split()] + [x(TREE_ITEM)])
     tag("enchantment", NS, "santa_enchantments",
         [{"id": mc(e), "required": False} for e in SANTA_ENCHANTMENTS])
     logs_items = [x(LOG), x(WOOD), x(SLOG), x(SWOOD)]
@@ -727,6 +792,15 @@ def lang():
         out[f"item.{NS}.{cane}"] = name
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_bauble"] = c.replace("_", " ").title() + " Bauble"
+    out[f"item.{NS}.christmas_list"] = "Christmas List"
+    out[f"{NS}.list.heading"] = "Dear Santa, I would like..."
+    out[f"{NS}.list.heading_of"] = "%s's Christmas List"
+    out[f"{NS}.list.line"] = "Line %s"
+    out[f"{NS}.list.note.empty"] = "One item on each line"
+    out[f"{NS}.list.note.good"] = "Santa knows that one!"
+    out[f"{NS}.list.note.unknown"] = "No item has that name yet"
+    out[f"{NS}.list.note.cannot"] = "Santa can't bring that one"
+    out[f"message.{NS}.list_sent"] = "Santa has your list (%s wishes)"
     out[f"entity.{NS}.hung_item"] = "Hung Item"
     out[f"message.{NS}.no_room_to_hang"] = "No room to hang it there"
     out[f"message.{NS}.hook_taken"] = "Something is already hanging there"
@@ -766,14 +840,14 @@ def lang():
     out[f"message.{NS}.cant_break"] = "You can't take it."
     out[f"commands.{NS}.date.real"] = "XMAS date: %s (the server clock)"
     out[f"commands.{NS}.date.pretend"] = "XMAS date: pretending it is %s (/xmas date real to stop)"
-    out[f"message.{NS}.santa_tree"] = "Santa left you a present under the Christmas tree!"
-    out[f"message.{NS}.santa_inventory"] = "Santa left you a present!"
+    out[f"message.{NS}.santa_tree"] = "Santa left you presents under the Christmas tree!"
+    out[f"message.{NS}.santa_inventory"] = "Santa left you presents!"
     out[f"commands.{NS}.santa.status"] = ("Christmas %s (today %s): %s seen in the window (%s); %s gifts wrapped, "
                                           "%s waiting, %s claimed; %s stockings filled. All years: %s waiting; "
                                           "%s players known")
-    out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new gift(s) for Christmas %s and left %s under trees"
-    out[f"commands.{NS}.santa.test.tree"] = "Test visit for %s: a present under the tree, %s stocking(s) filled. Their real gift isn't used up"
-    out[f"commands.{NS}.santa.test.inventory"] = "Test visit for %s: no tree with room nearby, so the present went to their inventory; %s stocking(s) filled. Their real gift isn't used up"
+    out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new present(s) for Christmas %s and left %s under trees"
+    out[f"commands.{NS}.santa.presents"] = "Left presents for %s: %s under the tree, %s in their inventory. Their real gifts aren't used up"
+    out[f"commands.{NS}.santa.test"] = "Test visit for %s: %s present(s) under the tree, %s in their inventory, %s stocking(s) filled. Their real gifts aren't used up"
     out[f"commands.{NS}.santa.fly"] = "Santa is flying over (%s player(s) in the Overworld)"
     out[f"commands.{NS}.santa.fly.nobody"] = "Nobody is in the Overworld to see Santa"
     out[f"subtitles.{NS}.santa.sleigh_bells"] = "Sleigh bells jingle"
@@ -828,6 +902,12 @@ def lang():
         ],
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",
+            "Or under any block, the way a lantern hangs",
+        ],
+        "christmas_list": [
+            "Right-click: write what you'd like, one item on each line",
+            "Black: Santa knows it. Red: check the spelling",
+            "He picks one at random and brings it with your presents",
         ],
         "light_controller": [
             "Place touching lights: it drives every light joined to them (up to 256)",
