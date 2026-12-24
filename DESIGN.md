@@ -84,6 +84,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - **Fixed hooks**: one on each side of a needle block and one underneath. Right-clicking a face uses that face's hook (the top face: the side nearest the click). A hook needs open space to hang into, and takes one item.
   - **Gentle sway**: each item swings slightly on its thread, on its own timing.
   - See §9 Hung items status (0.7.0).
+- **Snowmen, owner 2026-12-24:** different from vanilla snow golems, and able to take on hostile mobs like a village's iron golem. (Vanilla snow golems aren't hostile: they throw snowballs that knock monsters back but hurt only blazes, and they melt in warm biomes.) Not built yet.
 - **Snowmen:** built from the right ingredients (**open:** the recipe or build pattern, and how they differ from vanilla snow golems). They **come alive at night** (**open:** friendly, mischievous or hostile; what they do at dawn; whether they melt in warm biomes).
 
 ## 5. Presents made by players (decided)
@@ -644,3 +645,14 @@ From the owner's in-game testing of icicle lights.
 ### 0.17.2: Santa looks two chunks out (owner, 2026-12-24)
 
 - **Owner:** Santa looks for treats within a radius of 2 chunks: 32 blocks from the foot of the tree he leaves presents under (was 16), in loaded chunks. The plate's tooltip says so.
+
+### 0.18.0: the town light switch-on (owner, 2026-12-24)
+
+- **Owner:** build the light switch-on: controllers across the server that all light up together at a set date and time.
+- **Town Light Switch (proposed):** a candy-striped post with a big red button (stone button, two red dye, a light controller, three iron ingots). Its screen sets the day and time, switches on now, cancels, or switches off. There's one set of town lights per server, however many switches are placed, and anyone who can use the block can use it.
+- **Joining:** right-click a controller with glowstone dust (kept) to join or leave, at any distance and in any dimension. A joined controller is on while the town is, or while it has a redstone signal. Breaking it takes it off the list.
+- **The ceremony:** chat messages an hour, ten minutes and one minute before; a ten-second countdown on every player's screen; then the light spreads out from the switch at 2 blocks a tick (all on within 5 seconds) with a bell and fireworks over the switch. "Switch on now" has the same countdown, and replaces any time that was set.
+- If the server was off at the time, the lights come on quietly when it starts (more than a minute late: no ceremony).
+- **Always the server's real clock**, never `/xmas date`, so pretending it's Christmas doesn't set it off. Ops: `/xmas lights on|off|cancel|status`.
+- **How:** `TownLightsData` (saved with the world) holds the joined controllers, on/off and the time. Controllers check it every tick, so ones in unloaded chunks catch up when they load. No new block states.
+- First build with the name Christmas Eaves in game.

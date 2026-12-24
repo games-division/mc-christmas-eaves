@@ -144,6 +144,11 @@ public final class ModBlocks {
 			Properties.of().mapColor(WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5f).sound(SoundType.WOOD));
 	public static final Item LIGHT_CONTROLLER_ITEM = item("light_controller", LIGHT_CONTROLLER);
 
+	/** The town light switch: sets when every joined controller on the server comes on. 1 state. */
+	public static final Block TOWN_LIGHT_SWITCH = block("town_light_switch", dev.xmas.block.TownLightSwitchBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
+	public static final Item TOWN_LIGHT_SWITCH_ITEM = item("town_light_switch", TOWN_LIGHT_SWITCH);
+
 	/** The North Pole letterbox: post Christmas lists in it. 4 states: facing. */
 	public static final Block LETTERBOX = block("north_pole_letterbox", dev.xmas.block.LetterboxBlock::new,
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());

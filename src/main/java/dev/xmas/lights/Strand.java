@@ -90,14 +90,21 @@ public final class Strand {
 		}
 	}
 
-	/** Redstone into the controller: switch its lights on or off. */
-	public static void applyPower(ServerLevel level, BlockPos pos, LightControllerBlockEntity ctrl, boolean powered) {
+	/**
+	 * Redstone or the town switch: turn the controller's lights on or off. False if some of them weren't loaded, so
+	 * still need telling.
+	 */
+	public static boolean applyPower(ServerLevel level, BlockPos pos, LightControllerBlockEntity ctrl, boolean powered) {
+		boolean all = true;
 		for (long l : ctrl.members()) {
 			BlockPos p = BlockPos.of(l);
-			if (level.isLoaded(p) && level.getBlockEntity(p) instanceof LightsBlockEntity be && pos.equals(be.controller())) {
+			if (!level.isLoaded(p)) {
+				all = false;
+			} else if (level.getBlockEntity(p) instanceof LightsBlockEntity be && pos.equals(be.controller())) {
 				setLit(level, p, powered);
 			}
 		}
+		return all;
 	}
 
 	/**

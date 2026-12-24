@@ -42,6 +42,7 @@ DOOR, TRAPDOOR, BUTTON, PLATE = f"{W}_door", f"{W}_trapdoor", f"{W}_button", f"{
 SWOOD_SLAB, SWOOD_STAIRS = f"stripped_{W}_wood_slab", f"stripped_{W}_wood_stairs"
 POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
 LIGHTS, CONTROLLER, LETTERBOX = "lights", "light_controller", "north_pole_letterbox"
+TOWN_SWITCH = "town_light_switch"
 LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
 # Presents: name -> (half width, box height, bow height, ribbon half width), in pixels; see PresentSize.java.
 PRESENTS = {"small_present": (4, 7, 2, 1), "medium_present": (5, 10, 2, 1), "large_present": (7, 13, 3, 1.5)}
@@ -303,6 +304,24 @@ def letterbox():
     item_def(LETTERBOX, b(LETTERBOX))
 
 
+def town_switch():
+    """A candy-striped post on a metal foot, with a panel and a big red button on top."""
+    def box(a, y0, y1, tex):
+        z = 16 - a
+        faces = {d: {"uv": [a, 16 - y1, z, 16 - y0], "texture": tex} for d in ("north", "south", "east", "west")}
+        faces["up"] = {"uv": [a, a, z, z], "texture": tex}
+        faces["down"] = {"uv": [a, a, z, z], "texture": tex, **({"cullface": "down"} if y0 == 0 else {})}
+        return {"from": [a, y0, a], "to": [z, y1, z], "faces": faces}
+
+    t = lambda part: b(f"{TOWN_SWITCH}_{part}")
+    put(f"assets/{NS}/models/block/{TOWN_SWITCH}.json", {
+        "parent": mc("block/block"),
+        "textures": {"particle": t("post"), "post": t("post"), "panel": t("panel"), "button": t("button")},
+        "elements": [box(2, 0, 2, "#panel"), box(4, 2, 11, "#post"), box(2, 11, 13, "#panel"), box(5, 13, 16, "#button")]})
+    put(f"assets/{NS}/blockstates/{TOWN_SWITCH}.json", {"variants": {"": {"model": b(TOWN_SWITCH)}}})
+    item_def(TOWN_SWITCH, b(TOWN_SWITCH))
+
+
 def lights():
     # One custom model for both lit states: the wire and sockets come from the block entity (LightsModel).
     put(f"assets/{NS}/blockstates/{LIGHTS}.json", {"variants": {"": {"fabric:type": x(LIGHTS)}}})
@@ -376,6 +395,7 @@ def assets():
     presents()
     stocking()
     letterbox()
+    town_switch()
     treats()
     lights()
     pillar(LOG, LOG, f"{LOG}_top")
@@ -445,6 +465,7 @@ def loot_tables():
     drop_self(POT)
     drop_self(CONTROLLER)
     drop_self(LETTERBOX)
+    drop_self(TOWN_SWITCH)
     drop_self("plate")
     # Breaking the potted tree gives back the same Christmas tree item (the tree comes from the base's block entity).
     loot("christmas_tree", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(TREE_ITEM), "modifier": {
@@ -797,6 +818,9 @@ def recipes():
     recipe("speckled_star", {"type": f"{NS}:speckled_star"})
     # A holly wreath (proposed): a ring of any leaves and sweet berries (the holly), with red dye for the bow.
     shaped("holly_wreath", "misc", None, ["LBL", "B B", "LRL"], {"L": "#minecraft:leaves", "B": mc("sweet_berries"), "R": mc("red_dye")})
+    # The town light switch (proposed): a button on a light controller, on an iron foot.
+    shaped(TOWN_SWITCH, "redstone", None, [" B ", "DCD", "III"],
+           {"B": mc("stone_button"), "D": mc("red_dye"), "C": x(CONTROLLER), "I": mc("iron_ingot")})
     # The North Pole letterbox (proposed): iron painted red, with snow on top.
     shaped(LETTERBOX, "misc", None, ["ISI", "IRI", " I "], {"I": mc("iron_ingot"), "S": mc("snowball"), "R": mc("red_dye")})
     # A Christmas list: paper and red dye (proposed).
@@ -846,7 +870,7 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX)])
+    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH)])
     tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
@@ -964,6 +988,32 @@ def lang():
     out[f"message.{NS}.no_room"] = "Not enough room for this tree"
     out[f"block.{NS}.{LIGHTS}"] = "Christmas Lights"
     out[f"block.{NS}.{CONTROLLER}"] = "Light Controller"
+    out[f"block.{NS}.{TOWN_SWITCH}"] = "Town Light Switch"
+    out[f"message.{NS}.town_joined"] = "Joined the town lights. Controllers: %s"
+    out[f"message.{NS}.town_left"] = "Left the town lights. Controllers: %s"
+    out[f"message.{NS}.town_past"] = "That time has already passed"
+    out[f"message.{NS}.town_set"] = "%s set the town lights to switch on: %s"
+    out[f"message.{NS}.town_cancelled"] = "%s cancelled the town light switch-on"
+    out[f"message.{NS}.town_soon.3600"] = "The town lights switch on in 1 hour!"
+    out[f"message.{NS}.town_soon.600"] = "The town lights switch on in 10 minutes!"
+    out[f"message.{NS}.town_soon.60"] = "The town lights switch on in 1 minute!"
+    out[f"message.{NS}.town_countdown"] = "Town light switch-on"
+    out[f"message.{NS}.town_on"] = "The lights are on!"
+    out[f"message.{NS}.town_merry"] = "Merry Christmas"
+    out[f"commands.{NS}.lights.on"] = "The town lights are on. Controllers: %s"
+    out[f"commands.{NS}.lights.off"] = "The town lights are off. Controllers: %s"
+    out[f"commands.{NS}.lights.at"] = "They switch on: %s"
+    out[f"{NS}.town.none"] = "Use glowstone dust on a controller to join it"
+    out[f"{NS}.town.joined"] = "Light controllers joined: %s"
+    out[f"{NS}.town.clock"] = "Server clock: %s"
+    out[f"{NS}.town.day"] = "Day: %s"
+    out[f"{NS}.town.hour"] = "Hour: %s"
+    out[f"{NS}.town.minute"] = "Minute: %s"
+    out[f"{NS}.town.set"] = "Set this time"
+    out[f"{NS}.town.change"] = "Change the time"
+    out[f"{NS}.town.cancel"] = "Don't switch on"
+    out[f"{NS}.town.now"] = "Switch on now"
+    out[f"{NS}.town.off"] = "Switch off"
     out[f"block.{NS}.{LETTERBOX}"] = "North Pole Letterbox"
     out[f"item.{NS}.string_lights"] = "Multicoloured String Lights"
     out[f"item.{NS}.warm_white_string_lights"] = "Warm White String Lights"
@@ -1096,6 +1146,11 @@ def lang():
             "On a door it swings with it. Sneak to hang it on a chest",
             "Hit it: take it down",
         ],
+        "town_light_switch": [
+            "Right-click: set when the town's lights come on",
+            "Join controllers with glowstone dust, anywhere on the server",
+            "They all light up together after a countdown",
+        ],
         "north_pole_letterbox": [
             "Right-click with a Christmas List: post it to Santa",
             "Empty hand: check whether he has your list",
@@ -1105,6 +1160,7 @@ def lang():
             "Place touching lights: it drives every light joined to them (up to 256)",
             "Redstone signal: lights on",
             "Right-click: next pattern. Sneak + right-click: back",
+            "Right-click with glowstone dust: join the town lights",
         ],
     }
     out[f"{NS}.hint.shift"] = hints.pop("shift")[0]

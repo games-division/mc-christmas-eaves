@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "minecraft:stone_button",
+    "D": "minecraft:red_dye",
+    "C": "xmas:light_controller",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " B ",
+    "DCD",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:town_light_switch"
+  }
+}

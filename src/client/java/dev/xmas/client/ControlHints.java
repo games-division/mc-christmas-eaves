@@ -54,6 +54,7 @@ public final class ControlHints {
 		}
 		ModItems.STARS.values().forEach(star -> keys.put(star, "star"));
 		keys.put(ModItems.CHRISTMAS_LIST, "christmas_list");
+		keys.put(ModBlocks.TOWN_LIGHT_SWITCH_ITEM, "town_light_switch");
 		keys.put(ModBlocks.LETTERBOX_ITEM, "north_pole_letterbox");
 		keys.put(ModItems.HOLLY_WREATH, "holly_wreath");
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {

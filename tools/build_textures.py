@@ -553,6 +553,33 @@ def controller_side(rng):
     return px
 
 
+def switch_post(rng):
+    """Candy stripes, red and white, for the town light switch's post."""
+    red, white = [(0xB4, 0x14, 0x1C), (0xD0, 0x20, 0x28)], [(0xE4, 0xE4, 0xEA), (0xF8, 0xF8, 0xFC)]
+    return [[(red if (x + y) // 4 % 2 else white)[1 if (x + y) % 4 in (1, 2) else 0] for x in range(16)] for y in range(16)]
+
+
+def switch_panel(rng):
+    """Dark metal with a gold line round the edge of the panel (it's 2..13 across)."""
+    px = [[METAL[1 if (x * 3 + y * 5) % 7 else 2] for x in range(16)] for y in range(16)]
+    for i in range(2, 14):
+        for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
+            px[y][x] = (0xE0, 0xAC, 0x28)
+    return px
+
+
+def switch_button(rng):
+    """The big red button: domed, with a highlight (top 5..10 across; sides are rows 0..2)."""
+    px = [[(0xC8, 0x18, 0x1C)] * 16 for _ in range(16)]
+    for x in range(16):
+        px[0][x], px[2][x] = (0xE4, 0x34, 0x34), (0x8C, 0x0C, 0x14)
+    for i in range(5, 11):
+        for x, y in ((i, 5), (i, 10), (5, i), (10, i)):
+            px[y][x] = (0xA4, 0x10, 0x18)
+    px[6][6] = px[6][7] = px[7][6] = (0xFF, 0x9C, 0x94)
+    return px
+
+
 def controller_top(rng, on):
     """A metal panel: a dial in the middle and five coloured lamps around it (bright when powered)."""
     px = grid()
@@ -1127,6 +1154,9 @@ def main():
     for name, colour in BAUBLES.items():
         write_png(os.path.join(item, f"{name}_bauble.png"), bauble_icon(rng(name + "_bauble"), colour))
         write_png(os.path.join(item, f"{name}_bauble_ball.png"), bauble_ball(rng(name + "_bauble_ball"), colour))
+    write_png(os.path.join(block, "town_light_switch_post.png"), switch_post(None))
+    write_png(os.path.join(block, "town_light_switch_panel.png"), switch_panel(None))
+    write_png(os.path.join(block, "town_light_switch_button.png"), switch_button(None))
     write_png(os.path.join(block, "north_pole_letterbox_front.png"), letterbox(rng("letterbox"), True))
     write_png(os.path.join(block, "north_pole_letterbox_side.png"), letterbox(rng("letterbox"), False))
     write_png(os.path.join(block, "north_pole_letterbox_trim.png"), letterbox_trim(rng("letterbox_trim")))

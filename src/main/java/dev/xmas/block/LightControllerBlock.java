@@ -6,7 +6,16 @@ package dev.xmas.block;
 import dev.xmas.block.entity.LightControllerBlockEntity;
 import dev.xmas.lights.Pattern;
 import dev.xmas.lights.Strand;
+import dev.xmas.registry.ModBlockEntities;
+import dev.xmas.town.TownLightsData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -28,7 +37,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The light controller: placed touching a strand of lights, it drives them. Redstone into it switches them on and off;
- * right-clicking picks the pattern. Two block states ({@code powered}); the pattern is in the block entity.
+ * right-clicking picks the pattern. Right-clicking with glowstone dust joins it to the town light switch, or takes it off
+ * again; a joined controller is on while the town is, or while it has a signal. Two block states ({@code powered}); the pattern is in the block entity.
  */
 public class LightControllerBlock extends Block implements EntityBlock {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -46,6 +56,42 @@ public class LightControllerBlock extends Block implements EntityBlock {
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new LightControllerBlockEntity(pos, state);
+	}
+
+	/** Is the town switch on for the controller here? */
+	public static boolean townOn(ServerLevel level, BlockPos pos) {
+		return TownLightsData.get(level.getServer()).lights(GlobalPos.of(level.dimension(), pos),
+				level.getServer().overworld().getGameTime());
+	}
+
+	private static boolean shouldLight(ServerLevel level, BlockPos pos) {
+		return level.hasNeighborSignal(pos) || townOn(level, pos);
+	}
+
+	@Override
+	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return level.isClientSide() || type != ModBlockEntities.LIGHT_CONTROLLER ? null
+				: (l, p, s, be) -> LightControllerBlockEntity.serverTick(l, p, s, (LightControllerBlockEntity) be);
+	}
+
+	/** Glowstone dust (kept): join the town light switch, or leave it. */
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			InteractionHand hand, BlockHitResult hit) {
+		if (!stack.is(Items.GLOWSTONE_DUST)) {
+			return super.useItemOn(stack, state, level, pos, player, hand, hit);
+		}
+		if (!(level instanceof ServerLevel server)) {
+			return InteractionResult.SUCCESS;
+		}
+		TownLightsData data = TownLightsData.get(server.getServer());
+		boolean joined = data.toggle(GlobalPos.of(level.dimension(), pos));
+		player.sendOverlayMessage(Component.translatable(joined ? "message.xmas.town_joined" : "message.xmas.town_left", data.size()));
+		level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5f, joined ? 1.4f : 0.7f);
+		if (joined) {
+			server.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0);
+		}
+		return InteractionResult.SUCCESS_SERVER;
 	}
 
 	/** Right-click: next pattern; sneak + right-click (empty hand): the one before. */
@@ -81,7 +127,7 @@ public class LightControllerBlock extends Block implements EntityBlock {
 		if (!(level instanceof ServerLevel server)) {
 			return;
 		}
-		boolean powered = level.hasNeighborSignal(pos);
+		boolean powered = shouldLight(server, pos);
 		if (powered != state.getValue(POWERED)) {
 			level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
 			if (level.getBlockEntity(pos) instanceof LightControllerBlockEntity be) {
@@ -96,13 +142,14 @@ public class LightControllerBlock extends Block implements EntityBlock {
 	 */
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		TownLightsData.get(level.getServer()).remove(GlobalPos.of(level.dimension(), pos));
 		Strand.release(level, pos);
 	}
 
 	/** Scheduled when the controller is placed or a light near its strand changes: find the strand again. */
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		boolean powered = level.hasNeighborSignal(pos);
+		boolean powered = shouldLight(level, pos);
 		if (powered != state.getValue(POWERED)) {
 			level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
 		}

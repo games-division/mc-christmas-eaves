@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.command;
 
+import dev.xmas.town.TownLights;
+import dev.xmas.town.TownLightsData;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -58,6 +60,20 @@ public final class XmasCommand {
 						.executes(XmasCommand::show)
 						.then(Commands.argument("day", StringArgumentType.word()).suggests(DAYS)
 								.executes(XmasCommand::set)))
+				.then(Commands.literal("lights")
+						.then(Commands.literal("on").executes(ctx -> {
+							TownLights.startNow(ctx.getSource().getServer(), null);
+							return 1;
+						}))
+						.then(Commands.literal("off").executes(ctx -> {
+							TownLights.off(ctx.getSource().getServer());
+							return 1;
+						}))
+						.then(Commands.literal("cancel").executes(ctx -> {
+							TownLights.cancel(ctx.getSource().getServer(), ctx.getSource().getDisplayName());
+							return 1;
+						}))
+						.then(Commands.literal("status").executes(XmasCommand::lightsStatus)))
 				.then(Commands.literal("santa")
 						.then(Commands.literal("status").executes(XmasCommand::santaStatus))
 						.then(Commands.literal("presents")
@@ -141,6 +157,16 @@ public final class XmasCommand {
 		SantaData.get(ctx.getSource().getServer()).reset(year);
 		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.santa.reset", year), true);
 		return 1;
+	}
+
+	private static int lightsStatus(CommandContext<CommandSourceStack> ctx) {
+		TownLightsData data = TownLightsData.get(ctx.getSource().getServer());
+		ctx.getSource().sendSuccess(() -> Component.translatable(data.on() ? "commands.xmas.lights.on" : "commands.xmas.lights.off",
+				data.size()), false);
+		if (data.at() != null) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.lights.at", TownLights.format(data.at())), false);
+		}
+		return data.size();
 	}
 
 	private static int show(CommandContext<CommandSourceStack> ctx) {

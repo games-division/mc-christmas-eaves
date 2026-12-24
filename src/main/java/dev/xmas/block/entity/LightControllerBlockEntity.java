@@ -3,6 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.block.entity;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import dev.xmas.block.LightControllerBlock;
 import dev.xmas.lights.Pattern;
 import dev.xmas.lights.Strand;
 import dev.xmas.registry.ModBlockEntities;
@@ -49,6 +52,24 @@ public class LightControllerBlockEntity extends BlockEntity {
 		setChanged();
 		if (level != null && !level.isClientSide()) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** Some of its lights weren't loaded when it last switched: tell them again. */
+	private boolean retry;
+
+	/** Every tick: follow the town switch (redstone comes through neighbour updates). */
+	public static void serverTick(Level level, BlockPos pos, BlockState state, LightControllerBlockEntity be) {
+		if (!(level instanceof ServerLevel server)) {
+			return;
+		}
+		boolean on = state.getValue(LightControllerBlock.POWERED);
+		boolean town = LightControllerBlock.townOn(server, pos);
+		if (town ? !on : on && !level.hasNeighborSignal(pos)) {
+			level.setBlock(pos, state.setValue(LightControllerBlock.POWERED, town), Block.UPDATE_CLIENTS);
+			be.retry = !Strand.applyPower(server, pos, be, town);
+		} else if (be.retry && level.getGameTime() % 40 == 0) {
+			be.retry = !Strand.applyPower(server, pos, be, on);
 		}
 	}
 
