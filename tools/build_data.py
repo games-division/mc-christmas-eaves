@@ -382,6 +382,9 @@ def assets():
     for cane in CANDY_CANES:
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
+    for treat in ("marshmallow", "hot_chocolate"):
+        put(f"assets/{NS}/models/item/{treat}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{treat}"}})
+        item_def(treat, f"{NS}:item/{treat}")
     baubles()
     stars()
     put(f"assets/{NS}/models/item/christmas_list.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/christmas_list"}})
@@ -726,6 +729,12 @@ def recipes():
     # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
+    # Marshmallows (proposed): sugar and bone meal, for the gelatine. Hot chocolate (owner, 2026-12-24: made with marshmallows): a row
+    # of them on top of milk and cocoa, in three bottles.
+    recipe("marshmallow", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                           "ingredients": [mc("sugar"), mc("sugar"), mc("bone_meal")], "result": {"count": 3, "id": x("marshmallow")}})
+    shaped("hot_chocolate", "misc", None, ["MMM", "CLC", "BBB"],
+           {"M": x("marshmallow"), "C": mc("cocoa_beans"), "L": mc("milk_bucket"), "B": mc("glass_bottle")}, 3)
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
@@ -869,6 +878,8 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"message.{NS}.star_taken"] = "This tree already has its star"
+    out[f"item.{NS}.marshmallow"] = "Marshmallow"
+    out[f"item.{NS}.hot_chocolate"] = "Hot Chocolate"
     out[f"item.{NS}.christmas_list"] = "Christmas List"
     out[f"item.{NS}.holly_wreath"] = "Holly Wreath"
     out[f"entity.{NS}.wreath"] = "Holly Wreath"
@@ -983,6 +994,15 @@ def lang():
             "Eat it for its power, even when full. Another one restarts the time",
             "Hang it on a tree: it hooks over the branch by its crook",
             "Lights up the tree where it hangs",
+        ],
+        "marshmallow": [
+            "A quick sweet, even when full",
+            "Three go in a batch of hot chocolate",
+        ],
+        "hot_chocolate": [
+            "Drink it, even when full. Another one restarts the time",
+            "Thaws you out at once if you're freezing",
+            "Leaves the glass bottle",
         ],
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",

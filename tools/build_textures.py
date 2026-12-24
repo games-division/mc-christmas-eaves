@@ -691,6 +691,30 @@ def candy_cane_icon(rng, stripe=CANE_RED):
     return px
 
 
+TREAT = {
+    "o": (0x5A, 0x6E, 0x78), "g": (0xB8, 0xD4, 0xDC), "G": (0xF0, 0xFC, 0xFF),  # glass: edge, body, shine
+    "d": (0x3E, 0x20, 0x12), "c": (0x66, 0x38, 0x1E), "C": (0x86, 0x50, 0x2E),  # chocolate, dark to light
+    "w": (0xFF, 0xFF, 0xFF), "m": (0xF6, 0xEC, 0xEA), "p": (0xE2, 0xCC, 0xCC), "q": (0xB4, 0x98, 0x9C),  # marshmallow, light to edge
+    "s": (0xF4, 0xF4, 0xF4, 150),  # steam
+}
+
+
+def treat(rows):
+    return [[TREAT.get(ch, CLEAR) for ch in row.ljust(16, ".")] for row in rows]
+
+
+def marshmallow_icon():
+    """Two plump marshmallows, one leaning on the other."""
+    return treat(["", "", ".......qqqqq", "......qwwwwmq", "......qwwwmmq", "......qpmmppq", "......qmmmmpq", "...qqqqqmmmpq",
+                  "..qwwwwmqmppq", "..qwwwmmqppq", "..qpmmppqqq", "..qmmmmpq", "..qmmmppq", "...qqqqq"])
+
+
+def hot_chocolate_icon():
+    """A glass mug of chocolate, marshmallows bobbing on top, steam curling up."""
+    return treat([".....s...s", "....s...s", ".....s...s", "...qqqqqqqq", "..qwwmqwwmpq", ".oqmmpqmmppqo", ".oCqqqCqqqcdooo", ".oGCCCCCCccdo.oo",
+                  ".oGCCCCCcccdo..o", ".oGCCCCccccdo..o", ".ogCCCcccccdo.oo", ".ogCCccccccdooo", ".ogCcccccddo", ".oggddddddgo", "..oooooooooo"])
+
+
 # Glass baubles (owner, 2026-12-23), one per stained glass colour: the middle of each ramp; the torch inside lightens the centre.
 BAUBLES = {
     "white": (0xE8, 0xEC, 0xEE), "orange": (0xF2, 0x7C, 0x18), "magenta": (0xCC, 0x48, 0xBE), "light_blue": (0x42, 0xB2, 0xE0),
@@ -1044,6 +1068,8 @@ def main():
     write_png(os.path.join(item, "holly_wreath.png"), wreath(rng("holly_wreath")))
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
+    write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
+    write_png(os.path.join(item, "hot_chocolate.png"), hot_chocolate_icon() + [[CLEAR] * 16])
     for name, shades in STAR_METAL.items():
         write_png(os.path.join(item, f"{name}_star.png"), star(rng(name + "_star"), *shades))
     for name, body in STAR_WOOD.items():

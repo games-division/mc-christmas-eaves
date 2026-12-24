@@ -95,6 +95,18 @@ public final class ModItems {
 		return item;
 	}
 
+	private static final ResourceKey<Item> MARSHMALLOW_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("marshmallow"));
+	/** A quick sweet, and what goes in hot chocolate (owner, 2026-12-24). */
+	public static final Item MARSHMALLOW = registerTab(Registry.register(BuiltInRegistries.ITEM, MARSHMALLOW_KEY,
+			new Item(new Item.Properties().setId(MARSHMALLOW_KEY).food(CANE_FOOD, Consumables.defaultFood().consumeSeconds(0.8F).build()))));
+
+	private static final ResourceKey<Item> HOT_CHOCOLATE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("hot_chocolate"));
+	/** Drunk like honey, leaving the bottle: filling, thaws you out, and gives a few extra hearts for two minutes. */
+	public static final Item HOT_CHOCOLATE = registerTab(Registry.register(BuiltInRegistries.ITEM, HOT_CHOCOLATE_KEY,
+			new dev.xmas.item.HotChocolateItem(new Item.Properties().setId(HOT_CHOCOLATE_KEY).stacksTo(16).usingConvertsTo(Items.GLASS_BOTTLE)
+					.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(), Consumables.defaultDrink()
+							.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120 * 20))).build()))));
+
 	/** Glass baubles, one per dye colour (owner, 2026-12-23): stained glass round a torch. They light up the tree where they hang. */
 	public static final java.util.Map<DyeColor, Item> BAUBLES = baubles();
 

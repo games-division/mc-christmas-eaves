@@ -596,3 +596,12 @@ From the owner's in-game testing of icicle lights.
 - Its middle is at 2.7 blocks, inside the tree's 3, so it fits under a 3-block ceiling. Its light goes over the tree, or beside the top block under a ceiling. The tree is drawn cut off at 2.5 when it has a star.
 - 44 star items; the speckle is a component (`xmas:speckle`) drawn as a second model, and all speckled crafting is one recipe (`SpeckledStarRecipe`), so it isn't in the recipe book.
 - `TreeStar` draws the halo, glints, embers and rays. The `eyes` render type is used for light: the dragon's rays write depth and cut holes in clouds.
+
+### 0.15.0: hot chocolate and marshmallows (owner, 2026-12-24)
+
+**Decided by the owner:** hot chocolate, and marshmallows that are part of its recipe.
+
+**Proposed:**
+- Marshmallow: 2 sugar and 1 bone meal (for the gelatine) make 3, in any arrangement. A quick sweet that can be eaten when full.
+- Hot chocolate: `MMM` / `CLC` / `BBB` (marshmallows, cocoa beans either side of a milk bucket, glass bottles) makes 3; the bucket comes back.
+- Drinking it fills 6 hunger, gives Absorption I (2 extra hearts) for 2 minutes, thaws the drinker (`HotChocolateItem`) and leaves the bottle. Stacks to 16, like honey.
