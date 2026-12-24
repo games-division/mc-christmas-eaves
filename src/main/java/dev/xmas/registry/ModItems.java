@@ -45,6 +45,12 @@ public final class ModItems {
 			DataComponentType.<dev.xmas.wish.ChristmasList>builder().persistent(dev.xmas.wish.ChristmasList.CODEC)
 					.networkSynchronized(dev.xmas.wish.ChristmasList.STREAM_CODEC).cacheEncoding().build());
 
+	/** What an inflatable is the shape of; none on a blank one. */
+	public static final DataComponentType<dev.xmas.inflatable.Inflatable> INFLATABLE_SHAPE = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, Xmas.id("inflatable"),
+			DataComponentType.<dev.xmas.inflatable.Inflatable>builder().persistent(dev.xmas.inflatable.Inflatable.CODEC)
+					.networkSynchronized(dev.xmas.inflatable.Inflatable.STREAM_CODEC).cacheEncoding().build());
+
 	private static final ResourceKey<Item> CHRISTMAS_TREE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("christmas_tree"));
 	public static final Item CHRISTMAS_TREE = Registry.register(BuiltInRegistries.ITEM, CHRISTMAS_TREE_KEY,
 			new ChristmasTreeItem(new Item.Properties().setId(CHRISTMAS_TREE_KEY).stacksTo(1)));

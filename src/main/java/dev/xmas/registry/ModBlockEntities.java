@@ -41,6 +41,10 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("treats"),
 			new BlockEntityType<>(dev.xmas.treats.TreatsBlockEntity::new, Set.of(ModBlocks.SET_DOWN_MUG, ModBlocks.PLATE)));
 
+	public static final BlockEntityType<dev.xmas.inflatable.InflatableBlockEntity> INFLATABLE = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("inflatable"),
+			new BlockEntityType<>(dev.xmas.inflatable.InflatableBlockEntity::new, Set.of(ModBlocks.INFLATABLE)));
+
 	/** A snowman being built (in its lower block). */
 	public static final BlockEntityType<dev.xmas.snow.SnowmanBlockEntity> SNOWMAN = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("snowman"),

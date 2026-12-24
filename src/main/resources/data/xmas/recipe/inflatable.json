@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:white_wool",
+    "S": "minecraft:slime_ball",
+    "G": "minecraft:glowstone_dust"
+  },
+  "pattern": [
+    "WWW",
+    "WSW",
+    "WGW"
+  ],
+  "result": {
+    "count": 2,
+    "id": "xmas:inflatable"
+  }
+}

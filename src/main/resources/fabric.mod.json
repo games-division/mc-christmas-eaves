@@ -24,7 +24,8 @@
 		]
 	},
 	"mixins": [
-		"xmas.mixins.json"
+		"xmas.mixins.json",
+		{"config": "xmas.client.mixins.json", "environment": "client"}
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

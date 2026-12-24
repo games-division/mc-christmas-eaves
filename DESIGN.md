@@ -675,3 +675,15 @@ Owner: see the snowmen entry above. The rest was my choice, for the owner to con
 ### 0.19.1: rounder snow people (2026-12-24)
 
 - Owner: bodies "a little more rounded like the baubles", to tell them from vanilla snow golems. Each of the three snowballs is now the baubles' ten overlapping boxes, scaled; the scarf is rounder and the hats sit down over the head. Size, hitbox and behaviour unchanged.
+
+### 0.20.0: inflatables (2026-12-24)
+
+Owner: lawn ornaments of vanilla mobs and some Christmas ones (Santa, reindeer, sleigh, creeper, zombie, witch, dolphin, ghast, blaze, piglin, pig, sheep); if it's easy, any mob, inflatable, in a few sizes for mini scenes, glowing or a bit bouncy. "The issue there is how to get the right recipe for each." My answers, for the owner to confirm or change:
+
+- **One recipe for every mob:** a Blank Inflatable (`WWW` / `WSW` / `WGW`: 7 white wool, slimeball, glowstone dust; makes 2). Use it on a mob within 24 blocks and it takes that shape. The mob isn't touched. Only what can't be pointed at has its own recipe, from a blank one: Santa (red and white wool), reindeer (brown wool, carrot), sleigh (red wool, chest).
+- **Copied:** type, variant, colour, baby, villager job and so on (`Inflatable.LOOKS`), not armour or held items. Not the ender dragon (`#xmas:not_inflatable`).
+- **Sizes:** 0.5, 1, 2 and 4 blocks along the longest side as drawn (`Measure`; hitboxes are no guide). Empty hand changes it, sneak + empty hand switches the glow (light 10). Kept when broken.
+- **One block each** whatever the size, so big ones can overlap other things. 2 states: lit; shape, size and facing in the block entity.
+- **Bounce:** the block's bounce restitution is 0.8, and landing doesn't hurt. Landing or hitting it sets it wobbling.
+- Drawn by the mob's own renderer from a client-only copy, 15% wider than life. A mob that can't be drawn shows as nothing and logs a warning.
+- **Not built, suggested:** Santa hats on any inflatable; elf, gingerbread man, penguin, nutcracker and snow globe shapes; deflating without redstone power, or joining the town light switch-on.

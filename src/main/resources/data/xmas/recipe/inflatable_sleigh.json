@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "inflatables",
+  "ingredients": [
+    "xmas:inflatable",
+    "minecraft:red_wool",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "xmas:inflatable",
+    "components": {
+      "xmas:inflatable": {
+        "shape": "xmas:sleigh"
+      }
+    }
+  }
+}

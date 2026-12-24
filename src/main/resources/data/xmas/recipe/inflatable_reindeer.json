@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "inflatables",
+  "ingredients": [
+    "xmas:inflatable",
+    "minecraft:brown_wool",
+    "minecraft:carrot"
+  ],
+  "result": {
+    "id": "xmas:inflatable",
+    "components": {
+      "xmas:inflatable": {
+        "shape": "xmas:reindeer"
+      }
+    }
+  }
+}

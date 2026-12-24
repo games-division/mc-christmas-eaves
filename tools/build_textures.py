@@ -623,6 +623,23 @@ def snow_person(rng, woman):
     return px
 
 
+def inflatable_icon(rng):
+    """A blank inflatable, folded flat, with its air valve."""
+    px = grid()
+    for y in range(5, 14):
+        for x in range(2, 14):
+            shade = 0xF4 - (0x22 if y in (8, 11) else 0) - (0x30 if y == 13 or x == 13 else 0) - rng.randrange(0x0A)
+            px[y][x] = (shade, shade, min(255, shade + 6))
+    for x, y in ((2, 5), (13, 5), (2, 13), (13, 13), (2, 8), (13, 11)):
+        px[y][x] = CLEAR
+    for y in range(5, 14):  # the red cord it's tied with
+        if px[y][6] != CLEAR:
+            px[y][6], px[y][7] = (0xD0, 0x24, 0x2C), (0x98, 0x14, 0x1C)
+    for x, y, c in ((11, 4, (0xF0, 0xC0, 0x40)), (12, 4, (0xB8, 0x84, 0x20)), (11, 3, (0xF0, 0xC0, 0x40)), (12, 3, (0xB8, 0x84, 0x20))):
+        px[y][x] = c
+    return px
+
+
 def hat_icon(woman):
     """The two hats as 16x16 icons."""
     px = grid()
@@ -1232,6 +1249,7 @@ def main():
     write_png(os.path.join(item, "holly_wreath.png"), wreath(rng("holly_wreath")))
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
+    write_png(os.path.join(item, "inflatable.png"), inflatable_icon(rng("inflatable")))
     for woman, sheet, hat in ((False, "snowman", "top_hat"), (True, "snow_woman", "bonnet")):
         write_png(os.path.join(OUT, "entity", sheet + ".png"), snow_person(rng("snow_person"), woman))
         write_png(os.path.join(item, hat + ".png"), hat_icon(woman))

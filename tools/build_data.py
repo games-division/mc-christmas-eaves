@@ -262,6 +262,23 @@ def tree_pot():
 def treats():
     """The set-down mug (drawn by TreatsRenderer; the model is only its particles) and the white plate, a round-ish dish with a rim."""
     clay = mc("block/white_concrete")
+    put(f"assets/{NS}/models/block/inflatable.json", {"textures": {"particle": mc("block/white_wool")}})
+    put(f"assets/{NS}/blockstates/inflatable.json", {"variants": {"": {"model": b("inflatable")}}})
+    put(f"assets/{NS}/models/item/inflatable.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/inflatable"}})
+    # A shaped one is drawn by InflatableRenderer; this only says how it sits in the hand and the inventory.
+    held = {"rotation": [0, 200, 0], "translation": [0, 3, 1], "scale": [0.45, 0.45, 0.45]}
+    first = {"rotation": [0, 200, 0], "translation": [0, 4, 0], "scale": [0.3, 0.3, 0.3]}
+    put(f"assets/{NS}/models/item/inflatable_shaped.json", {"gui_light": "side", "textures": {"particle": mc("block/white_wool")}, "display": {
+        "gui": {"rotation": [15, 25, 0], "scale": [0.85, 0.85, 0.85]},
+        "ground": {"translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
+        "fixed": {"rotation": [0, 180, 0], "scale": [0.9, 0.9, 0.9]},
+        "head": {"translation": [0, 14, 0]},
+        "thirdperson_righthand": held, "thirdperson_lefthand": held,
+        "firstperson_righthand": first, "firstperson_lefthand": first}})
+    put(f"assets/{NS}/items/inflatable.json", {"model": {
+        "type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{NS}:inflatable",
+        "on_false": {"type": "minecraft:model", "model": f"{NS}:item/inflatable"},
+        "on_true": {"type": "minecraft:special", "base": f"{NS}:item/inflatable_shaped", "model": {"type": f"{NS}:inflatable"}}}})
     put(f"assets/{NS}/models/block/snowman.json", {"textures": {"particle": mc("block/snow")}})
     put(f"assets/{NS}/blockstates/snowman.json", {"variants": {"": {"model": b("snowman")}}})
     put(f"assets/{NS}/models/block/set_down_mug.json", {"textures": {"particle": clay}})
@@ -466,6 +483,8 @@ def loot_tables():
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
     drop_self(CONTROLLER)
+    loot("inflatable", [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x("inflatable"),
+        "modifier": {"type": "minecraft:copy_components", "source": "block_entity", "include": [x("inflatable")]}}]}])
     drop_self(LETTERBOX)
     drop_self(TOWN_SWITCH)
     drop_self("plate")
@@ -789,6 +808,14 @@ def recipes():
     # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
+    # Inflatables (proposed): wool, a slimeball for the bounce, glowstone for the glow. It takes a mob's shape in the world, so only
+    # Santa, his reindeer and his sleigh need recipes of their own; those also turn any other inflatable into them.
+    shaped("inflatable", "misc", None, ["WWW", "WSW", "WGW"], {"W": mc("white_wool"), "S": mc("slime_ball"), "G": mc("glowstone_dust")}, 2)
+    for shape, extra in {"santa": [mc("red_wool"), mc("white_wool")], "reindeer": [mc("brown_wool"), mc("carrot")],
+                         "sleigh": [mc("red_wool"), mc("chest")]}.items():
+        recipe(f"inflatable_{shape}", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "inflatables",
+                                       "ingredients": [x("inflatable"), *extra],
+                                       "result": {"id": x("inflatable"), "components": {f"{NS}:inflatable": {"shape": x(shape)}}}})
     # The snowmen's hats (proposed): a black wool top hat with a red band, a pink wool bonnet with a poppy.
     shaped("top_hat", "misc", None, [" W ", " R ", "WWW"], {"W": mc("black_wool"), "R": mc("red_dye")})
     shaped("bonnet", "misc", None, [" F ", "WWW"], {"W": mc("pink_wool"), "F": mc("poppy")})
@@ -842,6 +869,7 @@ def tag(kind, ns, name, values):
 
 
 def tags():
+    tag("entity_type", NS, "not_inflatable", [mc("ender_dragon")])  # its renderer needs its flight history
     tag("item", NS, "santa_treats", [mc("cookie"), mc("carrot")])  # what goes on a plate
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
@@ -960,6 +988,13 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"message.{NS}.star_taken"] = "This tree already has its star"
+    out[f"block.{NS}.inflatable"] = "Blank Inflatable"
+    out[f"item.{NS}.inflatable.shaped"] = "Inflatable %s"
+    for shape in ("santa", "reindeer", "sleigh"):
+        out[f"inflatable.{NS}.{shape}"] = shape.title()
+    for i, size in enumerate(("Mini", "Small", "Medium", "Large")):
+        out[f"inflatable.{NS}.size.{i}"] = "Size: " + size
+    out[f"message.{NS}.inflatable_blank"] = "Point at a mob to copy its shape"
     out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
     out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"
     out[f"block.{NS}.snowman"] = "Snowman"
@@ -1118,6 +1153,12 @@ def lang():
             "Eat it for its power, even when full. Another one restarts the time",
             "Hang it on a tree: it hooks over the branch by its crook",
             "Lights up the tree where it hangs",
+        ],
+        "inflatable": [
+            "Blank: use it on any mob, up to 24 blocks away, to copy its shape",
+            "Empty hand: change the size, mini to large",
+            "Sneak + empty hand: glow on or off",
+            "Jump on it: it bounces",
         ],
         "snow_hat": [
             "Stack two snow blocks, clear of other snow",

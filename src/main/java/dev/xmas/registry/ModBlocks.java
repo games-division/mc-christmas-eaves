@@ -154,6 +154,14 @@ public final class ModBlocks {
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
 	public static final Item LETTERBOX_ITEM = item("north_pole_letterbox", LETTERBOX);
 
+	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */
+	public static final Block INFLATABLE = block("inflatable", dev.xmas.inflatable.InflatableBlock::new,
+			Properties.of().mapColor(MapColor.WOOL).strength(0.4f).sound(SoundType.WOOL).noOcclusion().dynamicShape().bounceRestitution(0.8f)
+					.lightLevel(s -> s.getValue(dev.xmas.inflatable.InflatableBlock.LIT) ? dev.xmas.inflatable.InflatableBlock.LIGHT : 0)
+					.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never)
+					.isViewBlocking((s, g, p, b) -> false));
+	public static final Item INFLATABLE_ITEM = item("inflatable", INFLATABLE, dev.xmas.inflatable.InflatableItem::new);
+
 	/** A snowman being built out of two snow blocks (no item; drops what it was made of). 2 states: half. */
 	public static final Block SNOWMAN = block("snowman", dev.xmas.snow.SnowmanBlock::new,
 			Properties.of().mapColor(MapColor.SNOW).strength(0.4f).sound(SoundType.SNOW).noOcclusion().noLootTable()

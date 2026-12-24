@@ -32,6 +32,14 @@ public final class ModCreativeTab {
 						star.set(ModItems.SPECKLE, s);
 						output.accept(star);
 					}
+					// Ready-made inflatables (owner's list, 2026-12-24); any other mob: use a blank one on it.
+					for (String shape : new String[] {"xmas:santa", "xmas:reindeer", "xmas:sleigh", "xmas:snowman", "creeper", "zombie",
+							"witch", "dolphin", "ghast", "blaze", "piglin", "pig", "sheep"}) {
+						ItemStack inflatable = new ItemStack(ModBlocks.INFLATABLE_ITEM);
+						inflatable.set(ModItems.INFLATABLE_SHAPE,
+								dev.xmas.inflatable.Inflatable.of(net.minecraft.resources.Identifier.parse(shape)));
+						output.accept(inflatable);
+					}
 					// Every dye colour for each present size and the stocking (more shades: mix dyes in a crafting grid).
 					for (Item gift : new Item[] {ModBlocks.SMALL_PRESENT_ITEM, ModBlocks.MEDIUM_PRESENT_ITEM,
 							ModBlocks.LARGE_PRESENT_ITEM, ModBlocks.STOCKING_ITEM}) {

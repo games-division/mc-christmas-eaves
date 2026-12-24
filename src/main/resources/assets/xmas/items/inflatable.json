@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "xmas:inflatable",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "xmas:item/inflatable"
+    },
+    "on_true": {
+      "type": "minecraft:special",
+      "base": "xmas:item/inflatable_shaped",
+      "model": {
+        "type": "xmas:inflatable"
+      }
+    }
+  }
+}

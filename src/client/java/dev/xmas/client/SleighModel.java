@@ -7,10 +7,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xmas.Xmas;
+import dev.xmas.inflatable.Inflatable;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 
 /**
@@ -75,6 +77,25 @@ final class SleighModel {
 		pose.popPose();
 	}
 
+	/** Santa, a reindeer or the sleigh as a lawn ornament: standing on the ground at the origin, in blocks. */
+	static void submitOrnament(Identifier shape, PoseStack pose, SubmitNodeCollector collector, int light) {
+		pose.pushPose();
+		pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
+		collector.submitCustomGeometry(pose, SOLID, (p, vc) -> {
+			Boxes b = new Boxes(p, vc);
+			b.light = light;
+			if (shape.equals(Inflatable.SLEIGH)) {
+				b.at(0, 2, -1);
+				sleigh(b);
+			} else if (shape.equals(Inflatable.SANTA)) {
+				santaStanding(b);
+			} else {
+				reindeer(b, 0, 0, -4, 0, true);
+			}
+		});
+		pose.popPose();
+	}
+
 	private static float bob(float t, int row, int side) {
 		return 2.2F * (float) Math.sin(t * 0.12F - row * 0.8F + side * 0.5F);
 	}
@@ -113,18 +134,34 @@ final class SleighModel {
 		b.box(2, 25, -11.5F, 6.5F, 28, -8, RED);
 	}
 
+	private static void santaStanding(Boxes b) {
+		b.box(-5, 4, -3, -0.5F, 14, 3, RED);
+		b.box(0.5F, 4, -3, 5, 14, 3, RED);
+		b.box(-5.3F, 0, -3.3F, -0.4F, 5, 5, BLACK);
+		b.box(0.4F, 0, -3.3F, 5.3F, 5, 5, BLACK);
+		b.box(-9, 16, -2, -6, 25, 2, RED); // left arm, by his side
+		b.box(-9.2F, 15, -2.2F, -5.8F, 16.5F, 2.2F, WHITE);
+		b.box(-9, 12, -2, -6, 15, 2, BLACK);
+		santaBody(b, 0);
+	}
+
+	/** Sitting, driving. */
 	private static void santa(Boxes b, float t) {
 		b.box(-5, 11, -4, -0.5F, 15, 6, RED); // legs, then boots
 		b.box(0.5F, 11, -4, 5, 15, 6, RED);
 		b.box(-5, 7, 4, -0.5F, 14, 8, BLACK);
 		b.box(0.5F, 7, 4, 5, 14, 8, BLACK);
+		b.box(-9, 19, -2, -6, 25, 2, RED); // left arm, holding the reins
+		b.box(-8.7F, 18.5F, 1, -5.5F, 21.5F, 9, RED);
+		b.box(-8.5F, 18.3F, 8, -5, 21.7F, 11, BLACK);
+		santaBody(b, t);
+	}
+
+	private static void santaBody(Boxes b, float t) {
 		b.box(-6, 14, -5, 6, 26, 4, RED);
 		b.box(-6.3F, 17, -5.3F, 6.3F, 19, 4.3F, BLACK);
 		b.box(-1.5F, 16.6F, 4, 1.5F, 19.4F, 4.7F, GOLD);
 		b.box(-6.3F, 14, -5.3F, 6.3F, 15.5F, 4.3F, WHITE);
-		b.box(-9, 19, -2, -6, 25, 2, RED); // left arm, holding the reins
-		b.box(-8.7F, 18.5F, 1, -5.5F, 21.5F, 9, RED);
-		b.box(-8.5F, 18.3F, 8, -5, 21.7F, 11, BLACK);
 		// Right arm: up, waving.
 		float wave = 0.35F * (float) Math.sin(t * 0.35F);
 		b.turned(24, 0, wave, () -> {
@@ -211,6 +248,7 @@ final class SleighModel {
 	private static final class Boxes {
 		private final PoseStack.Pose pose;
 		private final VertexConsumer vc;
+		private int light = LightCoordsUtil.FULL_BRIGHT;
 		private float ox, oy, oz, py, pz, sin, cos = 1;
 
 		Boxes(PoseStack.Pose pose, VertexConsumer vc) {
@@ -257,7 +295,7 @@ final class SleighModel {
 		private void vertex(int c, float nx, float ny, float nz, float x, float y, float z, float u, float v) {
 			float ry = y - py, rz = z - pz;
 			vc.addVertex(pose, ox + x, oy + py + ry * cos - rz * sin, oz + pz + ry * sin + rz * cos).setColor(c).setUv(u, v)
-					.setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
+					.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
 					.setNormal(pose, nx, ny * cos - nz * sin, ny * sin + nz * cos);
 		}
 	}

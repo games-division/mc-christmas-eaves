@@ -1,0 +1,99 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.inflatable;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.xmas.Xmas;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.storage.TagValueOutput;
+
+/**
+ * What an inflatable lawn ornament looks like (owner, 2026-12-24).
+ *
+ * @param shape a mob's entity type, or one of {@link #SANTA}, {@link #REINDEER} and {@link #SLEIGH}
+ * @param look  the few bits of the mob's data that change how it's drawn: its variant, colour, whether it's a baby
+ * @param size  index into {@link #SIZES}
+ * @param glow  lit from inside
+ */
+public record Inflatable(Identifier shape, CompoundTag look, int size, boolean glow) {
+	public static final Identifier SANTA = Xmas.id("santa"), REINDEER = Xmas.id("reindeer"), SLEIGH = Xmas.id("sleigh");
+	/** Blocks along its longest side: from table-top scenes to one that towers over the lawn. */
+	private static final float[] SIZES = {0.5F, 1, 2, 4};
+	public static final int MEDIUM = 2;
+
+	/** Everything that changes how a mob is drawn. The rest (its owner, trades, what it carries...) stays with the mob. */
+	private static final Set<String> LOOKS = Set.of("variant", "Variant", "Color", "Sheared", "sheared", "IsBaby", "VillagerData", "Size",
+			"Type", "type", "RabbitType", "CollarColor", "MainGene", "HiddenGene", "HasLeftHorn", "HasRightHorn", "IsScreamingGoat",
+			"powered", "Pumpkin", "PuffState", "weather_state", "woman");
+	private static final int BABY_AGE = -24000;
+
+	public static final Codec<Inflatable> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Identifier.CODEC.fieldOf("shape").forGetter(Inflatable::shape),
+			CompoundTag.CODEC.optionalFieldOf("look", new CompoundTag()).forGetter(Inflatable::look),
+			Codec.intRange(0, SIZES.length - 1).optionalFieldOf("size", MEDIUM).forGetter(Inflatable::size),
+			Codec.BOOL.optionalFieldOf("glow", true).forGetter(Inflatable::glow)).apply(i, Inflatable::new));
+	public static final StreamCodec<RegistryFriendlyByteBuf, Inflatable> STREAM_CODEC =
+			ByteBufCodecs.fromCodecWithRegistries(CODEC);
+
+	public static Inflatable of(Identifier shape) {
+		return new Inflatable(shape, new CompoundTag(), MEDIUM, true);
+	}
+
+	/** The likeness of {@code mob}. */
+	public static Inflatable of(Mob mob) {
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, mob.registryAccess());
+		mob.saveWithoutId(out);
+		return new Inflatable(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), look(out.buildResult()), MEDIUM, true);
+	}
+
+	static CompoundTag look(CompoundTag all) {
+		CompoundTag look = new CompoundTag();
+		for (String key : all.keySet()) {
+			if (LOOKS.contains(key)) {
+				look.put(key, all.get(key).copy());
+			}
+		}
+		if (all.getIntOr("Age", 0) < 0) { // the exact age would stop two of them stacking
+			look.putInt("Age", BABY_AGE);
+		}
+		return look;
+	}
+
+	public float blocks() {
+		return SIZES[size];
+	}
+
+	public Inflatable nextSize() {
+		return new Inflatable(shape, look, (size + 1) % SIZES.length, glow);
+	}
+
+	public Inflatable withGlow(boolean on) {
+		return new Inflatable(shape, look, size, on);
+	}
+
+	public boolean isMob() {
+		return !shape.equals(SANTA) && !shape.equals(REINDEER) && !shape.equals(SLEIGH);
+	}
+
+	/** "Creeper", "Santa". */
+	public Component shapeName() {
+		return isMob() ? BuiltInRegistries.ENTITY_TYPE.getOptional(shape).map(t -> t.getDescription()).orElse(Component.literal(shape.getPath()))
+				: Component.translatable("inflatable." + shape.getNamespace() + "." + shape.getPath());
+	}
+
+	public Component sizeName() {
+		return Component.translatable("inflatable.xmas.size." + Mth.clamp(size, 0, SIZES.length - 1));
+	}
+}
