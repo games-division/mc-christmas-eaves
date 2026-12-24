@@ -258,6 +258,25 @@ def tree_pot():
     item_def(POT, b(POT))
 
 
+def treats():
+    """The set-down mug (drawn by TreatsRenderer; the model is only its particles) and the white plate, a round-ish dish with a rim."""
+    clay = mc("block/white_concrete")
+    put(f"assets/{NS}/models/block/set_down_mug.json", {"textures": {"particle": clay}})
+    put(f"assets/{NS}/blockstates/set_down_mug.json", {"variants": {"": {"model": b("set_down_mug")}}})
+
+    def slab(x0, y0, z0, x1, y1, z1):
+        return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": {f: {"texture": "#plate"} for f in ("up", "down", "north", "south", "east", "west")}}
+    put(f"assets/{NS}/models/block/plate.json", {
+        "parent": mc("block/block"), "textures": {"plate": b("plate"), "particle": b("plate")},
+        "elements": [slab(4, 0, 4, 12, 0.5, 12), slab(2, 0.5, 4, 14, 1, 12), slab(4, 0.5, 2, 12, 1, 14), slab(3, 0.5, 3, 13, 1, 13),
+                     slab(4, 1, 2, 12, 1.5, 3), slab(4, 1, 13, 12, 1.5, 14), slab(2, 1, 4, 3, 1.5, 12), slab(13, 1, 4, 14, 1.5, 12),
+                     slab(3, 1, 3, 4, 1.5, 4), slab(12, 1, 3, 13, 1.5, 4), slab(3, 1, 12, 4, 1.5, 13), slab(12, 1, 12, 13, 1.5, 13)]})
+    put(f"assets/{NS}/blockstates/plate.json", {"variants": {"": {"model": b("plate")}}})
+    put(f"assets/{NS}/models/item/plate.json", {"parent": b("plate"), "display": {
+        "gui": {"rotation": [50, 0, 0], "translation": [0, 5.5, 0], "scale": [1.15, 1.15, 1.15]}}})
+    item_def("plate", f"{NS}:item/plate")
+
+
 def letterbox():
     """A pillar box: dark base, red body with the slot on its north face, a striped cap with snow on top."""
     def box(a, y0, y1, tex, v=None, front=None):
@@ -357,6 +376,7 @@ def assets():
     presents()
     stocking()
     letterbox()
+    treats()
     lights()
     pillar(LOG, LOG, f"{LOG}_top")
     pillar(SLOG, SLOG, f"{SLOG}_top")
@@ -425,6 +445,7 @@ def loot_tables():
     drop_self(POT)
     drop_self(CONTROLLER)
     drop_self(LETTERBOX)
+    drop_self("plate")
     # Breaking the potted tree gives back the same Christmas tree item (the tree comes from the base's block entity).
     loot("christmas_tree", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(TREE_ITEM), "modifier": {
         "type": "minecraft:copy_components", "source": "block_entity", "include": [x(TREE_ITEM)]}}]}])
@@ -764,6 +785,8 @@ def recipes():
                {"M": x("marshmallow"), "C": mc("cocoa_beans"), "L": mc("milk_bucket"), "B": x(mug)}, 3)
         recipe(full + "_single", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "hot_chocolate",
                                   "ingredients": [x("marshmallow"), mc("cocoa_beans"), mc("milk_bucket"), x(mug)], "result": {"id": x(full)}})
+    # A plate for Santa's cookies and carrots (owner, 2026-12-24; the recipe is proposed).
+    shaped("plate", "misc", None, ["CCC"], {"C": mc("clay_ball")}, 2)
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
@@ -790,6 +813,7 @@ def tag(kind, ns, name, values):
 
 
 def tags():
+    tag("item", NS, "santa_treats", [mc("cookie"), mc("carrot")])  # what goes on a plate
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
         "bedrock barrier command_block chain_command_block repeating_command_block command_block_minecart structure_block "
@@ -921,6 +945,12 @@ def lang():
     out[f"{NS}.list.note.good"] = "Santa knows that one!"
     out[f"{NS}.list.note.unknown"] = "No item has that name yet"
     out[f"{NS}.list.note.cannot"] = "Santa can't bring that one"
+    out[f"block.{NS}.plate"] = "Plate"
+    out[f"block.{NS}.set_down_mug"] = "Mug"
+    out[f"message.{NS}.treats_both"] = "He finished the hot chocolate and cookies. Thank you!"
+    out[f"message.{NS}.treats_drink"] = "He finished the hot chocolate. Thank you!"
+    out[f"message.{NS}.treats_food"] = "He finished the cookies. Thank you!"
+    out[f"message.{NS}.treats_carrots"] = "The reindeer loved the carrots."
     out[f"message.{NS}.list_written"] = "Now post it in a North Pole letterbox"
     out[f"message.{NS}.list_empty"] = "Write something Santa can bring on your list first"
     out[f"message.{NS}.list_posted"] = "Posted! Wishes on their way to Santa: %s"
@@ -1034,10 +1064,17 @@ def lang():
             "Drink it, even when full. Another one restarts the time",
             "Thaws you out at once if you're freezing",
             "You keep the mug",
+            "Sneak + right-click to set it down. Leave one near your tree for Santa",
         ],
         "mug": [
             "Craft with a marshmallow, cocoa beans and a milk bucket",
             "for one hot chocolate, or fill three matching mugs at once",
+            "Right-click to set it down, empty hand to pick it up",
+        ],
+        "plate": [
+            "Right-click it with cookies and carrots: up to four",
+            "Empty hand takes one back",
+            "Near your tree, they're for Santa and his reindeer",
         ],
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",

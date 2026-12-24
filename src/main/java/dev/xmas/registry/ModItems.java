@@ -116,14 +116,22 @@ public final class ModItems {
 		for (String mug : MUG_NAMES) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(full ? mug.replace("mug", "hot_chocolate") : mug));
 			Item.Properties properties = new Item.Properties().setId(key).stacksTo(16);
-			all.put(mug, registerTab(Registry.register(BuiltInRegistries.ITEM, key, full ? hotChocolate(properties, MUGS.get(mug)) : new Item(properties))));
+			all.put(mug, registerTab(Registry.register(BuiltInRegistries.ITEM, key, full ? hotChocolate(properties, MUGS.get(mug)) : new dev.xmas.item.MugItem(properties))));
 		}
 		return java.util.Collections.unmodifiableMap(all);
 	}
 
+	/** What can go on a plate: cookies for Santa, carrots for the reindeer. */
+	public static final net.minecraft.tags.TagKey<Item> SANTA_TREATS = net.minecraft.tags.TagKey.create(Registries.ITEM, Xmas.id("santa_treats"));
+
+	/** The mug a hot chocolate leaves when it's drunk; empty if {@code stack} isn't one. */
+	public static ItemStack emptyMug(ItemStack stack) {
+		return stack.getItem() instanceof dev.xmas.item.HotChocolateItem full ? new ItemStack(full.mug()) : ItemStack.EMPTY;
+	}
+
 	/** Drunk like honey, leaving the mug: filling, thaws you out, and gives a few extra hearts for two minutes. */
 	private static Item hotChocolate(Item.Properties properties, Item mug) {
-		return new dev.xmas.item.HotChocolateItem(properties.usingConvertsTo(mug)
+		return new dev.xmas.item.HotChocolateItem(mug, properties
 				.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(), Consumables.defaultDrink()
 						.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120 * 20))).build()));
 	}

@@ -36,5 +36,10 @@ public final class ModBlockEntities {
 			new BlockEntityType<>(dev.xmas.block.entity.GiftBlockEntity::new, Set.of(ModBlocks.SMALL_PRESENT,
 					ModBlocks.MEDIUM_PRESENT, ModBlocks.LARGE_PRESENT, ModBlocks.STOCKING)));
 
+	/** A mug set down, or a plate and its treats. */
+	public static final BlockEntityType<dev.xmas.treats.TreatsBlockEntity> TREATS = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("treats"),
+			new BlockEntityType<>(dev.xmas.treats.TreatsBlockEntity::new, Set.of(ModBlocks.SET_DOWN_MUG, ModBlocks.PLATE)));
+
 	public static void init() {}
 }

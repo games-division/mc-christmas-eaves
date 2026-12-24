@@ -624,3 +624,11 @@ From the owner's in-game testing of icicle lights.
 - An unlit bulb is clear glass with a hint of its colour (`LightsModel.glass`, translucent, in the chunk mesh). While lit, the mesh has only the wire and `LightsRenderer` draws the bulb, blending from that glass to the full colour (`LightsModel.lit`); drawn in both places, the glass washed the colour out.
 - A pattern's dimmed bulbs (`Pattern.scale`) keep their colour and lose alpha, so twinkle, fade, chase and the icicle drip go clear, not dark.
 - Icicle wire is pale (`0xB8C4CE`; dark grey since 0.6.2 to hide against black bulbs), and icicles glow a little more between drips (0.35, was 0.1), so lit ones don't look switched off.
+
+### 0.17.0: treats left out for Santa (owner, 2026-12-24)
+
+- **Owner:** leave out a mug of hot chocolate, and plates of cookies and carrots, for Santa and his reindeer.
+- **Setting down (proposed):** any mug stands on a block: right-click an empty one, sneak + right-click a full one (right-click still drinks). Empty hand picks it up. A new **plate** (three clay balls in a row make two) holds four cookies or carrots (`xmas:santa_treats`); empty hand takes one back.
+- **Santa (proposed):** when he puts presents under a tree, everything left out within 8 blocks of it is finished: the hot chocolate leaves its empty mug, the plate only crumbs, and the player gets a thank-you line for him and one for the reindeer. No reward. `/xmas santa presents` and `test` do it too. Presents that go to the inventory (no tree) don't.
+- **How:** two blocks with one state each (`set_down_mug`, which has no item, and `plate`) sharing `TreatsBlockEntity`. `TreatsRenderer` builds the mug from its own icon's pixels, so a new mug needs no extra art.
+- Hot chocolate gives its mug back in `HotChocolateItem.finishUsingItem`, not with `use_remainder`: the game applies that component when an item is set down too, which gave a free mug.

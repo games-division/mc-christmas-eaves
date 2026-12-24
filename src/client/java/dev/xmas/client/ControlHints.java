@@ -46,6 +46,7 @@ public final class ControlHints {
 			keys.put(cane, cane == ModItems.GLOW_CANDY_CANE ? "glow_candy_cane" : "candy_cane");
 		}
 		keys.put(ModItems.MARSHMALLOW, "marshmallow");
+		keys.put(ModBlocks.PLATE_ITEM, "plate");
 		ModItems.MUGS.values().forEach(mug -> keys.put(mug, "mug"));
 		ModItems.HOT_CHOCOLATES.values().forEach(drink -> keys.put(drink, "hot_chocolate"));
 		for (Item bauble : ModItems.BAUBLES.values()) {

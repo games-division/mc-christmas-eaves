@@ -4,6 +4,7 @@
 package dev.xmas.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -61,7 +62,8 @@ class TreatsTest {
 		for (var entry : ModItems.MUGS.entrySet()) {
 			var drink = ModItems.HOT_CHOCOLATES.get(entry.getKey());
 			String mug = entry.getValue().toString();
-			assertEquals(entry.getValue(), drink.components().get(DataComponents.USE_REMAINDER).convertInto().item().value());
+			assertEquals(entry.getValue(), ((dev.xmas.item.HotChocolateItem) drink).mug());
+			assertFalse(drink.components().has(DataComponents.USE_REMAINDER)); // it would give a mug for setting one down too
 			assertEquals(mug, recipe(entry.getKey()).getAsJsonObject("result").get("id").getAsString());
 			String full = entry.getKey().replace("mug", "hot_chocolate");
 			assertEquals(mug, recipe(full).getAsJsonObject("key").get("B").getAsString());

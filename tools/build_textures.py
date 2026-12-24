@@ -734,6 +734,16 @@ def ceramic(colour):
     return (mix(colour, (0, 0, 0), 0.45), colour, mix(colour, (0xFF, 0xFF, 0xFF), 0.3), (0xDC, 0xDE, 0xE2)), ["........", ".W......", ".W......"] + ["........"] * 5
 
 
+def plate():
+    """White china, a little shaded: the rim catches the light and a fine blue line runs inside it."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5), (abs(x - 7.5) + abs(y - 7.5)) * 0.62)
+            px[y][x] = (0xFA, 0xFB, 0xFC) if d > 4.6 else (0x9C, 0xB8, 0xDC) if d > 3.9 else (0xEE, 0xF0, 0xF3)
+    return px
+
+
 def all_mugs():
     return {**MUGS, **{colour + "_mug": ceramic(rgb) for colour, rgb in BAUBLES.items()}}
 
@@ -1125,6 +1135,7 @@ def main():
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
     write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
+    write_png(os.path.join(block, "plate.png"), plate())
     for name in all_mugs():
         write_png(os.path.join(item, name + ".png"), mug_icon(name, False))
         write_png(os.path.join(item, name.replace("mug", "hot_chocolate") + ".png"), mug_icon(name, True))

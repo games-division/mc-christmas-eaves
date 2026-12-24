@@ -149,6 +149,15 @@ public final class ModBlocks {
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
 	public static final Item LETTERBOX_ITEM = item("north_pole_letterbox", LETTERBOX);
 
+	/** A mug set down (no item of its own: the mug is in the block entity), and a plate for Santa's treats. 1 state each. */
+	public static final Block SET_DOWN_MUG = block("set_down_mug", p -> new dev.xmas.treats.TreatsBlock(false, p), treatsProps().noLootTable());
+	public static final Block PLATE = block("plate", p -> new dev.xmas.treats.TreatsBlock(true, p), treatsProps());
+	public static final Item PLATE_ITEM = item("plate", PLATE);
+
+	private static Properties treatsProps() {
+		return Properties.of().mapColor(MapColor.QUARTZ).instabreak().sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.POPPED);
+	}
+
 	/** Presents, one block per size (1 state each); colour, label and items are in the block entity. */
 	public static final Block SMALL_PRESENT = presentBlock(dev.xmas.gift.PresentSize.SMALL);
 	public static final Item SMALL_PRESENT_ITEM = item("small_present", SMALL_PRESENT, dev.xmas.item.GiftItem::new);

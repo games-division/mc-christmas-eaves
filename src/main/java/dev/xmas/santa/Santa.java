@@ -12,6 +12,7 @@ import dev.xmas.gift.PresentSize;
 import dev.xmas.gift.StockingFiller;
 import dev.xmas.gift.XmasDate;
 import dev.xmas.registry.ModBlocks;
+import dev.xmas.treats.TreatsBlockEntity;
 import dev.xmas.wish.Wishes;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -79,6 +80,8 @@ public final class Santa {
 	public static final ResourceKey<LootTable> STOCKING_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("stocking"));
 
 	public static final int TREE_RANGE = 48;
+	/** How far from the tree Santa looks for what's been left out for him. */
+	public static final int TREATS_RANGE = 8;
 	public static final int CHECK_TICKS = 30 * 20;
 	public static final int INVENTORY_AFTER_TICKS = 2 * 60 * 20;
 
@@ -196,6 +199,9 @@ public final class Santa {
 			}
 		}
 		tell(player, under, carried);
+		if (under > 0) {
+			enjoyTreats(level, foot, player);
+		}
 		return under + carried;
 	}
 
@@ -205,6 +211,33 @@ public final class Santa {
 		}
 		if (carried > 0) {
 			player.sendSystemMessage(Component.translatable("message.xmas.santa_inventory").withStyle(ChatFormatting.GOLD));
+		}
+	}
+
+	/**
+	 * While he's at the tree, Santa has the hot chocolate and cookies left out within {@link #TREATS_RANGE} of it, and his
+	 * reindeer the carrots (owner, 2026-12-24). The player whose presents he brought gets his thanks.
+	 */
+	private static void enjoyTreats(ServerLevel level, BlockPos foot, ServerPlayer player) {
+		TreatsBlockEntity.Enjoyed had = TreatsBlockEntity.Enjoyed.NOTHING;
+		for (int x = (foot.getX() - TREATS_RANGE) >> 4; x <= (foot.getX() + TREATS_RANGE) >> 4; x++) {
+			for (int z = (foot.getZ() - TREATS_RANGE) >> 4; z <= (foot.getZ() + TREATS_RANGE) >> 4; z++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+				if (chunk == null) {
+					continue;
+				}
+				for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
+					if (be instanceof TreatsBlockEntity treats && be.getBlockPos().distSqr(foot) <= TREATS_RANGE * TREATS_RANGE) {
+						had = had.and(treats.enjoy());
+					}
+				}
+			}
+		}
+		if (had.drink() || had.food()) {
+			player.sendSystemMessage(Component.translatable("message.xmas.treats_" + (!had.food() ? "drink" : had.drink() ? "both" : "food")).withStyle(ChatFormatting.GOLD));
+		}
+		if (had.carrots()) {
+			player.sendSystemMessage(Component.translatable("message.xmas.treats_carrots").withStyle(ChatFormatting.GOLD));
 		}
 	}
 
@@ -245,6 +278,9 @@ public final class Santa {
 			}
 		}
 		tell(player, under, carried);
+		if (under > 0) {
+			enjoyTreats(level, foot, player);
+		}
 		return new TestVisit(under, carried, 0);
 	}
 
