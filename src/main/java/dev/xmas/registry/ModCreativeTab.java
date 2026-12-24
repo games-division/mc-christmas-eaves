@@ -4,41 +4,48 @@
 package dev.xmas.registry;
 
 import dev.xmas.Xmas;
+import dev.xmas.inflatable.Inflatable;
+import dev.xmas.inflatable.InflatableItem;
+import java.util.Comparator;
+import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 
-/** The "XMAS" creative inventory tab. */
+/** The creative inventory tabs: everything, and the inflatables. */
 public final class ModCreativeTab {
 	private ModCreativeTab() {}
 
 	public static final ResourceKey<CreativeModeTab> KEY = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Xmas.id("xmas"));
+	/** (Tabs go in order of id, so this comes second.) Every inflatable, so they don't fill the main tab (owner, 2026-12-24). */
+	public static final ResourceKey<CreativeModeTab> INFLATABLES = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Xmas.id("xmas_inflatables"));
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, KEY, FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.xmas"))
 				.icon(() -> new ItemStack(ModItems.CHRISTMAS_TREE))
 				.displayItems((params, output) -> {
-					for (Item item : ModBlocks.TAB_ITEMS) output.accept(item);
+					for (Item item : ModBlocks.TAB_ITEMS) {
+						if (item != ModBlocks.INFLATABLE_ITEM) { // has a tab of its own
+							output.accept(item);
+						}
+					}
 					output.accept(ModItems.sampleTree());
 					for (dev.xmas.star.Speckle s : dev.xmas.star.Speckle.values()) { // one of each speckle; the rest are crafted
 						ItemStack star = new ItemStack(ModItems.STARS.get("quartz"));
 						star.set(ModItems.SPECKLE, s);
 						output.accept(star);
-					}
-					// Ready-made inflatables (owner's list, 2026-12-24); any other mob: use a blank one on it.
-					for (String shape : new String[] {"xmas:santa", "xmas:reindeer", "xmas:sleigh", "xmas:snowman", "creeper", "zombie",
-							"witch", "dolphin", "ghast", "blaze", "piglin", "pig", "sheep"}) {
-						ItemStack inflatable = new ItemStack(ModBlocks.INFLATABLE_ITEM);
-						inflatable.set(ModItems.INFLATABLE_SHAPE,
-								dev.xmas.inflatable.Inflatable.of(net.minecraft.resources.Identifier.parse(shape)));
-						output.accept(inflatable);
 					}
 					// Every dye colour for each present size and the stocking (more shades: mix dyes in a crafting grid).
 					for (Item gift : new Item[] {ModBlocks.SMALL_PRESENT_ITEM, ModBlocks.MEDIUM_PRESENT_ITEM,
@@ -50,5 +57,30 @@ public final class ModCreativeTab {
 					}
 				})
 				.build());
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, INFLATABLES, FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.xmas.inflatables"))
+				.icon(() -> inflatable(Inflatable.SANTA))
+				.displayItems((params, output) -> {
+					output.accept(ModBlocks.INFLATABLE_ITEM);
+					for (Identifier shape : List.of(Inflatable.SANTA, Inflatable.REINDEER, Inflatable.SLEIGH, BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SNOW_PERSON))) {
+						output.accept(inflatable(shape));
+					}
+					mobs(params.enabledFeatures()).forEach(mob -> output.accept(inflatable(BuiltInRegistries.ENTITY_TYPE.getKey(mob))));
+				})
+				.build());
+	}
+
+	/** Every mob, other mods' included, by name: whatever has a spawn egg, and the illusioner, which hasn't. */
+	private static List<EntityType<?>> mobs(FeatureFlagSet enabled) {
+		return BuiltInRegistries.ENTITY_TYPE.stream()
+				.filter(t -> t == EntityTypes.ILLUSIONER || SpawnEggItem.byId(t).isPresent())
+				.filter(t -> t.requiredFeatures().isSubsetOf(enabled) && !t.builtInRegistryHolder().is(InflatableItem.NOT_INFLATABLE))
+				.sorted(Comparator.comparing((EntityType<?> t) -> t.getDescription().getString())).<EntityType<?>>map(t -> t).toList();
+	}
+
+	private static ItemStack inflatable(Identifier shape) {
+		ItemStack stack = new ItemStack(ModBlocks.INFLATABLE_ITEM);
+		stack.set(ModItems.INFLATABLE_SHAPE, Inflatable.of(shape));
+		return stack;
 	}
 }

@@ -1063,7 +1063,7 @@ def lang():
         PLATE: "Radiata Pressure Plate", POT: "Tree Pot", SWOOD_SLAB: "Stripped Radiata Wood Slab",
         SWOOD_STAIRS: "Stripped Radiata Wood Stairs",
     }
-    out = {"itemGroup.xmas": "Christmas Eaves", f"tag.item.{NS}.{W}_logs": "Radiata Logs"}
+    out = {"itemGroup.xmas": "Christmas Eaves", "itemGroup.xmas.inflatables": "Christmas Eaves: Inflatables", f"tag.item.{NS}.{W}_logs": "Radiata Logs"}
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
     out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"
@@ -1090,6 +1090,7 @@ def lang():
         out[f"inflatable.{NS}.size.{i}"] = "Size: " + size
     out[f"message.{NS}.inflatable_blank"] = "Point at a mob or a player to copy their shape"
     out[f"message.{NS}.inflatable_full"] = "No room for another inflatable here"
+    out[f"item.{NS}.power_cable"] = "Power Cable"
     out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
     out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"
     out[f"block.{NS}.snowman"] = "Snowman"
@@ -1314,8 +1315,14 @@ def lang():
             "Empty hand: check whether he has your list",
             "Post a new list to replace the old one",
         ],
+        "power_cable": [
+            "Carries a Light Controller's link to lights further away (no bulbs, no light)",
+            "Use on a block face near an edge: cable along that edge",
+            "Use on lights or cable: carry the run on, round the block's corners",
+            "Redstone dust touching the lights or cable carries the link too",
+        ],
         "light_controller": [
-            "Place touching lights: it drives every light joined to them (up to 256)",
+            "Place touching lights: it drives every light joined to them (up to 256), also through power cable and redstone dust",
             "Redstone signal: lights on",
             "Right-click: next pattern. Sneak + right-click: back",
             "Right-click with glowstone dust: join the town lights",

@@ -711,3 +711,7 @@ Owner: "do the last two" (the two pieces of this design not yet built), and infl
 - **Stars on full-size pines:** needed for the above, so players can do it too (the top face of needles; hook `UP`).
 - **Small mob, reindeer and Santa ornaments** (§4): covered by hanging an inflatable on the tree.
 - With this, everything decided in §1 to §6 is built.
+
+### 0.22.1: a tab for the inflatables (2026-12-24)
+
+Owner: a creative tab of their own with all the inflatables, so the Christmas tab isn't so full. It has the blank one, Santa, the reindeer, the sleigh and the snowman, then every mob by name. It fills itself from the mobs that have spawn eggs (plus the illusioner), so other mods' mobs appear too. Also: the power cable has its name and hints back, lost from the language file in 0.7.0.

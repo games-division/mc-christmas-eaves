@@ -1,5 +1,6 @@
 {
   "itemGroup.xmas": "Christmas Eaves",
+  "itemGroup.xmas.inflatables": "Christmas Eaves: Inflatables",
   "tag.item.xmas.radiata_logs": "Radiata Logs",
   "block.xmas.radiata_log": "Radiata Log",
   "block.xmas.radiata_wood": "Radiata Wood",
@@ -117,6 +118,7 @@
   "inflatable.xmas.size.3": "Size: Large",
   "message.xmas.inflatable_blank": "Point at a mob or a player to copy their shape",
   "message.xmas.inflatable_full": "No room for another inflatable here",
+  "item.xmas.power_cable": "Power Cable",
   "item.xmas.top_hat": "Snowman's Top Hat",
   "item.xmas.bonnet": "Snow Woman's Bonnet",
   "block.xmas.snowman": "Snowman",
@@ -343,7 +345,11 @@
   "xmas.hint.north_pole_letterbox.1": "Right-click with a Christmas List: post it to Santa",
   "xmas.hint.north_pole_letterbox.2": "Empty hand: check whether he has your list",
   "xmas.hint.north_pole_letterbox.3": "Post a new list to replace the old one",
-  "xmas.hint.light_controller.1": "Place touching lights: it drives every light joined to them (up to 256)",
+  "xmas.hint.power_cable.1": "Carries a Light Controller's link to lights further away (no bulbs, no light)",
+  "xmas.hint.power_cable.2": "Use on a block face near an edge: cable along that edge",
+  "xmas.hint.power_cable.3": "Use on lights or cable: carry the run on, round the block's corners",
+  "xmas.hint.power_cable.4": "Redstone dust touching the lights or cable carries the link too",
+  "xmas.hint.light_controller.1": "Place touching lights: it drives every light joined to them (up to 256), also through power cable and redstone dust",
   "xmas.hint.light_controller.2": "Redstone signal: lights on",
   "xmas.hint.light_controller.3": "Right-click: next pattern. Sneak + right-click: back",
   "xmas.hint.light_controller.4": "Right-click with glowstone dust: join the town lights"
