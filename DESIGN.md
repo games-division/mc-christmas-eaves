@@ -640,3 +640,7 @@ From the owner's in-game testing of icicle lights.
 - Icicles follow every pattern: chase and twinkle light whole icicles (they were ignored before), and fade uses the full range. The drip runs only under steady and rainbow, and rests at 0.6 (was 0.35), so steady looks on.
 - Marshmallows stand about 1.5 pixels above the rim.
 - Santa looks for treats within **16** blocks of the tree (was 8): the owner's own bench, inside the house by the tree, was 9 away.
+
+### 0.17.2: Santa looks two chunks out (owner, 2026-12-24)
+
+- **Owner:** Santa looks for treats within a radius of 2 chunks: 32 blocks from the foot of the tree he leaves presents under (was 16), in loaded chunks. The plate's tooltip says so.

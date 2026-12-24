@@ -80,8 +80,8 @@ public final class Santa {
 	public static final ResourceKey<LootTable> STOCKING_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Xmas.id("stocking"));
 
 	public static final int TREE_RANGE = 48;
-	/** How far from the tree Santa looks for what's been left out for him. */
-	public static final int TREATS_RANGE = 16;
+	/** How far from the tree Santa looks for what's been left out for him: two chunks (owner, 2026-12-24). */
+	public static final int TREATS_RANGE = 32;
 	public static final int CHECK_TICKS = 30 * 20;
 	public static final int INVENTORY_AFTER_TICKS = 2 * 60 * 20;
 

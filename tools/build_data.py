@@ -1074,7 +1074,7 @@ def lang():
         "plate": [
             "Right-click it with cookies and carrots: up to four",
             "Empty hand takes one back",
-            "Near your tree, they're for Santa and his reindeer",
+            "Within 2 chunks of your tree, they're for Santa and his reindeer",
         ],
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",
