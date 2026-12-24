@@ -5,6 +5,8 @@ package dev.xmas.block;
 
 import dev.xmas.block.entity.LightsBlockEntity;
 import dev.xmas.lights.Edges;
+import dev.xmas.lights.Icing;
+import dev.xmas.lights.IcingLines;
 import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightKind;
 import dev.xmas.lights.LightsData;
@@ -18,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -73,13 +76,31 @@ public class LightsBlock extends Block implements EntityBlock {
 		}
 		LightsData d = be.data();
 		int key = d.edgeMask() | d.drapeMask() << 12 | d.trimMask() << 16;
-		return SHAPES.computeIfAbsent(key, k -> {
+		VoxelShape lights = SHAPES.computeIfAbsent(key, k -> {
 			VoxelShape s = Shapes.empty();
 			for (float[] b : LightGeometry.outline(k & 0xFFF, k >> 12 & 0xF, k >> 16)) {
 				s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
 			}
 			return s.optimize();
 		});
+		return d.icing().isEmpty() ? lights : Shapes.or(lights, icingShape(level, pos, d.icing()));
+	}
+
+	/** Icing follows the blocks round it, so its outline depends on what they are now. */
+	private static VoxelShape icingShape(BlockGetter level, BlockPos pos, Icing icing) {
+		VoxelShape s = Shapes.empty();
+		double grow = 0.6; // easier to point at
+		for (int p = 0; p < Icing.PLACES; p++) {
+			if (icing.colour(p) < 0) {
+				continue;
+			}
+			for (Icing.Bead b : IcingLines.beads(level, pos, p)) {
+				if (!b.blob()) {
+					s = Shapes.or(s, Block.box(b.x0() - grow, b.y0() - grow, b.z0() - grow, b.x1() + grow, b.y1() + grow, b.z1() + grow));
+				}
+			}
+		}
+		return s;
 	}
 
 	@Override
@@ -101,6 +122,17 @@ public class LightsBlock extends Block implements EntityBlock {
 
 	public static List<ItemStack> drops(LightsData d) {
 		List<ItemStack> out = new ArrayList<>();
+		int[] icing = new int[DyeColor.values().length];
+		for (int p = 0; p < Icing.PLACES; p++) {
+			if (d.icing().colour(p) >= 0) {
+				icing[d.icing().colour(p)]++;
+			}
+		}
+		for (DyeColor c : DyeColor.values()) {
+			if (icing[c.getId()] > 0) {
+				out.add(new ItemStack(ModItems.ICING.get(c), icing[c.getId()]));
+			}
+		}
 		for (LightKind k : LightKind.values()) {
 			int n = k == LightKind.NONE ? 0 : d.itemCount(k);
 			if (n > 0) {
@@ -146,6 +178,13 @@ public class LightsBlock extends Block implements EntityBlock {
 			if (trim != 0 && !edgeHeld(level, pos, e, true)) {
 				be.setTrim(e, 0);
 				Block.popResource(level, pos, new ItemStack(ModItems.lightItem(LightKind.byId(trim))));
+			}
+		}
+		for (int p = 0; p < Icing.PLACES; p++) {
+			int colour = d.icing().colour(p);
+			if (colour >= 0 && !IcingLines.canIce(level, pos.relative(Direction.from3DDataValue(Icing.host(p))))) {
+				be.setIcing(p, -1);
+				Block.popResource(level, pos, new ItemStack(ModItems.ICING.get(DyeColor.byId(colour))));
 			}
 		}
 		// Each hanging strip holds (or drops) on its own.

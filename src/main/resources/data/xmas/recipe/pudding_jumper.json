@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "christmas_jumper",
+  "key": {
+    "W": "minecraft:orange_wool",
+    "M": "minecraft:cocoa_beans"
+  },
+  "pattern": [
+    "WMW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:pudding_jumper"
+  }
+}

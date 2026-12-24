@@ -130,7 +130,8 @@ public final class ModItems {
 	 * game draws its item model on the head.
 	 */
 	public static final Item SANTA_HAT = wearable("santa_hat", EquipmentSlot.HEAD, 1);
-	public static final java.util.List<Item> JUMPERS = java.util.stream.Stream.of("tree", "reindeer", "snowflake", "candy_cane")
+	public static final java.util.List<Item> JUMPERS = java.util.stream.Stream.of("tree", "reindeer", "snowflake", "candy_cane",
+			"snowman", "santa", "gingerbread", "holly", "star", "penguin", "pudding", "present")
 			.map(design -> wearable(design + "_jumper", EquipmentSlot.CHEST, 3)).toList();
 
 	private static Item wearable(String name, EquipmentSlot slot, int armour) {
@@ -150,6 +151,31 @@ public final class ModItems {
 	/** A quick sweet, and what goes in hot chocolate (owner, 2026-12-24). */
 	public static final Item MARSHMALLOW = registerTab(Registry.register(BuiltInRegistries.ITEM, MARSHMALLOW_KEY,
 			new Item(new Item.Properties().setId(MARSHMALLOW_KEY).food(CANE_FOOD, Consumables.defaultFood().consumeSeconds(0.8F).build()))));
+
+	/** Gingerbread (owner, 2026-12-25): the dough is baked, then eaten, iced as men and women, or built with. */
+	public static final Item GINGERBREAD_DOUGH = plain("gingerbread_dough", null);
+	public static final Item GINGERBREAD = plain("gingerbread", new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build());
+	public static final Item GINGERBREAD_MAN = plain("gingerbread_man", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
+	public static final Item GINGERBREAD_WOMAN = plain("gingerbread_woman", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
+
+	private static Item plain(String name, @org.jspecify.annotations.Nullable FoodProperties food) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		Item.Properties props = new Item.Properties().setId(key);
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(food == null ? props : props.food(food))));
+	}
+
+	/** Icing in each dye colour, piped along the edges of blocks ({@link dev.xmas.lights.Icing}). */
+	public static final java.util.Map<DyeColor, Item> ICING = icing();
+
+	private static java.util.Map<DyeColor, Item> icing() {
+		java.util.Map<DyeColor, Item> all = new java.util.EnumMap<>(DyeColor.class);
+		for (DyeColor colour : DyeColor.values()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(colour.getName() + "_icing"));
+			all.put(colour, registerTab(Registry.register(BuiltInRegistries.ITEM, key,
+					new dev.xmas.item.IcingItem(colour, new Item.Properties().setId(key)))));
+		}
+		return all;
+	}
 
 	/** Every mug's id (owner, 2026-12-24): plain clay, the Christmas designs, and ceramic ones in each dye colour. */
 	public static final java.util.List<String> MUG_NAMES = java.util.stream.Stream.concat(

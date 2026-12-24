@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_penguin_jumper",
+  "result": {
+    "id": "xmas:penguin_jumper"
+  },
+  "target": "xmas:penguin_jumper"
+}

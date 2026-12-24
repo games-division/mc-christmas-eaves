@@ -4,6 +4,7 @@
 package dev.xmas.block.entity;
 
 import dev.xmas.block.LightsBlock;
+import dev.xmas.lights.Icing;
 import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightsData;
 import dev.xmas.registry.ModBlockEntities;
@@ -67,6 +68,11 @@ public class LightsBlockEntity extends BlockEntity {
 
 	public void setTrim(int edge, int kind) {
 		data = data.withTrim(edge, kind);
+		synced();
+	}
+
+	public void setIcing(int place, int colour) {
+		data = data.withIcing(place, colour);
 		synced();
 	}
 
@@ -196,6 +202,10 @@ public class LightsBlockEntity extends BlockEntity {
 		if (data.trims() != 0) {
 			out.putLong("trims", data.trims());
 		}
+		if (!data.icing().isEmpty()) {
+			out.putLong("icing_low", data.icing().low());
+			out.putLong("icing_high", data.icing().high());
+		}
 		if (controller != null) {
 			out.putLong("controller", controller.asLong());
 		}
@@ -208,7 +218,8 @@ public class LightsBlockEntity extends BlockEntity {
 		LightsData before = data;
 		data = LightsData.read(in.getLongOr("edges", 0L), in.getInt("drapes").orElse(null), in.getIntOr("drape_face", -1),
 				in.getIntOr("drape_kind", 0), in.getIntOr("piece", 0), in.getIntOr("attach", ATTACH_LOWER));
-		data = new LightsData(data.edgeKinds(), data.drapes(), in.getLongOr("trims", 0L));
+		data = new LightsData(data.edgeKinds(), data.drapes(), in.getLongOr("trims", 0L),
+				new Icing(in.getLongOr("icing_low", 0L), in.getLongOr("icing_high", 0L)));
 		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
 		firstBulb = in.getIntOr("first_bulb", 0);
 		layout = null;

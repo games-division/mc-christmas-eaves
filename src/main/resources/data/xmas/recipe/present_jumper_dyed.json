@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_present_jumper",
+  "result": {
+    "id": "xmas:present_jumper"
+  },
+  "target": "xmas:present_jumper"
+}

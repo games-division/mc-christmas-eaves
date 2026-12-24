@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "xmas:white_icing",
+    "#": "xmas:gingerbread",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " I ",
+    "###",
+    "#T#"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:gingerbread_house"
+  }
+}

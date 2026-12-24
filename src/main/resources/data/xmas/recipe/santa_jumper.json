@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "christmas_jumper",
+  "key": {
+    "W": "minecraft:gray_wool",
+    "M": "minecraft:red_dye"
+  },
+  "pattern": [
+    "WMW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:santa_jumper"
+  }
+}

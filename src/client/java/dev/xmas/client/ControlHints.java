@@ -54,6 +54,11 @@ public final class ControlHints {
 		keys.put(ModItems.TOP_HAT, "snow_hat");
 		keys.put(ModItems.BONNET, "snow_hat");
 		keys.put(ModItems.MARSHMALLOW, "marshmallow");
+		ModItems.ICING.values().forEach(icing -> keys.put(icing, "icing"));
+		keys.put(ModItems.GINGERBREAD_DOUGH, "gingerbread_dough");
+		keys.put(ModItems.GINGERBREAD, "gingerbread");
+		keys.put(ModItems.GINGERBREAD_MAN, "gingerbread_man");
+		keys.put(ModItems.GINGERBREAD_WOMAN, "gingerbread_man");
 		keys.put(ModBlocks.PLATE_ITEM, "plate");
 		ModItems.MUGS.values().forEach(mug -> keys.put(mug, "mug"));
 		ModItems.HOT_CHOCOLATES.values().forEach(drink -> keys.put(drink, "hot_chocolate"));

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_gingerbread_jumper",
+  "result": {
+    "id": "xmas:gingerbread_jumper"
+  },
+  "target": "xmas:gingerbread_jumper"
+}

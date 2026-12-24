@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/snowman_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12930086
+      }
+    ]
+  }
+}

@@ -190,9 +190,9 @@ def simple(name, parent, textures):
     put(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variant(b(name))}})
 
 
-def stairs(name=None, tex=PLANKS):
+def stairs(name=None, tex=PLANKS, under=None):
     STAIRS_ = name or STAIRS
-    t = {"bottom": b(tex), "side": b(tex), "top": b(tex)}
+    t = {"bottom": b(under or tex), "side": b(tex), "top": b(tex)}
     model(STAIRS_, mc("block/stairs"), t)
     model(f"{STAIRS_}_inner", mc("block/inner_stairs"), t)
     model(f"{STAIRS_}_outer", mc("block/outer_stairs"), t)
@@ -212,9 +212,9 @@ def stairs(name=None, tex=PLANKS):
     item_def(STAIRS_, b(STAIRS_))
 
 
-def slab(name=None, tex=PLANKS, double=PLANKS):
+def slab(name=None, tex=PLANKS, double=PLANKS, under=None):
     name = name or SLAB
-    t = {"bottom": b(tex), "side": b(tex), "top": b(tex)}
+    t = {"bottom": b(under or tex), "side": b(tex), "top": b(tex)}
     model(name, mc("block/slab"), t)
     model(f"{name}_top", mc("block/slab_top"), t)
     put(f"assets/{NS}/blockstates/{name}.json", {"variants": {
@@ -256,7 +256,7 @@ def fence_gate():
     item_def(GATE, b(GATE))
 
 
-def door():
+def door(DOOR=DOOR):
     t = {"bottom": b(f"{DOOR}_bottom"), "top": b(f"{DOOR}_top")}
     for half in ("bottom", "top"):
         for hinge in ("left", "right"):
@@ -278,7 +278,7 @@ def door():
     item_def(DOOR, f"{NS}:item/{DOOR}")
 
 
-def trapdoor():
+def trapdoor(TRAPDOOR=TRAPDOOR):
     t = {"texture": b(TRAPDOOR)}
     for s in ("bottom", "top", "open"):
         model(f"{TRAPDOOR}_{s}", mc(f"block/template_orientable_trapdoor_{s}"), t)
@@ -544,6 +544,14 @@ JUMPERS = {
     "reindeer": ("white", 0xF9FFFE, "Reindeer Jumper", "minecraft:carrot"),
     "snowflake": ("blue", 0x3C44AA, "Snowflake Jumper", "minecraft:snowball"),
     "candy_cane": ("green", 0x2E6D32, "Candy Cane Jumper", "candy_cane"),
+    "snowman": ("light_blue", 0x3AB3DA, "Snowman Jumper", "minecraft:snow_block"),
+    "santa": ("gray", 0x474F52, "Santa Jumper", "minecraft:red_dye"),
+    "gingerbread": ("purple", 0x8932B8, "Gingerbread Jumper", "gingerbread_man"),
+    "holly": ("light_gray", 0x9D9D97, "Holly Jumper", "minecraft:sweet_berries"),
+    "star": ("black", 0x1D1D21, "Star Jumper", "minecraft:glowstone_dust"),
+    "penguin": ("cyan", 0x169C9C, "Penguin Jumper", "minecraft:feather"),
+    "pudding": ("orange", 0xF9801D, "Christmas Pudding Jumper", "minecraft:cocoa_beans"),
+    "present": ("lime", 0x80C71F, "Present Jumper", "minecraft:gold_nugget"),
 }
 HAT = "santa_hat"
 
@@ -596,7 +604,91 @@ def wearables():
             "humanoid": [knit, {"texture": x(name)}], "humanoid_baby": [knit]}})
 
 
+GB = "gingerbread"
+GB_BLOCK, GB_STAIRS, GB_SLAB, GB_WALL, GB_WINDOW, GB_DOOR, GB_TRAPDOOR, GB_HOUSE = (
+    f"{GB}_{n}" for n in ("block", "stairs", "slab", "wall", "window", "door", "trapdoor", "house"))
+GB_TILES, GB_TILE_STAIRS, GB_TILE_SLAB = f"{GB}_roof_tiles", f"{GB}_roof_tile_stairs", f"{GB}_roof_tile_slab"
+GB_FOOD = {"gingerbread_dough": "Gingerbread Dough", "gingerbread": "Gingerbread", "gingerbread_man": "Gingerbread Man", "gingerbread_woman": "Gingerbread Woman"}
+GB_NAMES = {GB_BLOCK: "Gingerbread Block", GB_STAIRS: "Gingerbread Stairs", GB_SLAB: "Gingerbread Slab", GB_WALL: "Gingerbread Wall",
+            GB_TILES: "Gingerbread Roof Tiles", GB_TILE_STAIRS: "Gingerbread Roof Tile Stairs", GB_TILE_SLAB: "Gingerbread Roof Tile Slab",
+            GB_WINDOW: "Gingerbread Window", GB_DOOR: "Gingerbread Door", GB_TRAPDOOR: "Gingerbread Trapdoor", GB_HOUSE: "Small Gingerbread House"}
+
+
+def gingerbread():
+    """Building blocks, the food and icing icons, and the small house."""
+    simple(GB_BLOCK, mc("block/cube_all"), {"all": b(GB)})
+    item_def(GB_BLOCK, b(GB_BLOCK))
+    simple(GB_TILES, mc("block/cube_all"), {"all": b(GB_TILES)})
+    item_def(GB_TILES, b(GB_TILES))
+    stairs(GB_STAIRS, GB)
+    slab(GB_SLAB, GB, GB_BLOCK)
+    stairs(GB_TILE_STAIRS, GB_TILES, GB)
+    slab(GB_TILE_SLAB, GB_TILES, GB_TILES, GB)
+    door(GB_DOOR)
+    trapdoor(GB_TRAPDOOR)
+    t = {"wall": b(GB)}
+    model(f"{GB_WALL}_post", mc("block/template_wall_post"), t)
+    model(f"{GB_WALL}_side", mc("block/template_wall_side"), t)
+    model(f"{GB_WALL}_side_tall", mc("block/template_wall_side_tall"), t)
+    model(f"{GB_WALL}_inventory", mc("block/wall_inventory"), t)
+    put(f"assets/{NS}/blockstates/{GB_WALL}.json", {"multipart": [{"when": {"up": "true"}, "apply": variant(b(f"{GB_WALL}_post"))}] + [
+        {"when": {d: size}, "apply": variant(b(f"{GB_WALL}_side{tall}"), 0, yr, uvlock=True)}
+        for size, tall in (("low", ""), ("tall", "_tall")) for d, yr in FACING_Y.items()]})
+    item_def(GB_WALL, b(f"{GB_WALL}_inventory"))
+    glass = {"force_translucent": True, "sprite": b(GB_WINDOW)}
+    for part in ("post", "side", "side_alt", "noside", "noside_alt"):
+        model(f"{GB_WINDOW}_{part}", mc(f"block/template_glass_pane_{part}"), {"pane": glass, **({"edge": b(GB)} if "no" not in part else {})})
+    w = lambda part: b(f"{GB_WINDOW}_{part}")
+    put(f"assets/{NS}/blockstates/{GB_WINDOW}.json", {"multipart": [{"apply": variant(w("post"))}] + [
+        {"when": {d: "true"}, "apply": variant(w(part), 0, y)} for d, part, y in (("north", "side", 0), ("east", "side", 90), ("south", "side_alt", 0), ("west", "side_alt", 90))] + [
+        {"when": {d: "false"}, "apply": variant(w(part), 0, y)} for d, part, y in (("north", "noside", 0), ("east", "noside_alt", 0), ("south", "noside_alt", 90), ("west", "noside", 270))]})
+    put(f"assets/{NS}/models/item/{GB_WINDOW}.json", {"parent": mc("item/generated"), "textures": {"layer0": b(GB_WINDOW)}})
+    item_def(GB_WINDOW, f"{NS}:item/{GB_WINDOW}")
+    for name in list(GB_FOOD) + [f"{c}_icing" for c in BAUBLE_COLOURS]:
+        put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
+        item_def(name, f"{NS}:item/{name}")
+
+    def box(frm, to, texture, turn=None, glow=False):
+        w, h, d = (min(16, to[i] - frm[i]) for i in range(3))
+        size = {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}
+        e = {"from": frm, "to": to, "faces": {f: {"texture": texture, "uv": [0, 0, *s]} for f, s in size.items()}}
+        if turn:
+            e["rotation"] = {"origin": turn[1], "axis": "z", "angle": turn[0]}
+        if glow:
+            e["light_emission"] = 14
+        return e
+    ridge = [8, 12, 8]
+    parts = [box([0.5, 0, 0.5], [15.5, 1, 15.5], "#icing"), box([3, 1, 3], [13, 7, 13], "#wall"),
+             box([4.47, 3.47, 3.01], [11.53, 10.53, 12.99], "#wall", (45, [8, 7, 8]))]  # the gables: a block on its corner
+    for angle, near, far in ((-45, 8, 16), (45, 0, 8)):
+        eave = (15.4, 16.4) if near == 8 else (-0.4, 0.6)
+        parts += [box([near, 12, 1.5], [far, 13, 14.5], "#tiles", (angle, ridge)),
+                  box([near, 11.8, 1.1], [far, 13.3, 1.7], "#icing", (angle, ridge)), box([near, 11.8, 14.3], [far, 13.3, 14.9], "#icing", (angle, ridge)),
+                  box([eave[0], 11.7, 1.3], [eave[1], 13.4, 14.7], "#icing", (angle, ridge))]
+    parts += [box([7.2, 12.3, 1.2], [8.8, 13.9, 14.8], "#icing"),
+              box([10, 9, 9.5], [12, 14, 11.5], "#wall"), box([9.7, 14, 9.2], [12.3, 15, 11.8], "#icing"),  # the chimney
+              box([6.2, 1, 2.7], [9.8, 5.8, 3], "#icing"), box([6.7, 1, 2.5], [9.3, 5.3, 2.8], "#tiles"), box([8.5, 3, 2.3], [8.9, 3.4, 2.5], "#yellow"),
+              box([6.9, 7.4, 2.7], [9.1, 9.6, 3], "#icing"), box([7.3, 7.8, 2.6], [8.7, 9.2, 2.8], "#light", None, True)]
+    for x0 in (3.7, 10.7):  # sweets either side of the door
+        parts += [box([x0, 2, 2.6], [x0 + 1.6, 3.6, 3], "#green"), box([x0, 4.6, 2.6], [x0 + 1.6, 6.2, 3], "#red")]
+    for i in range(4):  # candy cane posts at the front
+        for x0 in (4.6, 10.6):
+            parts.append(box([x0, 1 + i, 1.2], [x0 + 0.8, 2 + i, 2], "#red" if i % 2 else "#icing"))
+    for z in (4.6, 8.6):  # a pair of windows down each side
+        for x0, x1, g0, g1 in ((2.7, 3, 2.6, 2.8), (13, 13.3, 13.2, 13.4)):
+            parts += [box([x0, 2.4, z], [x1, 5.6, z + 2.8], "#icing"), box([g0, 2.9, z + 0.5], [g1, 5.1, z + 2.3], "#light", None, True)]
+    parts += [box([5.2, 2.4, 13], [10.8, 5.6, 13.3], "#icing"), box([5.7, 2.9, 13.2], [10.3, 5.1, 13.4], "#light", None, True)]
+    for i, (x0, z0) in enumerate(((1.2, 5), (1.2, 10), (14, 5), (14, 10), (4, 14.2), (11, 14.2))):  # gumdrops round the path
+        parts.append(box([x0, 1, z0], [x0 + 0.9, 1.9, z0 + 0.9], ("#red", "#green", "#yellow")[i % 3]))
+    put(f"assets/{NS}/models/block/{GB_HOUSE}.json", {"parent": mc("block/block"), "ambientocclusion": False, "textures": {
+        "particle": b(GB), "wall": b(GB), "tiles": b(GB_TILES), "icing": b("icing"), "light": mc("block/yellow_concrete"),
+        "red": mc("block/red_concrete"), "green": mc("block/lime_concrete"), "yellow": mc("block/yellow_concrete")}, "elements": parts})
+    put(f"assets/{NS}/blockstates/{GB_HOUSE}.json", {"variants": {f"facing={f}": variant(b(GB_HOUSE), 0, y) for f, y in FACING_Y.items()}})
+    item_def(GB_HOUSE, b(GB_HOUSE))
+
+
 def assets():
+    gingerbread()
     wearables()
     presents()
     stocking()
@@ -685,13 +777,16 @@ def loot_tables():
         loot(name, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(name), "modifier": {
             "type": "minecraft:copy_components", "source": "block_entity",
             "include": [mc("custom_name"), mc("container"), mc("dyed_color"), x("gift_label")]}}]}])
-    for sl in (SLAB, SWOOD_SLAB):
+    for n in (GB_BLOCK, GB_STAIRS, GB_WALL, GB_TILES, GB_TILE_STAIRS, GB_WINDOW, GB_TRAPDOOR, GB_HOUSE):
+        drop_self(n)
+    for sl in (SLAB, SWOOD_SLAB, GB_SLAB, GB_TILE_SLAB):
         loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
             {"type": "minecraft:set_count", "count": 2,
              "condition": {"type": "minecraft:match_block", "blocks": x(sl), "state": {"type": "double"}}},
             {"type": "minecraft:explosion_decay"}]}]}])
-    loot(DOOR, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(DOOR),
-        "condition": {"type": "minecraft:match_block", "blocks": x(DOOR), "state": {"half": "lower"}}}]}])
+    for DOOR_ in (DOOR, GB_DOOR):
+        loot(DOOR_, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(DOOR_),
+            "condition": {"type": "minecraft:match_block", "blocks": x(DOOR_), "state": {"half": "lower"}}}]}])
     loot(POTTED, [
         {"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": mc("flower_pot")}]},
         {"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(SAPLING)}]}])
@@ -1022,6 +1117,30 @@ def recipes():
     for name in [HAT] + [f"{d}_jumper" for d in JUMPERS]:
         recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
                                 "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
+    # Gingerbread (owner, 2026-12-25; the recipes are proposed): dough, baked three ways, then men and women, or building blocks.
+    recipe("gingerbread_dough", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                 "ingredients": [mc("wheat")] * 3 + [mc("sugar"), mc("cocoa_beans"), "#minecraft:eggs"], "result": {"count": 4, "id": x("gingerbread_dough")}})
+    for kind, time, suffix in (("smelting", 200, ""), ("smoking", 100, "_from_smoking"), ("campfire_cooking", 600, "_from_campfire_cooking")):
+        recipe(GB + suffix, {"type": f"minecraft:{kind}", "category": "food", "cookingtime": time, "experience": 0.1,
+                             "ingredient": x("gingerbread_dough"), "result": {"id": x(GB)}})
+    for who, ice in (("man", "white_icing"), ("woman", "pink_icing")):
+        recipe(f"{GB}_{who}", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "gingerbread_people",
+                               "ingredients": [x(GB), x(ice)], "result": {"count": 2, "id": x(f"{GB}_{who}")}})
+    shaped(GB_BLOCK, "building", None, ["##", "##"], {"#": x(GB)}, 4)
+    shaped(GB_TILES, "building", None, ["##", "##"], {"#": x(GB_BLOCK)}, 4)
+    for base, st, sl in ((GB_BLOCK, GB_STAIRS, GB_SLAB), (GB_TILES, GB_TILE_STAIRS, GB_TILE_SLAB)):
+        shaped(st, "building", "gingerbread_stairs", ["#  ", "## ", "###"], {"#": x(base)}, 4)
+        shaped(sl, "building", "gingerbread_slab", ["###"], {"#": x(base)}, 6)
+    shaped(GB_WALL, "building", None, ["###", "###"], {"#": x(GB_BLOCK)}, 6)
+    shaped(GB_DOOR, "redstone", None, ["##", "##", "##"], {"#": x(GB)}, 3)
+    shaped(GB_TRAPDOOR, "redstone", None, ["###", "###"], {"#": x(GB)}, 2)
+    shaped(GB_WINDOW, "building", None, ["###", "GGG", "###"], {"#": x(GB), "G": mc("glass")}, 16)
+    shaped(GB_HOUSE, "misc", None, [" I ", "###", "#T#"], {"I": x("white_icing"), "#": x(GB), "T": mc("torch")})
+    recipe("white_icing", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "icing",
+                           "ingredients": [mc("sugar"), mc("sugar"), "#minecraft:eggs"], "result": {"count": 8, "id": x("white_icing")}})
+    for c in BAUBLE_COLOURS:
+        if c != "white":
+            shaped(f"{c}_icing", "misc", "icing", ["III", "IDI", "III"], {"I": x("white_icing"), "D": mc(f"{c}_dye")}, 8)
     # Marshmallows (proposed): sugar and bone meal, for the gelatine. Hot chocolate (owner, 2026-12-24: made with marshmallows): a row
     # of them on top of milk and cocoa,
     recipe("marshmallow", {"type": "minecraft:crafting_shapeless", "category": "misc",
@@ -1076,7 +1195,7 @@ def tags():
     warm = [x(HAT)] + [x(f"{d}_jumper") for d in JUMPERS]
     tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
     tag("item", "minecraft", "cauldron_can_remove_dye", warm)
-    tag("item", NS, "santa_treats", [mc("cookie"), mc("carrot")])  # what goes on a plate
+    tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")])  # what goes on a plate
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
         "bedrock barrier command_block chain_command_block repeating_command_block command_block_minecart structure_block "
@@ -1105,12 +1224,18 @@ def tags():
         tag(kind, "minecraft", "wooden_pressure_plates", [x(PLATE)])
         tag(kind, "c", "stripped_logs", [x(SLOG)])
         tag(kind, "c", "stripped_woods", [x(SWOOD)])
+    for kind in ("block", "item"):
+        tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS)])
+        tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB)])
+        tag(kind, "minecraft", "walls", [x(GB_WALL)])
+        tag(kind, "minecraft", "doors", [x(GB_DOOR)])
+        tag(kind, "minecraft", "trapdoors", [x(GB_TRAPDOOR)])
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
     tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH)])
-    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)])
+    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)] + [x(n) for n in GB_NAMES])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1215,6 +1340,12 @@ def lang():
     out[f"message.{NS}.snowman_ready"] = "Ready! Put a hat on to bring it to life"
     out[f"message.{NS}.snowman_needs"] = "Before the hat, it still needs: %s"
     out[f"message.{NS}.snowman_no_room"] = "Not enough room to take its hat off here"
+    for n, name in GB_NAMES.items():
+        out[f"block.{NS}.{n}"] = name
+    for n, name in GB_FOOD.items():
+        out[f"item.{NS}.{n}"] = name
+    for c in BAUBLE_COLOURS:
+        out[f"item.{NS}.{c}_icing"] = c.replace("_", " ").title() + " Icing"
     out[f"item.{NS}.marshmallow"] = "Marshmallow"
     for mug in MUGS:
         out[f"item.{NS}.{mug}"] = mug_name(mug)
@@ -1395,6 +1526,24 @@ def lang():
             "Right-click them with coal, a carrot and two sticks",
             "Put this hat on: it comes to life and guards the place",
             "Snowballs heal it. Sneak + empty hand: take the hat off",
+        ],
+        "gingerbread_dough": [
+            "Bake it in a furnace, a smoker or on a campfire",
+        ],
+        "gingerbread": [
+            "Eat it, or build with it: four make four blocks",
+            "Craft with white icing: gingerbread men. Pink: women",
+        ],
+        "gingerbread_man": [
+            "Eat it, or hang it on a tree",
+            "Leave some on a plate near your tree for Santa",
+        ],
+        "icing": [
+            "Use on a block near an edge: icing along that edge",
+            "It follows stairs and slabs: ice the end of a stair roof for a zigzag",
+            "Use on the same colour: the line carries on from the end you're nearest",
+            "Another colour: ice over it, and get the old icing back",
+            "Lights and garland can go on top",
         ],
         "marshmallow": [
             "A quick sweet, even when full",

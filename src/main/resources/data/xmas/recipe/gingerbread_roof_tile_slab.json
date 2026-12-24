@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "gingerbread_slab",
+  "key": {
+    "#": "xmas:gingerbread_roof_tiles"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "xmas:gingerbread_roof_tile_slab"
+  }
+}

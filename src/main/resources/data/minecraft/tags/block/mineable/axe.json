@@ -1,5 +1,16 @@
 {
   "values": [
-    "xmas:light_controller"
+    "xmas:light_controller",
+    "xmas:gingerbread_block",
+    "xmas:gingerbread_stairs",
+    "xmas:gingerbread_slab",
+    "xmas:gingerbread_wall",
+    "xmas:gingerbread_roof_tiles",
+    "xmas:gingerbread_roof_tile_stairs",
+    "xmas:gingerbread_roof_tile_slab",
+    "xmas:gingerbread_window",
+    "xmas:gingerbread_door",
+    "xmas:gingerbread_trapdoor",
+    "xmas:gingerbread_house"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/penguin_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -15295332
+      }
+    ]
+  }
+}

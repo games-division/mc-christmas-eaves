@@ -191,7 +191,7 @@ public class LightItem extends Item {
 	 * strip nearest the click.
 	 * <ul>
 	 * <li>String item on an edge: carry the run on along it (round the host block's corner when the block ends).</li>
-	 * <li>Garland on lights, or string lights on garland: put them on that same edge first.</li>
+	 * <li>Garland on lights, string lights on garland, or either on icing: put them on that same edge first.</li>
 	 * <li>String item on a strip: carry a run on along the strip's top edge.</li>
 	 * <li>Hanging item on an edge: hang a strip from that edge.</li>
 	 * <li>Hanging item on a strip: in the top half of the strip's top cell, near a side with no strip, add a strip on
@@ -200,7 +200,7 @@ public class LightItem extends Item {
 	 */
 	private static @Nullable Target onLights(Level level, @Nullable Player player, BlockPos clicked, LightsData d,
 			LightKind kind, Vec3 local) {
-		int edge = Edges.nearest(d.edgeMask() | d.trimMask(), local.x, local.y, local.z);
+		int edge = Edges.nearest(d.edgeMask() | d.trimMask() | d.icing().edgeMask(), local.x, local.y, local.z);
 		double edgeDist = edge < 0 ? Double.MAX_VALUE : edgeDistance(edge, local);
 		int strip = -1;
 		double stripDist = Double.MAX_VALUE;

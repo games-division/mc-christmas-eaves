@@ -15,13 +15,14 @@ package dev.xmas.lights;
  * @param drapes    8 bits per side face (face f, 2..5 as {@link Edges}, at bits 8(f-2)..): bits 0-3 the hanging
  *                  strip's {@link LightKind} id (0 = none), bits 4-5 its {@link Piece}, bit 6 its attachment
  *                  ({@link #ATTACH_LOWER} or {@link #ATTACH_UPPER})
+ * @param icing     icing on the blocks round the cell, which follows their shape and is no part of the lights
  * @param trims     garland and tinsel, packed as {@code edgeKinds}: an edge can have lights and garland together
  */
-public record LightsData(long edgeKinds, int drapes, long trims) {
+public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
 	public static final LightsData EMPTY = new LightsData(0L, 0);
 
 	public LightsData(long edgeKinds, int drapes) {
-		this(edgeKinds, drapes, 0L);
+		this(edgeKinds, drapes, 0L, Icing.NONE);
 	}
 
 	/** How a hanging strip's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
@@ -57,7 +58,7 @@ public record LightsData(long edgeKinds, int drapes, long trims) {
 	}
 
 	public LightsData withEdge(int edge, int kind) {
-		return new LightsData(withEdge(edgeKinds, edge, kind), drapes, trims);
+		return new LightsData(withEdge(edgeKinds, edge, kind), drapes, trims, icing);
 	}
 
 	/** The garland or tinsel on an edge (0 = none). */
@@ -66,7 +67,12 @@ public record LightsData(long edgeKinds, int drapes, long trims) {
 	}
 
 	public LightsData withTrim(int edge, int kind) {
-		return new LightsData(edgeKinds, drapes, withEdge(trims, edge, kind));
+		return new LightsData(edgeKinds, drapes, withEdge(trims, edge, kind), icing);
+	}
+
+	/** Icing of this colour (dye id, -1: none) at one of the cell's {@link Icing places}. */
+	public LightsData withIcing(int place, int colour) {
+		return new LightsData(edgeKinds, drapes, trims, icing.with(place, colour));
 	}
 
 	/** Bit e set when edge e carries garland or tinsel. */
@@ -155,7 +161,7 @@ public record LightsData(long edgeKinds, int drapes, long trims) {
 		}
 		int s = kind == 0 ? 0 : (kind & 0xF) | piece.ordinal() << 4 | (attach & 1) << 6;
 		int shift = 8 * (face - 2);
-		return new LightsData(edgeKinds, (drapes & ~(0xFF << shift)) | s << shift, trims);
+		return new LightsData(edgeKinds, (drapes & ~(0xFF << shift)) | s << shift, trims, icing);
 	}
 
 	public LightsData withPiece(int face, Piece piece) {
@@ -167,7 +173,7 @@ public record LightsData(long edgeKinds, int drapes, long trims) {
 	}
 
 	public boolean isEmpty() {
-		return edgeKinds == 0 && drapes == 0 && trims == 0;
+		return edgeKinds == 0 && drapes == 0 && trims == 0 && icing.isEmpty();
 	}
 
 	/** Items this cell gives back when broken: one per lit edge, garlanded edge and hanging strip. */

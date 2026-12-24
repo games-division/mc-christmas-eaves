@@ -133,6 +133,37 @@ public final class ModBlocks {
 			Properties.of().noCollision().strength(0.5f).pushReaction(PushReaction.POPPED));
 	public static final Item RADIATA_BUTTON_ITEM = item("radiata_button", RADIATA_BUTTON);
 
+	// Gingerbread to build with (owner, 2026-12-25).
+	public static final BlockSetType GINGERBREAD_SET = BlockSetTypeBuilder.copyOf(BlockSetType.SPRUCE).soundType(SoundType.PACKED_MUD).register(Xmas.id("gingerbread"));
+	/** Every block of the set, by id, in creative-tab order. */
+	public static final java.util.Map<String, Block> GINGERBREAD = new java.util.LinkedHashMap<>();
+	public static final Block GINGERBREAD_BLOCK = gingerbread("gingerbread_block", Block::new, gingerbread());
+	public static final Block GINGERBREAD_STAIRS = gingerbread("gingerbread_stairs", p -> new StairBlock(GINGERBREAD_BLOCK.defaultBlockState(), p) {}, gingerbread());
+	public static final Block GINGERBREAD_SLAB = gingerbread("gingerbread_slab", SlabBlock::new, gingerbread());
+	public static final Block GINGERBREAD_WALL = gingerbread("gingerbread_wall", net.minecraft.world.level.block.WallBlock::new, gingerbread().forceSolidOn());
+	public static final Block GINGERBREAD_TILES = gingerbread("gingerbread_roof_tiles", Block::new, gingerbread());
+	public static final Block GINGERBREAD_TILE_STAIRS = gingerbread("gingerbread_roof_tile_stairs", p -> new StairBlock(GINGERBREAD_TILES.defaultBlockState(), p) {}, gingerbread());
+	public static final Block GINGERBREAD_TILE_SLAB = gingerbread("gingerbread_roof_tile_slab", SlabBlock::new, gingerbread());
+	/** A pane of sugar glass with a gingerbread frame round it. */
+	public static final Block GINGERBREAD_WINDOW = gingerbread("gingerbread_window", p -> new net.minecraft.world.level.block.IronBarsBlock(p) {}, gingerbread().strength(0.4f).noOcclusion());
+	public static final Block GINGERBREAD_DOOR = gingerbread("gingerbread_door", p -> new DoorBlock(GINGERBREAD_SET, p) {}, gingerbread().noOcclusion().pushReaction(PushReaction.POPPED));
+	public static final Block GINGERBREAD_TRAPDOOR = gingerbread("gingerbread_trapdoor", p -> new TrapDoorBlock(GINGERBREAD_SET, p) {},
+			gingerbread().noOcclusion().isValidSpawn(Blocks2::never));
+	/** The small one, for the table. 4 states: facing. */
+	public static final Block GINGERBREAD_HOUSE = gingerbread("gingerbread_house", dev.xmas.block.GingerbreadHouseBlock::new,
+			gingerbread().strength(0.4f).noOcclusion().lightLevel(s -> 7).pushReaction(PushReaction.POPPED));
+
+	private static Properties gingerbread() {
+		return Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.0f, 3.0f).sound(SoundType.PACKED_MUD);
+	}
+
+	private static Block gingerbread(String name, Function<Properties, Block> factory, Properties props) {
+		Block block = block(name, factory, props);
+		item(name, block, block instanceof DoorBlock ? DoubleHighBlockItem::new : BlockItem::new);
+		GINGERBREAD.put(name, block);
+		return block;
+	}
+
 	/** Christmas lights: one cell (no item of its own; placed by the light items). 2 states: lit. */
 	public static final Block LIGHTS = block("lights", dev.xmas.block.LightsBlock::new,
 			Properties.of().noCollision().noOcclusion().dynamicShape().strength(0.2f).sound(SoundType.LANTERN)

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/gingerbread_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -7785800
+      }
+    ]
+  }
+}

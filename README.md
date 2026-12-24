@@ -13,6 +13,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **A whole Christmas, start to finish.** Write your list and post it at the North Pole Letterbox. Leave out hot chocolate, cookies and carrots. After Santa's visit you'll find presents, an empty mug and crumbs.
 - **Tree-top stars with powers.** 44 of them. Put diamond, emerald, netherite or the radiant star on top and everyone nearby gets its effect.
 - **A wreath that swings with the door.**
+- **Gingerbread houses you can live in.** Bake the walls, tile the roof, fit sugar-glass windows, then pipe coloured icing along the edges.
 - **22 mugs to collect** and set down round the house.
 
 ## The tree
@@ -30,6 +31,13 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - Bulbs are tinted glass when they're off, and give real light when they're on.
 - Pine garlands and shimmering tinsel run along the same edges. Weave string lights through them, or wind them round your tree.
 - One controller runs up to 256 joined lights, and a thin power cable reaches the awkward spots.
+
+## Gingerbread
+
+- Bake **gingerbread**, then ice it into gingerbread men and women. Santa likes them on his plate.
+- **Build with it:** blocks, stairs, slabs, walls, roof tiles, doors, trapdoors and iced windows.
+- **Icing in 16 colours** pipes along the edge of any block. It climbs the steps of a stair roof, and keeps going each time you click. Lights and garland fit over the top.
+- A **small gingerbread house** with lit windows for the table.
 
 ## Presents
 
@@ -72,7 +80,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Hot chocolate** with marshmallows: filling, warms you up if you're freezing, and gives two extra hearts for two minutes.
 - **22 mugs** you can set down anywhere: 16 dye colours, plain clay, and Santa, reindeer, snowman, tree and candy cane designs.
 - **Candy canes** in five flavours: Speed, Night Vision, Slow Falling, Regeneration and Jump Boost.
-- **Santa hats and Christmas jumpers** to wear: tree, reindeer, snowflake and candy cane, dyed any colour you like. They keep you warm in powder snow, and fit armour stands too.
+- **Santa hats and Christmas jumpers** to wear: twelve designs from reindeer to Christmas pudding, dyed any colour you like. They keep you warm in powder snow, and fit armour stands too.
 
 ## Good to know
 

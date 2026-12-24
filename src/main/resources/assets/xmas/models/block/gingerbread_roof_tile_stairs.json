@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "xmas:block/gingerbread",
+    "side": "xmas:block/gingerbread_roof_tiles",
+    "top": "xmas:block/gingerbread_roof_tiles"
+  }
+}

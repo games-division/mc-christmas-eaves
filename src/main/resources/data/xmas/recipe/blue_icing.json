@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "icing",
+  "key": {
+    "I": "xmas:white_icing",
+    "D": "minecraft:blue_dye"
+  },
+  "pattern": [
+    "III",
+    "IDI",
+    "III"
+  ],
+  "result": {
+    "count": 8,
+    "id": "xmas:blue_icing"
+  }
+}

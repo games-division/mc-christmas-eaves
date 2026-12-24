@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_holly_jumper",
+  "result": {
+    "id": "xmas:holly_jumper"
+  },
+  "target": "xmas:holly_jumper"
+}

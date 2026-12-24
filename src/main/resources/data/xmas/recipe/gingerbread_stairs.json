@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "gingerbread_stairs",
+  "key": {
+    "#": "xmas:gingerbread_block"
+  },
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:gingerbread_stairs"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/santa_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12103854
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/pudding_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -425955
+      }
+    ]
+  }
+}

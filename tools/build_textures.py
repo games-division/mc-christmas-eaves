@@ -1284,13 +1284,209 @@ def ornament_thread(rng):
 
 # Christmas jumpers: an 8x8 motif for the chest, and the colour of the bands round the hem and sleeves.
 JUMPER_INK = {"W": (0xF6, 0xF8, 0xFA), "R": (0xD4, 0x24, 0x2A), "G": (0x2C, 0x7A, 0x34), "g": (0x1E, 0x58, 0x28), "Y": (0xFF, 0xD8, 0x4A),
-              "B": (0x8A, 0x58, 0x34), "b": (0x5C, 0x38, 0x20), "K": (0x18, 0x12, 0x12), "L": (0xC8, 0x9C, 0x70), "S": (0x9C, 0xE0, 0xF6)}
+              "B": (0x8A, 0x58, 0x34), "b": (0x5C, 0x38, 0x20), "K": (0x18, 0x12, 0x12), "L": (0xC8, 0x9C, 0x70), "S": (0x9C, 0xE0, 0xF6),
+              "N": (0xC0, 0x7A, 0x38), "O": (0xF2, 0x7C, 0x18)}
 JUMPERS = {
     "tree": ("W", ["...YY...", "...Gg...", "..GRGg..", "..GGGg..", ".GGYGRg.", ".GRGGGg.", "GGGGYGGg", "...bb..."]),
     "reindeer": ("R", ["b.b..b.b", "bbb..bbb", ".bBBBBb.", "LBKBBKBL", ".BBBBBB.", "..BRRB..", "..LRRL..", "...LL..."]),
     "snowflake": ("W", ["...WW...", ".W.WW.W.", "..WWWW..", "WWWSSWWW", "WWWSSWWW", "..WWWW..", ".W.WW.W.", "...WW..."]),
     "candy_cane": ("W", ["..WRRW..", ".WWRRWW.", ".RR..RR.", ".RR..WW.", ".....WW.", ".....RR.", ".....RR.", ".....WW."]),
+    "snowman": ("W", ["..KKKK..", ".KKKKKK.", "..WWWW..", "..KWWK..", "..WOOW..", ".RRRRRR.", ".WWKWRW.", ".WWKWWW."]),
+    "santa": ("R", ["..RRRR..", ".RRRRRW.", ".WWWWWW.", ".LKLLKL.", ".LLRRLL.", ".WWWWWW.", ".WWRRWW.", "..WWWW.."]),
+    "gingerbread": ("W", ["..NNNN..", "..KNNK..", "..NNNN..", "WNNRRNNW", "..NNNN..", "..NGGN..", ".NNNNNN.", ".WN..NW."]),
+    "holly": ("R", [".G....G.", "GGG..GGG", ".GgGGgG.", "GGGggGGG", ".GGRRGG.", "..RRRR..", "..RRRR..", "...RR..."]),
+    "star": ("Y", ["...YY...", "...YY...", "YYYYYYYY", ".YYYYYY.", "..YYYY..", ".YYYYYY.", ".YY..YY.", ".Y....Y."]),
+    "penguin": ("W", ["..RRRR..", "..KKKK..", ".KWKKWK.", ".KKOOKK.", "KKWWWWKK", "KKWWWWKK", ".KWWWWK.", ".OO..OO."]),
+    "pudding": ("W", [".G.RR.G.", "..GRRG..", ".WWWWWW.", "WWWWWWWW", "bWbbWbWb", "bbbBbbbb", "bBbbbbBb", ".bbbbbb."]),
+    "present": ("Y", [".YY..YY.", "..YYYY..", "RRRYYRRR", "RRRYYRRR", "YYYYYYYY", "RRRYYRRR", "RRRYYRRR", "RRRYYRRR"]),
 }
+
+
+# ---------------------------------------------------------------- gingerbread and icing
+
+GINGER = [(0x74, 0x3C, 0x18), (0x92, 0x52, 0x22), (0xAA, 0x66, 0x2E), (0xB8, 0x74, 0x38), (0xCA, 0x8A, 0x4C)]
+CHOC = [(0x46, 0x22, 0x12), (0x5C, 0x30, 0x1A), (0x72, 0x3E, 0x22), (0x86, 0x4E, 0x2E)]
+PIPED, PIPED_DARK = (0xFA, 0xF6, 0xF0), (0xDC, 0xD2, 0xC8)
+SUGAR_GLASS = (0xFF, 0xEE, 0xB4, 0x70)
+
+
+def gingerbread(rng, lo=0, hi=16):
+    """Baked dough: soft mottling and a few specks of spice. No border, so blocks join up."""
+    px = grid()
+    tone = [[rng.random() for _x in range(16)] for _y in range(16)]
+    for y in range(16):
+        for x in range(16):
+            soft = sum(tone[(y + j) % 16][(x + i) % 16] for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9
+            px[y][x] = GINGER[2] if soft < 0.44 else GINGER[4] if soft > 0.62 else GINGER[3]
+    for _ in range(6):
+        px[rng.randrange(16)][rng.randrange(16)] = mix(GINGER[1], GINGER[2], 0.35)
+    return px
+
+
+def roof_tiles(rng):
+    """Four rows of round-ended chocolate tiles, every other row half a tile along."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            row, down = y // 4, y % 4
+            across = (x + (row % 2) * 2) % 4
+            shade = 3 if down == 0 else 2
+            if across == 0 and down < 3 or down == 3 and across in (0, 3) or down == 2 and across == 3:
+                shade = 0 if down != 0 else 1
+            elif down == 3:
+                shade = 1
+            elif rng.random() < 0.12:
+                shade = 3
+            px[y][x] = CHOC[shade]
+    return px
+
+
+def icing(rng):
+    """Nearly white; tinted to its colour when it's drawn."""
+    return [[rng.choice([(0xFF,) * 3, (0xFA,) * 3, (0xF2,) * 3]) for _x in range(16)] for _y in range(16)]
+
+
+def ginger_window(rng):
+    """A gingerbread frame round the edge, a thin line of icing inside it, and sugar glass with a cross in it."""
+    px = gingerbread(rng)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            line = x in (2, 13) or y in (2, 13)
+            px[y][x] = PIPED if line else SUGAR_GLASS
+            if not line and (x in (7, 8) or y in (7, 8)):
+                px[y][x] = GINGER[3] if x == 7 or y == 7 else GINGER[2]
+            elif not line and (x - 3 + y - 3) % 5 == 0:
+                px[y][x] = (0xFF, 0xFA, 0xE0, 0xA0)
+    for i in range(16):
+        px[15][i] = px[i][15] = GINGER[1]
+    return px
+
+
+def ginger_door(rng, top):
+    px = gingerbread(rng)
+    def pipe(x0, y0, x1, y1):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                if x in (x0, x1) or y in (y0, y1):
+                    px[y][x] = PIPED if (x + y) % 4 else PIPED_DARK
+    for i in range(16):
+        px[i][0] = px[i][15] = GINGER[1]
+        px[0 if top else 15][i] = GINGER[1]
+    if top:
+        pipe(2, 2, 13, 15)
+        for x in range(2, 14):
+            px[15][x] = gingerbread(rng)[0][x]
+        px[15][2] = px[15][13] = PIPED
+        # A heart-shaped window
+        for y, spans in {4: ((4, 6), (9, 11)), 5: ((3, 12),), 6: ((3, 12),), 7: ((4, 11),), 8: ((5, 10),), 9: ((6, 9),), 10: ((7, 8),)}.items():
+            for a, z in spans:
+                for x in range(a, z + 1):
+                    px[y][x] = CLEAR
+        for x, y in ((4, 13), (11, 13)):
+            px[y][x] = (0xD4, 0x24, 0x2A)
+        for x, y in ((7, 13), (8, 13)):
+            px[y][x] = (0x4E, 0xA6, 0x3A)
+    else:
+        pipe(2, 0, 13, 13)
+        for x in range(3, 13):
+            px[0][x] = GINGER[3]
+        for i, (x, y) in enumerate(((5, 5), (10, 5), (7, 8), (5, 11), (10, 11))):  # sweets
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                c = [(0xD4, 0x24, 0x2A), (0x4E, 0xA6, 0x3A), (0xFF, 0xD8, 0x4A)][i % 3]
+                px[y + dy][x + dx] = mix(c, (255, 255, 255), 0.35) if dx + dy == 0 else c
+        px[1][12], px[2][12] = PIPED, (0xD4, 0x24, 0x2A)  # the knob
+    return px
+
+
+def ginger_trapdoor(rng):
+    px = gingerbread(rng)
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            px[y][x] = GINGER[1]
+    for i in range(2, 14):
+        for x, y in ((i, 2), (i, 13), (2, i), (13, i), (i, i), (i, 15 - i)):
+            px[y][x] = PIPED if i % 4 != 1 else PIPED_DARK
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        px[y][x] = (0xD4, 0x24, 0x2A)
+    px[7][7] = (0xF2, 0x6A, 0x62)
+    return px
+
+
+def ginger_door_item(rng):
+    top, bottom = ginger_door(rng, True), ginger_door(rng, False)
+    px = grid()
+    for y in range(16):
+        for x in range(8):
+            src = top if y < 8 else bottom
+            px[y][4 + x] = src[(y % 8) * 2][x * 2]
+    for y in range(16):
+        px[y][4] = px[y][11] = GINGER[1]
+        for x in (5, 10):
+            px[y][x] = PIPED
+    for x in range(4, 12):
+        px[0][x] = px[15][x] = GINGER[1]
+    for x, y in ((6, 3), (9, 3), (6, 4), (7, 4), (8, 4), (9, 4), (7, 5), (8, 5)):
+        px[y][x] = CLEAR
+    for x, y, c in ((7, 10, (0xD4, 0x24, 0x2A)), (8, 12, (0x4E, 0xA6, 0x3A)), (9, 9, (0xFF, 0xD8, 0x4A))):
+        px[y][x] = c
+    return px
+
+
+GINGER_INK = {"a": GINGER[0], "b": GINGER[1], "c": GINGER[2], "d": GINGER[3], "e": GINGER[4], "W": PIPED, "w": PIPED_DARK, "K": (0x3A, 0x1C, 0x0E),
+              "R": (0xD4, 0x24, 0x2A), "G": (0x4E, 0xA6, 0x3A), "P": (0xF4, 0x8A, 0xB4), "p": (0xD0, 0x5E, 0x90),
+              "1": (0xA8, 0x86, 0x5A), "2": (0xC4, 0xA2, 0x72), "3": (0xD8, 0xBA, 0x8C)}
+
+
+def ginger_art(rows):
+    return [[GINGER_INK.get(ch, CLEAR) for ch in row.ljust(16, ".")] for row in (rows + [""] * 16)[:16]]
+
+
+def ginger_man_icon():
+    return ginger_art([
+        "", ".....bbbbbb.....", "....bdeeeddb....", "....bdKddKdb....", "....bddddddb....", "....bdWddWdb....", ".bbbbbdWWdbbbbb.",
+        "bdWeddddddddeWdb", "bdWdddRRdddddWdb", ".bbbbbddddbbbbb.", "....bddGGddb....", "....bddddddb....", "...bdddbbdddb...", "...bWWdbbdWWb...",
+        "...bdddbbdddb...", "....bbb..bbb...."])
+
+
+def ginger_woman_icon():
+    return ginger_art([
+        "....PP....PP....", "....pPPRRPPp....", "....bdeeeddb....", "....bdKddKdb....", "....bPddddPb....", "....bddWWddb....", ".bbbbbddddbbbbb.",
+        "bdPedddRRdddePdb", "bdPddddddddddPdb", ".bbbbdPPPPdbbbb.", "...bddddddddb...", "..bdPddPPddPdb..",
+        "..bPPPPPPPPPPb..", "..bddddddddddb..", "...bbddbbddbb...", "....bbb..bbb...."])
+
+
+def ginger_slab_icon(rng, dough):
+    """A thick biscuit, or a ball of raw dough."""
+    if dough:
+        return ginger_art(["", "", "", "......1111......", "....11333311....", "...1333332221...", "..133332222221..", "..133222222221..", ".13322221222221.", ".13222222222211.",
+                           ".12222212222211.", "..122222222111..", "...1112221111...", ".....111111....."])
+    px = grid()
+    face = gingerbread(rng)
+    for y in range(3, 12):
+        for x in range(2, 14):
+            px[y][x] = face[y][x] if 3 < y < 11 and 2 < x < 13 else GINGER[4 if y == 3 else 1]
+    for x in range(2, 14):
+        px[12][x], px[13][x] = GINGER[1], GINGER[0]
+    for x, y in ((5, 6), (8, 6), (11, 6), (5, 9), (8, 9), (11, 9)):
+        px[y][x] = GINGER[0]
+    return px
+
+
+def icing_icon(colour):
+    """A piping bag, point down to the left, with a swirl of icing coming out of it."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            along, across = (x - y + 15) / 2, x + y - 15  # up the bag from its point, and across it
+            if 5.5 <= along <= 13 and abs(across) <= (along - 4) * 0.85:
+                edge = abs(across) > (along - 4) * 0.85 - 1.4
+                px[y][x] = PIPED_DARK if edge else PIPED if along > 11 else mix(colour, (255, 255, 255), 0.45 if across < 0 else 0.15)
+            elif 4 <= along < 5.5 and abs(across) <= 1:
+                px[y][x] = METAL[3]
+    for x, y, t in ((1, 13, 0.25), (2, 13, 0), (3, 13, 0), (0, 14, 0), (1, 14, 0.3), (2, 14, 0), (3, 14, 0), (4, 14, 0), (0, 15, -0.25), (1, 15, -0.25), (2, 15, -0.25),
+                    (3, 15, -0.25), (4, 15, -0.25), (5, 15, -0.25), (2, 12, 0.3), (3, 12, 0)):
+        px[y][x] = mix(colour, (255, 255, 255), t) if t >= 0 else mix(colour, (0, 0, 0), -t)
+    return px
 
 
 def knit(x, y):
@@ -1440,6 +1636,17 @@ def main():
     for woman, sheet, hat in ((False, "snowman", "top_hat"), (True, "snow_woman", "bonnet")):
         write_png(os.path.join(OUT, "entity", sheet + ".png"), snow_person(rng("snow_person"), woman))
         write_png(os.path.join(item, hat + ".png"), hat_icon(woman))
+    for name, draw in {"gingerbread": gingerbread, "gingerbread_roof_tiles": roof_tiles, "icing": icing, "gingerbread_window": ginger_window,
+                       "gingerbread_door_top": lambda r: ginger_door(r, True), "gingerbread_door_bottom": lambda r: ginger_door(r, False),
+                       "gingerbread_trapdoor": ginger_trapdoor}.items():
+        write_png(os.path.join(block, name + ".png"), draw(rng(name)))
+    write_png(os.path.join(item, "gingerbread_door.png"), ginger_door_item(rng("gingerbread_door_item")))
+    write_png(os.path.join(item, "gingerbread_man.png"), ginger_man_icon())
+    write_png(os.path.join(item, "gingerbread_woman.png"), ginger_woman_icon())
+    write_png(os.path.join(item, "gingerbread.png"), ginger_slab_icon(rng("gingerbread_item"), False))
+    write_png(os.path.join(item, "gingerbread_dough.png"), ginger_slab_icon(None, True))
+    for name, colour in BAUBLES.items():
+        write_png(os.path.join(item, f"{name}_icing.png"), icing_icon(colour))
     write_png(os.path.join(block, "santa_hat.png"), hat_felt(rng("santa_hat")))
     write_png(os.path.join(item, "santa_hat.png"), santa_hat_icon(rng("santa_hat_icon"), 0))
     write_png(os.path.join(item, "santa_hat_trim.png"), santa_hat_icon(rng("santa_hat_icon"), 1))

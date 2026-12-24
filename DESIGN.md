@@ -743,3 +743,16 @@ Owner asked for hats and jumpers; the details are proposed.
 - **Santa Hat:** ` W ` / `RRR` / `WWW` (white and red wool). No armour texture: the item definition shows a 3D model in the `head` display context and a flat icon everywhere else, so it needs no client code and fits players, armour stands and zombies.
 - **Jumpers:** Christmas Tree (red wool, radiata sapling), Reindeer (white, carrot), Snowflake (blue, snowball), Candy Cane (green, candy cane): eight wool round the motif in the neck. Drawn as armour is: a grey knit layer, tinted, and the pattern over it. Babies get the plain knit.
 - All can be dyed any colour, and washed in a cauldron. As protective as leather (1 and 3) and as warm in powder snow; they don't wear out.
+
+### 0.25.0: gingerbread, icing and eight more jumpers (2026-12-25)
+
+Owner asked for gingerbread men and women, a small gingerbread house, "big" gingerbread to build a full-size house from (walls, blocks, slabs, stairs for roof tiles, door, trapdoor, window with gingerbread edges), coloured icing edges placed like the power cables, and about eight more jumpers. The details below are proposed.
+- **Baking:** three wheat, sugar, cocoa beans and an egg make 4 Gingerbread Dough; baked (furnace, smoker or campfire) it's Gingerbread, which you can eat or build with.
+- **Gingerbread Man / Woman:** gingerbread and white / pink icing make two. They can go on Santa's plate, or hang on a tree like any item.
+- **Small Gingerbread House:** an ornament, 4 states (facing), with lit windows (light 7).
+- **Building blocks:** block, stairs, slab, wall; roof tiles as a block, stairs and slab; door, trapdoor, and a window (a glass pane in a gingerbread frame). They break by hand, quicker with an axe, and don't burn.
+- **Icing:** an item in each dye colour (sugar and an egg make 8 white; 8 white round a dye make 8 of that colour). Used on a block near an edge, it's piped along that edge. It shares the space of the lights cell (no new block states), so lights and garland can go over it.
+  - It's kept by *block face and side* (24 places a cell, 5 bits each), not by cell edge as lights are, because it **follows the block's real shape**: up and down the steps on the gable end of a stair roof, along the lip of each stair, along a slab's real top.
+  - Used on icing of its own colour it carries on from the end nearest the click: straight, up or down a flight of stairs, round a corner. Only level lines along a wall climb stairs; upright ones and ones on top of a block don't. Used on another colour it's piped over it and the old icing comes back.
+  - Not on doors, trapdoors and gates, which move.
+- **Jumpers:** Snowman (light blue wool, snow block), Santa (grey, red dye), Gingerbread (purple, gingerbread man), Holly (light grey, sweet berries), Star (black, glowstone dust), Penguin (cyan, feather), Pudding (orange, cocoa beans), Present (lime, gold nugget).

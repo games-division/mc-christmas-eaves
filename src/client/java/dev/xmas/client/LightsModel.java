@@ -7,6 +7,8 @@ import com.mojang.serialization.MapCodec;
 import dev.xmas.Xmas;
 import dev.xmas.block.LightsBlock;
 import dev.xmas.lights.Edges;
+import dev.xmas.lights.Icing;
+import dev.xmas.lights.IcingLines;
 import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightKind;
 import dev.xmas.lights.LightsData;
@@ -29,6 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -39,7 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LightsModel implements BlockStateModel {
 	public static final Identifier TYPE = Xmas.id("lights");
 	/** A plain light texture, tinted per box. */
-	private static final Identifier WIRE = Xmas.id("block/light_wire");
+	private static final Identifier WIRE = Xmas.id("block/light_wire"), ICING = Xmas.id("block/icing");
 
 	/** Referenced from the blockstate file: {"variants": {"": {"fabric:type": "xmas:lights"}}}. */
 	public record Unbaked() implements CustomUnbakedBlockStateModel {
@@ -61,16 +64,18 @@ public final class LightsModel implements BlockStateModel {
 					ropes.put(k, baker.materials().get(new Material(Xmas.id("block/" + k.itemName)), () -> "xmas:lights"));
 				}
 			}
-			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"), ropes);
+			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"),
+					baker.materials().get(new Material(ICING), () -> "xmas:lights"), ropes);
 		}
 	}
 
-	private final Material.Baked wire;
+	private final Material.Baked wire, icing;
 
 	private final Map<LightKind, Material.Baked> ropes;
 
-	private LightsModel(Material.Baked wire, Map<LightKind, Material.Baked> ropes) {
+	private LightsModel(Material.Baked wire, Material.Baked icing, Map<LightKind, Material.Baked> ropes) {
 		this.wire = wire;
+		this.icing = icing;
 		this.ropes = ropes;
 	}
 
@@ -86,6 +91,15 @@ public final class LightsModel implements BlockStateModel {
 		}
 		for (LightGeometry.Rope r : layout.ropes()) {
 			rope(emitter, r);
+		}
+		for (int p = 0; p < Icing.PLACES; p++) {
+			int colour = d.icing().colour(p);
+			if (colour >= 0) {
+				int argb = 0xFF000000 | DyeColor.byId(colour).getTextureDiffuseColor();
+				for (Icing.Bead b : IcingLines.beads(level, pos, p)) {
+					ice(emitter, b, argb);
+				}
+			}
 		}
 		if (state.getValue(LightsBlock.LIT)) {
 			return; // the renderer draws the bulbs: glass in the mesh would be drawn over their glow and wash it out
@@ -160,6 +174,33 @@ public final class LightsModel implements BlockStateModel {
 					e.emit();
 				}
 			}
+		}
+	}
+
+	/** One box of icing. It can reach outside the cell (down onto a slab), so each face takes its own piece of the texture. */
+	private void ice(QuadEmitter e, Icing.Bead b, int argb) {
+		float[] lo = {b.x0() / 16, b.y0() / 16, b.z0() / 16}, hi = {b.x1() / 16, b.y1() / 16, b.z1() / 16};
+		for (Direction face : Direction.values()) {
+			int f = face.get3DDataValue(), axis = Edges.axisOfFace(f), up = axis == Edges.Y ? Edges.Z : Edges.Y, across = 3 - axis - up;
+			boolean high = Edges.positive(f);
+			// Round the corners in the order that faces outwards: which way round depends on the axis and the side.
+			boolean flip = high == (axis != Edges.Z);
+			float w = Math.min(1, hi[across] - lo[across]), h = Math.min(1, hi[up] - lo[up]);
+			for (int n = 0; n < 4; n++) {
+				int c = flip ? 3 - n : n;
+				float[] at = new float[3];
+				at[axis] = high ? hi[axis] : lo[axis];
+				boolean right = c == 1 || c == 2, top = c >= 2;
+				at[across] = right ? hi[across] : lo[across];
+				at[up] = top ? hi[up] : lo[up];
+				e.pos(n, at[0], at[1], at[2]).uv(n, right ? w : 0, top ? h : 0).color(n, argb);
+			}
+			e.nominalFace(face);
+			e.cullFace(null);
+			e.materialBake(icing, MutableQuadView.BAKE_NORMALIZED);
+			e.chunkLayer(ChunkSectionLayer.CUTOUT);
+			e.ambientOcclusion(TriState.FALSE);
+			e.emit();
 		}
 	}
 

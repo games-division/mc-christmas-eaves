@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "xmas:gingerbread",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "###",
+    "GGG",
+    "###"
+  ],
+  "result": {
+    "count": 16,
+    "id": "xmas:gingerbread_window"
+  }
+}
