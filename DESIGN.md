@@ -671,3 +671,7 @@ Owner: see the snowmen entry above. The rest was my choice, for the owner to con
 - **Waving:** at a player or villager it can see within 8 blocks, once a minute each.
 - **Peeking (`PeekInWindowGoal`):** every 20 to 60 seconds it picks someone under a roof within 24 blocks. A window is glass one block above its feet, with open sky outside (or eaves up to three deep), a roof inside, and a clear view of the person. It walks up, looks in for 6 seconds and waves. Higher windows can't be reached.
 - The still block and the living one share a model, `SnowPersonModel`.
+
+### 0.19.1: rounder snow people (2026-12-24)
+
+- Owner: bodies "a little more rounded like the baubles", to tell them from vanilla snow golems. Each of the three snowballs is now the baubles' ten overlapping boxes, scaled; the scarf is rounder and the hats sit down over the head. Size, hitbox and behaviour unchanged.

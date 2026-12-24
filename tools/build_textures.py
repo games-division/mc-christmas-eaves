@@ -599,26 +599,16 @@ def snow_person(rng, woman):
         n = rng.random()
         return (0xFF, 0xFF, 0xFF) if n > 0.6 else (0xF4, 0xF8, 0xFC) if n > 0.2 else (0xE6, 0xEE, 0xF6)
 
-    def shaded(h):
-        """Snow that goes bluer towards the bottom of a ball, so they read as round."""
-        return lambda x, y: tuple(max(0, c - k * max(0, y - h + 3)) for c, k in zip(snow(x, y), (11, 7, 3)))
-
-    for u, v, w, h, d in ((0, 0, 14, 11, 14), (0, 25, 11, 9, 11), (0, 45, 8, 8, 8)):
-        box(u, v, w, h, d, snow)
-        fill(u, v + d, 2 * (w + d), h, shaded(h))
-    # Rosy cheeks; lashes for her. The face is 8 wide from (8, 53): eyes at x 1.5..2.5 and 5.5..6.5, y 2.
-    for x in (9, 14):
-        px[57][x] = (0xFA, 0xB8, 0xBE)
-    if woman:
-        # Round the outside of each eye: sloping down towards the nose, they'd be a frown.
-        for x, y in ((9, 54), (14, 54), (8, 55), (15, 55)):
-            px[y][x] = (0x4A, 0x40, 0x46)
+    fill(0, 0, 60, 64, snow)  # every box of every ball takes its faces from here
+    fill(90, 0, 4, 2, (0xFA, 0xB8, 0xBE))  # rosy cheeks
+    if woman:  # lashes, clear on him
+        fill(96, 0, 6, 3, (0x3A, 0x32, 0x38))
     fill(60, 0, 4, 2, lambda x, y: ((0x18, 0x18, 0x1C), (0x2C, 0x2C, 0x34))[(x + y) % 2])
     fill(60, 4, 18, 5, lambda x, y: ((0xF0, 0x7C, 0x18), (0xD8, 0x62, 0x10))[(x + y) % 3 == 0])
     fill(60, 12, 20, 2, lambda x, y: ((0x6E, 0x4C, 0x28), (0x54, 0x38, 0x1C))[x % 3 == 0])
     fill(84, 12, 4, 3, (0x6E, 0x4C, 0x28))
     a, bb = ((0xD8, 0x4C, 0x8C), (0xF8, 0xE0, 0xEC)) if woman else ((0xC8, 0x1C, 0x24), (0x1E, 0x7A, 0x34))
-    box(60, 16, 12, 3, 12, lambda x, y: a if x // 2 % 2 else bb)
+    fill(60, 16, 48, 15, lambda x, y: a if x // 2 % 2 else bb)
     fill(110, 16, 6, 8, lambda x, y: a if y // 2 % 2 else bb)
     felt = ((0xE8, 0x6C, 0xA4), (0xF4, 0x84, 0xB6)) if woman else ((0x1C, 0x1C, 0x22), (0x28, 0x28, 0x30))
     cloth = lambda x, y: felt[(x * 3 + y * 5) % 7 == 0]
