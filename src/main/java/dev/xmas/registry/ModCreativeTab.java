@@ -27,6 +27,11 @@ public final class ModCreativeTab {
 				.displayItems((params, output) -> {
 					for (Item item : ModBlocks.TAB_ITEMS) output.accept(item);
 					output.accept(ModItems.sampleTree());
+					for (dev.xmas.star.Speckle s : dev.xmas.star.Speckle.values()) { // one of each speckle; the rest are crafted
+						ItemStack star = new ItemStack(ModItems.STARS.get("quartz"));
+						star.set(ModItems.SPECKLE, s);
+						output.accept(star);
+					}
 					// Every dye colour for each present size and the stocking (more shades: mix dyes in a crafting grid).
 					for (Item gift : new Item[] {ModBlocks.SMALL_PRESENT_ITEM, ModBlocks.MEDIUM_PRESENT_ITEM,
 							ModBlocks.LARGE_PRESENT_ITEM, ModBlocks.STOCKING_ITEM}) {

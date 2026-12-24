@@ -25,19 +25,23 @@ final class ChristmasTreeMesh {
 	private static final double TIER_GAP = 0.19, LOWEST = 0.2, BOUGH_SPACING = 0.2;
 	/** How far short of the hook tips the boughs stop. */
 	private static final double INSET = 0.17;
+	/** With a star on top, the tree stops here, inside the bottom of the star. */
+	private static final double STAR_CUT = 2.5;
 
 	final float[] core, needles;
 
-	private static final Map<Long, ChristmasTreeMesh> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
+	private record Key(long seed, boolean star) {}
+
+	private static final Map<Key, ChristmasTreeMesh> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<Long, ChristmasTreeMesh> e) {
+		protected boolean removeEldestEntry(Map.Entry<Key, ChristmasTreeMesh> e) {
 			return size() > 32;
 		}
 	};
 
 	/** Render thread only. */
-	static ChristmasTreeMesh of(FirTree.Design d) {
-		return CACHE.computeIfAbsent(d.seed(), k -> new ChristmasTreeMesh(d));
+	static ChristmasTreeMesh of(FirTree.Design d, boolean star) {
+		return CACHE.computeIfAbsent(new Key(d.seed(), star), k -> new ChristmasTreeMesh(d, star));
 	}
 
 	private float[] out = new float[1 << 15];
@@ -45,10 +49,10 @@ final class ChristmasTreeMesh {
 	private final Random rnd;
 	private final FirTree.Design design;
 
-	private ChristmasTreeMesh(FirTree.Design d) {
+	private ChristmasTreeMesh(FirTree.Design d, boolean star) {
 		design = d;
 		rnd = new Random(d.seed() ^ 0x1EAF5L);
-		double top = d.leaderTop();
+		double top = star ? STAR_CUT : d.leaderTop();
 		core(top);
 		core = take();
 		for (int t = 0; LOWEST + t * TIER_GAP < top - 0.12; t++) {
@@ -68,7 +72,9 @@ final class ChristmasTreeMesh {
 			bough(Math.atan2(b.tip().z, b.tip().x), len * 0.3, b.root().y, len, b.tip().y, 1.0F);
 		}
 		// The leader: a slim spike at the very top.
-		box(new Vec3(0, top - 0.3, 0), new Vec3(0, top, 0), 0.05, 0.05, 0.015, 0.9F, 1.0F, true);
+		if (!star) {
+			box(new Vec3(0, top - 0.3, 0), new Vec3(0, top, 0), 0.05, 0.05, 0.015, 0.9F, 1.0F, true);
+		}
 		needles = take();
 		out = null;
 	}

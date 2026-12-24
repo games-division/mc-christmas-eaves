@@ -19,6 +19,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
@@ -107,8 +108,65 @@ public final class ModItems {
 		return all;
 	}
 
+	/** A star's flecks, if it has any. */
+	public static final DataComponentType<dev.xmas.star.Speckle> SPECKLE = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, Xmas.id("speckle"),
+			DataComponentType.<dev.xmas.star.Speckle>builder().persistent(dev.xmas.star.Speckle.CODEC)
+					.networkSynchronized(dev.xmas.star.Speckle.STREAM_CODEC).cacheEncoding().build());
+
+	/** Stars for the top of the tree by material (owner, 2026-12-24): five of it round glowstone dust. */
+	public static final java.util.Map<String, dev.xmas.star.StarItem> STARS = new java.util.LinkedHashMap<>();
+	private static final int STAR_LIGHT = 12;
+
+	static {
+		star("iron", Items.IRON_INGOT, null);
+		star("copper", Items.COPPER_INGOT, null);
+		star("gold", Items.GOLD_INGOT, null);
+		star("lapis", Items.LAPIS_LAZULI, null);
+		star("redstone", Items.REDSTONE, null);
+		star("quartz", Items.QUARTZ, null);
+		star("amethyst", Items.AMETHYST_SHARD, null);
+		star("prismarine", Items.PRISMARINE_SHARD, null);
+		star("ice", Items.ICE, null);
+		star("emerald", Items.EMERALD, dev.xmas.star.StarPower.EMERALD);
+		star("diamond", Items.DIAMOND, dev.xmas.star.StarPower.DIAMOND);
+		star("netherite", Items.NETHERITE_INGOT, dev.xmas.star.StarPower.NETHERITE);
+		star("radiant", Items.GOLD_INGOT, Items.NETHER_STAR, 15, dev.xmas.star.StarPower.RADIANT);
+		star("glass", Items.GLASS, null);
+		for (DyeColor c : DyeColor.values()) {
+			star(c.getName() + "_glass", vanilla(c.getName() + "_stained_glass"), null);
+		}
+		star("radiata", ModBlocks.RADIATA_PLANKS.asItem(), null);
+		for (String wood : new String[] {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "pale_oak", "mangrove", "cherry",
+				"bamboo", "poplar", "crimson", "warped"}) {
+			star(wood, vanilla(wood + "_planks"), null);
+		}
+	}
+
+	private static Item vanilla(String name) {
+		return BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(name)).orElseThrow();
+	}
+
+	private static void star(String material, Item points, dev.xmas.star.@org.jspecify.annotations.Nullable StarPower power) {
+		star(material, points, Items.GLOWSTONE_DUST, STAR_LIGHT, power);
+	}
+
+	private static void star(String material, Item points, Item centre, int light, dev.xmas.star.@org.jspecify.annotations.Nullable StarPower power) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(material + "_star"));
+		Item.Properties props = new Item.Properties().setId(key);
+		if (material.equals("netherite")) {
+			props.fireResistant();
+		}
+		dev.xmas.star.StarItem star = new dev.xmas.star.StarItem(material, points, centre, light, power, props);
+		STARS.put(material, star);
+		registerTab(Registry.register(BuiltInRegistries.ITEM, key, star));
+	}
+
 	/** How brightly this lights up the tree where it hangs (0: not at all): a bauble as its torch, the glow berry cane less. */
 	public static int treeLight(ItemStack stack) {
+		if (stack.getItem() instanceof dev.xmas.star.StarItem star) {
+			return star.light();
+		}
 		return BAUBLES.containsValue(stack.getItem()) ? 14 : stack.is(GLOW_CANDY_CANE) ? 10 : 0;
 	}
 

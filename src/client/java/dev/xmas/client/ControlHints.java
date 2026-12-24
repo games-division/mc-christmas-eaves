@@ -48,6 +48,7 @@ public final class ControlHints {
 		for (Item bauble : ModItems.BAUBLES.values()) {
 			keys.put(bauble, "bauble");
 		}
+		ModItems.STARS.values().forEach(star -> keys.put(star, "star"));
 		keys.put(ModItems.CHRISTMAS_LIST, "christmas_list");
 		keys.put(ModBlocks.LETTERBOX_ITEM, "north_pole_letterbox");
 		keys.put(ModItems.HOLLY_WREATH, "holly_wreath");
@@ -70,6 +71,13 @@ public final class ControlHints {
 
 	/** What eating a candy cane gives, and for how long, as on a potion: "Speed (01:00)". */
 	private static void addPowers(ItemStack stack, List<Component> lines) {
+		if (stack.getItem() instanceof dev.xmas.star.StarItem star && star.power() != null) {
+			lines.add(Component.translatable("xmas.star.power", Component.translatable(star.power().effect.value().getDescriptionId()),
+					(int) dev.xmas.star.StarPower.RANGE).withStyle(ChatFormatting.BLUE));
+			if (star.power().strikes) {
+				lines.add(Component.translatable("xmas.star.strikes", (int) dev.xmas.star.StarPower.STRIKE_RANGE).withStyle(ChatFormatting.BLUE));
+			}
+		}
 		Consumable consumable = stack.get(DataComponents.CONSUMABLE);
 		if (consumable == null) {
 			return;

@@ -1,0 +1,77 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "xmas:item/redstone_star"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:component",
+        "component": "xmas:speckle",
+        "cases": [
+          {
+            "when": "iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_iron"
+            }
+          },
+          {
+            "when": "copper",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_copper"
+            }
+          },
+          {
+            "when": "gold",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_gold"
+            }
+          },
+          {
+            "when": "redstone",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_redstone"
+            }
+          },
+          {
+            "when": "lapis",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_lapis"
+            }
+          },
+          {
+            "when": "emerald",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_emerald"
+            }
+          },
+          {
+            "when": "diamond",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_diamond"
+            }
+          },
+          {
+            "when": "amethyst",
+            "model": {
+              "type": "minecraft:model",
+              "model": "xmas:item/star_speckle_amethyst"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

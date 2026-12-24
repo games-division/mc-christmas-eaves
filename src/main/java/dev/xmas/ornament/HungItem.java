@@ -58,6 +58,8 @@ public class HungItem extends BlockAttachedEntity {
 	public static final double SIDE_HOOK_Y = 0.625, HOOK_OUT = 0.08;
 	/** Rough size of the hanging item, for its hit box. */
 	private static final double SIZE = 0.4;
+	/** The star on top: just wider than the tree's own outline, so a hit from any side finds the star first. */
+	private static final double STAR_SIZE = 0.72;
 
 	private Direction hook = Direction.DOWN;
 	/** Branch tip + 1 on a potted tree; 0 = hung on needles. (Stored +1 so the default 0 means needles, even while the
@@ -87,6 +89,11 @@ public class HungItem extends BlockAttachedEntity {
 	/** The branch tip it hangs from on a potted tree, or -1 if it hangs on needles. */
 	public int treeHook() {
 		return treeHookPlusOne - 1;
+	}
+
+	/** Is this the star on the very top of a tree? */
+	public boolean onTop() {
+		return treeHook() == dev.xmas.tree.FirTree.TOP;
 	}
 
 	public boolean onTree() {
@@ -179,8 +186,13 @@ public class HungItem extends BlockAttachedEntity {
 			h = hookPoint(pos, hook);
 		}
 		setPosRaw(h.x, h.y, h.z);
+		setBoundingBox(boxAt(h));
+	}
+
+	/** Below the hook; round it for the star on top. */
+	private AABB boxAt(Vec3 h) {
 		double r = SIZE / 2;
-		setBoundingBox(new AABB(h.x - r, h.y - SIZE - 0.1, h.z - r, h.x + r, h.y, h.z + r));
+		return onTop() ? AABB.ofSize(h, STAR_SIZE, STAR_SIZE, STAR_SIZE) : new AABB(h.x - r, h.y - SIZE - 0.1, h.z - r, h.x + r, h.y, h.z + r);
 	}
 
 	/**
@@ -197,8 +209,7 @@ public class HungItem extends BlockAttachedEntity {
 				z = h.z;
 			}
 			setPosRaw(x, y, z);
-			double r = SIZE / 2;
-			setBoundingBox(new AABB(x - r, y - SIZE - 0.1, z - r, x + r, y, z + r));
+			setBoundingBox(boxAt(new Vec3(x, y, z)));
 			needsSync = true;
 			return;
 		}
@@ -237,28 +248,55 @@ public class HungItem extends BlockAttachedEntity {
 		BlockState here = level().getBlockState(space());
 		boolean dimmer = here.is(Blocks.LIGHT) && here.getValue(LightBlock.LEVEL) < light();
 		if (glows() && (here.isAir() || dimmer)) {
-			setLight(light());
+			setLight(space(), light());
 		}
+	}
+
+	/** Where a star on top puts its light: over the tree, or beside its top block if there's a ceiling. */
+	private java.util.List<BlockPos> starSpaces() {
+		BlockPos top = pos.above(dev.xmas.tree.FirTree.BLOCKS - 1);
+		return java.util.List.of(top.above(), top.north(), top.east(), top.south(), top.west());
 	}
 
 	/** Take our light away, or turn it down to the brightest other item hanging in the same space. */
 	private void clearLight() {
-		BlockPos space = space();
+		if (onTop()) {
+			starSpaces().forEach(this::clearLight);
+		} else {
+			clearLight(space());
+		}
+	}
+
+	private void clearLight(BlockPos space) {
 		if (!level().getBlockState(space).is(Blocks.LIGHT)) {
 			return;
 		}
-		setLight(level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
+		setLight(space, level().getEntitiesOfClass(HungItem.class, new AABB(space).inflate(1.5),
 				e -> e != this && !e.isRemoved() && e.space().equals(space)).stream().mapToInt(HungItem::light).max().orElse(0));
 	}
 
-	private void setLight(int light) {
-		level().setBlock(space(), light == 0 ? Blocks.AIR.defaultBlockState()
+	private void setLight(BlockPos space, int light) {
+		level().setBlock(space, light == 0 ? Blocks.AIR.defaultBlockState()
 				: Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), Block.UPDATE_ALL);
 	}
 
 	/** The block space the item hangs in (for a glowing item's light). */
 	private BlockPos space() {
+		if (onTop()) {
+			java.util.List<BlockPos> all = starSpaces();
+			return all.stream().filter(p -> level().getBlockState(p).isAir() || level().getBlockState(p).is(Blocks.LIGHT)).findFirst().orElse(all.get(0));
+		}
 		return onTree() ? BlockPos.containing(position().subtract(0, 0.25, 0)) : hangSpace(pos, hook);
+	}
+
+	/** A precious star on top of a tree gives its power to those near it. */
+	@Override
+	public void tick() {
+		super.tick();
+		if (onTop() && !isRemoved() && level() instanceof ServerLevel level && getItem().getItem() instanceof dev.xmas.star.StarItem star
+				&& star.power() != null) {
+			star.power().tick(level, position(), tickCount);
+		}
 	}
 
 	@Override

@@ -50,6 +50,9 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 	/** Hook {@code i} in world coordinates, or null if there's no such hook. */
 	public @Nullable Vec3 hookPoint(int i) {
 		FirTree.Design d = design();
+		if (d != null && i == FirTree.TOP) {
+			return Vec3.atBottomCenterOf(worldPosition).add(0, FirTree.STAR_Y, 0);
+		}
 		if (d == null || i < 0 || i >= d.hooks()) {
 			return null;
 		}

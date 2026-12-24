@@ -52,6 +52,8 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		/** The item's turn about the thread (degrees), facing out from the tree. */
 		public float facing;
 		public boolean onTree;
+		/** A star on top of a tree: what it's made of, or null. */
+		public @org.jspecify.annotations.Nullable String star;
 	}
 
 	@Override
@@ -69,6 +71,11 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 		state.glow = ModItems.treeLight(stack) > 0;
 		state.seed = entity.getPos().hashCode() * 31 + (entity.onTree() ? 7 + entity.treeHook() : entity.hook().ordinal());
 		state.onTree = entity.onTree();
+		state.star = entity.onTop() && stack.getItem() instanceof dev.xmas.star.StarItem s ? s.material() : null;
+		if (state.star != null) {
+			state.facing = 180.0F - entity.getYRot();
+			return;
+		}
 		if (entity.onTree()) {
 			// Face out from the trunk: the yaw whose facing vector (-sin, cos) points from the trunk to the item.
 			net.minecraft.core.BlockPos a = entity.anchor();
@@ -83,6 +90,10 @@ public class HungItemRenderer extends EntityRenderer<HungItem, HungItemRenderer.
 	public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
 		super.submit(state, pose, collector, camera);
 		if (state.item.isEmpty()) {
+			return;
+		}
+		if (state.star != null) {
+			TreeStar.submit(state, pose, collector);
 			return;
 		}
 		pose.pushPose();

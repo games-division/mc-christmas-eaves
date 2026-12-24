@@ -40,6 +40,9 @@ public final class FirTree {
 	public static final int BLOCKS = 3;
 	/** The lowest branches droop to the floor: hang things from this height there, so they stay clear of it. */
 	public static final double LOWEST_HOOK = 0.36;
+	/** The hook index of the very top, where a star goes, and the height of the star's middle: inside the tree's 3 blocks. */
+	public static final int TOP = 1000;
+	public static final double STAR_Y = 2.7;
 	private static final double TIER_GAP = 0.4, FIRST_TIER = 0.3, TRUNK_RADIUS = 0.06;
 	/** How far the top tier reaches, and how much further the bottom one does. */
 	private static final double TOP_REACH = 0.24, BOTTOM_REACH = 0.88;

@@ -579,3 +579,20 @@ From the owner's in-game testing of icicle lights.
 
 - **Decided by the owner:** the icon is a lit, snowy Christmas tree with a star and three presents, Santa's sleigh crossing the moon behind. Nothing else changed.
 - Drawn by `tools/draw_icon.py` (original art). `art/icon.png` is the 1024 px master; the mod ships the 512 px one, `assets/xmas/icon.png`.
+
+### 0.14.0: stars for the top of the tree (owner, 2026-12-24)
+
+**Decided by the owner:**
+- Stars go on top of the tree. **One recipe layout** for all (` M ` / `MGM` / `M M`, glowstone dust in the middle, makes 1): iron, copper, gold, diamond, emerald, lapis lazuli, amethyst, redstone, quartz, netherite, prismarine, ice, glass (and the 16 stained ones), and every wood including radiata. The **radiant star** is gold round a Nether star, with **slowly turning rays of light**.
+- **Speckled stars:** an iron, gold or copper nugget, redstone, lapis, emerald, diamond or amethyst in the empty bottom square. Any star, any speckle (except its own material).
+- The expensive stars have some kind of power.
+
+**Proposed (the powers):** from the top of a tree only, for every player within 16 blocks, as a beacon does.
+- Diamond: Resistance. Emerald: Hero of the Village (cheaper trades). Netherite: Fire Resistance. Radiant: Regeneration, and every 2 s it strikes the nearest 3 hostile mobs it can see within 12 blocks (4 damage). Named mobs, and endermen and the like that aren't after anyone, are left alone.
+- Level 1, not enchantments: no choices to make, and the material tells you what it does (the tooltip says so too).
+
+**How it's built:**
+- A star on top is a `HungItem` on the special hook `FirTree.TOP`, so it's saved, dropped and lit like other ornaments. Right-click anywhere on a tree with a star: it goes on top while that's free; after that, on the branch aimed at.
+- Its middle is at 2.7 blocks, inside the tree's 3, so it fits under a 3-block ceiling. Its light goes over the tree, or beside the top block under a ceiling. The tree is drawn cut off at 2.5 when it has a star.
+- 44 star items; the speckle is a component (`xmas:speckle`) drawn as a second model, and all speckled crafting is one recipe (`SpeckledStarRecipe`), so it isn't in the recipe book.
+- `TreeStar` draws the halo, glints, embers and rays. The `eyes` render type is used for light: the dragon's rays write depth and cut holes in clouds.

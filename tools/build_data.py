@@ -383,6 +383,7 @@ def assets():
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
     baubles()
+    stars()
     put(f"assets/{NS}/models/item/christmas_list.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/christmas_list"}})
     item_def("christmas_list", f"{NS}:item/christmas_list")
     put(f"assets/{NS}/models/item/holly_wreath.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/holly_wreath"}})
@@ -597,6 +598,35 @@ BAUBLE_COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", 
                   "purple", "blue", "brown", "green", "red", "black"]
 
 
+# Stars for the top of the tree (owner, 2026-12-24): material -> (item at the five points, name). See ModItems.STARS.
+WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "pale_oak", "mangrove", "cherry", "bamboo", "poplar", "crimson", "warped"]
+STARS = {
+    "iron": ("iron_ingot", "Iron Star"), "copper": ("copper_ingot", "Copper Star"), "gold": ("gold_ingot", "Gold Star"),
+    "lapis": ("lapis_lazuli", "Lapis Lazuli Star"), "redstone": ("redstone", "Redstone Star"), "quartz": ("quartz", "Quartz Star"),
+    "amethyst": ("amethyst_shard", "Amethyst Star"), "prismarine": ("prismarine_shard", "Prismarine Star"), "ice": ("ice", "Ice Star"),
+    "emerald": ("emerald", "Emerald Star"), "diamond": ("diamond", "Diamond Star"), "netherite": ("netherite_ingot", "Netherite Star"),
+    "radiant": ("gold_ingot", "Radiant Star"), "glass": ("glass", "Glass Star"),
+}
+STARS.update({f"{c}_glass": (f"{c}_stained_glass", c.replace("_", " ").title() + " Glass Star") for c in BAUBLE_COLOURS})
+STARS["radiata"] = (f"{NS}:{PLANKS}", "Radiata Star")
+STARS.update({w: (f"{w}_planks", w.replace("_", " ").title() + " Star") for w in WOODS})
+SPECKLES = ["iron", "copper", "gold", "redstone", "lapis", "emerald", "diamond", "amethyst"]
+
+
+def stars():
+    """A flat star, with its speckles (if any) laid over it as a second model."""
+    for s in SPECKLES:
+        put(f"assets/{NS}/models/item/star_speckle_{s}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/star_speckle_{s}"}})
+    speckle = {"type": "minecraft:select", "property": "minecraft:component", "component": f"{NS}:speckle",
+               "cases": [{"when": s, "model": {"type": "minecraft:model", "model": f"{NS}:item/star_speckle_{s}"}} for s in SPECKLES],
+               "fallback": {"type": "minecraft:empty"}}
+    for m in STARS:
+        n = f"{m}_star"
+        put(f"assets/{NS}/models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{n}"}})
+        put(f"assets/{NS}/items/{n}.json", {"model": {"type": "minecraft:composite", "models": [
+            {"type": "minecraft:model", "model": f"{NS}:item/{n}"}, speckle]}})
+
+
 def recipe(name, obj):
     put(f"data/{NS}/recipe/{name}.json", obj)
 
@@ -699,6 +729,11 @@ def recipes():
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
+    # Stars (owner, 2026-12-24): one layout for all, five of the material round glowstone dust (a Nether star for the radiant one).
+    for m, (point, _name) in STARS.items():
+        shaped(f"{m}_star", "misc", "xmas_star", [" M ", "MGM", "M M"],
+               {"M": point if ":" in point else mc(point), "G": mc("nether_star" if m == "radiant" else "glowstone_dust")})
+    recipe("speckled_star", {"type": f"{NS}:speckled_star"})
     # A holly wreath (proposed): a ring of any leaves and sweet berries (the holly), with red dye for the bow.
     shaped("holly_wreath", "misc", None, ["LBL", "B B", "LRL"], {"L": "#minecraft:leaves", "B": mc("sweet_berries"), "R": mc("red_dye")})
     # The North Pole letterbox (proposed): iron painted red, with snow on top.
@@ -826,6 +861,14 @@ def lang():
         out[f"item.{NS}.{cane}"] = name
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_bauble"] = c.replace("_", " ").title() + " Bauble"
+    for m, (_point, name) in STARS.items():
+        out[f"item.{NS}.{m}_star"] = name
+    out[f"item.{NS}.speckled_star"] = "%s-Speckled %s"
+    for s in SPECKLES:
+        out[f"{NS}.speckle.{s}"] = s.title()
+    out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
+    out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
+    out[f"message.{NS}.star_taken"] = "This tree already has its star"
     out[f"item.{NS}.christmas_list"] = "Christmas List"
     out[f"item.{NS}.holly_wreath"] = "Holly Wreath"
     out[f"entity.{NS}.wreath"] = "Holly Wreath"
@@ -944,6 +987,11 @@ def lang():
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",
             "Or under any block, the way a lantern hangs",
+        ],
+        "star": [
+            "Right-click a Christmas tree: put it on top",
+            "Hit it: take it down",
+            "Craft with a nugget, gem or redstone in the empty bottom square: speckles",
         ],
         "christmas_list": [
             "Right-click: write what you'd like, one item on each line",

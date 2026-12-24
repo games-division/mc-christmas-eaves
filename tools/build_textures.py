@@ -743,6 +743,137 @@ def bauble_cap(rng):
     return [[RIBBON[2] if y < 3 else RIBBON[1] for _x in range(16)] for y in range(16)]
 
 
+# ---------------------------------------------------------------- stars for the top of the tree
+
+# Material -> three shades (shadow, body, light) and a pattern.
+STAR_METAL = {
+    "iron": ((0x8C, 0x90, 0x98), (0xC8, 0xCC, 0xD2), (0xF6, 0xF8, 0xFA), None),
+    "copper": ((0x98, 0x48, 0x2C), (0xD8, 0x76, 0x50), (0xFC, 0xB0, 0x88), None),
+    "gold": ((0xC0, 0x7C, 0x14), (0xF8, 0xC8, 0x2E), (0xFF, 0xF2, 0x98), None),
+    "lapis": ((0x14, 0x2C, 0x84), (0x26, 0x50, 0xC4), (0x54, 0x86, 0xEC), "lapis"),
+    "redstone": ((0x78, 0x06, 0x06), (0xCC, 0x14, 0x0E), (0xFF, 0x5A, 0x46), "grain"),
+    "quartz": ((0xBC, 0xAE, 0xA6), (0xEC, 0xE4, 0xDC), (0xFF, 0xFD, 0xF9), None),
+    "amethyst": ((0x5C, 0x3C, 0x9C), (0x9A, 0x6C, 0xDC), (0xE0, 0xBC, 0xFC), "gem"),
+    "ice": ((0x7C, 0xA8, 0xE8), (0xB0, 0xD2, 0xFC), (0xF2, 0xFA, 0xFF), "ice"),
+    "emerald": ((0x06, 0x7C, 0x3A), (0x1C, 0xCC, 0x64), (0x9C, 0xFC, 0xC0), "gem"),
+    "diamond": ((0x1C, 0x96, 0x9C), (0x4E, 0xE2, 0xDC), (0xD8, 0xFF, 0xFA), "gem"),
+    "netherite": ((0x26, 0x20, 0x24), (0x46, 0x3E, 0x44), (0x6C, 0x62, 0x68), "ember"),
+    "radiant": ((0xF0, 0xB0, 0x38), (0xFF, 0xE8, 0x9C), (0xFF, 0xFF, 0xF4), "radiant"),
+}
+STAR_WOOD = {
+    "radiata": WOOD[2], "oak": (0xB4, 0x90, 0x5A), "spruce": (0x7A, 0x58, 0x34), "birch": (0xCC, 0xBA, 0x82),
+    "jungle": (0xAC, 0x7C, 0x58), "acacia": (0xB4, 0x60, 0x36), "dark_oak": (0x4C, 0x32, 0x1A), "pale_oak": (0xE4, 0xDA, 0xD6),
+    "mangrove": (0x7C, 0x38, 0x34), "cherry": (0xE6, 0xB6, 0xAE), "bamboo": (0xC8, 0xB0, 0x54), "poplar": (0xC6, 0xB6, 0x8C),
+    "crimson": (0x7A, 0x3A, 0x58), "warped": (0x34, 0x84, 0x80),
+}
+STAR_SPECKLES = {
+    "iron": ((0xFF, 0xFF, 0xFF), (0xA8, 0xAE, 0xB6)), "copper": ((0xFF, 0x9C, 0x6C), (0xB4, 0x54, 0x34)),
+    "gold": ((0xFF, 0xEC, 0x6C), (0xE0, 0x98, 0x14)), "redstone": ((0xFF, 0x38, 0x28), (0xA0, 0x08, 0x08)),
+    "lapis": ((0x4C, 0x78, 0xF4), (0x18, 0x34, 0xA0)), "emerald": ((0x4C, 0xF4, 0x8C), (0x08, 0x8C, 0x40)),
+    "diamond": ((0xB8, 0xFF, 0xF8), (0x34, 0xC8, 0xC8)), "amethyst": ((0xDC, 0xAC, 0xFF), (0x84, 0x54, 0xC8)),
+}
+
+
+def star_facets():
+    """The star's pixels: (x, y) -> which side of an arm's ridge it's on (True: the lit one) and its distance from the middle."""
+    from math import atan2, cos, hypot, pi, sin
+    cx, cy = 8.0, 8.7
+    pts = [(cx + r * sin(i * pi / 5), cy - r * cos(i * pi / 5)) for i in range(10) for r in ((8.6, 3.9)[i % 2],)]
+
+    def inside(x, y):
+        hit = False
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+                hit = not hit
+        return hit
+
+    out = {}
+    for y in range(16):
+        for x in range(8):  # one half, mirrored, so it's even
+            cover = sum(inside(x + (i + .5) / 4, y + (j + .5) / 4) for i in range(4) for j in range(4))
+            if cover >= 7:
+                for px_ in (x, 15 - x):
+                    a = atan2(px_ + .5 - cx, cy - y - .5) % (2 * pi / 5)
+                    out[px_, y] = (a > pi / 5, hypot(px_ + .5 - cx, y + .5 - cy))
+    return out
+
+
+def star_edge(cells, x, y):
+    return any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def star(rng, dark, body, light, pattern=None):
+    px, cells = grid(), star_facets()
+    for (x, y), (lit, d) in cells.items():
+        c = mix(body, light, 0.55) if lit else mix(body, dark, 0.45)
+        if star_edge(cells, x, y):
+            c = mix(c, dark, 0.55)
+        if pattern == "gem" and rng.random() < 0.3:
+            c = mix(c, light if rng.random() < 0.6 else dark, 0.5)
+        elif pattern == "grain" and rng.random() < 0.45:
+            c = mix(c, rng.choice((light, dark)), 0.45)
+        elif pattern == "lapis" and not star_edge(cells, x, y) and rng.random() < 0.10:
+            c = (0xE8, 0xC0, 0x50)
+        elif pattern == "ice" and (x in (7, 8) or abs(abs(x - 7.5) * 0.6 - abs(y - 8.2)) < 0.5):
+            c = light
+        elif pattern == "ember" and not star_edge(cells, x, y) and rng.random() < 0.22:
+            c = rng.choice(((0xFF, 0x8A, 0x24), (0xE0, 0x4C, 0x10), (0xFF, 0xC0, 0x50)))
+        elif pattern == "radiant":
+            c = mix((0xFF, 0xFF, 0xFF), c, min(1, d / 5))
+        elif pattern == "wood" and (y * 2 + x // 5) % 5 == 0:
+            c = mix(c, dark, 0.4)
+        px[y][x] = c
+    if pattern in (None, "gem", "ice"):
+        for x, y in ((7, 3), (6, 6), (5, 7)):  # a shine near the top
+            px[y][x] = mix(light, (0xFF, 0xFF, 0xFF), 0.7)
+    return px
+
+
+def wood_star(rng, body):
+    return star(rng, mix(body, (0x20, 0x10, 0x08), 0.5), body, mix(body, (0xFF, 0xF4, 0xDC), 0.45), "wood")
+
+
+def glass_star(rng, colour):
+    """See-through, with a solid rim and ridges, like a leaded window."""
+    px, cells = grid(), star_facets()
+    for (x, y), (lit, d) in cells.items():
+        if star_edge(cells, x, y):
+            px[y][x] = (*mix(colour, (0xFF, 0xFF, 0xFF), 0.35), 255)
+        else:
+            px[y][x] = (*mix(colour, (0xFF, 0xFF, 0xFF), 0.45 if lit else 0.1), 150)
+    for x, y in ((7, 3), (6, 6), (5, 7)):
+        px[y][x] = (0xFF, 0xFF, 0xFF, 235)
+    return px
+
+
+PRISMARINE_FRAMES = [((0x2C, 0x68, 0x60), (0x5C, 0xA8, 0x94), (0xA8, 0xE4, 0xCC)), ((0x28, 0x5C, 0x74), (0x54, 0x98, 0xB4), (0xA0, 0xD8, 0xEC)),
+                     ((0x3C, 0x50, 0x84), (0x70, 0x84, 0xC0), (0xB4, 0xC4, 0xF0))]
+
+
+def prismarine_star():
+    """Three frames one above the other, blended by the game (see its .mcmeta)."""
+    px = []
+    for shades in PRISMARINE_FRAMES:
+        px += star(random.Random("xmas:prismarine_star"), *shades, "gem")  # the same pattern in each
+    return px
+
+
+def star_speckle(rng, bright, deep):
+    """Flecks for any star: single pixels and a few pairs, spread over its face."""
+    px, cells = grid(), star_facets()
+    spots = sorted(c for c in cells if not star_edge(cells, *c))
+    rng.shuffle(spots)
+    used = []
+    for x, y in spots:
+        if len(used) < 13 and all(abs(x - u) + abs(y - v) > 2 for u, v in used):
+            used.append((x, y))
+            px[y][x] = bright
+            nx = x + rng.choice((-1, 1))
+            if rng.random() < 0.45 and (nx, y) in cells:
+                px[y][nx] = deep
+    return px
+
+
 LIST_PAPER = [(0xC8, 0xB0, 0x86), (0xE4, 0xD2, 0xAC), (0xF2, 0xE6, 0xCA), (0xF8, 0xF0, 0xDC)]
 
 
@@ -913,10 +1044,23 @@ def main():
     write_png(os.path.join(item, "holly_wreath.png"), wreath(rng("holly_wreath")))
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
+    for name, shades in STAR_METAL.items():
+        write_png(os.path.join(item, f"{name}_star.png"), star(rng(name + "_star"), *shades))
+    for name, body in STAR_WOOD.items():
+        write_png(os.path.join(item, f"{name}_star.png"), wood_star(rng(name + "_star"), body))
+    for name, colour in {"": (0xD8, 0xEC, 0xF0), **BAUBLES}.items():
+        n = f"{name}_glass_star" if name else "glass_star"
+        write_png(os.path.join(item, f"{n}.png"), glass_star(rng(n), colour))
+    write_png(os.path.join(item, "prismarine_star.png"), prismarine_star())
+    with open(os.path.join(item, "prismarine_star.png.mcmeta"), "w") as f:
+        f.write('{\n  "animation": {\n    "frametime": 60,\n    "interpolate": true,\n    "frames": [0, 1, 2, 1]\n  }\n}\n')
+    for name, shades in STAR_SPECKLES.items():
+        write_png(os.path.join(item, f"star_speckle_{name}.png"), star_speckle(rng("star_speckle_" + name), *shades))
     write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))
     for name, stripe in CANE_STRIPES.items():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
     write_png(os.path.join(OUT, "entity", "felt.png"), felt(rng("felt")))
+    write_png(os.path.join(OUT, "entity", "glow.png"), [[(0xFF, 0xFF, 0xFF)] * 16 for _y in range(16)])
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))
     print("textures written to", os.path.normpath(OUT))
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "xmas_star",
+  "key": {
+    "M": "minecraft:quartz",
+    "G": "minecraft:glowstone_dust"
+  },
+  "pattern": [
+    " M ",
+    "MGM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:quartz_star"
+  }
+}

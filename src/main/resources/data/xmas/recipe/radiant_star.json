@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "xmas_star",
+  "key": {
+    "M": "minecraft:gold_ingot",
+    "G": "minecraft:nether_star"
+  },
+  "pattern": [
+    " M ",
+    "MGM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:radiant_star"
+  }
+}

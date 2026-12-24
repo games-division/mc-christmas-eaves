@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.ornament;
 
+import dev.xmas.star.StarItem;
+import dev.xmas.tree.FirTree;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * Hanging items (DESIGN.md §4). Right-click with any item:
  * <ul>
  *   <li>near a branch tip of a potted Christmas tree (aim at the tip; it works in the air too): hang one there;</li>
+ *   <li>with a star, anywhere on a potted Christmas tree: put it on top;</li>
  *   <li>on radiata needles: hang one on the hook of the face you clicked.</li>
  * </ul>
  * Sneaking does what the item normally does (place the block...). The XMAS lights and power cable keep their own use.
@@ -34,7 +37,7 @@ public final class Hanging {
 			if (!canUse(player, stack)) {
 				return InteractionResult.PASS;
 			}
-			TreeHook aim = aimedTreeHook(player, level, Double.MAX_VALUE);
+			TreeHook aim = forStar(level, stack, aimedTreeHook(player, level, Double.MAX_VALUE, stack.getItem() instanceof StarItem), null);
 			return aim == null ? InteractionResult.PASS : hangOnTree(player, level, stack, aim);
 		});
 	}
@@ -49,12 +52,14 @@ public final class Hanging {
 
 	/** How close (blocks) the look has to pass to a tip to pick it. */
 	private static final double AIM = 0.3;
+	/** And to the top of a tree with a star in hand. */
+	private static final double AIM_TOP = 0.45;
 
 	/**
 	 * The free branch tip the player is aiming at, nearest along their look and closer than {@code before} (the block
 	 * they clicked, if any), within reach. Searches the trees whose base is within reach of their eyes.
 	 */
-	static @org.jspecify.annotations.Nullable TreeHook aimedTreeHook(Player player, Level level, double before) {
+	static @org.jspecify.annotations.Nullable TreeHook aimedTreeHook(Player player, Level level, double before, boolean star) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		double reach = player.blockInteractionRange();
@@ -75,6 +80,14 @@ public final class Hanging {
 						continue;
 					}
 					BlockPos base = p.immutable();
+					if (star) {
+						Vec3 to = tree.hookPoint(FirTree.TOP).subtract(eye);
+						double along = to.dot(look);
+						if (along > 0 && along <= reach && along < before && (best == null || along < best.along())
+								&& to.subtract(look.scale(along)).length() <= AIM_TOP && HungItem.onTree(level, base, FirTree.TOP).isEmpty()) {
+							best = new TreeHook(base, FirTree.TOP, along);
+						}
+					}
 					for (int i = 0; i < d.hooks(); i++) {
 						Vec3 h = tree.hookPoint(i);
 						Vec3 to = h.subtract(eye);
@@ -90,6 +103,20 @@ public final class Hanging {
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * A star goes on top: aiming anywhere at a tree (a branch tip, or the clicked block) picks the top while it's free.
+	 * Once the tree has its star, another hangs on a branch like anything else.
+	 */
+	private static @org.jspecify.annotations.Nullable TreeHook forStar(Level level, ItemStack stack,
+			@org.jspecify.annotations.Nullable TreeHook aim, @org.jspecify.annotations.Nullable BlockPos clicked) {
+		if (!(stack.getItem() instanceof StarItem)) {
+			return aim;
+		}
+		BlockPos base = aim != null ? aim.base() : clicked == null ? null : dev.xmas.block.ChristmasTreeBlock.baseOf(level, clicked);
+		return base != null && HungItem.treeHookPoint(level, base, FirTree.TOP) != null && HungItem.onTree(level, base, FirTree.TOP).isEmpty()
+				? new TreeHook(base, FirTree.TOP, 0) : aim;
 	}
 
 	/**
@@ -110,6 +137,7 @@ public final class Hanging {
 	private static InteractionResult hangOnTree(Player player, Level level, ItemStack stack, TreeHook aim) {
 		if (!level.isClientSide() && level.mayInteract(player, aim.base())) {
 			HungItem item = new HungItem(level, aim.base(), aim.index(), stack);
+			item.setYRot(Math.round(player.getYRot() / 45) * 45); // a star on top faces whoever put it there
 			level.addFreshEntity(item);
 			item.placeLight();
 			item.playPlacementSound();
@@ -128,9 +156,13 @@ public final class Hanging {
 		// A branch tip in front of the clicked block (or on the tree that was clicked) wins.
 		boolean clickedTree = dev.xmas.block.ChristmasTreeBlock.isTree(level.getBlockState(pos));
 		double hitAlong = clickedTree ? Double.MAX_VALUE : hit.getLocation().subtract(player.getEyePosition()).length();
-		TreeHook aim = aimedTreeHook(player, level, hitAlong);
+		TreeHook aim = forStar(level, stack, aimedTreeHook(player, level, hitAlong, stack.getItem() instanceof StarItem), pos);
 		if (aim != null) {
 			return hangOnTree(player, level, stack, aim);
+		}
+		if (clickedTree && stack.getItem() instanceof StarItem) {
+			tell(player, "message.xmas.star_taken");
+			return InteractionResult.FAIL;
 		}
 		if (!level.getBlockState(pos).is(HungItem.HOSTS) || stack.getItem() instanceof dev.xmas.item.WreathItem) {
 			return InteractionResult.PASS;
