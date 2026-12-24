@@ -3,14 +3,19 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.inflatable;
 
-import dev.xmas.registry.ModItems;
+import dev.xmas.registry.ModBlockEntities;
+import dev.xmas.registry.ModBlocks;
+import java.util.List;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -19,23 +24,27 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An inflatable lawn ornament. However big it looks, it takes up one block, so a big one can stand among other things.
- * 2 states: lit; its shape and size are in {@link InflatableBlockEntity}.
+ * Inflatable lawn ornaments: one, or a mini scene of several. However big they look, they take up one block, so a big one
+ * can stand among other things. 2 states: lit; the ornaments are in {@link InflatableBlockEntity}.
  */
 public class InflatableBlock extends Block implements EntityBlock {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final int LIGHT = 10;
-	private static final VoxelShape MINI = Block.box(4, 0, 4, 12, 8, 12), SMALL = Block.box(2, 0, 2, 14, 15, 14), FULL = Block.box(1, 0, 1, 15, 16, 15);
 
 	public InflatableBlock(Properties props) {
 		super(props);
@@ -59,50 +68,69 @@ public class InflatableBlock extends Block implements EntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		Inflatable shape = level.getBlockEntity(pos) instanceof InflatableBlockEntity be ? be.shape() : null;
-		return shape == null || shape.size() > 1 ? FULL : shape.size() == 1 ? SMALL : MINI;
+		return level.getBlockEntity(pos) instanceof InflatableBlockEntity be ? be.outline() : Shapes.block();
 	}
 
 	@Override
-	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
-		super.setPlacedBy(level, pos, state, by, stack);
-		if (level.getBlockEntity(pos) instanceof InflatableBlockEntity be) {
-			be.face(by == null ? 0 : by.getYRot() + 180);
-			Inflatable shape = stack.get(ModItems.INFLATABLE_SHAPE);
-			if (shape != null && !level.isClientSide()) {
-				be.setShape(shape);
-				level.setBlock(pos, state.setValue(LIT, shape.glow()), Block.UPDATE_ALL);
-				wobble(level, pos);
+	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return level.isClientSide() || type != ModBlockEntities.INFLATABLE ? null
+				: (l, pos, s, be) -> InflatableBlockEntity.tick(l, pos, s, (InflatableBlockEntity) be);
+	}
+
+	static void init() {
+		// Only once the block has really gone, so whatever protects the place has had its say.
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+			if (be instanceof InflatableBlockEntity inflatables && !level.isClientSide()) {
+				inflatables.brokenBy(player, level, state);
 			}
+		});
+	}
+
+	/** Not a loot table: each one on the block drops as itself. */
+	@Override
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		return params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof InflatableBlockEntity be ? be.drops() : List.of();
+	}
+
+	@Override
+	protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+		if (level instanceof ServerLevel server && projectile instanceof AbstractArrow
+				&& level.getBlockEntity(hit.getBlockPos()) instanceof InflatableBlockEntity be) {
+			be.hitBy(server, projectile, hit.getLocation());
 		}
 	}
 
-	/** An empty hand changes the size; sneaking, it turns the glow on or off. */
+	/** An empty hand changes the size of the one looked at; sneaking, it turns its glow on or off. */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!player.getMainHandItem().isEmpty() || !(level.getBlockEntity(pos) instanceof InflatableBlockEntity be) || be.shape() == null) {
+		if (!player.getMainHandItem().isEmpty() || !(level.getBlockEntity(pos) instanceof InflatableBlockEntity be) || be.placed().isEmpty()) {
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {
+			int index = be.lookedAt(player);
+			Inflatable shape = be.placed().get(index).shape();
 			if (player.isSecondaryUseActive()) {
-				be.setShape(be.shape().withGlow(!be.shape().glow()));
-				level.setBlock(pos, state.setValue(LIT, be.shape().glow()), Block.UPDATE_ALL);
-				level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, be.shape().glow() ? 0.7F : 0.5F);
+				be.set(index, shape.withGlow(!shape.glow()));
+				level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, shape.glow() ? 0.5F : 0.7F);
 			} else {
-				be.setShape(be.shape().nextSize());
-				player.sendOverlayMessage(be.shape().sizeName());
-				boolean smallest = be.shape().size() == 0;
-				level.playSound(null, pos, smallest ? SoundEvents.PUFFER_FISH_BLOW_OUT : SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.BLOCKS, 0.7F,
-						1.3F - 0.15F * be.shape().size());
-				wobble(level, pos);
+				Inflatable next = shape.nextSize();
+				be.set(index, next);
+				resized(level, pos, player, next);
+				wobble(level, pos, index);
 			}
 		}
 		return InteractionResult.SUCCESS;
 	}
 
+	static void resized(Level level, BlockPos pos, Player player, Inflatable to) {
+		player.sendOverlayMessage(to.sizeName());
+		level.playSound(null, pos, to.size() == 0 ? SoundEvents.PUFFER_FISH_BLOW_OUT : SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.BLOCKS, 0.7F,
+				1.3F - 0.15F * to.size());
+	}
+
 	/** Sets it swaying, for everyone nearby. */
-	private void wobble(Level level, BlockPos pos) {
-		level.blockEvent(pos, this, InflatableBlockEntity.WOBBLE, 0);
+	static void wobble(Level level, BlockPos pos, int index) {
+		level.blockEvent(pos, ModBlocks.INFLATABLE, InflatableBlockEntity.WOBBLE, index);
 	}
 
 	@Override
@@ -112,8 +140,8 @@ public class InflatableBlock extends Block implements EntityBlock {
 
 	@Override
 	protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
-		if (!level.isClientSide()) {
-			wobble(level, pos);
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InflatableBlockEntity be) {
+			wobble(level, pos, be.lookedAt(player));
 		}
 	}
 
@@ -121,7 +149,7 @@ public class InflatableBlock extends Block implements EntityBlock {
 	@Override
 	public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double distance) {
 		if (!level.isClientSide() && distance > 0.3) {
-			wobble(level, pos);
+			wobble(level, pos, InflatableBlockEntity.ALL);
 		}
 		if (entity.isSuppressingBounce()) {
 			super.fallOn(level, state, pos, entity, distance);
@@ -132,6 +160,7 @@ public class InflatableBlock extends Block implements EntityBlock {
 
 	@Override
 	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean data) {
-		return level.getBlockEntity(pos) instanceof InflatableBlockEntity be ? be.asItem() : super.getCloneItemStack(level, pos, state, data);
+		return level.getBlockEntity(pos) instanceof InflatableBlockEntity be && !be.placed().isEmpty()
+				? InflatableBlockEntity.asItem(be.placed().getLast().shape()) : super.getCloneItemStack(level, pos, state, data);
 	}
 }

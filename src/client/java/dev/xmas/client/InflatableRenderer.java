@@ -8,11 +8,13 @@ import com.mojang.math.Axis;
 import com.mojang.serialization.MapCodec;
 import dev.xmas.Xmas;
 import dev.xmas.inflatable.Inflatable;
-import dev.xmas.inflatable.InflatableBlock;
 import dev.xmas.inflatable.InflatableBlockEntity;
+import dev.xmas.inflatable.Placed;
 import dev.xmas.registry.ModItems;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -20,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -31,7 +34,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -47,10 +50,11 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 	private static final int CACHED = 128;
 
 	static final class State extends BlockEntityRenderState {
-		@Nullable Inflatable shape;
-		@Nullable Figure figure;
-		float yaw, sway, lean, squash;
+		final List<Standing> standing = new ArrayList<>();
 	}
+
+	/** One on the block, where it is and how it's swaying. */
+	private record Standing(Placed placed, Figure figure, int light, float sway, float lean, float squash) {}
 
 	/** Something ready to draw, and the room it takes up at life size. A null mob is one of ours (Santa and co). */
 	private record Figure(@Nullable EntityRenderState mob, Measure.Box box) {
@@ -69,7 +73,7 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 	private static final Measure.Box CUBE = new Measure.Box(-0.5F, 0, -0.5F, 0.5F, 1, 0.5F);
 
 	/** A mob made only to be looked at (it's in no world), and its measurements. */
-	private record Model(@Nullable Mob mob, Measure.Box box) {}
+	private record Model(@Nullable LivingEntity mob, Measure.Box box) {}
 
 	/** By look alone: size and glow don't matter. */
 	private static final Map<Inflatable, Model> MODELS = new LinkedHashMap<>(16, 0.75F, true) {
@@ -96,12 +100,12 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 			Inflatable key = new Inflatable(shape.shape(), shape.look(), 0, false);
 			Model model = MODELS.get(key);
 			if (model == null) {
-				Mob mob = shape.isMob() ? make(level, shape) : null;
-				Figure unmeasured = new Figure(mob == null ? null : still(mob), CUBE);
+				LivingEntity mob = shape.isMob() ? make(level, shape) : null;
+				Figure unmeasured = new Figure(mob == null ? null : still(mob, shape), CUBE);
 				model = new Model(mob, Measure.of((pose, collector) -> unmeasured.draw(shape, 0, pose, collector, NO_CAMERA), CUBE));
 				MODELS.put(key, model);
 			}
-			return new Figure(model.mob == null ? null : still(model.mob), model.box);
+			return new Figure(model.mob == null ? null : still(model.mob, shape), model.box);
 		} catch (RuntimeException e) {
 			BROKEN.add(shape.shape());
 			Xmas.LOG.warn("Can't draw an inflatable {}", shape.shape(), e);
@@ -109,24 +113,27 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 		}
 	}
 
-	private static Mob make(Level level, Inflatable shape) {
+	private static LivingEntity make(Level level, Inflatable shape) {
 		var type = BuiltInRegistries.ENTITY_TYPE.getOptional(shape.shape()).orElse(null);
 		// Skipping the checks, or there'd be no monsters on Peaceful.
-		if (type == null || !(type.create(level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true)) instanceof Mob mob)) {
+		if (type == null || !(type.create(level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true)) instanceof LivingEntity mob)) {
 			throw new IllegalArgumentException("not a mob here");
 		}
 		mob.setId(--lastId); // renderers ask for one; below zero, it can't be a real mob's
 		mob.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), shape.look()));
-		mob.setNoAi(true);
 		mob.setOnGround(true);
 		mob.setYRot(0);
 		mob.yBodyRot = mob.yBodyRotO = mob.yHeadRot = mob.yHeadRotO = 0;
 		return mob;
 	}
 
-	private static EntityRenderState still(Mob mob) {
+	private static EntityRenderState still(LivingEntity mob, Inflatable shape) {
 		EntityRenderState s = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(mob, 1);
 		s.nameTag = null;
+		s.scoreText = null;
+		if (s instanceof AvatarRenderState avatar) { // skins arrive when they've been fetched; until then, the usual stand-in
+			shape.player().ifPresent(player -> avatar.skin = Minecraft.getInstance().playerSkinRenderCache().getOrDefault(player).playerSkin());
+		}
 		s.displayFireAnimation = false;
 		s.isInvisible = false;
 		s.outlineColor = EntityRenderState.NO_OUTLINE;
@@ -152,34 +159,36 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 	@Override
 	public void extractRenderState(InflatableBlockEntity be, State s, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
-		s.shape = be.shape();
-		s.figure = s.shape == null ? null : figure(s.shape);
-		s.yaw = be.yaw();
-		if (be.getBlockState().getValue(InflatableBlock.LIT)) {
-			s.lightCoords = LightCoordsUtil.FULL_BRIGHT;
-		}
-		// Each sways in its own time; a knock sets it rocking and squashing, then it settles.
+		s.standing.clear();
 		float t = be.getLevel() == null ? 0 : Math.floorMod(be.getLevel().getGameTime(), 24000L) + partialTick;
-		float own = Math.floorMod(be.getBlockPos().asLong() * 31, 1000L) / 1000F * Mth.TWO_PI;
-		float since = be.sinceKnock(partialTick), knock = since < 0 || since > 60 ? 0 : (float) Math.exp(-since / 12);
-		s.sway = 1.8F * Mth.sin(t * 0.05F + own) + 9 * knock * Mth.sin(since * 0.6F);
-		s.lean = 1.2F * Mth.sin(t * 0.037F + own * 2);
-		s.squash = 0.012F * Mth.sin(t * 0.09F + own) - 0.28F * knock * Mth.cos(since * 0.7F);
+		for (int i = 0; i < be.placed().size(); i++) {
+			Placed p = be.placed().get(i);
+			Figure figure = figure(p.shape());
+			if (figure == null) {
+				continue;
+			}
+			// Each sways in its own time; a knock sets it rocking and squashing, then it settles.
+			float own = Math.floorMod((be.getBlockPos().asLong() + i * 7L) * 31, 1000L) / 1000F * Mth.TWO_PI;
+			float since = be.sinceKnock(i, partialTick), knock = since < 0 || since > 60 ? 0 : (float) Math.exp(-since / 12);
+			s.standing.add(new Standing(p, figure, p.shape().glow() ? LightCoordsUtil.FULL_BRIGHT : s.lightCoords,
+					1.8F * Mth.sin(t * 0.05F + own) + 9 * knock * Mth.sin(since * 0.6F),
+					1.2F * Mth.sin(t * 0.037F + own * 2),
+					0.012F * Mth.sin(t * 0.09F + own) - 0.28F * knock * Mth.cos(since * 0.7F)));
+		}
 	}
 
 	@Override
 	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (s.shape == null || s.figure == null) {
-			return;
+		for (Standing one : s.standing) {
+			pose.pushPose();
+			pose.translate(one.placed.x() / 16F, 0, one.placed.z() / 16F);
+			pose.rotateDegrees(Axis.YP, -one.placed.yaw());
+			pose.rotateDegrees(Axis.ZP, one.sway);
+			pose.rotateDegrees(Axis.XP, one.lean);
+			pose.scale(1 - one.squash / 2, 1 + one.squash, 1 - one.squash / 2);
+			draw(one.placed.shape(), one.figure, one.placed.shape().blocks(), one.light, pose, collector, camera);
+			pose.popPose();
 		}
-		pose.pushPose();
-		pose.translate(0.5F, 0, 0.5F);
-		pose.rotateDegrees(Axis.YP, -s.yaw);
-		pose.rotateDegrees(Axis.ZP, s.sway);
-		pose.rotateDegrees(Axis.XP, s.lean);
-		pose.scale(1 - s.squash / 2, 1 + s.squash, 1 - s.squash / 2);
-		draw(s.shape, s.figure, s.shape.blocks(), s.lightCoords, pose, collector, camera);
-		pose.popPose();
 	}
 
 	@Override

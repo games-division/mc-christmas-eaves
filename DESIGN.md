@@ -687,3 +687,14 @@ Owner: lawn ornaments of vanilla mobs and some Christmas ones (Santa, reindeer, 
 - **Bounce:** the block's bounce restitution is 0.8, and landing doesn't hurt. Landing or hitting it sets it wobbling.
 - Drawn by the mob's own renderer from a client-only copy, 15% wider than life. A mob that can't be drawn shows as nothing and logs a warning.
 - **Not built, suggested:** Santa hats on any inflatable; elf, gingerbread man, penguin, nutcracker and snow globe shapes; deflating without redstone power, or joining the town light switch-on.
+
+### 0.21.0: mini scenes, players, popping (2026-12-24)
+
+Owner: inflatables should overlap on the same block so mini scenes are more dynamic; inflatables of other players; "they should pop when shot with an arrow". My choices, for the owner to confirm or change:
+
+- **Up to 12 on a block** (`Placed`: shape, x/z in pixels, one of 16 directions). Mini and small ones stand exactly where clicked; medium and large in the middle, unless they're joining others. Clicking the side of one puts the next beside it. Resizing, glow and breaking act on the one looked at; the block's light is on if any glows.
+- **Size in hand:** using one in the air changes its size.
+- **No loot table:** each drops as itself from `getDrops`. Breaking one of several puts the rest back after the break event, so claim protection still decides.
+- **Players:** a vanilla mannequin with their profile. Copied from a player in sight (the skin they have then), or by name from a blank renamed on an anvil (their current skin). Anyone can be copied, without being asked. Unknown names look like Steve.
+- **Popping:** any arrow or trident, including at the parts of a big one outside its block (by its hitbox shape, scaled). Leaves a blank inflatable, so the shape is lost but not the materials. Obeys the `projectiles_can_break_blocks` rule and whether the shooter may build there.
+- Fixed from 0.20.0: using the last blank at a distance lost it. Old inflatables load as they were.

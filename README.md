@@ -55,8 +55,10 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 
 - Craft a **blank inflatable** and use it on any mob up to 24 blocks away to copy its shape, colour and all. The mob isn't harmed, and mobs from other mods should work too.
 - Craft **Santa, a reindeer and the sleigh** from a blank one.
-- **Four sizes,** from half a block for table-top scenes to four blocks tall: click with an empty hand to change.
-- They **glow** at night (sneak and click to switch it off), sway in the breeze and **bounce** you when you land on them.
+- **Four sizes,** from half a block for table-top scenes to four blocks tall: click with an empty hand to change, or use one in the air before you put it down.
+- **Mini scenes:** small ones stand exactly where you click, and up to 12 share a block.
+- **Inflatable players:** use a blank one on a friend to copy their skin, or name it after a player on an anvil and use it.
+- They **glow** at night (sneak and click to switch it off), sway in the breeze and **bounce** you when you land on them. An arrow **pops** them, leaving a blank one.
 
 ## Treats
 

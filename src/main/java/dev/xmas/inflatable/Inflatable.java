@@ -6,6 +6,7 @@ package dev.xmas.inflatable;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.xmas.Xmas;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +17,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.storage.TagValueOutput;
 
 /**
@@ -33,10 +37,14 @@ public record Inflatable(Identifier shape, CompoundTag look, int size, boolean g
 	private static final float[] SIZES = {0.5F, 1, 2, 4};
 	public static final int MEDIUM = 2;
 
+	/** Which player a mannequin is, for an inflatable of a player. */
+	private static final String PROFILE = "profile";
+	private static final Identifier PLAYER = Identifier.withDefaultNamespace("mannequin");
+
 	/** Everything that changes how a mob is drawn. The rest (its owner, trades, what it carries...) stays with the mob. */
 	private static final Set<String> LOOKS = Set.of("variant", "Variant", "Color", "Sheared", "sheared", "IsBaby", "VillagerData", "Size",
 			"Type", "type", "RabbitType", "CollarColor", "MainGene", "HiddenGene", "HasLeftHorn", "HasRightHorn", "IsScreamingGoat",
-			"powered", "Pumpkin", "PuffState", "weather_state", "woman");
+			"powered", "Pumpkin", "PuffState", "weather_state", "woman", PROFILE);
 	private static final int BABY_AGE = -24000;
 
 	public static final Codec<Inflatable> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -51,8 +59,23 @@ public record Inflatable(Identifier shape, CompoundTag look, int size, boolean g
 		return new Inflatable(shape, new CompoundTag(), MEDIUM, true);
 	}
 
-	/** The likeness of {@code mob}. */
-	public static Inflatable of(Mob mob) {
+	/** The likeness of a player, whose skin is looked up by whoever sees it. */
+	public static Inflatable of(ResolvableProfile player) {
+		CompoundTag look = new CompoundTag();
+		look.store(PROFILE, ResolvableProfile.CODEC, player);
+		return new Inflatable(PLAYER, look, MEDIUM, true);
+	}
+
+	/** The player it's of, if it's of one. */
+	public Optional<ResolvableProfile> player() {
+		return shape.equals(PLAYER) ? look.read(PROFILE, ResolvableProfile.CODEC) : Optional.empty();
+	}
+
+	/** The likeness of {@code mob}: any mob, a mannequin, or a player as they look now. */
+	public static Inflatable of(LivingEntity mob) {
+		if (mob instanceof Player player) {
+			return of(ResolvableProfile.createResolved(player.getGameProfile()));
+		}
 		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, mob.registryAccess());
 		mob.saveWithoutId(out);
 		return new Inflatable(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), look(out.buildResult()), MEDIUM, true);
@@ -83,12 +106,24 @@ public record Inflatable(Identifier shape, CompoundTag look, int size, boolean g
 		return new Inflatable(shape, look, size, on);
 	}
 
+	/** Half its width and its height in blocks, near enough for being shot at; only clients know the exact shape. */
+	EntityDimensions room() {
+		EntityDimensions life = shape.equals(SANTA) ? EntityDimensions.fixed(1.1F, 2.6F) : shape.equals(REINDEER) ? EntityDimensions.fixed(1.4F, 2.25F)
+				: shape.equals(SLEIGH) ? EntityDimensions.fixed(2.4F, 2)
+				: BuiltInRegistries.ENTITY_TYPE.getOptional(shape).map(t -> t.getDimensions()).orElse(EntityDimensions.fixed(1, 1));
+		return life.scale(blocks() / Math.max(life.width(), life.height()));
+	}
+
 	public boolean isMob() {
 		return !shape.equals(SANTA) && !shape.equals(REINDEER) && !shape.equals(SLEIGH);
 	}
 
 	/** "Creeper", "Santa". */
 	public Component shapeName() {
+		Optional<String> player = player().flatMap(ResolvableProfile::name);
+		if (player.isPresent()) {
+			return Component.literal(player.get());
+		}
 		return isMob() ? BuiltInRegistries.ENTITY_TYPE.getOptional(shape).map(t -> t.getDescription()).orElse(Component.literal(shape.getPath()))
 				: Component.translatable("inflatable." + shape.getNamespace() + "." + shape.getPath());
 	}

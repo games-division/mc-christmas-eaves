@@ -483,8 +483,6 @@ def loot_tables():
     drop_self(ROOT_LOG, LOG)
     drop_self(POT)
     drop_self(CONTROLLER)
-    loot("inflatable", [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x("inflatable"),
-        "modifier": {"type": "minecraft:copy_components", "source": "block_entity", "include": [x("inflatable")]}}]}])
     drop_self(LETTERBOX)
     drop_self(TOWN_SWITCH)
     drop_self("plate")
@@ -994,7 +992,8 @@ def lang():
         out[f"inflatable.{NS}.{shape}"] = shape.title()
     for i, size in enumerate(("Mini", "Small", "Medium", "Large")):
         out[f"inflatable.{NS}.size.{i}"] = "Size: " + size
-    out[f"message.{NS}.inflatable_blank"] = "Point at a mob to copy its shape"
+    out[f"message.{NS}.inflatable_blank"] = "Point at a mob or a player to copy their shape"
+    out[f"message.{NS}.inflatable_full"] = "No room for another inflatable here"
     out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
     out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"
     out[f"block.{NS}.snowman"] = "Snowman"
@@ -1155,10 +1154,11 @@ def lang():
             "Lights up the tree where it hangs",
         ],
         "inflatable": [
-            "Blank: use it on any mob, up to 24 blocks away, to copy its shape",
-            "Empty hand: change the size, mini to large",
-            "Sneak + empty hand: glow on or off",
-            "Jump on it: it bounces",
+            "Blank: use it on a mob or a player, up to 24 blocks away, to copy them",
+            "Or name a blank after a player on an anvil, and use it",
+            "In the air: change the size. Several can share a block",
+            "Placed, empty hand: change the size. Sneaking: glow on or off",
+            "It bounces, and an arrow pops it",
         ],
         "snow_hat": [
             "Stack two snow blocks, clear of other snow",

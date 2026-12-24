@@ -5,9 +5,11 @@ package dev.xmas.inflatable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class InflatableTest {
@@ -43,5 +45,17 @@ class InflatableTest {
 		var saved = Inflatable.CODEC.encodeStart(NbtOps.INSTANCE, santa).getOrThrow();
 		assertEquals(santa, Inflatable.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow());
 		assertFalse(santa.isMob());
+	}
+
+	@Test
+	void minisStandWhereClickedAndBigOnesInTheMiddle() {
+		BlockPos pos = new BlockPos(-5, 64, 9);
+		Vec3 at = new Vec3(-4.75, 64, 9.125);
+		Inflatable big = Inflatable.of(Inflatable.SANTA), mini = big.nextSize().nextSize();
+		assertEquals(new Placed(mini, 4, 2, 8), Placed.at(mini, pos, at, 180, false));
+		assertEquals(new Placed(big, 8, 8, 8), Placed.at(big, pos, at, 180, false));
+		assertEquals(new Placed(big, 4, 2, 8), Placed.at(big, pos, at, 180, true));
+		// Near the edge, what can be clicked stays on the block.
+		assertEquals(0, new Placed(mini, 1, 8, 0).box().minX);
 	}
 }

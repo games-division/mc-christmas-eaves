@@ -156,7 +156,7 @@ public final class ModBlocks {
 
 	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */
 	public static final Block INFLATABLE = block("inflatable", dev.xmas.inflatable.InflatableBlock::new,
-			Properties.of().mapColor(MapColor.WOOL).strength(0.4f).sound(SoundType.WOOL).noOcclusion().dynamicShape().bounceRestitution(0.8f)
+			Properties.of().mapColor(MapColor.WOOL).strength(0.4f).sound(SoundType.WOOL).noOcclusion().dynamicShape().noLootTable().bounceRestitution(0.8f)
 					.lightLevel(s -> s.getValue(dev.xmas.inflatable.InflatableBlock.LIT) ? dev.xmas.inflatable.InflatableBlock.LIGHT : 0)
 					.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never)
 					.isViewBlocking((s, g, p, b) -> false));
