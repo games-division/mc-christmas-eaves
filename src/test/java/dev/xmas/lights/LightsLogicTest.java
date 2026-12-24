@@ -242,7 +242,8 @@ class LightsLogicTest {
 		int full = Pattern.FADE.colour(0xFFFFFF, 0, 0, Pattern.FADE_PERIOD / 2);
 		int dim = Pattern.FADE.colour(0xFFFFFF, 0, 0, 0);
 		assertEquals(0xFFFFFFFF, full);
-		assertTrue((dim & 0xFF) < 40);
+		assertEquals(0xFFFFFF, dim & 0xFFFFFF); // see-through, not black (owner, 2026-12-24)
+		assertTrue((dim >>> 24) < 40);
 	}
 
 	@Test

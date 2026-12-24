@@ -417,7 +417,7 @@ METAL = [(0x3A, 0x3C, 0x42), (0x52, 0x55, 0x5C), (0x6C, 0x70, 0x78), (0x8A, 0x8E
 
 
 def light_wire(rng):
-    """Near-white with a faint grain: the chunk mesh tints it per box (wire colour, or a dark bulb socket)."""
+    """Near-white with a faint grain: the chunk mesh tints it per box (wire colour, or a clear glass bulb)."""
     px = grid()
     for y in range(16):
         for x in range(16):

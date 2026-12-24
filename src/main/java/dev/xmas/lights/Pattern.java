@@ -40,7 +40,7 @@ public enum Pattern {
 	static final int CHASE_STEP = 4, CHASE_GROUP = 3;
 	static final float DIM = 0.18f;
 
-	/** The colour (opaque ARGB) of bulb {@code index} with base colour {@code rgb} at time {@code t} (ticks). */
+	/** The colour (ARGB; the alpha is how brightly it's lit) of bulb {@code index} with base colour {@code rgb} at time {@code t} (ticks). */
 	public int colour(int rgb, long seed, int index, float t) {
 		return switch (this) {
 			case STEADY -> 0xFF000000 | rgb;
@@ -61,11 +61,12 @@ public enum Pattern {
 		};
 	}
 
+	/**
+	 * A colour lit at brightness {@code b} (0..1): it keeps its colour and turns see-through, down to the clear glass bulb
+	 * behind it (owner, 2026-12-24: lights shouldn't go black when they're off).
+	 */
 	public static int scale(int rgb, float b) {
-		int r = Math.round(((rgb >> 16) & 0xFF) * b);
-		int g = Math.round(((rgb >> 8) & 0xFF) * b);
-		int bl = Math.round((rgb & 0xFF) * b);
-		return 0xFF000000 | r << 16 | g << 8 | bl;
+		return Math.round(255 * b) << 24 | (rgb & 0xFFFFFF);
 	}
 
 	static int hsv(float h, float s, float v) {

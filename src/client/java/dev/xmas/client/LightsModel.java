@@ -5,6 +5,7 @@ package dev.xmas.client;
 
 import com.mojang.serialization.MapCodec;
 import dev.xmas.Xmas;
+import dev.xmas.block.LightsBlock;
 import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightsData;
 import java.util.List;
@@ -27,7 +28,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The chunk-mesh model of a light cell: the wire and the dark bulb sockets, built from the block entity's render data
+ * The chunk-mesh model of a light cell: the wire and, while they're off, the clear glass bulbs, built from the block entity's render data
  * ({@link LightsData}) with {@link LightGeometry}. It changes only when lights are added or removed; lit bulbs and
  * their patterns are drawn on top by {@link LightsRenderer}, so animation never re-meshes the chunk.
  */
@@ -68,38 +69,50 @@ public final class LightsModel implements BlockStateModel {
 		}
 		LightGeometry.Layout layout = LightGeometry.layout(d, pos.getX(), pos.getY(), pos.getZ());
 		for (LightGeometry.Box b : layout.wire()) {
-			box(emitter, b, b.rgb());
+			box(emitter, b, 0xFF000000 | b.rgb(), ChunkSectionLayer.CUTOUT);
+		}
+		if (state.getValue(LightsBlock.LIT)) {
+			return; // the renderer draws the bulbs: glass in the mesh would be drawn over their glow and wash it out
 		}
 		for (LightGeometry.Bulb b : layout.bulbs()) {
-			box(emitter, b.box(), socket(b.box().rgb()));
+			box(emitter, b.box(), glass(b.box().rgb()), ChunkSectionLayer.TRANSLUCENT);
 		}
 	}
 
-	/** An unlit bulb: its colour, darkened. */
-	static int socket(int rgb) {
+	/** A bulb lit at the brightness in {@code argb}'s alpha (see {@link dev.xmas.lights.Pattern#scale}): from clear glass to its full colour. */
+	static int lit(int argb) {
+		int glass = glass(argb), level = argb >>> 24, out = 0;
+		for (int shift = 0; shift < 32; shift += 8) {
+			int from = (glass >>> shift) & 0xFF, to = shift == 24 ? 0xFF : (argb >>> shift) & 0xFF;
+			out |= (from + (to - from) * level / 255) << shift;
+		}
+		return out;
+	}
+
+	/** An unlit bulb (ARGB): clear glass with a hint of its colour (owner, 2026-12-24; it was a dark bulb before). */
+	static int glass(int rgb) {
 		int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-		return (r * 2 / 5 + 20) << 16 | (g * 2 / 5 + 20) << 8 | (b * 2 / 5 + 20);
+		return 0x90 << 24 | (r + 3 * 0xFF) / 4 << 16 | (g + 3 * 0xFF) / 4 << 8 | (b + 3 * 0xFF) / 4;
 	}
 
-	private void box(QuadEmitter e, LightGeometry.Box b, int rgb) {
-		int argb = 0xFF000000 | rgb;
+	private void box(QuadEmitter e, LightGeometry.Box b, int argb, ChunkSectionLayer layer) {
 		float x0 = b.x0(), y0 = b.y0(), z0 = b.z0(), x1 = b.x1(), y1 = b.y1(), z1 = b.z1();
-		quad(e, Direction.DOWN, argb, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
-		quad(e, Direction.UP, argb, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-		quad(e, Direction.NORTH, argb, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
-		quad(e, Direction.SOUTH, argb, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
-		quad(e, Direction.WEST, argb, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
-		quad(e, Direction.EAST, argb, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+		quad(e, Direction.DOWN, argb, layer, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+		quad(e, Direction.UP, argb, layer, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+		quad(e, Direction.NORTH, argb, layer, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+		quad(e, Direction.SOUTH, argb, layer, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+		quad(e, Direction.WEST, argb, layer, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+		quad(e, Direction.EAST, argb, layer, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
 	}
 
-	private void quad(QuadEmitter e, Direction face, int argb, float ax, float ay, float az, float bx, float by, float bz,
+	private void quad(QuadEmitter e, Direction face, int argb, ChunkSectionLayer layer, float ax, float ay, float az, float bx, float by, float bz,
 			float cx, float cy, float cz, float dx, float dy, float dz) {
 		e.pos(0, ax, ay, az).pos(1, bx, by, bz).pos(2, cx, cy, cz).pos(3, dx, dy, dz);
 		e.nominalFace(face);
 		e.cullFace(null);
 		e.materialBake(wire, MutableQuadView.BAKE_LOCK_UV);
 		e.color(0, argb).color(1, argb).color(2, argb).color(3, argb);
-		e.chunkLayer(ChunkSectionLayer.CUTOUT);
+		e.chunkLayer(layer);
 		e.ambientOcclusion(TriState.FALSE);
 		e.emit();
 	}

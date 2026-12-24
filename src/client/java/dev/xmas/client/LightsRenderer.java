@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Lit bulbs, drawn full-bright every frame over the dark sockets in the chunk mesh. Each bulb's colour is worked out
+ * Lit bulbs, drawn full-bright every frame in place of the clear glass bulbs the chunk mesh has while they're off. Each bulb's colour is worked out
  * here from the controller's pattern and seed, the bulb's index along the strand and the level's game time, so
  * nothing is sent per frame. Unlit cells submit nothing. One render type for every bulb, so they batch.
  */
@@ -39,7 +39,7 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 	 * rim shows. (The other candidate, {@code eyes}, is additive and washes out in daylight.)
 	 */
 	private static final RenderType TYPE = RenderTypes.entityTranslucentEmissive(Xmas.id("textures/entity/light_bulb.png"));
-	/** Lit bulbs are drawn a little bigger than their sockets, so the socket doesn't show through. */
+	/** Lit bulbs are drawn a little bigger than unlit ones. */
 	private static final float GROW = 0.15f / 16;
 	/** Game time wraps here so the float keeps its precision (a jump every ~14 hours of play). */
 	private static final long WRAP = 1_000_000L;
@@ -141,9 +141,9 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 				Pattern p2 = icicle && (pattern == Pattern.CHASE || pattern == Pattern.TWINKLE) ? Pattern.STEADY : pattern;
 				int argb = p2.colour(b.box().rgb(), seed, first + b.index(), time);
 				if (icicle) {
-					argb = Pattern.scale(argb & 0xFFFFFF, drip[n]);
+					argb = Pattern.scale(argb, drip[n] * (argb >>> 24) / 255f);
 				}
-				cube(p, vc, b.box(), argb);
+				cube(p, vc, b.box(), LightsModel.lit(argb));
 			}
 		});
 	}

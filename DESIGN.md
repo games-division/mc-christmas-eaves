@@ -617,3 +617,10 @@ From the owner's in-game testing of icicle lights.
 - Mugs replace the glass bottles of 0.15.0: three of a kind in the batch recipe, or one mug with 1 marshmallow, 1 cocoa beans and a milk bucket, so different mugs can be filled.
 - You keep the mug. The effects are those of 0.15.0. Items only: a mug can't be set down on a table.
 - Each mug and each full mug is its own item (`ModItems.MUGS`, `HOT_CHOCOLATES`); `xmas:hot_chocolate` is the plain clay one.
+
+### 0.16.1: lights are clear when they're off (owner, 2026-12-24)
+
+- **Owner:** lights shouldn't go black when they're off; they should be clear.
+- An unlit bulb is clear glass with a hint of its colour (`LightsModel.glass`, translucent, in the chunk mesh). While lit, the mesh has only the wire and `LightsRenderer` draws the bulb, blending from that glass to the full colour (`LightsModel.lit`); drawn in both places, the glass washed the colour out.
+- A pattern's dimmed bulbs (`Pattern.scale`) keep their colour and lose alpha, so twinkle, fade, chase and the icicle drip go clear, not dark.
+- Icicle wire is pale (`0xB8C4CE`; dark grey since 0.6.2 to hide against black bulbs), and icicles glow a little more between drips (0.35, was 0.1), so lit ones don't look switched off.
