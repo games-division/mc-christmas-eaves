@@ -45,6 +45,7 @@ POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
 LIGHTS, CONTROLLER, LETTERBOX = "lights", "light_controller", "north_pole_letterbox"
 TOWN_SWITCH = "town_light_switch"
 LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
+TINSELS = {"gold_tinsel": ["gold_nugget"] * 3, "silver_tinsel": ["iron_nugget"] * 3, "red_tinsel": ["iron_nugget"] * 3 + ["red_dye"]}
 # Presents: name -> (half width, box height, bow height, ribbon half width), in pixels; see PresentSize.java.
 PRESENTS = {"small_present": (4, 7, 2, 1), "medium_present": (5, 10, 2, 1), "large_present": (7, 13, 3, 1.5)}
 STOCKING = "stocking"
@@ -434,7 +435,7 @@ def town_switch():
 def lights():
     # One custom model for both lit states: the wire and sockets come from the block entity (LightsModel).
     put(f"assets/{NS}/blockstates/{LIGHTS}.json", {"variants": {"": {"fabric:type": x(LIGHTS)}}})
-    for name in LIGHT_ITEMS:
+    for name in LIGHT_ITEMS + ["pine_garland"] + list(TINSELS):
         put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
         item_def(name, f"{NS}:item/{name}")
     for on in (False, True):
@@ -881,6 +882,11 @@ def recipes():
     lights_recipe("warm_white_string_lights", ["white_dye", "yellow_dye"])
     lights_recipe("icicle_lights", ["white_dye", "light_blue_dye"])
     lights_recipe("star_lights", ["gold_nugget", "gold_nugget"])
+    # Garland and tinsel (proposed): needles threaded on string with a few berries; string and shiny nuggets.
+    shaped("pine_garland", "misc", "xmas_garland", ["NNN", "SBS"], {"N": x(NEEDLES), "S": mc("string"), "B": mc("sweet_berries")}, 6)
+    for name, extra in TINSELS.items():
+        recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "xmas_garland",
+                      "ingredients": [mc("string")] + [mc(i) for i in extra], "result": {"count": 4, "id": x(name)}})
     # The controller (proposed): a comparator between two redstone, on radiata planks.
     shaped(CONTROLLER, "redstone", None, ["RCR", "PPP"],
            {"R": mc("redstone"), "C": mc("comparator"), "P": p})
@@ -1091,6 +1097,9 @@ def lang():
     out[f"message.{NS}.inflatable_blank"] = "Point at a mob or a player to copy their shape"
     out[f"message.{NS}.inflatable_full"] = "No room for another inflatable here"
     out[f"item.{NS}.power_cable"] = "Power Cable"
+    out[f"item.{NS}.pine_garland"] = "Pine Garland"
+    for t in TINSELS:
+        out[f"item.{NS}.{t}"] = t.replace("_", " ").title()
     out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
     out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"
     out[f"block.{NS}.snowman"] = "Snowman"
@@ -1314,6 +1323,13 @@ def lang():
             "Right-click with a Christmas List: post it to Santa",
             "Empty hand: check whether he has your list",
             "Post a new list to replace the old one",
+        ],
+        "garland": [
+            "Use on a block face near an edge: it runs along that edge, in swags along a top edge",
+            "Use on it again: carry on into the next space",
+            "Use string lights on it, or it on string lights: the lights weave through",
+            "Use on a small Christmas tree: it winds round. A tree takes any two",
+            "Sneak + right-click the tree (empty hands): take it off",
         ],
         "power_cable": [
             "Carries a Light Controller's link to lights further away (no bulbs, no light)",

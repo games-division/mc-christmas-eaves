@@ -32,8 +32,32 @@ public final class LightGeometry {
 	/** Height (pixels) of a strip's top wire in its top cell: drops are measured down from here. */
 	public static final float STRIP_TOP = 15;
 
-	public record Layout(List<Box> wire, List<Bulb> bulbs, int bulbCount) {
-		public static final Layout EMPTY = new Layout(List.of(), List.of(), 0);
+	/** Garland or tinsel along an edge; {@link #rope} says where it runs. */
+	public record Rope(int edge, LightKind kind) {}
+
+	public record Layout(List<Box> wire, List<Bulb> bulbs, List<Rope> ropes, int bulbCount) {
+		public static final Layout EMPTY = new Layout(List.of(), List.of(), List.of(), 0);
+	}
+
+	/** How far (pixels) garland's middle runs from the block faces, and how far it dips between its ends along a top edge. */
+	public static final float ROPE_IN = 2.75f, SAG = 4;
+
+	/** Does garland on this edge hang in a swag? Along top edges it does; along the floor or upright it's straight. */
+	public static boolean sags(int edge) {
+		return Edges.axis(edge) != Edges.Y && Edges.coord(edge, Edges.Y) == 1;
+	}
+
+	/** The middle of the garland on an edge (pixels), {@code t} (0..1) of the way along the cell. */
+	public static float[] rope(int edge, float t) {
+		float[] p = new float[3];
+		p[Edges.axis(edge)] = 16 * t;
+		for (int axis : new int[] {Edges.axisA(edge), Edges.axisB(edge)}) {
+			p[axis] = Edges.coord(edge, axis) == 0 ? ROPE_IN : 16 - ROPE_IN;
+		}
+		if (sags(edge)) {
+			p[Edges.Y] -= SAG * 4 * t * (1 - t);
+		}
+		return p;
 	}
 
 	/** String lights: bulbs per edge (one every 4 pixels). */
@@ -56,6 +80,20 @@ public final class LightGeometry {
 			int ca = Edges.coord(e, pa), cb = Edges.coord(e, pb);
 			float[] lo = new float[3], hi = new float[3];
 			set(lo, hi, a, 0, 16);
+			if (d.trimKind(e) != 0) { // woven through garland: no wire to see, and the bulbs follow it, on its outside
+				for (int i = 0; k.bulbs() && i < BULBS_PER_EDGE; i++) {
+					float[] c = rope(e, (2 + 4 * i) / 16f);
+					for (int axis : new int[] {pa, pb}) {
+						float out = sags(e) ? (axis == Edges.Y ? 0.5f : 2.75f) : 2;
+						c[axis] += Edges.coord(e, axis) == 0 ? out : -out;
+					}
+					for (int axis = 0; axis < 3; axis++) {
+						set(lo, hi, axis, c[axis] - 1, c[axis] + 1);
+					}
+					bulbs.add(new Bulb(box(lo, hi, k.colour(cell[a] * BULBS_PER_EDGE + i)), index++));
+				}
+				continue;
+			}
 			float thick = k.bulbs() ? 1.25f : 1.75f; // cable is a little thicker
 			side(lo, hi, pa, ca, 0.25f, thick);
 			side(lo, hi, pb, cb, 0.25f, thick);
@@ -73,7 +111,13 @@ public final class LightGeometry {
 				index = drape(d, f, cell, wire, bulbs, index);
 			}
 		}
-		return new Layout(List.copyOf(wire), List.copyOf(bulbs), index);
+		List<Rope> ropes = new ArrayList<>();
+		for (int e = 0; e < Edges.COUNT; e++) {
+			if (d.trimKind(e) != 0) {
+				ropes.add(new Rope(e, LightKind.byId(d.trimKind(e))));
+			}
+		}
+		return new Layout(List.copyOf(wire), List.copyOf(bulbs), List.copyOf(ropes), index);
 	}
 
 	private static int drape(LightsData d, int face, int[] cell, List<Box> wire, List<Bulb> bulbs, int index) {
@@ -156,19 +200,20 @@ public final class LightGeometry {
 
 	/**
 	 * Outline boxes in pixels (x0, y0, z0, x1, y1, z1): a 3-pixel bar per edge and a 3-pixel slab per hanging strip
-	 * (bit f - 2 of {@code drapeMask} for side face f).
+	 * (bit f - 2 of {@code drapeMask} for side face f), and a thicker bar per garlanded edge.
 	 */
-	public static List<float[]> outline(int edgeMask, int drapeMask) {
+	public static List<float[]> outline(int edgeMask, int drapeMask, int trimMask) {
 		List<float[]> out = new ArrayList<>();
 		float[] lo = new float[3], hi = new float[3];
 		for (int e = 0; e < Edges.COUNT; e++) {
-			if ((edgeMask & (1 << e)) == 0) {
+			boolean trim = (trimMask & (1 << e)) != 0;
+			if (!trim && (edgeMask & (1 << e)) == 0) {
 				continue;
 			}
 			int pa = Edges.axisA(e), pb = Edges.axisB(e);
 			set(lo, hi, Edges.axis(e), 0, 16);
-			side(lo, hi, pa, Edges.coord(e, pa), 0, 3);
-			side(lo, hi, pb, Edges.coord(e, pb), 0, 3);
+			side(lo, hi, pa, Edges.coord(e, pa), 0, !trim ? 3 : pa == Edges.Y && sags(e) ? 9 : 6);
+			side(lo, hi, pb, Edges.coord(e, pb), 0, !trim ? 3 : pb == Edges.Y && sags(e) ? 9 : 6);
 			out.add(new float[] {lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]});
 		}
 		for (int drapeFace = 2; drapeFace <= 5; drapeFace++) {

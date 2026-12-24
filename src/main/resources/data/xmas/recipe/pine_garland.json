@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "xmas_garland",
+  "key": {
+    "N": "xmas:radiata_needles",
+    "S": "minecraft:string",
+    "B": "minecraft:sweet_berries"
+  },
+  "pattern": [
+    "NNN",
+    "SBS"
+  ],
+  "result": {
+    "count": 6,
+    "id": "xmas:pine_garland"
+  }
+}

@@ -105,6 +105,24 @@ public final class Hanging {
 		return best;
 	}
 
+	/** The base of the small tree whose foliage the player's look passes through first, nearer than {@code before}, or null. */
+	public static @org.jspecify.annotations.Nullable BlockPos aimedTree(Player player, Level level, double before) {
+		Vec3 eye = player.getEyePosition(), look = player.getViewVector(1.0F);
+		double reach = Math.min(before, player.blockInteractionRange());
+		for (double along = 0; along <= reach; along += 0.1) {
+			Vec3 p = eye.add(look.scale(along));
+			for (BlockPos b : BlockPos.betweenClosed(BlockPos.containing(p).offset(-1, -FirTree.BLOCKS, -1), BlockPos.containing(p).offset(1, 0, 1))) {
+				if (level.getBlockEntity(b) instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity tree && tree.design() != null) {
+					double y = p.y - b.getY();
+					if (y > 0.1 && y < FirTree.BLOCKS && Math.hypot(p.x - b.getX() - 0.5, p.z - b.getZ() - 0.5) <= FirTree.outline(tree.design(), y)) {
+						return b.immutable();
+					}
+				}
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * A star goes on top: aiming anywhere at a tree (a branch tip, or the clicked block) picks the top while it's free.
 	 * Once the tree has its star, another hangs on a branch like anything else.

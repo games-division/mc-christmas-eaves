@@ -28,6 +28,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - Multicoloured strings, warm white strings, hanging stars, and icicles with a running drip.
 - Craft a **Town Light Switch** and right-click any controller with glowstone dust to join it, however far away it is. Set the day and time on the switch, or switch on now.
 - Bulbs are tinted glass when they're off, and give real light when they're on.
+- Pine garlands and shimmering tinsel run along the same edges. Weave string lights through them, or wind them round your tree.
 - One controller runs up to 256 joined lights, and a thin power cable reaches the awkward spots.
 
 ## Presents

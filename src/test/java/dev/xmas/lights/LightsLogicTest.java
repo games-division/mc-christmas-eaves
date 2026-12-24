@@ -174,7 +174,7 @@ class LightsLogicTest {
 		}
 		assertEquals(8, drops.size(), "4 drops a side");
 		assertEquals(l.bulbs().size(), l.bulbCount());
-		assertEquals(2, LightGeometry.outline(0, d.drapeMask()).size());
+		assertEquals(2, LightGeometry.outline(0, d.drapeMask(), 0).size());
 	}
 
 	@Test
@@ -285,5 +285,45 @@ class LightsLogicTest {
 		assertEquals(Pattern.TWINKLE, Pattern.STEADY.cycle(1));
 		assertEquals(Pattern.CHASE, Pattern.STEADY.cycle(-1));
 		assertEquals(Pattern.STEADY, Pattern.CHASE.cycle(1));
+	}
+
+	@Test
+	void garlandAndLightsShareAnEdgeButNotAStrand() {
+		int top = Edges.of(Edges.UP, Edges.NORTH), floor = Edges.of(Edges.DOWN, Edges.NORTH);
+		LightsData garland = LightsData.EMPTY.withTrim(top, LightKind.GARLAND.id);
+		assertFalse(garland.isEmpty());
+		assertFalse(garland.hasLights(), "garland alone carries no controller link");
+		assertTrue(garland.taken(top, true));
+		assertFalse(garland.taken(top, false), "lights can still go there");
+		LightsData both = garland.withEdge(top, LightKind.MULTI.id).withEdge(floor, LightKind.MULTI.id);
+		assertTrue(both.hasLights());
+		assertEquals(LightKind.GARLAND.id, both.trimKind(top), "adding lights keeps the garland");
+		assertEquals(LightKind.GARLAND.id, both.withDrape(Edges.NORTH, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0).trimKind(top));
+		assertEquals(1, both.itemCount(LightKind.GARLAND));
+		assertEquals(2, both.itemCount(LightKind.MULTI));
+		assertEquals(0, both.itemCount(LightKind.GOLD_TINSEL));
+		LightGeometry.Layout l = LightGeometry.layout(both, 0, 0, 0);
+		assertEquals(1, l.ropes().size());
+		assertEquals(8, l.bulbCount(), "every bulb is still there");
+		assertEquals(1, l.wire().size(), "the garland hides its wire");
+		for (LightGeometry.Bulb b : l.bulbs()) {
+			LightGeometry.Box x = b.box();
+			assertTrue(x.x0() >= 0 && x.y0() >= 0 && x.z0() >= 0 && x.x1() <= 1 && x.y1() <= 1 && x.z1() <= 1);
+		}
+	}
+
+	@Test
+	void garlandSwagsMeetAtTheBlockEdges() {
+		for (int e = 0; e < Edges.COUNT; e++) {
+			float[] from = LightGeometry.rope(e, 0), mid = LightGeometry.rope(e, 0.5f), to = LightGeometry.rope(e, 1);
+			int axis = Edges.axis(e);
+			assertEquals(16, to[axis] - from[axis], 1e-4);
+			for (int a = 0; a < 3; a++) {
+				if (a != axis) {
+					assertEquals(from[a], to[a], 1e-4, "both ends at the same height, so runs join up");
+				}
+			}
+			assertEquals(LightGeometry.sags(e) ? LightGeometry.SAG : 0, axis == Edges.Y ? 0 : from[1] - mid[1], 1e-4);
+		}
 	}
 }

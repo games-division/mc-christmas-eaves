@@ -4,6 +4,7 @@
 package dev.xmas.block.entity;
 
 import dev.xmas.registry.ModBlockEntities;
+import dev.xmas.lights.LightKind;
 import dev.xmas.registry.ModItems;
 import dev.xmas.tree.ChristmasTree;
 import dev.xmas.tree.FirTree;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -28,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class ChristmasTreeBlockEntity extends BlockEntity {
 	private @Nullable ChristmasTree tree;
+	/** Garland and tinsel wound round it: any two kinds, filled from the front ({@link LightKind#NONE} = none). */
+	private final LightKind[] trims = {LightKind.NONE, LightKind.NONE};
 
 	public ChristmasTreeBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.CHRISTMAS_TREE, pos, state);
@@ -40,6 +44,61 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 	public void setTree(ChristmasTree tree) {
 		this.tree = tree;
 		setChanged();
+	}
+
+	/** What's in place 0 or 1 of the two things that can be wound round the tree. */
+	public LightKind trim(int place) {
+		return trims[place];
+	}
+
+	public boolean canWind(LightKind kind) {
+		return trims[0] != kind && trims[1] != kind;
+	}
+
+	/** Wind garland or tinsel round the tree. With two on already, the older one comes off and is returned. */
+	public ItemStack wind(LightKind kind) {
+		if (trims[1] == LightKind.NONE) {
+			trims[trims[0] == LightKind.NONE ? 0 : 1] = kind;
+			trimsChanged();
+			return ItemStack.EMPTY;
+		}
+		LightKind old = trims[0];
+		trims[0] = trims[1];
+		trims[1] = kind;
+		trimsChanged();
+		return new ItemStack(ModItems.lightItem(old));
+	}
+
+	/** Take the last one wound off (empty if there's none). */
+	public ItemStack unwind() {
+		int last = trims[1] != LightKind.NONE ? 1 : 0;
+		LightKind old = trims[last];
+		if (old == LightKind.NONE) {
+			return ItemStack.EMPTY;
+		}
+		trims[last] = LightKind.NONE;
+		trimsChanged();
+		return new ItemStack(ModItems.lightItem(old));
+	}
+
+	private void trimsChanged() {
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** The tree came down: its garland and tinsel drop. */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide()) {
+			for (LightKind kind : trims) {
+				if (kind != LightKind.NONE) {
+					net.minecraft.world.level.block.Block.popResource(level, pos, new ItemStack(ModItems.lightItem(kind)));
+				}
+			}
+		}
 	}
 
 	/** The fir this tree draws as, or null before its data has arrived. */
@@ -63,12 +122,18 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 	protected void saveAdditional(ValueOutput out) {
 		super.saveAdditional(out);
 		out.storeNullable("tree", ChristmasTree.CODEC, tree);
+		if (trims[0] != LightKind.NONE) {
+			out.putInt("trims", trims[0].id | trims[1].id << 4);
+		}
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
 		tree = in.read("tree", ChristmasTree.CODEC).orElse(null);
+		int saved = in.getIntOr("trims", 0);
+		trims[0] = LightKind.byId(saved & 0xF);
+		trims[1] = LightKind.byId(saved >> 4 & 0xF);
 	}
 
 	@Override

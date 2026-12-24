@@ -65,6 +65,11 @@ public class LightsBlockEntity extends BlockEntity {
 		synced();
 	}
 
+	public void setTrim(int edge, int kind) {
+		data = data.withTrim(edge, kind);
+		synced();
+	}
+
 	/** Put a hanging strip piece on side {@code face} (each side face holds its own). */
 	public void setDrape(int face, int kind, LightsData.Piece piece, int attach) {
 		data = data.withDrape(face, kind, piece, attach);
@@ -188,6 +193,9 @@ public class LightsBlockEntity extends BlockEntity {
 	private void write(ValueOutput out) {
 		out.putLong("edges", data.edgeKinds());
 		out.putInt("drapes", data.drapes());
+		if (data.trims() != 0) {
+			out.putLong("trims", data.trims());
+		}
 		if (controller != null) {
 			out.putLong("controller", controller.asLong());
 		}
@@ -200,6 +208,7 @@ public class LightsBlockEntity extends BlockEntity {
 		LightsData before = data;
 		data = LightsData.read(in.getLongOr("edges", 0L), in.getInt("drapes").orElse(null), in.getIntOr("drape_face", -1),
 				in.getIntOr("drape_kind", 0), in.getIntOr("piece", 0), in.getIntOr("attach", ATTACH_LOWER));
+		data = new LightsData(data.edgeKinds(), data.drapes(), in.getLongOr("trims", 0L));
 		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
 		firstBulb = in.getIntOr("first_bulb", 0);
 		layout = null;

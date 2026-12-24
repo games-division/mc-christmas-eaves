@@ -6,9 +6,13 @@ package dev.xmas.client;
 import com.mojang.serialization.MapCodec;
 import dev.xmas.Xmas;
 import dev.xmas.block.LightsBlock;
+import dev.xmas.lights.Edges;
 import dev.xmas.lights.LightGeometry;
+import dev.xmas.lights.LightKind;
 import dev.xmas.lights.LightsData;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
@@ -51,14 +55,23 @@ public final class LightsModel implements BlockStateModel {
 
 		@Override
 		public BlockStateModel bake(ModelBaker baker) {
-			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"));
+			Map<LightKind, Material.Baked> ropes = new EnumMap<>(LightKind.class);
+			for (LightKind k : LightKind.values()) {
+				if (k.trim()) {
+					ropes.put(k, baker.materials().get(new Material(Xmas.id("block/" + k.itemName)), () -> "xmas:lights"));
+				}
+			}
+			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"), ropes);
 		}
 	}
 
 	private final Material.Baked wire;
 
-	private LightsModel(Material.Baked wire) {
+	private final Map<LightKind, Material.Baked> ropes;
+
+	private LightsModel(Material.Baked wire, Map<LightKind, Material.Baked> ropes) {
 		this.wire = wire;
+		this.ropes = ropes;
 	}
 
 	@Override
@@ -70,6 +83,9 @@ public final class LightsModel implements BlockStateModel {
 		LightGeometry.Layout layout = LightGeometry.layout(d, pos.getX(), pos.getY(), pos.getZ());
 		for (LightGeometry.Box b : layout.wire()) {
 			box(emitter, b, 0xFF000000 | b.rgb(), ChunkSectionLayer.CUTOUT);
+		}
+		for (LightGeometry.Rope r : layout.ropes()) {
+			rope(emitter, r);
 		}
 		if (state.getValue(LightsBlock.LIT)) {
 			return; // the renderer draws the bulbs: glass in the mesh would be drawn over their glow and wash it out
@@ -103,6 +119,48 @@ public final class LightsModel implements BlockStateModel {
 			out = out << 8 | Math.round(max * (0.08f + 0.44f * depth));
 		}
 		return out;
+	}
+
+	/** Garland and tinsel are three crossed strips along the edge's {@link LightGeometry#rope line}, this wide each side of it (pixels). */
+	private static final float ROPE_HALF = 4;
+
+	private void rope(QuadEmitter e, LightGeometry.Rope r) {
+		int axis = Edges.axis(r.edge());
+		// The two directions across it. Upright "across" (not square to the line) keeps one block's swag meeting the next.
+		int across = axis == Edges.X ? Edges.Z : Edges.X, up = axis == Edges.Y ? Edges.Z : Edges.Y;
+		int steps = LightGeometry.sags(r.edge()) ? 8 : 4;
+		Material.Baked sprite = ropes.get(r.kind());
+		for (int plane = 0; plane < 3; plane++) {
+			double a = Math.PI * plane / 3;
+			float dx = (float) Math.cos(a) * ROPE_HALF, dy = (float) Math.sin(a) * ROPE_HALF;
+			int shade = plane == 0 ? 0xFFD0D0D0 : plane == 1 ? 0xFFFFFFFF : 0xFFE8E8E8;
+			float slide = plane * 0.25f; // so the strips' patterns don't line up
+			for (int i = 0; i < steps; i++) {
+				float t0 = (float) i / steps, t1 = (float) (i + 1) / steps;
+				float[][] c = new float[4][];
+				for (int n = 0; n < 4; n++) {
+					float side = n == 1 || n == 2 ? -1 : 1;
+					c[n] = LightGeometry.rope(r.edge(), n < 2 ? t0 : t1);
+					c[n][across] += side * dx;
+					c[n][up] += side * dy;
+				}
+				float v0 = plane == 1 ? 0.5f : 0, u0 = (t0 + slide) % 1, u1 = u0 + t1 - t0;
+				for (boolean back : new boolean[] {false, true}) {
+					for (int n = 0; n < 4; n++) {
+						int k = back ? 3 - n : n;
+						e.pos(n, c[k][0] / 16, c[k][1] / 16, c[k][2] / 16);
+						e.uv(n, k < 2 ? u0 : u1, k == 1 || k == 2 ? v0 + 0.5f : v0);
+						e.color(n, shade);
+					}
+					e.cullFace(null);
+					e.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED);
+					e.shadeDirectionOverride(Direction.UP);
+					e.chunkLayer(ChunkSectionLayer.CUTOUT);
+					e.ambientOcclusion(TriState.FALSE);
+					e.emit();
+				}
+			}
+		}
 	}
 
 	private void box(QuadEmitter e, LightGeometry.Box b, int argb, ChunkSectionLayer layer) {

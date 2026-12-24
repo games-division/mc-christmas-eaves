@@ -715,3 +715,12 @@ Owner: "do the last two" (the two pieces of this design not yet built), and infl
 ### 0.22.1: a tab for the inflatables (2026-12-24)
 
 Owner: a creative tab of their own with all the inflatables, so the Christmas tab isn't so full. It has the blank one, Santa, the reindeer, the sleigh and the snowman, then every mob by name. It fills itself from the mobs that have spawn eggs (plus the illusioner), so other mods' mobs appear too. Also: the power cable has its name and hints back, lost from the language file in 0.7.0.
+
+### 0.23.0: garlands and tinsel (2026-12-24)
+
+- **Pine garland** (needles and holly berries) and **gold, silver and red tinsel** run along block edges with the same placing rules as string lights: swags along top edges, straight along the floor and upright, and round corners.
+- They're a layer of their own in the light cell (`trims`, 4 bits an edge, beside the lights' `edges`), so one edge can have garland and string lights: the wire is hidden and the bulbs follow the swag. Using either on the other puts it on that same edge first. Still 2 block states.
+- A cell with only garland or tinsel isn't part of a controller's strand: it doesn't carry the link or count towards the 256.
+- Tinsel's glints are an animated texture (8 frames), so nothing is ticked or sent.
+- **On the small Christmas tree** they wind round in a spiral (`TreeRope`). A tree takes any two kinds; a third replaces the older one, which is given back. Sneak + right-click with an empty hand takes the last one off, and they drop when the tree is broken.
+- **Proposed recipes:** 3 radiata needles over string, sweet berries, string gives 6 garlands; string and 3 gold nuggets gives 4 gold tinsel; string and 3 iron nuggets gives 4 silver; the same with red dye gives 4 red.

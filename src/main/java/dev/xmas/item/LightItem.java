@@ -40,8 +40,38 @@ public class LightItem extends Item {
 
 	@Override
 	public InteractionResult useOn(UseOnContext ctx) {
+		if (kind.trim() && ctx.getPlayer() != null) {
+			double before = ctx.getClickLocation().distanceTo(ctx.getPlayer().getEyePosition());
+			BlockPos tree = dev.xmas.ornament.Hanging.aimedTree(ctx.getPlayer(), ctx.getLevel(), before + 0.1);
+			if (tree != null) {
+				return wind(ctx.getLevel(), ctx.getPlayer(), ctx.getItemInHand(), kind, tree);
+			}
+		}
 		return use(ctx.getLevel(), ctx.getPlayer(), ctx.getItemInHand(), kind, ctx.getClickedPos(), ctx.getClickedFace(),
 				ctx.getClickLocation());
+	}
+
+	/** Garland and tinsel used at a small Christmas tree, on it or just aimed at its branches, wind round it. */
+	@Override
+	public InteractionResult use(Level level, Player player, net.minecraft.world.InteractionHand hand) {
+		BlockPos tree = kind.trim() ? dev.xmas.ornament.Hanging.aimedTree(player, level, Double.MAX_VALUE) : null;
+		return tree == null ? InteractionResult.PASS : wind(level, player, player.getItemInHand(hand), kind, tree);
+	}
+
+	private static InteractionResult wind(Level level, Player player, ItemStack stack, LightKind kind, BlockPos tree) {
+		if (!(level.getBlockEntity(tree) instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity be) || !be.canWind(kind)) {
+			return InteractionResult.FAIL;
+		}
+		if (!level.isClientSide() && level.mayInteract(player, tree)) {
+			ItemStack old = be.wind(kind);
+			stack.consume(1, player);
+			if (!old.isEmpty() && !player.hasInfiniteMaterials()) {
+				player.getInventory().placeItemBackInInventory(old, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			SoundType sound = ModBlocks.LIGHTS.defaultBlockState().getSoundType();
+			level.playSound(null, tree, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8f);
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	/** The placing rules, without a {@link UseOnContext} so they can be driven directly. */
@@ -69,7 +99,7 @@ public class LightItem extends Item {
 		}
 		if (there.is(ModBlocks.LIGHTS) && level.getBlockEntity(t.pos) instanceof LightsBlockEntity be) {
 			LightsData d = be.data();
-			if (t.edge >= 0 ? d.edgeTaken(t.edge) : d.hasDrape(t.face)) {
+			if (t.edge >= 0 ? d.taken(t.edge, kind.trim()) : d.hasDrape(t.face)) {
 				return InteractionResult.FAIL; // already taken
 			}
 		}
@@ -82,7 +112,9 @@ public class LightItem extends Item {
 		if (!(level.getBlockEntity(t.pos) instanceof LightsBlockEntity be)) {
 			return InteractionResult.FAIL;
 		}
-		if (t.edge >= 0) {
+		if (t.edge >= 0 && kind.trim()) {
+			be.setTrim(t.edge, kind.id);
+		} else if (t.edge >= 0) {
 			be.setEdge(t.edge, kind.id);
 		} else {
 			be.setDrape(t.face, kind.id, t.piece, t.attach);
@@ -90,7 +122,9 @@ public class LightItem extends Item {
 		if (t.above != null && level.getBlockEntity(t.above) instanceof LightsBlockEntity a) {
 			a.setPiece(t.face, a.data().piece(t.face) == LightsData.Piece.SINGLE ? LightsData.Piece.TOP : LightsData.Piece.MIDDLE);
 		}
-		Strand.lightChanged(level, t.pos, null);
+		if (!kind.trim()) {
+			Strand.lightChanged(level, t.pos, null);
+		}
 		SoundType sound = ModBlocks.LIGHTS.defaultBlockState().getSoundType();
 		level.playSound(null, t.pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8f);
 		if (player == null || !player.getAbilities().instabuild) {
@@ -157,6 +191,7 @@ public class LightItem extends Item {
 	 * strip nearest the click.
 	 * <ul>
 	 * <li>String item on an edge: carry the run on along it (round the host block's corner when the block ends).</li>
+	 * <li>Garland on lights, or string lights on garland: put them on that same edge first.</li>
 	 * <li>String item on a strip: carry a run on along the strip's top edge.</li>
 	 * <li>Hanging item on an edge: hang a strip from that edge.</li>
 	 * <li>Hanging item on a strip: in the top half of the strip's top cell, near a side with no strip, add a strip on
@@ -165,7 +200,7 @@ public class LightItem extends Item {
 	 */
 	private static @Nullable Target onLights(Level level, @Nullable Player player, BlockPos clicked, LightsData d,
 			LightKind kind, Vec3 local) {
-		int edge = Edges.nearest(d.edgeMask(), local.x, local.y, local.z);
+		int edge = Edges.nearest(d.edgeMask() | d.trimMask(), local.x, local.y, local.z);
 		double edgeDist = edge < 0 ? Double.MAX_VALUE : edgeDistance(edge, local);
 		int strip = -1;
 		double stripDist = Double.MAX_VALUE;
@@ -180,9 +215,12 @@ public class LightItem extends Item {
 			if (!kind.hanging) {
 				BlockPos top = stripTop(level, clicked, strip);
 				int e = Edges.of(Edges.UP, strip);
+				if (level.getBlockEntity(top) instanceof LightsBlockEntity o && !o.data().taken(e, kind.trim())) {
+					return Target.edge(top, e); // garland over the top of a strip
+				}
 				int axis = Edges.axis(e);
 				double along = axis == Edges.X ? local.x : local.z;
-				return extendAlong(level, top, e, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
+				return extendAlong(level, kind.trim(), top, e, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
 			}
 			if (d.piece(strip).top() && local.y >= 0.5) {
 				int side = nearestSide(local);
@@ -206,9 +244,12 @@ public class LightItem extends Item {
 		if (kind.hanging) {
 			return hangFromEdge(level, clicked, edge);
 		}
+		if (!d.taken(edge, kind.trim())) {
+			return Target.edge(clicked, edge); // lights woven through garland, or garland over lights
+		}
 		int axis = Edges.axis(edge);
 		double along = axis == Edges.X ? local.x : axis == Edges.Y ? local.y : local.z;
-		return extendAlong(level, clicked, edge, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
+		return extendAlong(level, kind.trim(), clicked, edge, Direction.from3DDataValue(Edges.face(axis, along >= 0.5)));
 	}
 
 	/** How far a point in the cell is from an edge (across the edge's line). */
@@ -282,14 +323,14 @@ public class LightItem extends Item {
 	 * String lights on lights: from the run's cell, step to the next free place along the run (skipping places that
 	 * already have lights), turning round the host block's corners where the block ends.
 	 */
-	private static @Nullable Target extendAlong(Level level, BlockPos from, int edge, Direction dir) {
+	private static @Nullable Target extendAlong(Level level, boolean trim, BlockPos from, int edge, Direction dir) {
 		Run r = new Run(from, edge, dir);
 		for (int i = 0; i < 64; i++) {
 			r = step(level, r);
 			if (r == null) {
 				return null;
 			}
-			if (level.getBlockEntity(r.pos) instanceof LightsBlockEntity o && o.data().edgeTaken(r.edge)) {
+			if (level.getBlockEntity(r.pos) instanceof LightsBlockEntity o && o.data().taken(r.edge, trim)) {
 				continue;
 			}
 			return Target.edge(r.pos, r.edge);
@@ -306,7 +347,7 @@ public class LightItem extends Item {
 	static @Nullable Run step(Level level, Run r) {
 		BlockPos n = r.pos.relative(r.dir);
 		BlockState ns = level.getBlockState(n);
-		if (level.getBlockEntity(n) instanceof LightsBlockEntity o && o.data().edgeTaken(r.edge)) {
+		if (level.getBlockEntity(n) instanceof LightsBlockEntity o && (o.data().taken(r.edge, false) || o.data().taken(r.edge, true))) {
 			return new Run(n, r.edge, r.dir);
 		}
 		if (LightsBlock.isFree(ns) && hostHeld(level, n, r.edge)) {

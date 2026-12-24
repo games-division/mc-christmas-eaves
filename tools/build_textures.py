@@ -540,6 +540,74 @@ def power_cable_icon(rng):
     return px
 
 
+# Garland and tinsel (owner, 2026-12-24). Two different strips of 8 rows each, thick in the middle and ragged at the edges.
+HOLLY_RED = [(0x8E, 0x12, 0x16), (0xD2, 0x22, 0x26), (0xF2, 0x6A, 0x62)]
+TINSELS = {
+    "gold_tinsel": [(0x8A, 0x5A, 0x10), (0xC4, 0x8A, 0x1C), (0xE8, 0xB8, 0x34), (0xFF, 0xE0, 0x72)],
+    "silver_tinsel": [(0x70, 0x78, 0x84), (0xA0, 0xA8, 0xB4), (0xC8, 0xD0, 0xDA), (0xEC, 0xF2, 0xF8)],
+    "red_tinsel": [(0x74, 0x0A, 0x12), (0xAE, 0x14, 0x1E), (0xDC, 0x2A, 0x30), (0xFF, 0x6E, 0x66)],
+}
+TINSEL_FRAMES = 8
+
+
+def garland(rng):
+    px = grid()
+    for band in (0, 8):
+        for x in range(16):
+            up, down = rng.choice([2, 3, 3, 4]), rng.choice([2, 3, 3, 4])  # needles each side of the middle
+            for y in range(4 - up, 4 + down):
+                edge = y in (4 - up, 3 + down)
+                px[band + y][x] = NEEDLE[rng.choice([3, 4]) if edge else rng.choice([1, 2, 2, 3])]
+        for bx in (3, 11) if band == 0 else (7,):  # berries, in twos
+            px[band + 3][bx], px[band + 3][bx + 1] = HOLLY_RED[2], HOLLY_RED[1]
+            px[band + 4][bx], px[band + 4][bx + 1] = HOLLY_RED[1], HOLLY_RED[0]
+    return px
+
+
+def tinsel(rng, shades):
+    """Frames one above the other: the same strands, with a few bright glints that move about (see its .mcmeta)."""
+    base = grid()
+    for band in (0, 8):
+        for x in range(16):
+            up, down = rng.choice([1, 2, 3, 4]), rng.choice([1, 2, 3, 4])
+            for y in range(4 - max(2, up), 4 + max(2, down)):
+                if (x + y) % 5 == 0 and y not in (3, 4):
+                    continue  # gaps between strands
+                base[band + y][x] = shades[rng.choice([0, 1, 1, 2, 2, 3])]
+    solid = [(x, y) for y in range(16) for x in range(16) if base[y][x] != CLEAR]
+    glints = [(rng.choice(solid), rng.randrange(TINSEL_FRAMES)) for _ in range(26)]
+    px = []
+    for f in range(TINSEL_FRAMES):
+        frame = [row[:] for row in base]
+        for (x, y), at in glints:
+            if at == f:
+                frame[y][x] = (0xFF, 0xFF, 0xFF)
+            elif (at + 1) % TINSEL_FRAMES == f:
+                frame[y][x] = mix(shades[3], (255, 255, 255), 0.4)
+        px += frame
+    return px
+
+
+def swag_icon(rng, shades, berries=False):
+    """A fluffy swag hanging from its two ends."""
+    px = grid()
+    line = [(x, 3 + round(7 * (1 - ((x - 7.5) / 7.5) ** 2))) for x in range(16)]
+    for x, y in line:
+        top, bottom = y - rng.choice([1, 2, 2]), y + rng.choice([1, 2, 2])
+        steep = 1 if x in (0, 1, 2, 13, 14, 15) else 0
+        for yy in range(max(0, top - steep), min(16, bottom + steep + 1)):
+            edge = yy in (top - steep, bottom + steep)
+            px[yy][x] = shades[0] if yy == bottom + steep else shades[-1] if edge else rng.choice(shades[1:])
+    if berries:
+        for x in (2, 7, 12):
+            y = line[x][1]
+            px[y][x], px[y][x + 1], px[y + 1][x], px[y + 1][x + 1] = HOLLY_RED[2], HOLLY_RED[1], HOLLY_RED[1], HOLLY_RED[0]
+    else:
+        for x in (1, 5, 9, 13):
+            px[line[x][1] - (x % 4 == 1)][x] = (0xFF, 0xFF, 0xFF)
+    return px
+
+
 def controller_side(rng):
     """Radiata planks with a dark metal band and a redstone strip."""
     px = planks(rng)
@@ -1242,6 +1310,13 @@ def main():
     write_png(os.path.join(item, "icicle_lights.png"), icicle_lights_icon(rng("icicle_lights")))
     write_png(os.path.join(item, "star_lights.png"), star_lights_icon(rng("star_lights")))
     write_png(os.path.join(item, "power_cable.png"), power_cable_icon(rng("power_cable")))
+    write_png(os.path.join(block, "pine_garland.png"), garland(rng("pine_garland")))
+    write_png(os.path.join(item, "pine_garland.png"), swag_icon(rng("pine_garland_item"), NEEDLE, True))
+    for name, shades in TINSELS.items():
+        write_png(os.path.join(block, f"{name}.png"), tinsel(rng("tinsel"), shades))
+        with open(os.path.join(block, f"{name}.png.mcmeta"), "w") as f:
+            f.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
+        write_png(os.path.join(item, f"{name}.png"), swag_icon(rng("tinsel_item"), shades))
     write_png(os.path.join(block, "light_controller_side.png"), controller_side(rng("light_controller_side")))
     write_png(os.path.join(block, "light_controller_top.png"), controller_top(rng("light_controller_top"), False))
     write_png(os.path.join(block, "light_controller_top_on.png"), controller_top(rng("light_controller_top"), True))

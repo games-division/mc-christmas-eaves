@@ -59,7 +59,7 @@ public final class Strand {
 				}
 				continue;
 			}
-			if (!(level.getBlockEntity(p) instanceof LightsBlockEntity be)) {
+			if (!(level.getBlockEntity(p) instanceof LightsBlockEntity be) || !be.data().hasLights()) {
 				continue;
 			}
 			BlockPos owner = be.controller();
@@ -246,6 +246,11 @@ public final class Strand {
 		}
 	}
 
+	/** Lights or cable. A cell with only garland or tinsel isn't part of any strand. */
+	private static boolean carries(Level level, BlockPos p, BlockState s) {
+		return s.is(ModBlocks.LIGHTS) && level.getBlockEntity(p) instanceof LightsBlockEntity be && be.data().hasLights();
+	}
+
 	private static void enqueue(ServerLevel level, BlockPos from, LongOpenHashSet visited, ArrayDeque<BlockPos> queue) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dy = -1; dy <= 1; dy++) {
@@ -256,7 +261,7 @@ public final class Strand {
 					BlockPos n = from.offset(dx, dy, dz);
 					if (!visited.contains(n.asLong()) && level.isLoaded(n)) {
 						BlockState s = level.getBlockState(n);
-						if (s.is(ModBlocks.LIGHTS) || isDust(s)) {
+						if (carries(level, n, s) || isDust(s)) {
 							visited.add(n.asLong());
 							queue.add(n);
 						}
@@ -277,7 +282,7 @@ public final class Strand {
 					BlockPos n = from.offset(dx, dy, dz);
 					if (!visited.contains(n.asLong()) && level.isLoaded(n)) {
 						BlockState s = level.getBlockState(n);
-						if (s.is(ModBlocks.LIGHTS) || (isDust(s) && dustStep(dx, dz))) {
+						if (carries(level, n, s) || (isDust(s) && dustStep(dx, dz))) {
 							visited.add(n.asLong());
 							queue.add(n);
 						}

@@ -72,10 +72,10 @@ public class LightsBlock extends Block implements EntityBlock {
 			return FALLBACK;
 		}
 		LightsData d = be.data();
-		int key = d.edgeMask() | d.drapeMask() << 12;
+		int key = d.edgeMask() | d.drapeMask() << 12 | d.trimMask() << 16;
 		return SHAPES.computeIfAbsent(key, k -> {
 			VoxelShape s = Shapes.empty();
-			for (float[] b : LightGeometry.outline(k & 0xFFF, k >> 12)) {
+			for (float[] b : LightGeometry.outline(k & 0xFFF, k >> 12 & 0xF, k >> 16)) {
 				s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
 			}
 			return s.optimize();
@@ -92,7 +92,7 @@ public class LightsBlock extends Block implements EntityBlock {
 		return true;
 	}
 
-	/** One item back per lit edge and per hanging strip piece. */
+	/** One item back per lit edge, garlanded edge and hanging strip piece. */
 	@Override
 	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		BlockEntity be = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
@@ -137,10 +137,15 @@ public class LightsBlock extends Block implements EntityBlock {
 		boolean changed = false;
 		for (int e = 0; e < Edges.COUNT; e++) {
 			int kind = d.edgeKind(e);
-			if (kind != 0 && !edgeHeld(level, pos, e)) {
+			if (kind != 0 && !edgeHeld(level, pos, e, false)) {
 				be.setEdge(e, 0);
 				Block.popResource(level, pos, new ItemStack(ModItems.lightItem(LightKind.byId(kind))));
 				changed = true;
+			}
+			int trim = d.trimKind(e);
+			if (trim != 0 && !edgeHeld(level, pos, e, true)) {
+				be.setTrim(e, 0);
+				Block.popResource(level, pos, new ItemStack(ModItems.lightItem(LightKind.byId(trim))));
 			}
 		}
 		// Each hanging strip holds (or drops) on its own.
@@ -186,7 +191,7 @@ public class LightsBlock extends Block implements EntityBlock {
 	}
 
 	/** An edge holds if a solid block is on either face beside it, or the run carries on into the next cell along it. */
-	public static boolean edgeHeld(LevelReader level, BlockPos pos, int edge) {
+	public static boolean edgeHeld(LevelReader level, BlockPos pos, int edge, boolean trim) {
 		if (isHost(level.getBlockState(pos.relative(Direction.from3DDataValue(Edges.faceA(edge)))))
 				|| isHost(level.getBlockState(pos.relative(Direction.from3DDataValue(Edges.faceB(edge)))))) {
 			return true;
@@ -194,7 +199,7 @@ public class LightsBlock extends Block implements EntityBlock {
 		int axis = Edges.axis(edge);
 		for (boolean positive : new boolean[] {false, true}) {
 			BlockPos n = pos.relative(Direction.from3DDataValue(Edges.face(axis, positive)));
-			if (level.getBlockEntity(n) instanceof LightsBlockEntity other && other.data().edgeKind(edge) != 0) {
+			if (level.getBlockEntity(n) instanceof LightsBlockEntity other && (trim ? other.data().trimKind(edge) : other.data().edgeKind(edge)) != 0) {
 				return true;
 			}
 		}

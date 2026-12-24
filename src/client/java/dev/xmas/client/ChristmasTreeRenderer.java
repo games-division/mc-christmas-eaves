@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xmas.Xmas;
 import dev.xmas.block.entity.ChristmasTreeBlockEntity;
 import dev.xmas.ornament.HungItem;
+import dev.xmas.lights.LightKind;
 import dev.xmas.tree.FirTree;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -33,6 +34,9 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 	public static final class State extends BlockEntityRenderState {
 		FirTree.@Nullable Design design;
 		boolean star;
+		/** The garland and tinsel wound round it. */
+		final LightKind[] trims = {LightKind.NONE, LightKind.NONE};
+		long time;
 	}
 
 	@Override
@@ -45,6 +49,9 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 			ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
 		s.design = be.design();
+		s.trims[0] = be.trim(0);
+		s.trims[1] = be.trim(1);
+		s.time = be.getLevel() == null ? 0 : be.getLevel().getGameTime();
 		Vec3 top = be.hookPoint(FirTree.TOP);
 		s.star = top != null && be.getLevel() != null && !be.getLevel().getEntitiesOfClass(HungItem.class,
 				net.minecraft.world.phys.AABB.ofSize(top, 0.1, 0.1, 0.1), HungItem::onTop).isEmpty();
@@ -65,6 +72,11 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 		ChristmasTreeMesh mesh = ChristmasTreeMesh.of(d, s.star);
 		collector.submitCustomGeometry(pose, CORE, (p, vc) -> ChristmasTreeMesh.draw(mesh.core, p, vc, light));
 		collector.submitCustomGeometry(pose, NEEDLES, (p, vc) -> ChristmasTreeMesh.draw(mesh.needles, p, vc, light));
+		for (int i = 0; i < 2; i++) {
+			if (s.trims[i] != LightKind.NONE) {
+				TreeRope.submit(s.trims[i], d, i, s.time, pose, collector, light);
+			}
+		}
 		pose.popPose();
 	}
 

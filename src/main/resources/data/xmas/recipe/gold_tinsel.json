@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "xmas_garland",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:gold_nugget",
+    "minecraft:gold_nugget",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:gold_tinsel"
+  }
+}

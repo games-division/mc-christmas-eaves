@@ -63,6 +63,11 @@ public final class ModItems {
 	public static final Item STAR_LIGHTS = light(dev.xmas.lights.LightKind.STAR);
 	public static final Item POWER_CABLE = light(dev.xmas.lights.LightKind.CABLE);
 
+	public static final Item PINE_GARLAND = light(dev.xmas.lights.LightKind.GARLAND);
+	public static final Item GOLD_TINSEL = light(dev.xmas.lights.LightKind.GOLD_TINSEL);
+	public static final Item SILVER_TINSEL = light(dev.xmas.lights.LightKind.SILVER_TINSEL);
+	public static final Item RED_TINSEL = light(dev.xmas.lights.LightKind.RED_TINSEL);
+
 	private static Item light(dev.xmas.lights.LightKind kind) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(kind.itemName));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key,

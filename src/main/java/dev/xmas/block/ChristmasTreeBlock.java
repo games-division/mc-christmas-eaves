@@ -86,6 +86,25 @@ public class ChristmasTreeBlock extends BaseEntityBlock {
 		return null;
 	}
 
+	/** Sneak and right-click with an empty hand: take off the last garland or tinsel wound round it. */
+	@Override
+	protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.phys.BlockHitResult hit) {
+		BlockPos b = player.isSecondaryUseActive() ? baseOf(level, pos) : null;
+		if (b == null || !(level.getBlockEntity(b) instanceof ChristmasTreeBlockEntity be)) {
+			return net.minecraft.world.InteractionResult.PASS;
+		}
+		if (be.trim(0) == dev.xmas.lights.LightKind.NONE) {
+			return net.minecraft.world.InteractionResult.PASS;
+		}
+		if (!level.isClientSide() && level.mayInteract(player, b)) {
+			net.minecraft.world.item.ItemStack off = be.unwind();
+			if (!player.hasInfiniteMaterials()) {
+				player.getInventory().placeItemBackInInventory(off, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+		}
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
 	/** Breaking a part breaks the base (which drops the tree); the parts above then go with it. */
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
