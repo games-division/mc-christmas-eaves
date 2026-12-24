@@ -913,7 +913,7 @@ def lang():
         PLATE: "Radiata Pressure Plate", POT: "Tree Pot", SWOOD_SLAB: "Stripped Radiata Wood Slab",
         SWOOD_STAIRS: "Stripped Radiata Wood Stairs",
     }
-    out = {"itemGroup.xmas": "XMAS", f"tag.item.{NS}.{W}_logs": "Radiata Logs"}
+    out = {"itemGroup.xmas": "Christmas Eaves", f"tag.item.{NS}.{W}_logs": "Radiata Logs"}
     for k, v in names.items():
         out[f"block.{NS}.{k}"] = v
     out[f"item.{NS}.{TREE_ITEM}"] = "Christmas Tree"

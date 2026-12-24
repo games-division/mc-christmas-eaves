@@ -1,6 +1,6 @@
 # XMAS mod — design (draft)
 
-Working name: "XMAS mod". A separate Fabric mod for Minecraft Java **26.3**, to be uploaded to Modrinth once the owner is happy with it. Licence: MPL-2.0.
+Name: **Christmas Eaves** (owner, 2026-12-24; "XMAS mod" until then). On CurseForge: "Christmas Eaves: Lights, Trees & Santa". The mod id stays `xmas`, so worlds, items and commands are unaffected. A separate Fabric mod for Minecraft Java **26.3**, to be uploaded to Modrinth once the owner is happy with it. Licence: MPL-2.0.
 
 Status key: **decided** = the owner's call; **proposed** = waiting for the owner; **open** = still to decide.
 
