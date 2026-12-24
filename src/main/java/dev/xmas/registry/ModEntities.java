@@ -40,5 +40,18 @@ public final class ModEntities {
 					.dontTrackDeltas()
 					.build(WREATH_KEY));
 
-	public static void init() {}
+	private static final ResourceKey<EntityType<?>> SNOW_PERSON_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id("snowman"));
+	/** A snowman or snow woman a hat has brought to life. Drops its hat and parts itself, so no loot table. */
+	public static final EntityType<dev.xmas.snow.SnowPerson> SNOW_PERSON = Registry.register(BuiltInRegistries.ENTITY_TYPE, SNOW_PERSON_KEY,
+			EntityType.Builder.<dev.xmas.snow.SnowPerson>of(dev.xmas.snow.SnowPerson::new, MobCategory.MISC)
+					.noLootTable()
+					.sized(0.8F, 1.85F)
+					.eyeHeight(1.6F)
+					.clientTrackingRange(8)
+					.build(SNOW_PERSON_KEY));
+
+	public static void init() {
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SNOW_PERSON,
+				dev.xmas.snow.SnowPerson.createAttributes());
+	}
 }

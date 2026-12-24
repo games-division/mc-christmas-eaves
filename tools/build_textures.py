@@ -580,6 +580,84 @@ def switch_button(rng):
     return px
 
 
+def snow_person(rng, woman):
+    """The snow people's 128x64 sheet (layout in SnowPersonModel): snow, coal, carrot, sticks, scarf and hat."""
+    px = [[CLEAR] * 128 for _ in range(64)]
+
+    def fill(x0, y0, w, h, colour):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                px[y][x] = colour(x - x0, y - y0) if callable(colour) else colour
+
+    def box(u, v, w, h, d, colour):
+        """Paint a box's unwrapped faces; the bottom darker, as nothing lights it."""
+        fill(u + d, v, w, d, colour)
+        fill(u + d + w, v, w, d, colour)
+        fill(u, v + d, 2 * (w + d), h, colour)
+
+    def snow(_x, _y):
+        n = rng.random()
+        return (0xFF, 0xFF, 0xFF) if n > 0.6 else (0xF4, 0xF8, 0xFC) if n > 0.2 else (0xE6, 0xEE, 0xF6)
+
+    def shaded(h):
+        """Snow that goes bluer towards the bottom of a ball, so they read as round."""
+        return lambda x, y: tuple(max(0, c - k * max(0, y - h + 3)) for c, k in zip(snow(x, y), (11, 7, 3)))
+
+    for u, v, w, h, d in ((0, 0, 14, 11, 14), (0, 25, 11, 9, 11), (0, 45, 8, 8, 8)):
+        box(u, v, w, h, d, snow)
+        fill(u, v + d, 2 * (w + d), h, shaded(h))
+    # Rosy cheeks; lashes for her. The face is 8 wide from (8, 53): eyes at x 1.5..2.5 and 5.5..6.5, y 2.
+    for x in (9, 14):
+        px[57][x] = (0xFA, 0xB8, 0xBE)
+    if woman:
+        # Round the outside of each eye: sloping down towards the nose, they'd be a frown.
+        for x, y in ((9, 54), (14, 54), (8, 55), (15, 55)):
+            px[y][x] = (0x4A, 0x40, 0x46)
+    fill(60, 0, 4, 2, lambda x, y: ((0x18, 0x18, 0x1C), (0x2C, 0x2C, 0x34))[(x + y) % 2])
+    fill(60, 4, 18, 5, lambda x, y: ((0xF0, 0x7C, 0x18), (0xD8, 0x62, 0x10))[(x + y) % 3 == 0])
+    fill(60, 12, 20, 2, lambda x, y: ((0x6E, 0x4C, 0x28), (0x54, 0x38, 0x1C))[x % 3 == 0])
+    fill(84, 12, 4, 3, (0x6E, 0x4C, 0x28))
+    a, bb = ((0xD8, 0x4C, 0x8C), (0xF8, 0xE0, 0xEC)) if woman else ((0xC8, 0x1C, 0x24), (0x1E, 0x7A, 0x34))
+    box(60, 16, 12, 3, 12, lambda x, y: a if x // 2 % 2 else bb)
+    fill(110, 16, 6, 8, lambda x, y: a if y // 2 % 2 else bb)
+    felt = ((0xE8, 0x6C, 0xA4), (0xF4, 0x84, 0xB6)) if woman else ((0x1C, 0x1C, 0x22), (0x28, 0x28, 0x30))
+    cloth = lambda x, y: felt[(x * 3 + y * 5) % 7 == 0]
+    box(60, 32, 12, 1, 12, cloth)
+    height = 3 if woman else 7
+    box(60, 46, 8, height, 8, cloth)
+    band = (0xFF, 0xFF, 0xFF) if woman else (0xC8, 0x1C, 0x24)
+    fill(60, 54 + height - (1 if woman else 2), 32, 1 if woman else 2, band)
+    if woman:
+        fill(108, 0, 8, 4, (0xD8, 0x20, 0x28))
+        px[2][110] = (0x20, 0x18, 0x1C)
+    return px
+
+
+def hat_icon(woman):
+    """The two hats as 16x16 icons."""
+    px = grid()
+    dark, mid, light = ((0xB8, 0x44, 0x7C), (0xE8, 0x6C, 0xA4), (0xFA, 0x9C, 0xC6)) if woman else ((0x0E, 0x0E, 0x12), (0x22, 0x22, 0x2A), (0x40, 0x40, 0x4C))
+    top = 6 if woman else 2
+    for y in range(top, 12):
+        for x in range(4, 12):
+            px[y][x] = light if x == 5 or y == top else dark if x == 11 else mid
+    if woman:
+        px[top][4] = px[top][11] = CLEAR
+    for y in (12, 13):
+        for x in range(1, 15):
+            px[y][x] = light if y == 12 and x < 9 else mid if y == 12 else dark
+    px[13][1] = px[13][14] = CLEAR
+    band = ((0xFF, 0xFF, 0xFF), (0xD8, 0xD0, 0xDC)) if woman else ((0xC8, 0x1C, 0x24), (0x90, 0x10, 0x18))
+    for y in ((11,) if woman else (10, 11)):
+        for x in range(4, 12):
+            px[y][x] = band[1 if x == 11 else 0]
+    if woman:
+        for x, y in ((10, 8), (12, 8), (11, 7), (11, 9)):
+            px[y][x] = (0xE0, 0x24, 0x2C)
+        px[8][11] = (0x20, 0x18, 0x1C)
+    return px
+
+
 def controller_top(rng, on):
     """A metal panel: a dial in the middle and five coloured lamps around it (bright when powered)."""
     px = grid()
@@ -1164,6 +1242,9 @@ def main():
     write_png(os.path.join(item, "holly_wreath.png"), wreath(rng("holly_wreath")))
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
+    for woman, sheet, hat in ((False, "snowman", "top_hat"), (True, "snow_woman", "bonnet")):
+        write_png(os.path.join(OUT, "entity", sheet + ".png"), snow_person(rng("snow_person"), woman))
+        write_png(os.path.join(item, hat + ".png"), hat_icon(woman))
     write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
     write_png(os.path.join(block, "plate.png"), plate())
     for name in all_mugs():

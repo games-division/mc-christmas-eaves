@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:pink_wool",
+    "F": "minecraft:poppy"
+  },
+  "pattern": [
+    " F ",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:bonnet"
+  }
+}

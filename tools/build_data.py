@@ -262,6 +262,8 @@ def tree_pot():
 def treats():
     """The set-down mug (drawn by TreatsRenderer; the model is only its particles) and the white plate, a round-ish dish with a rim."""
     clay = mc("block/white_concrete")
+    put(f"assets/{NS}/models/block/snowman.json", {"textures": {"particle": mc("block/snow")}})
+    put(f"assets/{NS}/blockstates/snowman.json", {"variants": {"": {"model": b("snowman")}}})
     put(f"assets/{NS}/models/block/set_down_mug.json", {"textures": {"particle": clay}})
     put(f"assets/{NS}/blockstates/set_down_mug.json", {"variants": {"": {"model": b("set_down_mug")}}})
 
@@ -422,7 +424,7 @@ def assets():
     for cane in CANDY_CANES:
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
-    for treat in ["marshmallow"] + MUGS + [m.replace("mug", "hot_chocolate") for m in MUGS]:
+    for treat in ["top_hat", "bonnet", "marshmallow"] + MUGS + [m.replace("mug", "hot_chocolate") for m in MUGS]:
         put(f"assets/{NS}/models/item/{treat}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{treat}"}})
         item_def(treat, f"{NS}:item/{treat}")
     baubles()
@@ -787,6 +789,9 @@ def recipes():
     # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
+    # The snowmen's hats (proposed): a black wool top hat with a red band, a pink wool bonnet with a poppy.
+    shaped("top_hat", "misc", None, [" W ", " R ", "WWW"], {"W": mc("black_wool"), "R": mc("red_dye")})
+    shaped("bonnet", "misc", None, [" F ", "WWW"], {"W": mc("pink_wool"), "F": mc("poppy")})
     # Marshmallows (proposed): sugar and bone meal, for the gelatine. Hot chocolate (owner, 2026-12-24: made with marshmallows): a row
     # of them on top of milk and cocoa,
     recipe("marshmallow", {"type": "minecraft:crafting_shapeless", "category": "misc",
@@ -955,6 +960,14 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"message.{NS}.star_taken"] = "This tree already has its star"
+    out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
+    out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"
+    out[f"block.{NS}.snowman"] = "Snowman"
+    out[f"entity.{NS}.snowman"] = "Snowman"
+    out[f"entity.{NS}.snow_woman"] = "Snow Woman"
+    out[f"message.{NS}.snowman_ready"] = "Ready! Put a hat on to bring it to life"
+    out[f"message.{NS}.snowman_needs"] = "Before the hat, it still needs: %s"
+    out[f"message.{NS}.snowman_no_room"] = "Not enough room to take its hat off here"
     out[f"item.{NS}.marshmallow"] = "Marshmallow"
     for mug in MUGS:
         out[f"item.{NS}.{mug}"] = mug_name(mug)
@@ -1105,6 +1118,12 @@ def lang():
             "Eat it for its power, even when full. Another one restarts the time",
             "Hang it on a tree: it hooks over the branch by its crook",
             "Lights up the tree where it hangs",
+        ],
+        "snow_hat": [
+            "Stack two snow blocks, clear of other snow",
+            "Right-click them with coal, a carrot and two sticks",
+            "Put this hat on: it comes to life and guards the place",
+            "Snowballs heal it. Sneak + empty hand: take the hat off",
         ],
         "marshmallow": [
             "A quick sweet, even when full",

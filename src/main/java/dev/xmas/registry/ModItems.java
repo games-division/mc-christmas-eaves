@@ -95,6 +95,16 @@ public final class ModItems {
 		return item;
 	}
 
+	/** The hats that bring a finished snowman to life, as a man or a woman. */
+	public static final Item TOP_HAT = snowHat("top_hat", dev.xmas.snow.SnowPerson.Hat.TOP_HAT);
+	public static final Item BONNET = snowHat("bonnet", dev.xmas.snow.SnowPerson.Hat.BONNET);
+
+	private static Item snowHat(String name, dev.xmas.snow.SnowPerson.Hat hat) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key,
+				new dev.xmas.snow.SnowHatItem(hat, new Item.Properties().setId(key).stacksTo(16))));
+	}
+
 	private static final ResourceKey<Item> MARSHMALLOW_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("marshmallow"));
 	/** A quick sweet, and what goes in hot chocolate (owner, 2026-12-24). */
 	public static final Item MARSHMALLOW = registerTab(Registry.register(BuiltInRegistries.ITEM, MARSHMALLOW_KEY,

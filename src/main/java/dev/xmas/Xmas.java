@@ -43,6 +43,7 @@ public class Xmas implements ModInitializer {
 		dev.xmas.wish.ChristmasListItem.init();
 		dev.xmas.santa.SantaFlight.init();
 		dev.xmas.town.TownLights.init();
+		dev.xmas.snow.SnowmanBlock.init();
 		LOG.info("XMAS loaded");
 	}
 }

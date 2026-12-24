@@ -8,6 +8,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 
 - **Lights made for your eaves.** Strings, stars and icicles run along the edges of your blocks and round corners, and light drips down the icicles. Power them with redstone and pick a pattern: steady, twinkle, rainbow, fade or chase.
 - **Town light switch-on:** set a date and time, and every joined house on the server lights up together. Everyone online sees the countdown, then the lights spread across town with a bell and fireworks.
+- **Snowmen and snow women that wave through your window.** Build one from snow, coal, a carrot and sticks, then put a hat on: it comes to life, guards the village and peeks in to say hello.
 - **A whole Christmas, start to finish.** Write your list and post it at the North Pole Letterbox. Leave out hot chocolate, cookies and carrots. After Santa's visit you'll find presents, an empty mug and crumbs.
 - **Tree-top stars with powers.** 44 of them. Put diamond, emerald, netherite or the radiant star on top and everyone nearby gets its effect.
 - **A wreath that swings with the door.**
@@ -40,6 +41,14 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - On 25 December he may fly over at night with nine reindeer and sleigh bells, and hostile mobs run from him.
 - Everyone who played in the week before Christmas gets three presents under the nearest Christmas tree: enchanted gear, something rare and a treat. Occasionally it's coal. Missed the day? They wait for you.
 - Leave a **mug of hot chocolate** and a **plate of cookies and carrots** near the tree. You'll find an empty mug and crumbs.
+
+## Snow people
+
+- Stack **two snow blocks**, clear of other snow, and right-click them with **coal, a carrot and two sticks**.
+- Add a **top hat** or a **bonnet** and your snowman or snow woman comes to life. Rename the hat first to name them.
+- They guard the place they were built and fight hostile mobs, but never you, even if you hit them. They leave creepers alone.
+- They wave at players and villagers, and come up to windows to look in.
+- They don't melt. A snowball patches them up, and sneaking with an empty hand takes the hat off again.
 
 ## Treats
 

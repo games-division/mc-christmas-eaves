@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:black_wool",
+    "R": "minecraft:red_dye"
+  },
+  "pattern": [
+    " W ",
+    " R ",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:top_hat"
+  }
+}

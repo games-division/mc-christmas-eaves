@@ -84,8 +84,7 @@ Status key: **decided** = the owner's call; **proposed** = waiting for the owner
   - **Fixed hooks**: one on each side of a needle block and one underneath. Right-clicking a face uses that face's hook (the top face: the side nearest the click). A hook needs open space to hang into, and takes one item.
   - **Gentle sway**: each item swings slightly on its thread, on its own timing.
   - See §9 Hung items status (0.7.0).
-- **Snowmen, owner 2026-12-24:** different from vanilla snow golems, and able to take on hostile mobs like a village's iron golem. (Vanilla snow golems aren't hostile: they throw snowballs that knock monsters back but hurt only blazes, and they melt in warm biomes.) Not built yet.
-- **Snowmen:** built from the right ingredients (**open:** the recipe or build pattern, and how they differ from vanilla snow golems). They **come alive at night** (**open:** friendly, mischievous or hostile; what they do at dawn; whether they melt in warm biomes).
+- **Snowmen (owner, 2026-12-24):** friendly, and guard the base, village or town like a golem. They peek in through windows and wave at players and villagers. Built from snow blocks, coal, a carrot and sticks; a boy's or a girl's hat brings them to life. Built in 0.19.0 (see below).
 
 ## 5. Presents made by players (decided)
 
@@ -660,3 +659,15 @@ From the owner's in-game testing of icicle lights.
 ### 0.18.1: fireworks clear the roofs (2026-12-24)
 
 - The switch-on's rockets start above whatever stands there (`MOTION_BLOCKING` height), not beside the switch. Under an eave they went off at once, and a firework hurts anyone within 5 blocks. None in dimensions with a ceiling.
+
+### 0.19.0: snow people (2026-12-24)
+
+Owner: see the snowmen entry above. The rest was my choice, for the owner to confirm or change:
+
+- **Building:** two snow blocks stacked, air above and no other snow block beside them (so snow walls are safe). Coal (or charcoal), a carrot and two sticks go on in any order. That makes the `snowman` block (2 states: half; parts and facing in the block entity). Without a hat it stays as an ornament; breaking it gives everything back.
+- **Hats:** Snowman's Top Hat (` W ` / ` R ` / `WWW`: black wool, red dye) and Snow Woman's Bonnet (` F ` / `WWW`: pink wool, poppy). A hat named on an anvil names the snow person. Sneak + empty hand takes the hat off, and it's a still snowman again.
+- **Alive all day,** not only at night, as the window peeking and waving only make sense then.
+- **Guarding:** 60 health, 8 damage plus Slowness II for 3 seconds, within 32 blocks of where it was built. Attacks hostile mobs but not creepers, as iron golems do. Never attacks players, villagers or golems, even if hit. A snowball heals 5. It doesn't melt or despawn; it drops its hat, parts and some snowballs.
+- **Waving:** at a player or villager it can see within 8 blocks, once a minute each.
+- **Peeking (`PeekInWindowGoal`):** every 20 to 60 seconds it picks someone under a roof within 24 blocks. A window is glass one block above its feet, with open sky outside (or eaves up to three deep), a roof inside, and a clear view of the person. It walks up, looks in for 6 seconds and waves. Higher windows can't be reached.
+- The still block and the living one share a model, `SnowPersonModel`.

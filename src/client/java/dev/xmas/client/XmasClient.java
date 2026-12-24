@@ -22,6 +22,9 @@ public class XmasClient implements ClientModInitializer {
 		GiftClient.register();
 		SantaFlightClient.register();
 		TownSwitchScreen.register();
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(SnowPersonModel.LAYER, SnowPersonModel::create);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.SNOW_PERSON, SnowPersonRenderer::new);
+		BlockEntityRendererRegistry.register(ModBlockEntities.SNOWMAN, SnowPersonRenderer.Still::new);
 		dev.xmas.wish.ChristmasListItem.openScreen = ChristmasListScreen::open;
 	}
 }

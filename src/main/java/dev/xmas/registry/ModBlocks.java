@@ -154,6 +154,12 @@ public final class ModBlocks {
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
 	public static final Item LETTERBOX_ITEM = item("north_pole_letterbox", LETTERBOX);
 
+	/** A snowman being built out of two snow blocks (no item; drops what it was made of). 2 states: half. */
+	public static final Block SNOWMAN = block("snowman", dev.xmas.snow.SnowmanBlock::new,
+			Properties.of().mapColor(MapColor.SNOW).strength(0.4f).sound(SoundType.SNOW).noOcclusion().noLootTable()
+					.pushReaction(PushReaction.POPPED).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never)
+					.isViewBlocking((s, g, p, b) -> false));
+
 	/** A mug set down (no item of its own: the mug is in the block entity), and a plate for Santa's treats. 1 state each. */
 	public static final Block SET_DOWN_MUG = block("set_down_mug", p -> new dev.xmas.treats.TreatsBlock(false, p), treatsProps().noLootTable());
 	public static final Block PLATE = block("plate", p -> new dev.xmas.treats.TreatsBlock(true, p), treatsProps());
