@@ -732,3 +732,7 @@ Owner: hung stockings can be turned in steps, so players can line them up. Sneak
 ### 0.23.2: full stockings (2026-12-25)
 
 Owner: stockings should look full once Santa has filled them. A stocking with anything in it is plumper, with a parcel, a teddy and a candy cane out of the top (`stocking_full` model), and goes flat when it's emptied. It's the same few toys whatever is inside: clients are only told that it isn't empty. No new block states.
+
+### 0.23.3: labelling in an anvil (2026-12-25)
+
+Owner tried a stocking and a name tag together in an anvil, so that now works: type the player's username (or use a tag that already has it) and the stocking or present comes out labelled, for one tag and one level. The same rules as labelling a placed one; anything that isn't a player's name, or a gift that's someone else's, gives no result. Labelled for someone offline, the server looks up who they are when it's placed. A renamed tag on a placed one still works.

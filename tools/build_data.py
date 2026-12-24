@@ -1254,14 +1254,16 @@ def lang():
     hints = {
         "present": [
             "Right-click: open it and put presents inside",
-            "Use a name tag renamed to a player: label it for them",
+            "Label it: put it in an anvil with a name tag and type their username",
+            "Or use a renamed name tag on it once it is placed",
             "Labelled: only they can open it, from Christmas Day",
             "Sneak + right-click (empty hands): take your label off",
             "Breaking it keeps everything inside. Craft with dye to recolour",
         ],
         "stocking": [
             "Hang it on a wall. Right-click: open it",
-            "Use a name tag renamed to a player: it's theirs",
+            "Name it: put it in an anvil with a name tag and type their username",
+            "Or use a renamed name tag on it once it is hung",
             "Named: Santa fills it, and only they can open it or take it down",
             "Sneak + right-click the sock (empty hands): tilt it",
             "Sneak + right-click the white cuff: take the name off",

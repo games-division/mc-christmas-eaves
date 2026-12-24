@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.block;
 
+import org.jspecify.annotations.Nullable;
 import dev.xmas.block.entity.GiftBlockEntity;
 import dev.xmas.gift.GiftLabel;
 import dev.xmas.gift.GiftMenu;
@@ -60,6 +61,15 @@ public abstract class GiftBlock extends Block implements EntityBlock {
 		GiftLabel l = be.label();
 		return GiftRules.openRefusal(l, player.getUUID(), Gifts.name(player), XmasDate.today().toEpochDay())
 				== GiftRules.Refusal.NONE;
+	}
+
+	/** Labelled in an anvil for someone who wasn't online: look up who they are now. */
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.@Nullable LivingEntity by, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, by, stack);
+		if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof GiftBlockEntity be) {
+			Gifts.resolve(server, pos, be);
+		}
 	}
 
 	/** A renamed name tag labels it; anything else in hand opens it as if the hand were empty. */

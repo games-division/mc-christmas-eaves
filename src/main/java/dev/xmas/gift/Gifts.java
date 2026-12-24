@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.gift;
 
+import net.minecraft.world.item.BlockItem;
 import dev.xmas.Xmas;
 import dev.xmas.block.GiftBlock;
 import dev.xmas.block.entity.GiftBlockEntity;
@@ -37,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Labelling, unlabelling and breaking presents and stockings, and making presents in code (for Santa, later).
  *
- * <p><b>Labelling</b> is the most vanilla-feeling option: rename a name tag to the player's name in an anvil, then use
+ * <p><b>Labelling</b> can be done in an anvil, with the gift and a name tag ({@link #labelled}), or on a placed one: rename a name tag to the player's name in an anvil, then use
  * it on the placed present or stocking, as you would name a mob. The tag is used up. The giver (or, once it's opened,
  * its owner) can sneak + right-click with empty hands to take the label off again and get the tag back.
  */
@@ -86,23 +87,10 @@ public final class Gifts {
 			player.sendOverlayMessage(refusalMessage(block, old, GiftRules.Refusal.NOT_YOURS));
 			return false;
 		}
-		MinecraftServer server = level.getServer();
-		ServerPlayer online = server.getPlayerList().getPlayerByName(to);
-		Optional<UUID> toId = Optional.empty();
-		if (online != null) {
-			toId = Optional.of(online.getUUID());
-			to = name(online);
-		}
-		GiftLabel label = block.waitsForChristmas()
-				? new GiftLabel(to, toId, name(player), Optional.of(player.getUUID()),
-						XmasDate.unlockFor(XmasDate.today()).toEpochDay(), false)
-				: new GiftLabel(to, toId, name(player), Optional.of(player.getUUID()), 0L, true);
+		GiftLabel label = newLabel(level.getServer(), block, player, to);
+		to = label.toName();
 		be.setLabel(label);
-		if (toId.isEmpty() && server.usesAuthentication()) {
-			// Not on an offline server: its lookup makes up an id from the lower-cased name, which would lock the real
-			// player out. There the name alone decides until they open it.
-			resolveLater(server, level, pos, be, to);
-		}
+		resolve(level, pos, be);
 		if (!player.getAbilities().instabuild) {
 			tag.shrink(1);
 		}
@@ -110,6 +98,41 @@ public final class Gifts {
 		player.sendOverlayMessage(Component.translatable(block.waitsForChristmas() ? "message.xmas.labelled"
 				: "message.xmas.named", to));
 		return true;
+	}
+
+	/** A label from this player to that one. With the server at hand and them online, it knows who they are for certain. */
+	private static GiftLabel newLabel(@Nullable MinecraftServer server, GiftBlock block, Player from, String to) {
+		ServerPlayer online = server == null ? null : server.getPlayerList().getPlayerByName(to);
+		Optional<UUID> toId = online == null ? Optional.empty() : Optional.of(online.getUUID());
+		String name = online == null ? to : name(online);
+		return block.waitsForChristmas()
+				? new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()), XmasDate.unlockFor(XmasDate.today()).toEpochDay(), false)
+				: new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()), 0L, true);
+	}
+
+	/**
+	 * What an anvil makes of a gift and a name tag: the gift, labelled for the name typed, or else the name on the tag. Empty
+	 * if there's no player's name, or it isn't this player's to label.
+	 */
+	public static ItemStack labelled(Player player, ItemStack gift, ItemStack tag, @Nullable String typed) {
+		Component onTag = tag.get(DataComponents.CUSTOM_NAME);
+		String to = typed != null && !typed.isBlank() ? typed.trim() : onTag == null ? "" : onTag.getString().trim();
+		if (!GiftRules.isPlayerName(to) || !(gift.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof GiftBlock block)
+				|| !GiftRules.mayLabel(gift.get(ModItems.GIFT_LABEL), player.getUUID(), name(player))) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack out = gift.copy();
+		out.set(ModItems.GIFT_LABEL, newLabel(player.level().getServer(), block, player, to));
+		return out;
+	}
+
+	/** If the label has only a name, find out which player it is. */
+	public static void resolve(ServerLevel level, BlockPos pos, GiftBlockEntity be) {
+		// Not on an offline server: its lookup makes up an id from the lower-cased name, which would lock the real
+		// player out. There the name alone decides until they open it.
+		if (be.label() != null && be.label().toId().isEmpty() && level.getServer().usesAuthentication()) {
+			resolveLater(level.getServer(), level, pos, be, be.label().toName());
+		}
 	}
 
 	/**
