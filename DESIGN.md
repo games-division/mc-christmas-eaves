@@ -736,3 +736,10 @@ Owner: stockings should look full once Santa has filled them. A stocking with an
 ### 0.23.3: labelling in an anvil (2026-12-25)
 
 Owner tried a stocking and a name tag together in an anvil, so that now works: type the player's username (or use a tag that already has it) and the stocking or present comes out labelled, for one tag and one level. The same rules as labelling a placed one; anything that isn't a player's name, or a gift that's someone else's, gives no result. Labelled for someone offline, the server looks up who they are when it's placed. A renamed tag on a placed one still works.
+
+### 0.24.0: Santa hats and Christmas jumpers (2026-12-25)
+
+Owner asked for hats and jumpers; the details are proposed.
+- **Santa Hat:** ` W ` / `RRR` / `WWW` (white and red wool). No armour texture: the item definition shows a 3D model in the `head` display context and a flat icon everywhere else, so it needs no client code and fits players, armour stands and zombies.
+- **Jumpers:** Christmas Tree (red wool, radiata sapling), Reindeer (white, carrot), Snowflake (blue, snowball), Candy Cane (green, candy cane): eight wool round the motif in the neck. Drawn as armour is: a grey knit layer, tinted, and the pattern over it. Babies get the plain knit.
+- All can be dyed any colour, and washed in a cauldron. As protective as leather (1 and 3) and as warm in powder snow; they don't wear out.

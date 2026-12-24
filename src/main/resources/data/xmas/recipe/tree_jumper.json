@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "christmas_jumper",
+  "key": {
+    "W": "minecraft:red_wool",
+    "M": "xmas:radiata_sapling"
+  },
+  "pattern": [
+    "WMW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:tree_jumper"
+  }
+}

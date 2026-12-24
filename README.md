@@ -72,6 +72,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Hot chocolate** with marshmallows: filling, warms you up if you're freezing, and gives two extra hearts for two minutes.
 - **22 mugs** you can set down anywhere: 16 dye colours, plain clay, and Santa, reindeer, snowman, tree and candy cane designs.
 - **Candy canes** in five flavours: Speed, Night Vision, Slow Falling, Regeneration and Jump Boost.
+- **Santa hats and Christmas jumpers** to wear: tree, reindeer, snowflake and candy cane, dyed any colour you like. They keep you warm in powder snow, and fit armour stands too.
 
 ## Good to know
 

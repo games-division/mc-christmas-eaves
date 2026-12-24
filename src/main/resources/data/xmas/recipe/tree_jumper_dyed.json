@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_tree_jumper",
+  "result": {
+    "id": "xmas:tree_jumper"
+  },
+  "target": "xmas:tree_jumper"
+}

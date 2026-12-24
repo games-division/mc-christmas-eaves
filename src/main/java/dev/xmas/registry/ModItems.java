@@ -6,6 +6,15 @@ package dev.xmas.registry;
 import dev.xmas.Xmas;
 import dev.xmas.item.ChristmasTreeItem;
 import dev.xmas.tree.ChristmasTree;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -114,6 +123,27 @@ public final class ModItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
 		return registerTab(Registry.register(BuiltInRegistries.ITEM, key,
 				new dev.xmas.snow.SnowHatItem(hat, new Item.Properties().setId(key).stacksTo(16))));
+	}
+
+	/**
+	 * Worn for Christmas: as protective as leather, as warm, and they never wear out. The hat has no armour texture, so the
+	 * game draws its item model on the head.
+	 */
+	public static final Item SANTA_HAT = wearable("santa_hat", EquipmentSlot.HEAD, 1);
+	public static final java.util.List<Item> JUMPERS = java.util.stream.Stream.of("tree", "reindeer", "snowflake", "candy_cane")
+			.map(design -> wearable(design + "_jumper", EquipmentSlot.CHEST, 3)).toList();
+
+	private static Item wearable(String name, EquipmentSlot slot, int armour) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		Equippable.Builder worn = Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER);
+		if (slot != EquipmentSlot.HEAD) {
+			worn.setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Xmas.id(name)));
+		}
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)
+				.component(DataComponents.EQUIPPABLE, worn.build())
+				.attributes(ItemAttributeModifiers.builder().add(Attributes.ARMOR,
+						new AttributeModifier(Xmas.id("worn." + slot.getName()), armour, AttributeModifier.Operation.ADD_VALUE),
+						EquipmentSlotGroup.bySlot(slot)).build()))));
 	}
 
 	private static final ResourceKey<Item> MARSHMALLOW_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("marshmallow"));

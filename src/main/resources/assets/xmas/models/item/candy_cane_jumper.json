@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xmas:item/jumper",
+    "layer1": "xmas:item/candy_cane_jumper"
+  }
+}

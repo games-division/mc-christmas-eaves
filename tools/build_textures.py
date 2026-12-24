@@ -1282,6 +1282,103 @@ def ornament_thread(rng):
     return px
 
 
+# Christmas jumpers: an 8x8 motif for the chest, and the colour of the bands round the hem and sleeves.
+JUMPER_INK = {"W": (0xF6, 0xF8, 0xFA), "R": (0xD4, 0x24, 0x2A), "G": (0x2C, 0x7A, 0x34), "g": (0x1E, 0x58, 0x28), "Y": (0xFF, 0xD8, 0x4A),
+              "B": (0x8A, 0x58, 0x34), "b": (0x5C, 0x38, 0x20), "K": (0x18, 0x12, 0x12), "L": (0xC8, 0x9C, 0x70), "S": (0x9C, 0xE0, 0xF6)}
+JUMPERS = {
+    "tree": ("W", ["...YY...", "...Gg...", "..GRGg..", "..GGGg..", ".GGYGRg.", ".GRGGGg.", "GGGGYGGg", "...bb..."]),
+    "reindeer": ("R", ["b.b..b.b", "bbb..bbb", ".bBBBBb.", "LBKBBKBL", ".BBBBBB.", "..BRRB..", "..LRRL..", "...LL..."]),
+    "snowflake": ("W", ["...WW...", ".W.WW.W.", "..WWWW..", "WWWSSWWW", "WWWSSWWW", "..WWWW..", ".W.WW.W.", "...WW..."]),
+    "candy_cane": ("W", ["..WRRW..", ".WWRRWW.", ".RR..RR.", ".RR..WW.", ".....WW.", ".....RR.", ".....RR.", ".....WW."]),
+}
+
+
+def knit(x, y):
+    """Grey, tinted when drawn: columns of little V stitches."""
+    return PAPER[3 if x % 2 == 0 and y % 2 == 0 else 1 if x % 2 and y % 2 else 2]
+
+
+def jumper_sheet(design, layer):
+    """As worn (64x32, the armour layout). Layer 0 = the knit, tinted; 1 = its bands and motif."""
+    px = [[CLEAR] * 64 for _ in range(32)]
+    ink, motif = JUMPERS[design]
+    ink = JUMPER_INK[ink]
+    for x0, wide, last in ((16, 24, 31), (40, 16, 29)):  # body, then arms, which stop short of the hands
+        band = last - 2 if x0 == 40 else last - 1
+        for x in range(x0, x0 + wide):
+            for y in range(20, last + 1):
+                rib = y in (last, last - 1) if x0 == 40 else y == last or y == 20
+                if layer == 0:
+                    px[y][x] = PAPER[0 if x % 2 else 2] if rib else knit(x, y)
+                elif y == band or y == band - 1 and x % 2 == 0 and not 20 <= x < 28:  # clear of the motif
+                    px[y][x] = ink
+                elif x0 == 40 and (y == 23 or y == 22 and x % 2 == 0):
+                    px[y][x] = ink
+    if layer == 0:
+        for x in list(range(20, 28)) + list(range(44, 48)):  # shoulders
+            for y in range(16, 20):
+                px[y][x] = knit(x, y)
+        for x in range(28, 36):
+            for y in range(16, 20):
+                px[y][x] = PAPER[0]
+    else:
+        for y, row in enumerate(motif):
+            for x, c in enumerate(row):
+                px[21 + y][20 + x] = CLEAR if c == "." else JUMPER_INK[c]
+        for x, y in ((33, 23), (37, 22), (35, 26), (38, 27)):  # a few flecks on the back
+            px[y][x] = ink
+    return px
+
+
+def jumper_baby():
+    """Babies' own armour layout: plain knit all over (only the body and arms are drawn)."""
+    return [[knit(x, y) for x in range(64)] for y in range(64)]
+
+
+def jumper_icon(design, layer):
+    px = grid()
+    ink, motif = JUMPERS[design]
+    body = {(x, y) for x in range(4, 12) for y in range(2, 15)} - {(6, 2), (7, 2), (8, 2), (9, 2)}
+    arms = {(x, y) for x in (1, 2, 3, 12, 13, 14) for y in range(3, 12)} - {(1, 3), (14, 3)}
+    if layer == 0:
+        for x, y in body | arms:
+            edge = (x, y + 1) not in body | arms or x in (3, 12) and y > 4 or (x, y) in {(6, 3), (7, 3), (8, 3), (9, 3)}
+            px[y][x] = PAPER[0] if edge else knit(x, y)
+    else:
+        for x, y in arms:
+            if y == 9:
+                px[y][x] = JUMPER_INK[ink]
+        for x in range(4, 12):
+            if x % 2:
+                px[13][x] = JUMPER_INK[ink]
+        for y, row in enumerate(motif):
+            for x, c in enumerate(row):
+                if c != ".":
+                    px[4 + y][4 + x] = JUMPER_INK[c]
+    return px
+
+
+def hat_felt(rng):
+    """The Santa hat's felt: grey, tinted."""
+    return [[PAPER[rng.choice([2, 3, 3, 3, 4])] for _x in range(16)] for _y in range(16)]
+
+
+def santa_hat_icon(rng, layer):
+    px = grid()
+    if layer == 0:
+        for y, (a, z) in {2: (6, 9), 3: (5, 11), 4: (5, 12), 5: (4, 13), 6: (4, 13), 7: (3, 11), 8: (3, 11), 9: (3, 12), 10: (3, 12)}.items():
+            for x in range(a, z + 1):
+                px[y][x] = PAPER[0 if x == z or (y in (6, 7) and x > 9) else 4 if x == a else 2]
+    else:
+        for y in (11, 12, 13):
+            for x in range(1, 15):
+                if (x, y) not in ((1, 11), (14, 11), (1, 13), (14, 13)):
+                    px[y][x] = FLEECE[0 if y == 13 or x == 14 else rng.choice([2, 3])]
+        for x, y in ((12, 7), (13, 7), (12, 8), (13, 8), (14, 7), (14, 8), (13, 6), (13, 9), (12, 9)):
+            px[y][x] = FLEECE[0 if x == 14 or y == 9 else 3]
+    return px
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -1343,6 +1440,16 @@ def main():
     for woman, sheet, hat in ((False, "snowman", "top_hat"), (True, "snow_woman", "bonnet")):
         write_png(os.path.join(OUT, "entity", sheet + ".png"), snow_person(rng("snow_person"), woman))
         write_png(os.path.join(item, hat + ".png"), hat_icon(woman))
+    write_png(os.path.join(block, "santa_hat.png"), hat_felt(rng("santa_hat")))
+    write_png(os.path.join(item, "santa_hat.png"), santa_hat_icon(rng("santa_hat_icon"), 0))
+    write_png(os.path.join(item, "santa_hat_trim.png"), santa_hat_icon(rng("santa_hat_icon"), 1))
+    worn = os.path.join(OUT, "entity", "equipment")
+    write_png(os.path.join(worn, "humanoid", "jumper.png"), jumper_sheet("tree", 0))
+    write_png(os.path.join(worn, "humanoid_baby", "jumper.png"), jumper_baby())
+    write_png(os.path.join(item, "jumper.png"), jumper_icon("tree", 0))
+    for design in JUMPERS:
+        write_png(os.path.join(worn, "humanoid", f"{design}_jumper.png"), jumper_sheet(design, 1))
+        write_png(os.path.join(item, f"{design}_jumper.png"), jumper_icon(design, 1))
     write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
     write_png(os.path.join(block, "plate.png"), plate())
     for name in all_mugs():

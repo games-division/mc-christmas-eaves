@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "christmas_jumper",
+  "key": {
+    "W": "minecraft:green_wool",
+    "M": "xmas:candy_cane"
+  },
+  "pattern": [
+    "WMW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:candy_cane_jumper"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_candy_cane_jumper",
+  "result": {
+    "id": "xmas:candy_cane_jumper"
+  },
+  "target": "xmas:candy_cane_jumper"
+}

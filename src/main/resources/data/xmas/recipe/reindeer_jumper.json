@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "christmas_jumper",
+  "key": {
+    "W": "minecraft:white_wool",
+    "M": "minecraft:carrot"
+  },
+  "pattern": [
+    "WMW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:reindeer_jumper"
+  }
+}

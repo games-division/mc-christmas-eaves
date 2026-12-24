@@ -49,6 +49,8 @@ public final class ControlHints {
 			keys.put(trim, "garland");
 		}
 		keys.put(ModBlocks.INFLATABLE_ITEM, "inflatable");
+		keys.put(ModItems.SANTA_HAT, "santa_hat");
+		ModItems.JUMPERS.forEach(jumper -> keys.put(jumper, "jumper"));
 		keys.put(ModItems.TOP_HAT, "snow_hat");
 		keys.put(ModItems.BONNET, "snow_hat");
 		keys.put(ModItems.MARSHMALLOW, "marshmallow");

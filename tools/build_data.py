@@ -538,7 +538,66 @@ def stocking():
                                                           "tints": [{"type": "minecraft:dye", "default": GIFT_RED}]}})
 
 
+# Christmas jumpers (proposed designs): the colour each is knitted in, its name, and what goes in the neck of the recipe.
+JUMPERS = {
+    "tree": ("red", 0xB02E26, "Christmas Tree Jumper", SAPLING),
+    "reindeer": ("white", 0xF9FFFE, "Reindeer Jumper", "minecraft:carrot"),
+    "snowflake": ("blue", 0x3C44AA, "Snowflake Jumper", "minecraft:snowball"),
+    "candy_cane": ("green", 0x2E6D32, "Candy Cane Jumper", "candy_cane"),
+}
+HAT = "santa_hat"
+
+
+def argb(rgb):
+    return rgb - (1 << 24)
+
+
+def wearables():
+    """The Santa hat is a flat icon except on a head, where it's this 3D model. The jumpers are drawn as armour is."""
+    felt = {"texture": "#felt", "tintindex": 0}
+    fur = {"texture": "#fur"}
+
+    def box(frm, to, face):
+        w, h, d = (min(16, abs(to[i] - frm[i])) for i in range(3))
+        size = {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}
+        return {"from": frm, "to": to, "faces": {f: {**face, "uv": [0, 0, *s]} for f, s in size.items()}}
+    # On a head, 1.6 pixels here are one of the skin's: the head is 1.6 to 14.4 and a skin's own hat 0.8 to 15.2.
+    put(f"assets/{NS}/models/item/{HAT}_worn.json", {
+        "textures": {"particle": b(HAT), "felt": b(HAT), "fur": b("stocking_cuff")},
+        "elements": [
+            box([0.2, 11.4, 0.2], [15.8, 15.2, 15.8], fur),
+            # Up in steps, leaning over to one side, then the tip folds down to its pompom.
+            box([1, 15.2, 1], [15, 17.6, 15], felt),
+            box([2.2, 17.6, 2], [14.6, 19.8, 14], felt),
+            box([3.8, 19.8, 3.2], [14.6, 21.8, 12.8], felt),
+            box([5.8, 21.8, 4.4], [15, 23.6, 11.6], felt),
+            box([8.4, 23.6, 5.4], [15.6, 25, 10.6], felt),
+            box([14.6, 20.4, 5.2], [17, 24.2, 10.8], felt),
+            box([15, 17, 5.8], [18, 20.4, 10.2], felt),
+            box([14.8, 12.4, 6], [18.8, 17.4, 10], fur),
+            box([14.2, 13, 6], [19.4, 16.8, 10], fur),
+            box([14.8, 13, 5.4], [18.8, 16.8, 10.6], fur),
+        ]})
+    put(f"assets/{NS}/models/item/{HAT}.json", {"parent": mc("item/generated"), "textures": {
+        "layer0": f"{NS}:item/{HAT}", "layer1": f"{NS}:item/{HAT}_trim"}})
+    tint = [{"type": "minecraft:dye", "default": argb(0xB02E26)}]
+    put(f"assets/{NS}/items/{HAT}.json", {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "head", "model": {"type": "minecraft:model", "model": f"{NS}:item/{HAT}_worn", "tints": tint}}],
+        "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{HAT}", "tints": tint}}})
+    for design, (_wool, colour, _name, _motif) in JUMPERS.items():
+        name = f"{design}_jumper"
+        put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {
+            "layer0": f"{NS}:item/jumper", "layer1": f"{NS}:item/{name}"}})
+        put(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}",
+                                                          "tints": [{"type": "minecraft:dye", "default": argb(colour)}]}})
+        knit = {"texture": x("jumper"), "dyeable": {"color_when_undyed": argb(colour)}}
+        put(f"assets/{NS}/equipment/{name}.json", {"layers": {
+            "humanoid": [knit, {"texture": x(name)}], "humanoid_baby": [knit]}})
+
+
 def assets():
+    wearables()
     presents()
     stocking()
     letterbox()
@@ -955,6 +1014,14 @@ def recipes():
     # The snowmen's hats (proposed): a black wool top hat with a red band, a pink wool bonnet with a poppy.
     shaped("top_hat", "misc", None, [" W ", " R ", "WWW"], {"W": mc("black_wool"), "R": mc("red_dye")})
     shaped("bonnet", "misc", None, [" F ", "WWW"], {"W": mc("pink_wool"), "F": mc("poppy")})
+    # Santa hat and Christmas jumpers (proposed): red wool over white wool; a jumper is a chestplate of wool round its motif.
+    shaped(HAT, "equipment", None, [" W ", "RRR", "WWW"], {"W": mc("white_wool"), "R": mc("red_wool")})
+    for design, (wool, _colour, _name, motif) in JUMPERS.items():
+        shaped(f"{design}_jumper", "equipment", "christmas_jumper", ["WMW", "WWW", "WWW"],
+               {"W": mc(f"{wool}_wool"), "M": motif if ":" in motif else x(motif)})
+    for name in [HAT] + [f"{d}_jumper" for d in JUMPERS]:
+        recipe(f"{name}_dyed", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
+                                "group": f"dyed_{name}", "result": {"id": x(name)}, "target": x(name)})
     # Marshmallows (proposed): sugar and bone meal, for the gelatine. Hot chocolate (owner, 2026-12-24: made with marshmallows): a row
     # of them on top of milk and cocoa,
     recipe("marshmallow", {"type": "minecraft:crafting_shapeless", "category": "misc",
@@ -1006,6 +1073,9 @@ def tag(kind, ns, name, values):
 
 def tags():
     tag("entity_type", NS, "not_inflatable", [mc("ender_dragon")])  # its renderer needs its flight history
+    warm = [x(HAT)] + [x(f"{d}_jumper") for d in JUMPERS]
+    tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
+    tag("item", "minecraft", "cauldron_can_remove_dye", warm)
     tag("item", NS, "santa_treats", [mc("cookie"), mc("carrot")])  # what goes on a plate
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
@@ -1251,6 +1321,9 @@ def lang():
     out[f"subtitles.{NS}.santa.sleigh_bells"] = "Sleigh bells jingle"
     out[f"commands.{NS}.santa.reset"] = "Forgot Christmas %s's gifts and stockings"
     out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
+    out[f"item.{NS}.{HAT}"] = "Santa Hat"
+    for design, (_wool, _colour, name, _motif) in JUMPERS.items():
+        out[f"item.{NS}.{design}_jumper"] = name
     hints = {
         "present": [
             "Right-click: open it and put presents inside",
@@ -1307,6 +1380,15 @@ def lang():
             "In the air: change the size. Several can share a block",
             "Placed, empty hand: change the size. Sneaking: glow on or off",
             "It bounces and wobbles, and an arrow pops it",
+        ],
+        "santa_hat": [
+            "Right-click to put it on. It keeps you warm in powder snow",
+            "Craft with dye to recolour",
+            "Fits armour stands and zombies too",
+        ],
+        "jumper": [
+            "Right-click to put it on. It keeps you warm in powder snow",
+            "Craft with dye to recolour. The pattern stays the same",
         ],
         "snow_hat": [
             "Stack two snow blocks, clear of other snow",

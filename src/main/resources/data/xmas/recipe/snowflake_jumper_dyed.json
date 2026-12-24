@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_snowflake_jumper",
+  "result": {
+    "id": "xmas:snowflake_jumper"
+  },
+  "target": "xmas:snowflake_jumper"
+}

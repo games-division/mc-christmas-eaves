@@ -1,0 +1,23 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "xmas:jumper",
+        "dyeable": {
+          "color_when_undyed": -13734606
+        }
+      },
+      {
+        "texture": "xmas:candy_cane_jumper"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "xmas:jumper",
+        "dyeable": {
+          "color_when_undyed": -13734606
+        }
+      }
+    ]
+  }
+}

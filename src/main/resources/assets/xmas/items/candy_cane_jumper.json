@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/candy_cane_jumper",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -13734606
+      }
+    ]
+  }
+}
