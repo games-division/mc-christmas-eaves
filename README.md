@@ -1,0 +1,63 @@
+# Christmas Eaves
+
+Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and** every client. The mod id is `xmas`.
+
+**From growing the pine to Santa's visit: tree, lights, presents, letters and treats in one mod.** Chop a pine, stand it in your lounge room, hang whatever you like on it and wire up the lights. Post your list to the North Pole, leave out some cookies, and on 25 December listen for the bells.
+
+## What makes it different
+
+- **Lights made for your eaves.** Strings, stars and icicles run along the edges of your blocks and round corners, and light drips down the icicles. Power them with redstone and pick a pattern: steady, twinkle, rainbow, fade or chase.
+- **A whole Christmas, start to finish.** Write your list and post it at the North Pole Letterbox. Leave out hot chocolate, cookies and carrots. After Santa's visit you'll find presents, an empty mug and crumbs.
+- **Tree-top stars with powers.** 44 of them. Put diamond, emerald, netherite or the radiant star on top and everyone nearby gets its effect.
+- **A wreath that swings with the door.**
+- **22 mugs to collect** and set down round the house.
+
+## The tree
+
+- **Radiata pines** grow in taiga and mountain forests, with a full wood set: planks, stairs, slabs, fences, doors and more.
+- Bring one home as a **Christmas tree** that fits under a three-block ceiling.
+- **Hang anything on it:** baubles and candy canes, but also your sword, a cake or a creeper head.
+- **Baubles** in 16 glass colours light up the tree, or hang under any block like a lantern.
+- **44 tree-top stars** in metals, gems, glass, ice and every wood, with optional speckles. Diamond gives Resistance, emerald cheaper trades, netherite Fire Resistance. The radiant star gives Regeneration and strikes hostile mobs.
+
+## Lights
+
+- Multicoloured strings, warm white strings, hanging stars, and icicles with a running drip.
+- **Town light switch-on** (from 0.18.0): join controllers across the server with glowstone dust, set a day and time, and they all light up together after a countdown.
+- Bulbs are tinted glass when they're off, and give real light when they're on.
+- One controller runs up to 256 joined lights, and a thin power cable reaches the awkward spots.
+
+## Presents
+
+- Wrap any items in **presents** of three sizes and 16 colours.
+- Add a name tag and only that player can open it, and **not before Christmas Day**. Hoppers can't steal from it.
+- Write a **Christmas List** of actual game items and post it: Santa picks one to bring you.
+- Hang **stockings**, a **holly wreath** that swings with the door, and a **North Pole Letterbox**.
+
+## Santa
+
+- On 25 December he may fly over at night with nine reindeer and sleigh bells, and hostile mobs run from him.
+- Everyone who played in the week before Christmas gets three presents under the nearest Christmas tree: enchanted gear, something rare and a treat. Occasionally it's coal. Missed the day? They wait for you.
+- Leave a **mug of hot chocolate** and a **plate of cookies and carrots** near the tree. You'll find an empty mug and crumbs.
+
+## Treats
+
+- **Hot chocolate** with marshmallows: filling, warms you up if you're freezing, and gives two extra hearts for two minutes.
+- **22 mugs** you can set down anywhere: 16 dye colours, plain clay, and Santa, reindeer, snowman, tree and candy cane designs.
+- **Candy canes** in five flavours: Speed, Night Vision, Slow Falling, Regeneration and Jump Boost.
+
+## Good to know
+
+- Needs **Fabric API**. Install it on the server and on every player's game.
+- The server's clock decides the date.
+- Hold Shift on an item to see how it works.
+- Server operators can try Christmas early: `/xmas santa fly`, `/xmas santa presents`, `/xmas santa test`, or `/xmas date 12-25`.
+- Open source under the Mozilla Public License 2.0. You're welcome to use it in modpacks.
+
+## Building
+
+Needs Java 25: `./gradlew build` puts the jar in `build/libs/`. The files in `src/main/resources` are written by `tools/build_data.py` and `tools/build_textures.py`, so change those rather than the files. Design decisions are in [DESIGN.md](DESIGN.md).
+
+## Licence
+
+[Mozilla Public License 2.0](LICENSE)
