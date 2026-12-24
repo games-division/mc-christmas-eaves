@@ -574,3 +574,8 @@ From the owner's in-game testing of icicle lights.
 
 - **Decided by the owner:** a wreath can hang on any block, not only doors (which stay as they were).
 - **Proposed:** on the four sides, on the block's actual surface (so it sits right on fences, walls and slabs). Not on things you can walk through (flowers, torches). It drops when the block goes or a solid block covers it. A block that does something when clicked still does; sneak to hang a wreath on it.
+
+### 0.13.2: mod icon (owner, 2026-12-24)
+
+- **Decided by the owner:** the icon is a lit, snowy Christmas tree with a star and three presents, Santa's sleigh crossing the moon behind. Nothing else changed.
+- Drawn by `tools/draw_icon.py` (original art). `art/icon.png` is the 1024 px master; the mod ships the 512 px one, `assets/xmas/icon.png`.
