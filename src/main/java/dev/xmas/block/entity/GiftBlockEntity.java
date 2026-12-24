@@ -5,6 +5,7 @@ package dev.xmas.block.entity;
 
 import dev.xmas.block.GiftBlock;
 import dev.xmas.gift.GiftLabel;
+import dev.xmas.gift.StockingTilt;
 import dev.xmas.registry.ModBlockEntities;
 import dev.xmas.registry.ModItems;
 import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
@@ -45,6 +46,8 @@ import org.jspecify.annotations.Nullable;
 public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntity {
 	private NonNullList<ItemStack> items;
 	private int colour = -1;
+	/** A stocking's turn on the wall, in {@link StockingTilt} steps. Not kept by the item. */
+	private int tilt;
 	private @Nullable GiftLabel label;
 
 	public GiftBlockEntity(BlockPos pos, BlockState state) {
@@ -68,6 +71,18 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 	/** The wrapping (or stocking) colour, or -1 for the default. */
 	public int colour() {
 		return colour;
+	}
+
+	/** What the chunk mesh needs: the colour (tint) and a stocking's tilt. */
+	public record Look(int colour, int tilt) {}
+
+	public int tilt() {
+		return tilt;
+	}
+
+	public void setTilt(int steps) {
+		tilt = StockingTilt.clamp(steps);
+		synced();
 	}
 
 	public boolean isEmpty() {
@@ -107,10 +122,9 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		}
 	}
 
-	/** For the tint: the colour (clients only have the colour and label). */
 	@Override
 	public Object getRenderData() {
-		return colour;
+		return new Look(colour, tilt);
 	}
 
 	@Override
@@ -124,19 +138,23 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		if (colour != -1) {
 			out.putInt("color", colour);
 		}
+		if (tilt != 0) {
+			out.putInt("tilt", tilt);
+		}
 		out.storeNullable("label", GiftLabel.CODEC, label);
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
-		int before = colour;
+		Object before = getRenderData();
 		items = NonNullList.withSize(slots(getBlockState()), ItemStack.EMPTY);
 		ContainerHelper.loadAllItems(in, items);
 		colour = in.getIntOr("color", -1);
+		tilt = StockingTilt.clamp(in.getIntOr("tilt", 0));
 		label = in.read("label", GiftLabel.CODEC).orElse(null);
-		if (level != null && level.isClientSide() && before != colour) {
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-tint
+		if (level != null && level.isClientSide() && !before.equals(getRenderData())) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-mesh
 		}
 	}
 
@@ -145,12 +163,15 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	/** Colour and label only: nobody's client learns what's inside. */
+	/** How it looks and its label only: nobody's client learns what's inside. */
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = new CompoundTag();
 		if (colour != -1) {
 			tag.putInt("color", colour);
+		}
+		if (tilt != 0) {
+			tag.putInt("tilt", tilt);
 		}
 		tag.storeNullable("label", GiftLabel.CODEC, label);
 		return tag;
@@ -185,6 +206,7 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		out.discard("Items");
 		out.discard("color");
 		out.discard("label");
+		out.discard("tilt");
 	}
 
 	/** The items, as only an open menu sees them. Writes straight through; several viewers share it. */

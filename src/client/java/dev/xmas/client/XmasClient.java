@@ -13,6 +13,7 @@ public class XmasClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
+		CustomUnbakedBlockStateModel.register(StockingModel.TYPE, StockingModel.Unbaked.CODEC);
 		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());
 		BlockEntityRendererRegistry.register(ModBlockEntities.CHRISTMAS_TREE, ctx -> new ChristmasTreeRenderer());
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.HUNG_ITEM, HungItemRenderer::new);

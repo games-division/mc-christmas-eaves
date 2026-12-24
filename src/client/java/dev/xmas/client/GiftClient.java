@@ -82,7 +82,7 @@ public final class GiftClient {
 
 		@Override
 		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-			return level.getBlockEntityRenderData(pos) instanceof Integer c && c != -1 ? ARGB.opaque(c) : color(state);
+			return level.getBlockEntityRenderData(pos) instanceof GiftBlockEntity.Look l && l.colour() != -1 ? ARGB.opaque(l.colour()) : color(state);
 		}
 	}
 }

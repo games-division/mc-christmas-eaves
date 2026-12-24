@@ -1,17 +1,21 @@
 {
   "variants": {
     "facing=north": {
+      "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking"
     },
     "facing=east": {
+      "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
       "y": 90
     },
     "facing=south": {
+      "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
       "y": 180
     },
     "facing=west": {
+      "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
       "y": 270
     }

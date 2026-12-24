@@ -3,6 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.block;
 
+import dev.xmas.gift.StockingTilt;
+import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import dev.xmas.block.entity.GiftBlockEntity;
 import dev.xmas.gift.StockingFiller;
 import dev.xmas.registry.ModBlockEntities;
@@ -43,7 +51,16 @@ public class StockingBlock extends GiftBlock {
 	public static final int DEFAULT_COLOUR = 0xB3202A;
 	public static final int SLOTS = 9;
 	private static final int FILL_CHECK_TICKS = 200;
-	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(3, 1, 13, 11, 15, 16));
+	/** By tilt, from furthest one way to furthest the other. */
+	private static final List<Map<Direction, VoxelShape>> SHAPES = IntStream.rangeClosed(-StockingTilt.MOST, StockingTilt.MOST).mapToObj(tilt -> {
+		VoxelShape s = Shapes.empty();
+		for (float[] b : StockingTilt.outline(tilt)) {
+			if (b[2] > b[0] && b[3] > b[1]) {
+				s = Shapes.or(s, Block.box(b[0], b[1], 13, b[2], b[3], 16));
+			}
+		}
+		return Shapes.rotateHorizontal(s);
+	}).toList();
 
 	public StockingBlock(Properties props) {
 		super(props);
@@ -96,7 +113,30 @@ public class StockingBlock extends GiftBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		return SHAPES.get(state.getValue(FACING));
+		int tilt = level.getBlockEntity(pos) instanceof GiftBlockEntity be ? be.tilt() : 0;
+		return SHAPES.get(tilt + StockingTilt.MOST).get(state.getValue(FACING));
+	}
+
+	/**
+	 * Sneak + right-click with empty hands: turn it a step, for those who may open it. On the cuff of a named one, take the
+	 * name off instead (as any gift).
+	 */
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof GiftBlockEntity be && mayOpenNow(be, player)
+				&& level.mayInteract(player, pos)) {
+			Direction across = state.getValue(FACING).getClockWise();
+			Vec3 at = hit.getLocation().subtract(Vec3.atCenterOf(pos));
+			float u = (float) (8 + 16 * (at.x * across.getStepX() + at.z * across.getStepZ())), y = (float) (8 + 16 * at.y);
+			if (be.label() == null || !StockingTilt.onCuff(be.tilt(), u, y)) {
+				if (!level.isClientSide()) {
+					be.setTilt(StockingTilt.next(be.tilt()));
+					level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.6F, 1.2F);
+				}
+				return InteractionResult.SUCCESS;
+			}
+		}
+		return super.useWithoutItem(state, level, pos, player, hit);
 	}
 
 	/** Every 10 s, a named stocking asks {@link StockingFiller} whether Santa has been (it does nothing out of season). */

@@ -494,7 +494,7 @@ def stocking():
             box([9.5, 15, 15], [10.5, 16, 16], {"texture": "#ribbon"}),
         ]})
     put(f"assets/{NS}/blockstates/{STOCKING}.json", {"variants": {
-        f"facing={f}": variant(b(STOCKING), 0, y) for f, y in FACING_Y.items()}})
+        f"facing={f}": {"fabric:type": x(STOCKING), **variant(b(STOCKING), 0, y)} for f, y in FACING_Y.items()}})
     put(f"assets/{NS}/models/item/{STOCKING}.json", {"parent": mc("item/generated"), "textures": {
         "layer0": f"{NS}:item/{STOCKING}", "layer1": f"{NS}:item/{STOCKING}_cuff"}})
     put(f"assets/{NS}/items/{STOCKING}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{STOCKING}",
@@ -1225,8 +1225,9 @@ def lang():
         "stocking": [
             "Hang it on a wall. Right-click: open it",
             "Use a name tag renamed to a player: it's theirs",
-            "Named: only they can open it or take it down",
-            "Sneak + right-click (empty hands): take the name off",
+            "Named: Santa fills it, and only they can open it or take it down",
+            "Sneak + right-click the sock (empty hands): tilt it",
+            "Sneak + right-click the white cuff: take the name off",
             "Craft with dye to recolour",
         ],
         "shift": ["Hold Shift for controls"],

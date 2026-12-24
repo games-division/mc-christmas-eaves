@@ -724,3 +724,7 @@ Owner: a creative tab of their own with all the inflatables, so the Christmas ta
 - Tinsel's glints are an animated texture (8 frames), so nothing is ticked or sent.
 - **On the small Christmas tree** they wind round in a spiral (`TreeRope`). A tree takes any two kinds; a third replaces the older one, which is given back. Sneak + right-click with an empty hand takes the last one off, and they drop when the tree is broken.
 - **Proposed recipes:** 3 radiata needles over string, sweet berries, string gives 6 garlands; string and 3 gold nuggets gives 4 gold tinsel; string and 3 iron nuggets gives 4 silver; the same with red dye gives 4 red.
+
+### 0.23.1: tilting stockings (2026-12-24)
+
+Owner: hung stockings can be turned in steps, so players can line them up. Sneak + right-click the sock with empty hands turns it 15 degrees about the loop it hangs by, up to 45 degrees either way (`StockingTilt`). The angle is block entity data (still 4 block states), and the chunk mesh turns the ordinary model (`StockingModel`). Only those who may open the stocking can turn it. Taking the name off, the same click before, is now on the white cuff. The angle isn't kept when the stocking is taken down.
