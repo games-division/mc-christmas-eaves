@@ -656,3 +656,7 @@ From the owner's in-game testing of icicle lights.
 - **Always the server's real clock**, never `/xmas date`, so pretending it's Christmas doesn't set it off. Ops: `/xmas lights on|off|cancel|status`.
 - **How:** `TownLightsData` (saved with the world) holds the joined controllers, on/off and the time. Controllers check it every tick, so ones in unloaded chunks catch up when they load. No new block states.
 - First build with the name Christmas Eaves in game.
+
+### 0.18.1: fireworks clear the roofs (2026-12-24)
+
+- The switch-on's rockets start above whatever stands there (`MOTION_BLOCKING` height), not beside the switch. Under an eave they went off at once, and a firework hurts anyone within 5 blocks. None in dimensions with a ceiling.

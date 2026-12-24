@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -174,11 +175,11 @@ public final class TownLights {
 		}
 	}
 
-	/** One firework from beside the switch, if it's loaded and still there. */
+	/** One firework from above the switch, if it's loaded, still there and has a sky over it (not the Nether). */
 	private static void rocket(MinecraftServer server) {
 		GlobalPos pos = TownLightsData.get(server).switchPos();
 		ServerLevel level = pos == null ? null : server.getLevel(pos.dimension());
-		if (level == null || !level.isLoaded(pos.pos()) || !level.getBlockState(pos.pos()).is(ModBlocks.TOWN_LIGHT_SWITCH)) {
+		if (level == null || level.dimensionType().hasCeiling() || !level.isLoaded(pos.pos()) || !level.getBlockState(pos.pos()).is(ModBlocks.TOWN_LIGHT_SWITCH)) {
 			return;
 		}
 		var random = level.getRandom();
@@ -186,7 +187,9 @@ public final class TownLights {
 		FireworkExplosion.Shape shape = random.nextBoolean() ? FireworkExplosion.Shape.STAR : FireworkExplosion.Shape.LARGE_BALL;
 		stack.set(DataComponents.FIREWORKS, new Fireworks(2, List.of(new FireworkExplosion(shape,
 				IntList.of(COLOURS[random.nextInt(COLOURS.length)]), IntList.of(COLOURS[random.nextInt(COLOURS.length)]), true, true))));
-		level.addFreshEntity(new FireworkRocketEntity(level, pos.pos().getX() + 0.5 + random.nextInt(-3, 4), pos.pos().getY() + 1.2,
-				pos.pos().getZ() + 0.5 + random.nextInt(-3, 4), stack));
+		// From above whatever is there: one that hits a roof goes off at once, and hurts the people round the switch.
+		int x = pos.pos().getX() + random.nextInt(-3, 4), z = pos.pos().getZ() + random.nextInt(-3, 4);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+		level.addFreshEntity(new FireworkRocketEntity(level, x + 0.5, y + 0.2, z + 0.5, stack));
 	}
 }

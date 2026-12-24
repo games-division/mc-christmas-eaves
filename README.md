@@ -7,6 +7,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 ## What makes it different
 
 - **Lights made for your eaves.** Strings, stars and icicles run along the edges of your blocks and round corners, and light drips down the icicles. Power them with redstone and pick a pattern: steady, twinkle, rainbow, fade or chase.
+- **Town light switch-on:** set a date and time, and every joined house on the server lights up together. Everyone online sees the countdown, then the lights spread across town with a bell and fireworks.
 - **A whole Christmas, start to finish.** Write your list and post it at the North Pole Letterbox. Leave out hot chocolate, cookies and carrots. After Santa's visit you'll find presents, an empty mug and crumbs.
 - **Tree-top stars with powers.** 44 of them. Put diamond, emerald, netherite or the radiant star on top and everyone nearby gets its effect.
 - **A wreath that swings with the door.**
@@ -23,7 +24,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 ## Lights
 
 - Multicoloured strings, warm white strings, hanging stars, and icicles with a running drip.
-- **Town light switch-on** (from 0.18.0): join controllers across the server with glowstone dust, set a day and time, and they all light up together after a countdown.
+- Craft a **Town Light Switch** and right-click any controller with glowstone dust to join it, however far away it is. Set the day and time on the switch, or switch on now.
 - Bulbs are tinted glass when they're off, and give real light when they're on.
 - One controller runs up to 256 joined lights, and a thin power cable reaches the awkward spots.
 
