@@ -30,6 +30,16 @@ public enum Pattern {
 		return byId(ordinal() + step);
 	}
 
+	/** Does it switch single bulbs (on icicles: whole icicles)? */
+	public boolean switches() {
+		return this == TWINKLE || this == CHASE;
+	}
+
+	/** Do icicles drip under it? Not while it moves the brightness itself: the two together hid the pattern. */
+	public boolean drips() {
+		return this == STEADY || this == RAINBOW;
+	}
+
 	/** Twinkle: a bulb dims for one slot of this many ticks, at random. */
 	static final int TWINKLE_SLOT = 8;
 	/** Rainbow: ticks for one full turn of the hue wheel. */
@@ -62,8 +72,8 @@ public enum Pattern {
 	}
 
 	/**
-	 * A colour lit at brightness {@code b} (0..1): it keeps its colour and turns see-through, down to the clear glass bulb
-	 * behind it (owner, 2026-12-24: lights shouldn't go black when they're off).
+	 * A colour lit at brightness {@code b} (0..1): it keeps its colour and goes down to the
+	 * unlit glass bulb, a deeper shade (owner, 2026-12-24: lights shouldn't go black when they're off).
 	 */
 	public static int scale(int rgb, float b) {
 		return Math.round(255 * b) << 24 | (rgb & 0xFFFFFF);

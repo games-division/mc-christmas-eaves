@@ -18,7 +18,7 @@ public final class Drip {
 	/** How far the drop travels while a bulb fades from full back to dim, in pixels (about 4 bulbs). */
 	public static final float TAIL = 16f;
 	/** Brightness of the bulbs between drips (the head is 1): a soft glow, so lit icicles don't look switched off. */
-	public static final float BASE = 0.35f;
+	public static final float BASE = 0.6f;
 	/** Each drop's own pause between drips: GAP_MIN + 0..GAP_RANGE ticks; every drip then starts a further 0..gap late. */
 	public static final int GAP_MIN = 30, GAP_RANGE = 70;
 

@@ -142,9 +142,11 @@ public final class TreatsRenderer implements BlockEntityRenderer<TreatsBlockEnti
 	}
 
 	private static void drink(Quads q) {
-		q.flat(-2.3F, -2.3F, 2.3F, 2.3F, 5.5F, 4, 5);
-		q.box(-1.7F, 5.2F, -1.5F, 0, 6.6F, 0.2F, 4, 3); // marshmallows
-		q.box(0.3F, 5.2F, -0.1F, 1.9F, 6.4F, 1.5F, 4, 3);
+		q.flat(-2.3F, -2.3F, 2.3F, 2.3F, 6.1F, 4, 5);
+		// Marshmallows, heaped well above the rim so they show from the side (owner, 2026-12-24).
+		q.box(-2.1F, 5.9F, -1.9F, 0, 8.1F, 0.2F, 4, 3);
+		q.box(0.2F, 5.9F, -0.3F, 2.1F, 7.7F, 1.6F, 4, 3);
+		q.box(-1.6F, 5.9F, 0.4F, 0, 7.4F, 2, 4, 3);
 	}
 
 	/** Quads in pixels, textured from one pixel of the icon or a stretch of it. */

@@ -140,6 +140,11 @@ public final class LightGeometry {
 		return index;
 	}
 
+	/** Which of the four drops along the edge a bulb's {@code drop} is (0..3, in world order). */
+	public static int along(int drop) {
+		return drop % DROPS;
+	}
+
 	/** Where (pixels up from the cell's floor) icicle drop {@code i} of the strip on {@code face} ends in this cell. */
 	public static float icicleBottom(int x, int y, int z, int face, int i, LightsData.Piece piece) {
 		if (!piece.end()) {

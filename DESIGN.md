@@ -632,3 +632,11 @@ From the owner's in-game testing of icicle lights.
 - **Santa (proposed):** when he puts presents under a tree, everything left out within 8 blocks of it is finished: the hot chocolate leaves its empty mug, the plate only crumbs, and the player gets a thank-you line for him and one for the reindeer. No reward. `/xmas santa presents` and `test` do it too. Presents that go to the inventory (no tree) don't.
 - **How:** two blocks with one state each (`set_down_mug`, which has no item, and `plate`) sharing `TreatsBlockEntity`. `TreatsRenderer` builds the mug from its own icon's pixels, so a new mug needs no extra art.
 - Hot chocolate gives its mug back in `HotChocolateItem.finishUsingItem`, not with `use_remainder`: the game applies that component when an item is set down too, which gave a free mug.
+
+### 0.17.1: patterns you can see, taller marshmallows, a wider search for treats (owner, 2026-12-24)
+
+- **Owner:** marshmallows in a set-down mug were too low to see; the clear bulbs of 0.16.1 were so white that chase and fade barely showed. The pale wire can stay, the bulbs can't be that colour.
+- An unlit or dimmed bulb (`LightsModel.glass`) is now a deeper shade of its own colour, nearly solid: icicles ice blue, warm white amber. This replaces the clear glass of 0.16.1. Still never black.
+- Icicles follow every pattern: chase and twinkle light whole icicles (they were ignored before), and fade uses the full range. The drip runs only under steady and rainbow, and rests at 0.6 (was 0.35), so steady looks on.
+- Marshmallows stand about 1.5 pixels above the rim.
+- Santa looks for treats within **16** blocks of the tree (was 8): the owner's own bench, inside the house by the tree, was 9 away.

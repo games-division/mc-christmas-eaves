@@ -247,6 +247,14 @@ class LightsLogicTest {
 	}
 
 	@Test
+	void iciclesDripOnlyWhileThePatternIsSteady() {
+		assertTrue(Pattern.STEADY.drips() && Pattern.RAINBOW.drips());
+		assertTrue(!Pattern.FADE.drips() && !Pattern.CHASE.drips() && !Pattern.TWINKLE.drips()); // they need the full range
+		assertTrue(Pattern.CHASE.switches() && Pattern.TWINKLE.switches() && !Pattern.FADE.switches());
+		assertEquals(3, LightGeometry.along(2 * LightGeometry.DROPS + 3));
+	}
+
+	@Test
 	void rainbowMovesThroughHues() {
 		Set<Integer> colours = new HashSet<>();
 		for (int t = 0; t < (int) Pattern.RAINBOW_PERIOD; t += 10) {

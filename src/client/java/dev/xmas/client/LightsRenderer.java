@@ -130,17 +130,16 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 		Pattern pattern = s.pattern;
 		long seed = s.seed;
 		int first = s.firstBulb;
+		int row = (s.blockPos.getX() + s.blockPos.getZ()) * LightGeometry.DROPS;
 		float time = s.time;
 		float[] drip = s.drip == null ? null : s.drip.clone();
 		collector.submitCustomGeometry(pose, TYPE, (p, vc) -> {
 			for (int n = 0; n < bulbs.size(); n++) {
 				LightGeometry.Bulb b = bulbs.get(n);
 				boolean icicle = drip != null && b.drop() >= 0;
-				// Icicle bulbs run their own drip: chase and twinkle (which switch single bulbs) would break the trail,
-				// so they take only the pattern's colour and overall level (rainbow, fade) and the drip does the rest.
-				Pattern p2 = icicle && (pattern == Pattern.CHASE || pattern == Pattern.TWINKLE) ? Pattern.STEADY : pattern;
-				int argb = p2.colour(b.box().rgb(), seed, first + b.index(), time);
-				if (icicle) {
+				// Chase and twinkle light whole icicles, side by side along the edge; the drip runs in the steady patterns.
+				int argb = pattern.colour(b.box().rgb(), seed, icicle && pattern.switches() ? row + LightGeometry.along(b.drop()) : first + b.index(), time);
+				if (icicle && pattern.drips()) {
 					argb = Pattern.scale(argb, drip[n] * (argb >>> 24) / 255f);
 				}
 				cube(p, vc, b.box(), LightsModel.lit(argb));

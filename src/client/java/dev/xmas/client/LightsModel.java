@@ -89,10 +89,20 @@ public final class LightsModel implements BlockStateModel {
 		return out;
 	}
 
-	/** An unlit bulb (ARGB): clear glass with a hint of its colour (owner, 2026-12-24; it was a dark bulb before). */
+	/**
+	 * An unlit bulb (ARGB): glass in a deeper shade of its own colour (owner, 2026-12-24: not black, but not whitish
+	 * either, or the patterns hardly show). Pale colours are deepened, so a white icicle goes ice blue, not grey.
+	 */
 	static int glass(int rgb) {
-		int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-		return 0x90 << 24 | (r + 3 * 0xFF) / 4 << 16 | (g + 3 * 0xFF) / 4 << 8 | (b + 3 * 0xFF) / 4;
+		int out = 0xD8;
+		float max = Math.max(1, Math.max((rgb >> 16) & 0xFF, Math.max((rgb >> 8) & 0xFF, rgb & 0xFF)));
+		boolean icy = (rgb & 0xFF) == max; // near-white blues need a stronger push to read as ice, warm ones less or they go brown
+		for (int shift = 16; shift >= 0; shift -= 8) {
+			float share = ((rgb >> shift) & 0xFF) / max;
+			float depth = (float) Math.pow(icy ? Math.max(share, 0.8f) : share, icy ? 6 : 2.5);
+			out = out << 8 | Math.round(max * (0.08f + 0.44f * depth));
+		}
+		return out;
 	}
 
 	private void box(QuadEmitter e, LightGeometry.Box b, int argb, ChunkSectionLayer layer) {
