@@ -605,3 +605,15 @@ From the owner's in-game testing of icicle lights.
 - Marshmallow: 2 sugar and 1 bone meal (for the gelatine) make 3, in any arrangement. A quick sweet that can be eaten when full.
 - Hot chocolate: `MMM` / `CLC` / `BBB` (marshmallows, cocoa beans either side of a milk bucket, glass bottles) makes 3; the bucket comes back.
 - Drinking it fills 6 hunger, gives Absorption I (2 extra hearts) for 2 minutes, thaws the drinker (`HotChocolateItem`) and leaves the bottle. Stacks to 16, like honey.
+
+### 0.16.0: mugs (owner, 2026-12-24)
+
+**Decided by the owner:**
+- Hot chocolate goes in a mug, with XMAS themed mugs to go with it (Santa, reindeer, snowman, Christmas tree, candy cane: "I love the designs").
+- Ceramic mugs in **every dye colour**, white inside and coloured outside, made of **clay and dye**.
+
+**Proposed:**
+- `CDC` / `CCC` (5 clay balls, 1 dye) makes 3; without the dye, 3 plain clay mugs. The designs are painted on a plain mug: Santa red and white dye, reindeer brown and red dye, snowman a snowball and a carrot, tree blue and green dye, candy cane a candy cane.
+- Mugs replace the glass bottles of 0.15.0: three of a kind in the batch recipe, or one mug with 1 marshmallow, 1 cocoa beans and a milk bucket, so different mugs can be filled.
+- You keep the mug. The effects are those of 0.15.0. Items only: a mug can't be set down on a table.
+- Each mug and each full mug is its own item (`ModItems.MUGS`, `HOT_CHOCOLATES`); `xmas:hot_chocolate` is the plain clay one.

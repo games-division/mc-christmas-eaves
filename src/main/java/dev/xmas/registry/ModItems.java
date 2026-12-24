@@ -100,12 +100,33 @@ public final class ModItems {
 	public static final Item MARSHMALLOW = registerTab(Registry.register(BuiltInRegistries.ITEM, MARSHMALLOW_KEY,
 			new Item(new Item.Properties().setId(MARSHMALLOW_KEY).food(CANE_FOOD, Consumables.defaultFood().consumeSeconds(0.8F).build()))));
 
-	private static final ResourceKey<Item> HOT_CHOCOLATE_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("hot_chocolate"));
-	/** Drunk like honey, leaving the bottle: filling, thaws you out, and gives a few extra hearts for two minutes. */
-	public static final Item HOT_CHOCOLATE = registerTab(Registry.register(BuiltInRegistries.ITEM, HOT_CHOCOLATE_KEY,
-			new dev.xmas.item.HotChocolateItem(new Item.Properties().setId(HOT_CHOCOLATE_KEY).stacksTo(16).usingConvertsTo(Items.GLASS_BOTTLE)
-					.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(), Consumables.defaultDrink()
-							.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120 * 20))).build()))));
+	/** Every mug's id (owner, 2026-12-24): plain clay, the Christmas designs, and ceramic ones in each dye colour. */
+	public static final java.util.List<String> MUG_NAMES = java.util.stream.Stream.concat(
+			java.util.stream.Stream.of("mug", "santa_mug", "reindeer_mug", "snowman_mug", "tree_mug", "candy_cane_mug"),
+			java.util.Arrays.stream(DyeColor.values()).map(c -> c.getName() + "_mug")).toList();
+	/** The empty mugs, by id. */
+	public static final java.util.Map<String, Item> MUGS = mugs(false);
+	/** Hot chocolate in each mug, by the mug's id. */
+	public static final java.util.Map<String, Item> HOT_CHOCOLATES = mugs(true);
+	/** In the plain clay mug. */
+	public static final Item HOT_CHOCOLATE = HOT_CHOCOLATES.get("mug");
+
+	private static java.util.Map<String, Item> mugs(boolean full) {
+		java.util.Map<String, Item> all = new java.util.LinkedHashMap<>();
+		for (String mug : MUG_NAMES) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(full ? mug.replace("mug", "hot_chocolate") : mug));
+			Item.Properties properties = new Item.Properties().setId(key).stacksTo(16);
+			all.put(mug, registerTab(Registry.register(BuiltInRegistries.ITEM, key, full ? hotChocolate(properties, MUGS.get(mug)) : new Item(properties))));
+		}
+		return java.util.Collections.unmodifiableMap(all);
+	}
+
+	/** Drunk like honey, leaving the mug: filling, thaws you out, and gives a few extra hearts for two minutes. */
+	private static Item hotChocolate(Item.Properties properties, Item mug) {
+		return new dev.xmas.item.HotChocolateItem(properties.usingConvertsTo(mug)
+				.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().build(), Consumables.defaultDrink()
+						.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.ABSORPTION, 120 * 20))).build()));
+	}
 
 	/** Glass baubles, one per dye colour (owner, 2026-12-23): stained glass round a torch. They light up the tree where they hang. */
 	public static final java.util.Map<DyeColor, Item> BAUBLES = baubles();

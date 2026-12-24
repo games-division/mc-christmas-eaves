@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "mug",
+  "ingredients": [
+    "xmas:mug",
+    "minecraft:red_dye",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "xmas:santa_mug"
+  }
+}

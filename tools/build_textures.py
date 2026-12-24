@@ -692,7 +692,6 @@ def candy_cane_icon(rng, stripe=CANE_RED):
 
 
 TREAT = {
-    "o": (0x5A, 0x6E, 0x78), "g": (0xB8, 0xD4, 0xDC), "G": (0xF0, 0xFC, 0xFF),  # glass: edge, body, shine
     "d": (0x3E, 0x20, 0x12), "c": (0x66, 0x38, 0x1E), "C": (0x86, 0x50, 0x2E),  # chocolate, dark to light
     "w": (0xFF, 0xFF, 0xFF), "m": (0xF6, 0xEC, 0xEA), "p": (0xE2, 0xCC, 0xCC), "q": (0xB4, 0x98, 0x9C),  # marshmallow, light to edge
     "s": (0xF4, 0xF4, 0xF4, 150),  # steam
@@ -709,10 +708,67 @@ def marshmallow_icon():
                   "..qwwwwmqmppq", "..qwwwmmqppq", "..qpmmppqqq", "..qmmmmpq", "..qmmmppq", "...qqqqq"])
 
 
-def hot_chocolate_icon():
-    """A glass mug of chocolate, marshmallows bobbing on top, steam curling up."""
-    return treat([".....s...s", "....s...s", ".....s...s", "...qqqqqqqq", "..qwwmqwwmpq", ".oqmmpqmmppqo", ".oCqqqCqqqcdooo", ".oGCCCCCCccdo.oo",
-                  ".oGCCCCCcccdo..o", ".oGCCCCccccdo..o", ".ogCCCcccccdo.oo", ".ogCCccccccdooo", ".ogCcccccddo", ".oggddddddgo", "..oooooooooo"])
+# Christmas mugs (owner, 2026-12-24): (edge, body, light, inside) of the mug, then the 8x8 picture on its front ("." is the mug itself).
+MUG_INK = {
+    "w": (0xFA, 0xFA, 0xF6), "u": (0xD8, 0xDC, 0xE2), "r": (0xCC, 0x26, 0x26), "R": (0xE8, 0x44, 0x3C), "k": (0xF0, 0xBE, 0x98),
+    "e": (0x24, 0x1C, 0x1C), "n": (0xF0, 0x86, 0x24), "a": (0xE2, 0xC0, 0x8C), "t": (0xC8, 0x98, 0x64), "g": (0x2E, 0x8E, 0x3A),
+    "G": (0x4C, 0xB4, 0x50), "y": (0xFF, 0xD8, 0x40), "b": (0x6E, 0x44, 0x24),
+}
+MUGS = {
+    "mug": (((0x6E, 0x34, 0x24), (0xB4, 0x62, 0x46), (0xCE, 0x80, 0x60), (0x54, 0x28, 0x1C)), ["........"] * 8),
+    "santa_mug": (((0x74, 0x12, 0x16), (0xCC, 0x26, 0x26), (0xE8, 0x4C, 0x44), (0x54, 0x0E, 0x12)),
+                  ["........", "wwwwwwww", "kkekkekk", "kkkRRkkk", "wwwwwwww", "wwwrrwww", "wwwwwwww", ".wwwwww."]),
+    "reindeer_mug": (((0x42, 0x26, 0x14), (0x8A, 0x58, 0x32), (0xA8, 0x72, 0x46), (0x32, 0x1C, 0x10)),
+                     ["a.a..a.a", "aaa..aaa", ".a....a.", "..e..e..", "........", "..tRRt..", "..tRRt..", "..tttt.."]),
+    "snowman_mug": (((0x7C, 0x8C, 0xA0), (0xEE, 0xF2, 0xF6), (0xFF, 0xFF, 0xFF), (0x5C, 0x6C, 0x80)),
+                    ["........", ".e....e.", "...nn...", "....nnn.", "e......e", ".eeeeee.", "rRrrRrrR", ".....Rr."]),
+    "tree_mug": (((0x14, 0x20, 0x4C), (0x2C, 0x46, 0x90), (0x46, 0x66, 0xB4), (0x10, 0x18, 0x38)),
+                 ["...yy..w", "...Gg...", "w.GRgg..", "..Gggy..", ".GGgggg.", ".yGgRgg.", "GGggggyg", "...bb..."]),
+    "candy_cane_mug": (((0x86, 0x1A, 0x20), (0xF6, 0xF2, 0xF0), (0xFF, 0xFF, 0xFF), (0x64, 0x14, 0x18)),
+                       ["".join("Rr.."[(x + y) % 4] for x in range(8)) for y in range(8)]),
+}
+
+
+def ceramic(colour):
+    """A plain glazed mug in a dye colour: white inside, coloured outside, with a shine on the glaze."""
+    return (mix(colour, (0, 0, 0), 0.45), colour, mix(colour, (0xFF, 0xFF, 0xFF), 0.3), (0xDC, 0xDE, 0xE2)), ["........", ".W......", ".W......"] + ["........"] * 5
+
+
+def all_mugs():
+    return {**MUGS, **{colour + "_mug": ceramic(rgb) for colour, rgb in BAUBLES.items()}}
+
+
+def mug_icon(name, full):
+    """A china mug, its picture on the front. Full: chocolate with marshmallows bobbing on top, and steam curling up."""
+    (edge, body, light, inside), picture = all_mugs()[name]
+    glazed = name not in MUGS
+    px = treat(["....s...s", ".....s...s", "...qqq.qqq", "..qwwmqwwmq", "..qmmpqmmpqd"] if full else [])
+    px += [[CLEAR] * 16 for _y in range(16 - len(px))]
+    for x in range(2, 11):  # the mouth
+        if full:
+            px[5][x] = TREAT["C" if x < 7 else "c"]
+        else:
+            px[3][x], px[4][x], px[5][x] = edge, inside, inside
+    for y in range(4, 15):
+        px[y][1] = px[y][10 + 1] = edge
+        if y > 5:
+            for x in range(2, 11):
+                px[y][x] = light if x == 2 or y == 6 else body
+    for y, row in enumerate(picture):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[6 + y][3 + x] = mix(body, (0xFF, 0xFF, 0xFF), 0.75) if ch == "W" else MUG_INK[ch]
+    if glazed:  # the white glaze inside shows at the lip
+        for (x, y) in [(1, 4), (1, 5), (11, 4), (11, 5)] + ([] if full else [(x, 3) for x in range(2, 11)]):
+            px[y][x] = (0xB4, 0xB8, 0xC0) if x in (1, 11) else (0xF8, 0xF8, 0xF8)
+    for x in range(2, 11):
+        px[14][x] = edge
+    px[14][1] = px[14][11] = CLEAR
+    for y, row in enumerate(["ooo", "bbbo", "..bo", "..bo", "..bo", "bbbo", "ooo"]):  # the handle
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[6 + y][12 + x] = edge if ch == "o" else body
+    return px
 
 
 # Glass baubles (owner, 2026-12-23), one per stained glass colour: the middle of each ramp; the torch inside lightens the centre.
@@ -1069,7 +1125,9 @@ def main():
     write_png(os.path.join(item, "christmas_list.png"), list_icon(rng("christmas_list")))
     write_png(os.path.join(OUT, "gui", "christmas_list.png"), list_paper(rng("christmas_list_paper")))
     write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
-    write_png(os.path.join(item, "hot_chocolate.png"), hot_chocolate_icon() + [[CLEAR] * 16])
+    for name in all_mugs():
+        write_png(os.path.join(item, name + ".png"), mug_icon(name, False))
+        write_png(os.path.join(item, name.replace("mug", "hot_chocolate") + ".png"), mug_icon(name, True))
     for name, shades in STAR_METAL.items():
         write_png(os.path.join(item, f"{name}_star.png"), star(rng(name + "_star"), *shades))
     for name, body in STAR_WOOD.items():

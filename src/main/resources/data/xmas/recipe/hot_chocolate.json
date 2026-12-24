@@ -1,11 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "group": "hot_chocolate",
   "key": {
     "M": "xmas:marshmallow",
     "C": "minecraft:cocoa_beans",
     "L": "minecraft:milk_bucket",
-    "B": "minecraft:glass_bottle"
+    "B": "xmas:mug"
   },
   "pattern": [
     "MMM",

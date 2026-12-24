@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "hot_chocolate",
+  "ingredients": [
+    "xmas:marshmallow",
+    "minecraft:cocoa_beans",
+    "minecraft:milk_bucket",
+    "xmas:green_mug"
+  ],
+  "result": {
+    "id": "xmas:green_hot_chocolate"
+  }
+}

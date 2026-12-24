@@ -382,7 +382,7 @@ def assets():
     for cane in CANDY_CANES:
         put(f"assets/{NS}/models/item/{cane}.json", {"parent": mc("item/handheld"), "textures": {"layer0": f"{NS}:item/{cane}"}})
         item_def(cane, f"{NS}:item/{cane}")
-    for treat in ("marshmallow", "hot_chocolate"):
+    for treat in ["marshmallow"] + MUGS + [m.replace("mug", "hot_chocolate") for m in MUGS]:
         put(f"assets/{NS}/models/item/{treat}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{treat}"}})
         item_def(treat, f"{NS}:item/{treat}")
     baubles()
@@ -683,6 +683,22 @@ def baubles():
             "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{n}_ball"}}})
 
 
+# Christmas designs, and what paints each on a plain mug. The ceramic mugs take their dye with the clay.
+MUG_PAINT = {
+    "santa_mug": [mc("red_dye"), mc("white_dye")],
+    "reindeer_mug": [mc("brown_dye"), mc("red_dye")],
+    "snowman_mug": [mc("snowball"), mc("carrot")],
+    "tree_mug": [mc("blue_dye"), mc("green_dye")],
+    "candy_cane_mug": [x("candy_cane")],
+}
+MUGS = ["mug", *MUG_PAINT] + [c + "_mug" for c in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray",
+                                                   "cyan", "purple", "blue", "brown", "green", "red", "black")]
+
+
+def mug_name(mug):
+    return "Clay Mug" if mug == "mug" else "Christmas Tree Mug" if mug == "tree_mug" else mug.replace("_", " ").title()
+
+
 def recipes():
     recipe(PLANKS, {"type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
                     "ingredients": [f"#{NS}:{W}_logs"], "result": {"count": 4, "id": x(PLANKS)}})
@@ -730,11 +746,24 @@ def recipes():
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
     # Marshmallows (proposed): sugar and bone meal, for the gelatine. Hot chocolate (owner, 2026-12-24: made with marshmallows): a row
-    # of them on top of milk and cocoa, in three bottles.
+    # of them on top of milk and cocoa,
     recipe("marshmallow", {"type": "minecraft:crafting_shapeless", "category": "misc",
                            "ingredients": [mc("sugar"), mc("sugar"), mc("bone_meal")], "result": {"count": 3, "id": x("marshmallow")}})
-    shaped("hot_chocolate", "misc", None, ["MMM", "CLC", "BBB"],
-           {"M": x("marshmallow"), "C": mc("cocoa_beans"), "L": mc("milk_bucket"), "B": mc("glass_bottle")}, 3)
+    # in three mugs of a kind; or one at a time, so a family's different mugs can be filled.
+    # Mugs (owner, 2026-12-24): clay, and a dye for a ceramic one in that colour. The designs are painted on the plain mug.
+    for mug in MUGS:
+        full = mug.replace("mug", "hot_chocolate")
+        if mug == "mug":
+            shaped(mug, "misc", "mug", ["C C", "CCC"], {"C": mc("clay_ball")}, 3)
+        elif mug in MUG_PAINT:
+            recipe(mug, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "mug",
+                         "ingredients": [x("mug")] + MUG_PAINT[mug], "result": {"id": x(mug)}})
+        else:
+            shaped(mug, "misc", "mug", ["CDC", "CCC"], {"C": mc("clay_ball"), "D": mc(mug.replace("_mug", "_dye"))}, 3)
+        shaped(full, "misc", "hot_chocolate", ["MMM", "CLC", "BBB"],
+               {"M": x("marshmallow"), "C": mc("cocoa_beans"), "L": mc("milk_bucket"), "B": x(mug)}, 3)
+        recipe(full + "_single", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "hot_chocolate",
+                                  "ingredients": [x("marshmallow"), mc("cocoa_beans"), mc("milk_bucket"), x(mug)], "result": {"id": x(full)}})
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
@@ -879,7 +908,9 @@ def lang():
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"message.{NS}.star_taken"] = "This tree already has its star"
     out[f"item.{NS}.marshmallow"] = "Marshmallow"
-    out[f"item.{NS}.hot_chocolate"] = "Hot Chocolate"
+    for mug in MUGS:
+        out[f"item.{NS}.{mug}"] = mug_name(mug)
+        out[f"item.{NS}.{mug.replace('mug', 'hot_chocolate')}"] = f"Hot Chocolate in a {mug_name(mug)}".replace(" a Orange", " an Orange")
     out[f"item.{NS}.christmas_list"] = "Christmas List"
     out[f"item.{NS}.holly_wreath"] = "Holly Wreath"
     out[f"entity.{NS}.wreath"] = "Holly Wreath"
@@ -997,12 +1028,16 @@ def lang():
         ],
         "marshmallow": [
             "A quick sweet, even when full",
-            "Three go in a batch of hot chocolate",
+            "One goes in each mug of hot chocolate",
         ],
         "hot_chocolate": [
             "Drink it, even when full. Another one restarts the time",
             "Thaws you out at once if you're freezing",
-            "Leaves the glass bottle",
+            "You keep the mug",
+        ],
+        "mug": [
+            "Craft with a marshmallow, cocoa beans and a milk bucket",
+            "for one hot chocolate, or fill three matching mugs at once",
         ],
         "bauble": [
             "Hang it on a tree: it lights up the branches round it",

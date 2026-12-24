@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "mug",
+  "key": {
+    "C": "minecraft:clay_ball",
+    "D": "minecraft:magenta_dye"
+  },
+  "pattern": [
+    "CDC",
+    "CCC"
+  ],
+  "result": {
+    "count": 3,
+    "id": "xmas:magenta_mug"
+  }
+}

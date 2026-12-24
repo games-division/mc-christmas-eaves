@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "mug",
+  "ingredients": [
+    "xmas:mug",
+    "minecraft:snowball",
+    "minecraft:carrot"
+  ],
+  "result": {
+    "id": "xmas:snowman_mug"
+  }
+}
