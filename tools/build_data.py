@@ -493,8 +493,45 @@ def stocking():
             box([5.5, 12, 13.5], [10.5, 15, 16], {"texture": "#cuff"}),
             box([9.5, 15, 15], [10.5, 16, 16], {"texture": "#ribbon"}),
         ]})
+    # Full (owner, 2026-12-25): plumper, with a candy cane, a teddy and a parcel out of the top, whatever is really inside.
+    # Every face takes its own corner of the texture, since these reach above the block.
+    def toy(frm, to, texture, turn=0, at=(8, 14, 14.5)):
+        w, h, d = (max(0.5, to[i] - frm[i]) for i in range(3))
+        size = {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}
+        e = {"from": frm, "to": to, "faces": {f: {"texture": texture, "uv": [4, 4, 4 + s[0], 4 + s[1]]} for f, s in size.items()}}
+        if turn:
+            e["rotation"] = {"origin": list(at), "axis": "z", "angle": turn}
+        return e
+    cane, gift, bear = (6.2, 14, 14.5), (9.6, 14, 14.5), (7.9, 14, 14.5)
+    put(f"assets/{NS}/models/block/{STOCKING}_full.json", {
+        "parent": mc("block/block"),
+        "textures": {"particle": b("stocking_knit"), "knit": b("stocking_knit"), "cuff": b("stocking_cuff"),
+                     "ribbon": b("present_ribbon"), "red": mc("block/red_concrete"), "white": mc("block/white_concrete"),
+                     "fur": mc("block/brown_wool"), "snout": mc("block/white_terracotta"), "dark": mc("block/black_concrete"),
+                     "paper": mc("block/lime_concrete")},
+        "elements": [
+            box([5.6, 5, 13.3], [10.4, 12, 16], knit),
+            box([2.7, 0.8, 13.3], [10.4, 5.3, 16], knit),
+            box([5.2, 12, 12.9], [10.8, 15, 16], {"texture": "#cuff"}),
+            box([9.5, 15, 15], [10.5, 16, 16], {"texture": "#ribbon"}),
+            # The candy cane: striped, its crook out over the side.
+            *[toy([5.7, 14 + i, 14.3], [6.7, 15 + i, 15.3], "#red" if i % 2 else "#white", 12, cane) for i in range(5)],
+            toy([4.7, 18, 14.3], [5.7, 19, 15.3], "#red", 12, cane),
+            toy([5.7, 19, 14.3], [6.7, 19.6, 15.3], "#red", 12, cane),
+            toy([4.7, 19, 14.3], [5.7, 19.6, 15.3], "#white", 12, cane),
+            toy([3.7, 17.6, 14.3], [4.7, 19.2, 15.3], "#white", 12, cane),
+            # The teddy.
+            toy([6.8, 14.5, 13.2], [9, 16.9, 15], "#fur", 0, bear),
+            toy([6.6, 16.6, 13.8], [7.4, 17.5, 14.5], "#fur", 0, bear), toy([8.4, 16.6, 13.8], [9.2, 17.5, 14.5], "#fur", 0, bear),
+            toy([7.45, 15.2, 12.8], [8.35, 15.9, 13.2], "#snout", 0, bear), toy([7.7, 15.6, 12.7], [8.1, 15.95, 12.8], "#dark", 0, bear),
+            toy([7.1, 16, 13.1], [7.45, 16.4, 13.2], "#dark", 0, bear), toy([8.35, 16, 13.1], [8.7, 16.4, 13.2], "#dark", 0, bear),
+            # The parcel, with its ribbon.
+            toy([8.9, 14, 13.9], [10.7, 17.4, 15.7], "#paper", -14, gift),
+            toy([9.55, 14, 13.8], [10.05, 17.5, 15.8], "#ribbon", -14, gift),
+            toy([9.2, 17.4, 14.5], [10.4, 18, 15.1], "#ribbon", -14, gift),
+        ]})
     put(f"assets/{NS}/blockstates/{STOCKING}.json", {"variants": {
-        f"facing={f}": {"fabric:type": x(STOCKING), **variant(b(STOCKING), 0, y)} for f, y in FACING_Y.items()}})
+        f"facing={f}": {"fabric:type": x(STOCKING), **variant(b(STOCKING), 0, y), "full": b(f"{STOCKING}_full")} for f, y in FACING_Y.items()}})
     put(f"assets/{NS}/models/item/{STOCKING}.json", {"parent": mc("item/generated"), "textures": {
         "layer0": f"{NS}:item/{STOCKING}", "layer1": f"{NS}:item/{STOCKING}_cuff"}})
     put(f"assets/{NS}/items/{STOCKING}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{STOCKING}",

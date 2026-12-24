@@ -4,6 +4,7 @@
 package dev.xmas.block.entity;
 
 import dev.xmas.block.GiftBlock;
+import dev.xmas.block.StockingBlock;
 import dev.xmas.gift.GiftLabel;
 import dev.xmas.gift.StockingTilt;
 import dev.xmas.registry.ModBlockEntities;
@@ -48,6 +49,8 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 	private int colour = -1;
 	/** A stocking's turn on the wall, in {@link StockingTilt} steps. Not kept by the item. */
 	private int tilt;
+	/** A stocking with something in it looks full. Clients are told only that, never what's inside. */
+	private boolean full;
 	private @Nullable GiftLabel label;
 
 	public GiftBlockEntity(BlockPos pos, BlockState state) {
@@ -73,8 +76,8 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		return colour;
 	}
 
-	/** What the chunk mesh needs: the colour (tint) and a stocking's tilt. */
-	public record Look(int colour, int tilt) {}
+	/** What the chunk mesh needs: the colour (tint), and a stocking's tilt and whether it's full. */
+	public record Look(int colour, int tilt, boolean full) {}
 
 	public int tilt() {
 		return tilt;
@@ -115,7 +118,21 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		return new View();
 	}
 
+	private boolean looksFull() {
+		return getBlockState().getBlock() instanceof StockingBlock && !isEmpty();
+	}
+
+	/** Items went in or out: if a stocking became full or empty, tell the clients. */
+	@Override
+	public void setChanged() {
+		super.setChanged();
+		if (level != null && !level.isClientSide() && full != looksFull()) {
+			synced();
+		}
+	}
+
 	private void synced() {
+		full = looksFull();
 		setChanged();
 		if (level != null && !level.isClientSide()) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -124,7 +141,7 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 
 	@Override
 	public Object getRenderData() {
-		return new Look(colour, tilt);
+		return new Look(colour, tilt, full);
 	}
 
 	@Override
@@ -153,6 +170,7 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		colour = in.getIntOr("color", -1);
 		tilt = StockingTilt.clamp(in.getIntOr("tilt", 0));
 		label = in.read("label", GiftLabel.CODEC).orElse(null);
+		full = in.getBooleanOr("full", false) || looksFull(); // sent to clients; worked out from the items on the server
 		if (level != null && level.isClientSide() && !before.equals(getRenderData())) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-mesh
 		}
@@ -173,6 +191,9 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		if (tilt != 0) {
 			tag.putInt("tilt", tilt);
 		}
+		if (looksFull()) {
+			tag.putBoolean("full", true);
+		}
 		tag.storeNullable("label", GiftLabel.CODEC, label);
 		return tag;
 	}
@@ -184,6 +205,7 @@ public class GiftBlockEntity extends BlockEntity implements RenderDataBlockEntit
 		DyedItemColor dyed = components.get(DataComponents.DYED_COLOR);
 		colour = dyed == null ? -1 : dyed.rgb();
 		label = components.get(ModItems.GIFT_LABEL);
+		full = looksFull();
 	}
 
 	@Override

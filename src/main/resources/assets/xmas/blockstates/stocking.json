@@ -2,22 +2,26 @@
   "variants": {
     "facing=north": {
       "fabric:type": "xmas:stocking",
-      "model": "xmas:block/stocking"
+      "model": "xmas:block/stocking",
+      "full": "xmas:block/stocking_full"
     },
     "facing=east": {
       "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
-      "y": 90
+      "y": 90,
+      "full": "xmas:block/stocking_full"
     },
     "facing=south": {
       "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
-      "y": 180
+      "y": 180,
+      "full": "xmas:block/stocking_full"
     },
     "facing=west": {
       "fabric:type": "xmas:stocking",
       "model": "xmas:block/stocking",
-      "y": 270
+      "y": 270,
+      "full": "xmas:block/stocking_full"
     }
   }
 }

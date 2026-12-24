@@ -4,6 +4,7 @@
 package dev.xmas.client;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.xmas.Xmas;
 import java.util.List;
 import java.util.function.Predicate;
@@ -26,13 +27,15 @@ import dev.xmas.gift.StockingTilt;
 import net.minecraft.client.renderer.block.dispatch.SingleVariant;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 
-/** The hung stocking: its ordinary JSON model, turned about its loop by the block entity's tilt ({@link StockingTilt}). */
+/** The hung stocking: one of two ordinary JSON models (empty or full), turned about its loop by the block entity's tilt ({@link StockingTilt}). */
 public final class StockingModel implements BlockStateModel {
 	public static final Identifier TYPE = Xmas.id("stocking");
 
-	/** In the blockstate file: an ordinary variant with {@code "fabric:type": "xmas:stocking"}. */
-	public record Unbaked(Variant variant) implements CustomUnbakedBlockStateModel {
-		public static final MapCodec<Unbaked> CODEC = Variant.MAP_CODEC.xmap(Unbaked::new, Unbaked::variant);
+	/** In the blockstate file: an ordinary variant with {@code "fabric:type": "xmas:stocking"} and the {@code full} model. */
+	public record Unbaked(Variant variant, Identifier full) implements CustomUnbakedBlockStateModel {
+		public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+				Variant.MAP_CODEC.forGetter(Unbaked::variant),
+				Identifier.CODEC.fieldOf("full").forGetter(Unbaked::full)).apply(i, Unbaked::new));
 
 		@Override
 		public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
@@ -42,24 +45,28 @@ public final class StockingModel implements BlockStateModel {
 		@Override
 		public void resolveDependencies(ResolvableModel.Resolver resolver) {
 			variant.resolveDependencies(resolver);
+			variant.withModel(full).resolveDependencies(resolver);
 		}
 
 		@Override
 		public BlockStateModel bake(ModelBaker baker) {
-			return new StockingModel(new SingleVariant(variant.bake(baker)));
+			return new StockingModel(new SingleVariant(variant.bake(baker)), new SingleVariant(variant.withModel(full).bake(baker)));
 		}
 	}
 
-	private final BlockStateModel straight;
+	private final BlockStateModel empty, full;
 
-	private StockingModel(BlockStateModel straight) {
-		this.straight = straight;
+	private StockingModel(BlockStateModel empty, BlockStateModel full) {
+		this.empty = empty;
+		this.full = full;
 	}
 
 	@Override
 	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
 			Predicate<Direction> cullTest) {
-		int tilt = level.getBlockEntityRenderData(pos) instanceof GiftBlockEntity.Look look ? look.tilt() : 0;
+		GiftBlockEntity.Look look = level.getBlockEntityRenderData(pos) instanceof GiftBlockEntity.Look l ? l : null;
+		int tilt = look == null ? 0 : look.tilt();
+		BlockStateModel straight = look != null && look.full() ? full : empty;
 		if (tilt == 0) {
 			straight.emitQuads(emitter, level, pos, state, random, cullTest);
 			return;
@@ -83,16 +90,16 @@ public final class StockingModel implements BlockStateModel {
 
 	@Override
 	public void collectParts(RandomSource random, List<BlockStateModelPart> out) {
-		straight.collectParts(random, out);
+		empty.collectParts(random, out);
 	}
 
 	@Override
 	public Material.Baked particleMaterial() {
-		return straight.particleMaterial();
+		return empty.particleMaterial();
 	}
 
 	@Override
 	public int materialFlags() {
-		return straight.materialFlags();
+		return empty.materialFlags();
 	}
 }

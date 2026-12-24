@@ -728,3 +728,7 @@ Owner: a creative tab of their own with all the inflatables, so the Christmas ta
 ### 0.23.1: tilting stockings (2026-12-24)
 
 Owner: hung stockings can be turned in steps, so players can line them up. Sneak + right-click the sock with empty hands turns it 15 degrees about the loop it hangs by, up to 45 degrees either way (`StockingTilt`). The angle is block entity data (still 4 block states), and the chunk mesh turns the ordinary model (`StockingModel`). Only those who may open the stocking can turn it. Taking the name off, the same click before, is now on the white cuff. The angle isn't kept when the stocking is taken down.
+
+### 0.23.2: full stockings (2026-12-25)
+
+Owner: stockings should look full once Santa has filled them. A stocking with anything in it is plumper, with a parcel, a teddy and a candy cane out of the top (`stocking_full` model), and goes flat when it's emptied. It's the same few toys whatever is inside: clients are only told that it isn't empty. No new block states.
