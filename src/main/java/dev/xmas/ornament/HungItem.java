@@ -93,7 +93,7 @@ public class HungItem extends BlockAttachedEntity {
 
 	/** Is this the star on the very top of a tree? */
 	public boolean onTop() {
-		return treeHook() == dev.xmas.tree.FirTree.TOP;
+		return onTree() ? treeHook() == dev.xmas.tree.FirTree.TOP : hook == Direction.UP;
 	}
 
 	public boolean onTree() {
@@ -131,6 +131,9 @@ public class HungItem extends BlockAttachedEntity {
 
 	/** Where the thread is tied, in world coordinates. */
 	public static Vec3 hookPoint(BlockPos pos, Direction hook) {
+		if (hook == Direction.UP) { // a star, standing on the top of a pine
+			return new Vec3(pos.getX() + 0.5, pos.getY() + 1 + STAR_SIZE / 2, pos.getZ() + 0.5);
+		}
 		if (hook == Direction.DOWN) {
 			return new Vec3(pos.getX() + 0.5, pos.getY() - 0.02, pos.getZ() + 0.5);
 		}
@@ -148,7 +151,7 @@ public class HungItem extends BlockAttachedEntity {
 	 * space for it to hang in.
 	 */
 	public static boolean canHang(Level level, BlockPos pos, Direction hook, ItemStack stack) {
-		boolean needles = hook != Direction.UP && level.getBlockState(pos).is(HOSTS);
+		boolean needles = (hook != Direction.UP || stack.getItem() instanceof dev.xmas.star.StarItem) && level.getBlockState(pos).is(HOSTS);
 		boolean likeALantern = hook == Direction.DOWN && stack.getItem() instanceof dev.xmas.item.BaubleItem
 				&& Block.canSupportCenter(level, pos, Direction.DOWN);
 		if (!needles && !likeALantern) {
@@ -254,6 +257,9 @@ public class HungItem extends BlockAttachedEntity {
 
 	/** Where a star on top puts its light: over the tree, or beside its top block if there's a ceiling. */
 	private java.util.List<BlockPos> starSpaces() {
+		if (!onTree()) {
+			return java.util.List.of(pos.above()); // on a pine
+		}
 		BlockPos top = pos.above(dev.xmas.tree.FirTree.BLOCKS - 1);
 		return java.util.List.of(top.above(), top.north(), top.east(), top.south(), top.west());
 	}

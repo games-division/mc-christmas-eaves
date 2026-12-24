@@ -20,6 +20,8 @@ public class RadiataRootBlockEntity extends BlockEntity {
 	private int maxHeight;
 	/** A frozen tree (e.g. a potted Christmas tree, later) never grows. */
 	private boolean frozen;
+	/** The Christmas it was found decorated (0: never). It stops growing, so the decorations keep their places. */
+	private int decorated;
 
 	public RadiataRootBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.RADIATA_ROOT, pos, state);
@@ -52,6 +54,15 @@ public class RadiataRootBlockEntity extends BlockEntity {
 		return frozen;
 	}
 
+	public int decorated() {
+		return decorated;
+	}
+
+	public void setDecorated(int year) {
+		decorated = year;
+		setChanged();
+	}
+
 	public void setHeight(int height) {
 		this.height = height;
 		setChanged();
@@ -69,6 +80,9 @@ public class RadiataRootBlockEntity extends BlockEntity {
 		out.putInt("height", height);
 		out.putInt("max_height", maxHeight);
 		out.putBoolean("frozen", frozen);
+		if (decorated != 0) {
+			out.putInt("decorated", decorated);
+		}
 	}
 
 	@Override
@@ -78,5 +92,6 @@ public class RadiataRootBlockEntity extends BlockEntity {
 		height = in.getIntOr("height", 0);
 		maxHeight = in.getIntOr("max_height", 0);
 		frozen = in.getBooleanOr("frozen", false);
+		decorated = in.getIntOr("decorated", 0);
 	}
 }

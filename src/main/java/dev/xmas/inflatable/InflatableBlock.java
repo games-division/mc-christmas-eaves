@@ -15,7 +15,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -94,8 +93,7 @@ public class InflatableBlock extends Block implements EntityBlock {
 
 	@Override
 	protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-		if (level instanceof ServerLevel server && projectile instanceof AbstractArrow
-				&& level.getBlockEntity(hit.getBlockPos()) instanceof InflatableBlockEntity be) {
+		if (level instanceof ServerLevel server && level.getBlockEntity(hit.getBlockPos()) instanceof InflatableBlockEntity be) {
 			be.hitBy(server, projectile, hit.getLocation());
 		}
 	}
@@ -141,7 +139,7 @@ public class InflatableBlock extends Block implements EntityBlock {
 	@Override
 	protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
 		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InflatableBlockEntity be) {
-			wobble(level, pos, be.lookedAt(player));
+			be.knock(be.lookedAt(player), player.getLookAngle());
 		}
 	}
 

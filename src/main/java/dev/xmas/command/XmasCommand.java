@@ -15,6 +15,7 @@ import dev.xmas.santa.SantaData;
 import dev.xmas.santa.SantaFlight;
 import dev.xmas.santa.SantaLedger;
 import dev.xmas.santa.SantaRules;
+import dev.xmas.santa.WildPines;
 import java.time.MonthDay;
 import java.util.Collection;
 import java.util.Set;
@@ -37,6 +38,8 @@ import net.minecraft.server.level.ServerPlayer;
  *
  * <p>{@code /xmas santa test [players]}: a pretend visit now, whatever the date, that uses nothing up
  * ({@link Santa#testVisit}), fly-over included; {@code /xmas santa fly} is just the fly-over.
+ *
+ * <p>{@code /xmas pine}: decorates the nearest wild pine now ({@link WildPines}).
  *
  * <p>{@code /xmas santa status} lists this Christmas's players and gifts; {@code /xmas santa run} wraps this year's
  * gifts now (whatever the date) and delivers to online players; {@code /xmas santa reset} forgets this year's gifts
@@ -74,6 +77,7 @@ public final class XmasCommand {
 							return 1;
 						}))
 						.then(Commands.literal("status").executes(XmasCommand::lightsStatus)))
+				.then(Commands.literal("pine").executes(XmasCommand::pine))
 				.then(Commands.literal("santa")
 						.then(Commands.literal("status").executes(XmasCommand::santaStatus))
 						.then(Commands.literal("presents")
@@ -123,6 +127,16 @@ public final class XmasCommand {
 		}
 		SantaFlight.launch(ctx.getSource().getServer());
 		return players.size();
+	}
+
+	private static int pine(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		net.minecraft.core.BlockPos at = WildPines.decorateNearest(ctx.getSource().getPlayerOrException());
+		if (at == null) {
+			ctx.getSource().sendFailure(Component.translatable("commands.xmas.pine.none"));
+			return 0;
+		}
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.pine", at.toShortString()), true);
+		return 1;
 	}
 
 	private static int santaFly(CommandContext<CommandSourceStack> ctx) {

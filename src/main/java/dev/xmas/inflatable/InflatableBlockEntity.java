@@ -8,7 +8,10 @@ import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -24,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,14 +36,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /** The inflatables standing on one block. */
 public class InflatableBlockEntity extends BlockEntity {
 	public static final int MOST = 12;
+	/** Block event: knocked. Plus 1 to 8: which way it was pushed, in eighths of a turn. */
 	static final int WOBBLE = 1;
+	private static final int EIGHTHS = 8;
+	/** Ticks before the same one is knocked again by someone still walking through it, or by something else thrown. */
+	private static final int AGAIN = 12;
+	/** How near (blocks) a player has to be to matter: a large one and a player's reach. */
+	private static final double NEAR = 10;
 	/** Wobble event data: every one on the block. */
 	static final int ALL = 255;
 
@@ -47,6 +60,12 @@ public class InflatableBlockEntity extends BlockEntity {
 	private VoxelShape outline = Shapes.block();
 	/** On the client: when each was last knocked (game time). */
 	private final long[] knocked = new long[MOST];
+	/** On the client: which way that knock pushed it (0: no way in particular, else 1 to 8). */
+	private final int[] pushed = new int[MOST];
+	/** On the server: which of them (a bit each) each player nearby is touching, so walking into one counts once. */
+	private final Map<UUID, Integer> touching = new HashMap<>();
+	/** On the server: how far through swinging their arm each of them was a tick ago (1: not). */
+	private final Map<UUID, Float> swinging = new HashMap<>();
 
 	public InflatableBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.INFLATABLE, pos, state);
@@ -64,6 +83,26 @@ public class InflatableBlockEntity extends BlockEntity {
 	/** Ticks since that one was last knocked. */
 	public float sinceKnock(int index, float partialTick) {
 		return level == null ? 1000 : Math.min(1000, level.getGameTime() - knocked[index] + partialTick);
+	}
+
+	/** The way that one was last pushed, as a unit vector on the ground; null if no way in particular. */
+	public @Nullable Vec3 push(int index) {
+		return pushed[index] == 0 ? null : Vec3.directionFromRotation(0, (pushed[index] - 1) * 360F / EIGHTHS);
+	}
+
+	/** Knock one that way ({@code towards} is flat), for everyone nearby. */
+	void knock(int index, Vec3 towards) {
+		if (level == null) {
+			return;
+		}
+		int eighth = towards.horizontalDistanceSqr() < 1.0E-6 ? 0
+				: 1 + Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(-towards.x, towards.z)) * EIGHTHS / 360), EIGHTHS);
+		knocked[index] = level.getGameTime();
+		level.blockEvent(worldPosition, getBlockState().getBlock(), WOBBLE + eighth, index);
+	}
+
+	private boolean knockable(int index) {
+		return level != null && level.getGameTime() - knocked[index] >= AGAIN;
 	}
 
 	boolean add(Placed one) {
@@ -136,7 +175,7 @@ public class InflatableBlockEntity extends BlockEntity {
 		return stack;
 	}
 
-	/** Something sharp has hit the block at {@code at}: whichever is nearest goes bang. */
+	/** Something has hit the block at {@code at}: whichever is nearest goes bang if it was an arrow, and wobbles if not. */
 	void hitBy(ServerLevel level, Projectile arrow, Vec3 at) {
 		int nearest = -1;
 		double best = Double.MAX_VALUE;
@@ -150,8 +189,19 @@ public class InflatableBlockEntity extends BlockEntity {
 			}
 		}
 		if (nearest >= 0) {
-			pop(level, arrow, nearest);
+			hit(level, arrow, nearest);
 		}
+	}
+
+	/** Returns whether it popped. */
+	private boolean hit(ServerLevel level, Projectile thrown, int index) {
+		if (thrown instanceof AbstractArrow) {
+			return pop(level, thrown, index);
+		}
+		if (knockable(index)) {
+			knock(index, thrown.getDeltaMovement());
+		}
+		return false;
 	}
 
 	/** Bang (owner, 2026-12-24). It leaves a blank one, so a stray shot costs only the shape. */
@@ -173,20 +223,77 @@ public class InflatableBlockEntity extends BlockEntity {
 		return true;
 	}
 
-	/** Big ones stand well out of their block, where arrows would sail through: watch for those. */
 	static void tick(Level level, BlockPos pos, BlockState state, InflatableBlockEntity be) {
-		for (int i = be.placed.size() - 1; i >= 0; i--) {
-			Placed one = be.placed.get(i);
+		be.players((ServerLevel) level);
+		be.thrown((ServerLevel) level);
+	}
+
+	/** Players walking into them, and hitting the parts that stand out of the block (owner, 2026-12-24). */
+	private void players(ServerLevel level) {
+		if (!swinging.isEmpty()) {
+			swinging.keySet().removeIf(id -> !(level.getPlayerByUUID(id) instanceof Player p) || !p.blockPosition().closerThan(worldPosition, NEAR));
+			touching.keySet().retainAll(swinging.keySet());
+		}
+		for (Player player : level.players()) {
+			if (player.isSpectator() || !player.blockPosition().closerThan(worldPosition, NEAR)) {
+				continue;
+			}
+			AABB body = player.getBoundingBox().inflate(0.06);
+			int before = touching.getOrDefault(player.getUUID(), 0), now = 0;
+			boolean moving = player.getKnownMovement().horizontalDistanceSqr() > 0.0025;
+			// A new swing: it has only just begun, or has started over.
+			float swing = player.isSwinging() ? player.getSwingAnimation(1) : 1;
+			boolean swings = swing < swinging.getOrDefault(player.getUUID(), 1F);
+			swinging.put(player.getUUID(), swing);
+			for (int i = 0; i < placed.size(); i++) {
+				Placed one = placed.get(i);
+				AABB box = one.box().move(worldPosition), whole = one.whole(worldPosition);
+				if (body.intersects(box) || body.intersects(whole)) {
+					now |= 1 << i;
+					if ((before & 1 << i) == 0 || moving && knockable(i)) {
+						knock(i, away(player, whole));
+					}
+				}
+				if (swings && reaches(player, whole)) {
+					knock(i, player.getLookAngle());
+				}
+			}
+			if (now != before) {
+				touching.put(player.getUUID(), now);
+			}
+		}
+	}
+
+	private static Vec3 away(Player player, AABB whole) {
+		Vec3 walking = player.getKnownMovement().horizontal();
+		return walking.lengthSqr() > 0.0025 ? walking : whole.getCenter().subtract(player.position()).horizontal();
+	}
+
+	/** Is the player looking at it, within reach, with no other block in the way? The block's own part is hit as a block. */
+	private boolean reaches(Player player, AABB whole) {
+		Vec3 eye = player.getEyePosition(), end = eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
+		BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+		if (block.getType() != HitResult.Type.MISS && block.getBlockPos().equals(worldPosition)) {
+			return false;
+		}
+		double at = whole.contains(eye) ? 0 : whole.clip(eye, end).map(eye::distanceToSqr).orElse(Double.MAX_VALUE);
+		return at < (block.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : eye.distanceToSqr(block.getLocation()));
+	}
+
+	/** Big ones stand well out of their block, where arrows and snowballs would sail through: watch for those. */
+	private void thrown(ServerLevel level) {
+		for (int i = placed.size() - 1; i >= 0; i--) {
+			Placed one = placed.get(i);
 			if (one.shape().size() < Inflatable.MEDIUM) {
 				continue;
 			}
-			AABB whole = one.whole(pos);
-			for (AbstractArrow arrow : level.getEntitiesOfClass(AbstractArrow.class, whole.inflate(4))) {
-				Vec3 step = arrow.getDeltaMovement(), at = arrow.position();
+			AABB whole = one.whole(worldPosition);
+			for (Projectile thrown : level.getEntitiesOfClass(Projectile.class, whole.inflate(4))) {
+				Vec3 step = thrown.getDeltaMovement(), at = thrown.position();
 				// Its last step went through; one stuck in the ground isn't going anywhere.
-				if (step.lengthSqr() > 0.01 && !arrow.position().equals(arrow.oldPosition())
-						&& (whole.contains(at) || whole.clip(arrow.oldPosition(), at).isPresent())) {
-					if (be.pop((ServerLevel) level, arrow, i)) {
+				if (step.lengthSqr() > 0.01 && !at.equals(thrown.oldPosition())
+						&& (whole.contains(at) || whole.clip(thrown.oldPosition(), at).isPresent())) {
+					if (hit(level, thrown, i)) {
 						return; // one a tick; the block itself may have gone
 					}
 				}
@@ -209,11 +316,13 @@ public class InflatableBlockEntity extends BlockEntity {
 
 	@Override
 	public boolean triggerEvent(int id, int data) {
-		if (id == WOBBLE && level != null) {
+		if (id >= WOBBLE && id <= WOBBLE + EIGHTHS && level != null) {
 			if (data == ALL) {
 				Arrays.fill(knocked, level.getGameTime());
+				Arrays.fill(pushed, 0);
 			} else if (data >= 0 && data < MOST) {
 				knocked[data] = level.getGameTime();
+				pushed[data] = id - WOBBLE;
 			}
 			return true;
 		}

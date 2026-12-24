@@ -698,3 +698,16 @@ Owner: inflatables should overlap on the same block so mini scenes are more dyna
 - **Players:** a vanilla mannequin with their profile. Copied from a player in sight (the skin they have then), or by name from a blank renamed on an anvil (their current skin). Anyone can be copied, without being asked. Unknown names look like Steve.
 - **Popping:** any arrow or trident, including at the parts of a big one outside its block (by its hitbox shape, scaled). Leaves a blank inflatable, so the shape is lost but not the materials. Obeys the `projectiles_can_break_blocks` rule and whether the shooter may build there.
 - Fixed from 0.20.0: using the last blank at a distance lost it. Old inflatables load as they were.
+
+### 0.22.0: giant candy canes, decorated wild pines, inflatables that react (2026-12-24)
+
+Owner: "do the last two" (the two pieces of this design not yet built), and inflatables should bounce and wobble when a player walks into them or hits them with anything but an arrow or trident. My choices, for the owner to confirm or change:
+
+- **Inflatables:** they rock away from whoever walked into them, punched them or threw something at them, then settle. This includes the parts of big ones outside their block. Standing against one doesn't keep setting it off; walking through a big one does. Fixed: large Santas, reindeer and sleighs could only be shot in their lower part.
+- **Giant candy cane:** 3 blocks, one per flavour, 4 candy canes in the shape of a cane. The crook points right for whoever places it and takes no block. Glow berry gives light 12. 12 states (part, facing). The model is generated in `tools/build_data.py`: eight-sided, with stripes that carry on round the bend.
+- **Decorated wild pines** (`WildPines`, §6): 25 December to 6 January, 1 pine in 25 of those 9 to 14 blocks high, never two within 128 blocks. Decorated while nobody is within 40 blocks. "Wild" means its chunk has had players near it for under 30 minutes in all, so planted trees at home are left alone. Existing pines count, not only newly explored land.
+  - A gold star, baubles and candy canes, and three unlabelled presents: one filled like Santa's small present, two like a stocking.
+  - It stays decorated and stops growing. `/xmas pine` (ops) decorates the nearest one on any date.
+- **Stars on full-size pines:** needed for the above, so players can do it too (the top face of needles; hook `UP`).
+- **Small mob, reindeer and Santa ornaments** (§4): covered by hanging an inflatable on the tree.
+- With this, everything decided in §1 to §6 is built.

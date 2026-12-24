@@ -54,7 +54,7 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 	}
 
 	/** One on the block, where it is and how it's swaying. */
-	private record Standing(Placed placed, Figure figure, int light, float sway, float lean, float squash) {}
+	private record Standing(Placed placed, Figure figure, int light, float sway, float lean, float squash, @Nullable Vec3 push, float tip) {}
 
 	/** Something ready to draw, and the room it takes up at life size. A null mob is one of ours (Santa and co). */
 	private record Figure(@Nullable EntityRenderState mob, Measure.Box box) {
@@ -170,10 +170,12 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 			// Each sways in its own time; a knock sets it rocking and squashing, then it settles.
 			float own = Math.floorMod((be.getBlockPos().asLong() + i * 7L) * 31, 1000L) / 1000F * Mth.TWO_PI;
 			float since = be.sinceKnock(i, partialTick), knock = since < 0 || since > 60 ? 0 : (float) Math.exp(-since / 12);
+			Vec3 push = knock == 0 ? null : be.push(i);
 			s.standing.add(new Standing(p, figure, p.shape().glow() ? LightCoordsUtil.FULL_BRIGHT : s.lightCoords,
-					1.8F * Mth.sin(t * 0.05F + own) + 9 * knock * Mth.sin(since * 0.6F),
+					1.8F * Mth.sin(t * 0.05F + own) + (push == null ? 9 * knock * Mth.sin(since * 0.6F) : 0),
 					1.2F * Mth.sin(t * 0.037F + own * 2),
-					0.012F * Mth.sin(t * 0.09F + own) - 0.28F * knock * Mth.cos(since * 0.7F)));
+					0.012F * Mth.sin(t * 0.09F + own) - (push == null ? 0.28F : 0.16F) * knock * Mth.cos(since * 0.7F),
+					push, 24 * knock * Mth.sin(since * 0.45F)));
 		}
 	}
 
@@ -182,6 +184,9 @@ final class InflatableRenderer implements BlockEntityRenderer<InflatableBlockEnt
 		for (Standing one : s.standing) {
 			pose.pushPose();
 			pose.translate(one.placed.x() / 16F, 0, one.placed.z() / 16F);
+			if (one.push != null) { // rocks away from whoever walked into it, and back
+				pose.rotateDegrees(Axis.of(new Vector3f((float) one.push.z, 0, (float) -one.push.x)), one.tip);
+			}
 			pose.rotateDegrees(Axis.YP, -one.placed.yaw());
 			pose.rotateDegrees(Axis.ZP, one.sway);
 			pose.rotateDegrees(Axis.XP, one.lean);

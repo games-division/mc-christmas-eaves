@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "giant_candy_cane",
+  "key": {
+    "C": "xmas:watermelon_candy_cane"
+  },
+  "pattern": [
+    "CC",
+    "C ",
+    "C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:giant_watermelon_candy_cane"
+  }
+}

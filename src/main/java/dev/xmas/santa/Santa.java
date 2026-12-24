@@ -168,7 +168,7 @@ public final class Santa {
 		return presents;
 	}
 
-	private static List<ItemStack> roll(ServerLevel level, ResourceKey<LootTable> table, @Nullable ServerPlayer player, Vec3 at) {
+	static List<ItemStack> roll(ServerLevel level, ResourceKey<LootTable> table, @Nullable ServerPlayer player, Vec3 at) {
 		LootParams params = new LootParams.Builder(level)
 				.withParameter(LootContextParams.ORIGIN, at)
 				.withOptionalParameter(LootContextParams.THIS_ENTITY, player)

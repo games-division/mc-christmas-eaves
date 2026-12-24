@@ -154,6 +154,20 @@ public final class ModBlocks {
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
 	public static final Item LETTERBOX_ITEM = item("north_pole_letterbox", LETTERBOX);
 
+	/** Giant candy canes for the garden, one for each flavour; the glow berry one is a light. 12 states: part and facing. */
+	public static final List<Block> GIANT_CANDY_CANES = List.of(giantCane("candy_cane", MapColor.COLOR_RED, 0),
+			giantCane("glow_candy_cane", MapColor.COLOR_ORANGE, 12), giantCane("chorus_candy_cane", MapColor.COLOR_PURPLE, 0),
+			giantCane("watermelon_candy_cane", MapColor.COLOR_PINK, 0), giantCane("sour_apple_candy_cane", MapColor.COLOR_LIGHT_GREEN, 0));
+
+	private static Block giantCane(String cane, MapColor colour, int light) {
+		Block block = block("giant_" + cane, dev.xmas.block.GiantCandyCaneBlock::new,
+				Properties.of().mapColor(colour).strength(0.8f).sound(SoundType.BONE_BLOCK).noOcclusion().lightLevel(s -> light)
+						.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never)
+						.isViewBlocking((s, g, p, b) -> false));
+		item("giant_" + cane, block);
+		return block;
+	}
+
 	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */
 	public static final Block INFLATABLE = block("inflatable", dev.xmas.inflatable.InflatableBlock::new,
 			Properties.of().mapColor(MapColor.WOOL).strength(0.4f).sound(SoundType.WOOL).noOcclusion().dynamicShape().noLootTable().bounceRestitution(0.8f)

@@ -167,7 +167,9 @@ public final class Hanging {
 		if (!level.getBlockState(pos).is(HungItem.HOSTS) || stack.getItem() instanceof dev.xmas.item.WreathItem) {
 			return InteractionResult.PASS;
 		}
-		Direction hook = hookFor(hit);
+		// A star clicked onto the top of a pine stands there.
+		boolean star = stack.getItem() instanceof StarItem && hit.getDirection() == Direction.UP && level.getBlockState(pos.above()).canBeReplaced();
+		Direction hook = star ? Direction.UP : hookFor(hit);
 		return hang(player, level, stack, pos, hook);
 	}
 
@@ -187,6 +189,9 @@ public final class Hanging {
 		}
 		if (!level.isClientSide() && level.mayInteract(player, pos)) {
 			HungItem item = new HungItem(level, pos, hook, stack);
+			if (hook == Direction.UP) {
+				item.setYRot(Math.round(player.getYRot() / 45) * 45);
+			}
 			level.addFreshEntity(item);
 			item.placeLight();
 			item.playPlacementSound();

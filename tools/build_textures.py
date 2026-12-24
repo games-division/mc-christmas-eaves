@@ -803,6 +803,21 @@ def candy_cane_icon(rng, stripe=CANE_RED):
     return px
 
 
+def giant_cane_side(rng, stripe):
+    """Slanted stripes for the giant candy cane, repeating every 8 pixels both ways so they run on round it and up it."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            k = (x + y) % 8
+            pal = stripe if k < 4 else CANE_WHITE
+            px[y][x] = pal[2 if k in (0, 4) else 0 if k in (3, 7) and pal is stripe else 1]
+    return px
+
+
+def giant_cane_end(rng):
+    return [[CANE_WHITE[1 if (x + y) % 5 else 0] for x in range(16)] for y in range(16)]
+
+
 TREAT = {
     "d": (0x3E, 0x20, 0x12), "c": (0x66, 0x38, 0x1E), "C": (0x86, 0x50, 0x2E),  # chocolate, dark to light
     "w": (0xFF, 0xFF, 0xFF), "m": (0xF6, 0xEC, 0xEA), "p": (0xE2, 0xCC, 0xCC), "q": (0xB4, 0x98, 0x9C),  # marshmallow, light to edge
@@ -1273,6 +1288,8 @@ def main():
     write_png(os.path.join(item, "bauble_cap.png"), bauble_cap(rng("bauble_cap")))
     for name, stripe in CANE_STRIPES.items():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
+        write_png(os.path.join(block, f"giant_{name}.png"), giant_cane_side(rng("giant_" + name), stripe))
+    write_png(os.path.join(block, "giant_cane_end.png"), giant_cane_end(rng("giant_cane_end")))
     write_png(os.path.join(OUT, "entity", "felt.png"), felt(rng("felt")))
     write_png(os.path.join(OUT, "entity", "glow.png"), [[(0xFF, 0xFF, 0xFF)] * 16 for _y in range(16)])
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))

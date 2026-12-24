@@ -58,4 +58,12 @@ class InflatableTest {
 		// Near the edge, what can be clicked stays on the block.
 		assertEquals(0, new Placed(mini, 1, 8, 0).box().minX);
 	}
+
+	@Test
+	void whatCanBeHitGrowsWithTheSize() {
+		Inflatable large = Inflatable.of(Inflatable.SANTA).nextSize(); // medium, then large
+		assertEquals(Inflatable.MEDIUM + 1, large.size());
+		assertEquals(4, large.room().height(), 1.0E-4);
+		assertEquals(0.5, large.nextSize().room().height(), 1.0E-4);
+	}
 }

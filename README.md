@@ -58,7 +58,13 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Four sizes,** from half a block for table-top scenes to four blocks tall: click with an empty hand to change, or use one in the air before you put it down.
 - **Mini scenes:** small ones stand exactly where you click, and up to 12 share a block.
 - **Inflatable players:** use a blank one on a friend to copy their skin, or name it after a player on an anvil and use it.
-- They **glow** at night (sneak and click to switch it off), sway in the breeze and **bounce** you when you land on them. An arrow **pops** them, leaving a blank one.
+- They **glow** at night (sneak and click to switch it off), sway in the breeze and **bounce** you when you land on them. They rock when you walk into them, punch them or throw a snowball. An arrow **pops** them, leaving a blank one.
+
+## Out and about
+
+- **Giant candy canes** for the garden, three blocks tall: four candy canes of one flavour. All five flavours, and the glow berry one is a light.
+- **A surprise in the woods:** from 25 December to 6 January, the odd wild pine turns up decorated, with a star on top and presents underneath for whoever finds it.
+- Any star can stand on top of a full-size pine too: use it on the top of the highest needles.
 
 ## Treats
 

@@ -49,7 +49,7 @@ public class RadiataRootLogBlock extends Block implements EntityBlock {
 			ensureInitialised(level, pos, root);
 			return;
 		}
-		if (root.frozen() || root.height() >= root.maxHeight()) return;
+		if (root.frozen() || root.decorated() != 0 || root.height() >= root.maxHeight()) return;
 		if (random.nextInt(GROWTH_CHANCE) != 0) return;
 		tryGrow(level, pos, root);
 	}

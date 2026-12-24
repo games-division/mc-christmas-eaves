@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post"
+    },
+    "facing=north,part=1": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post"
+    },
+    "facing=north,part=2": {
+      "model": "xmas:block/giant_watermelon_candy_cane_crook"
+    },
+    "facing=east,part=0": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "xmas:block/giant_watermelon_candy_cane_crook",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "xmas:block/giant_watermelon_candy_cane_crook",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "xmas:block/giant_watermelon_candy_cane_post",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "xmas:block/giant_watermelon_candy_cane_crook",
+      "y": 270
+    }
+  }
+}

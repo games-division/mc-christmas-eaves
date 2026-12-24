@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:giant_sour_apple_candy_cane",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "xmas:giant_sour_apple_candy_cane",
+            "state": {
+              "part": "0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/giant_sour_apple_candy_cane"
+}

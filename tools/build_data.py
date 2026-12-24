@@ -5,6 +5,7 @@ Usage: python3 -I tools/build_data.py
 Re-run after changing this script; the output is committed.
 """
 import json
+import math
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources")
@@ -74,6 +75,93 @@ def item_def(name, model_ref):
 
 
 # ---------------------------------------------------------------- blockstates + models
+
+def euler(turn, tilt):
+    """Turned about its own length first, then tipped towards north; the game does x, then y, then z, so work out those."""
+    t, k = math.radians(turn), math.radians(-tilt)
+    # Rx(k) * Ry(t), read back as Rz * Ry * Rx.
+    m00, m10, m20 = math.cos(t), math.sin(k) * math.sin(t), -math.cos(k) * math.sin(t)
+    m21, m22 = math.sin(k), math.cos(k) * math.cos(t)
+    return {"x": round(math.degrees(math.atan2(m21, m22)), 4), "y": round(math.degrees(math.asin(-m20)), 4),
+            "z": round(math.degrees(math.atan2(m10, m00)), 4)}
+
+
+def octagon(at, half, tilt, v0, v1, wide=0.0, caps=(), glow=0):
+    """A length of eight-sided candy, {half} each way along its axis from {at}, tipped {tilt} degrees towards north.
+    The stripes run on round the sides: each is 3 pixels of the texture along from the last, and they repeat every 8."""
+    side, r = 3.0, 1.5 + 1.5 * math.sqrt(2) + wide
+    # Side number going round to the right as seen from outside, from the box's own face and whether it's turned an eighth.
+    order = {("north", 0): 0, ("north", 45): 1, ("west", 0): 2, ("west", 45): 3, ("south", 0): 4, ("south", 45): 5, ("east", 0): 6, ("east", 45): 7}
+    out = []
+    for turn in (0, 45):
+        for faces, hx, hz in ((("north", "south"), side / 2, r), (("west", "east"), r, side / 2)):
+            fs = {}
+            for f in faces:
+                u = 3 * order[(f, turn)] % 8
+                fs[f] = {"uv": [u, v0, u + 3, v1], "texture": "#cane"}
+            for cap in caps:
+                fs[cap] = {"uv": [0, 0, 3, 7] if hx < hz else [0, 0, 7, 3], "texture": "#cap"}
+            e = {"from": [round(at[0] - hx, 4), round(at[1] - half, 4), round(at[2] - hz, 4)],
+                 "to": [round(at[0] + hx, 4), round(at[1] + half, 4), round(at[2] + hz, 4)], "faces": fs}
+            if turn or tilt:
+                e["rotation"] = {"origin": [round(c, 4) for c in at], **euler(turn, tilt)}
+            if glow:
+                e["light_emission"] = glow
+            out.append(e)
+    return out
+
+
+def cane_parts(glow):
+    """The post for the two lower blocks, then the crook, each in its own block's pixels."""
+    post = octagon((8, 8, 8), 8, 0, 0, 16, caps=("down",), glow=glow)
+    radius, straight, tail, n = 6.0, 6.0, 3.0, 8
+    step = 180 / n
+    crook = octagon((8, straight / 2, 8), straight / 2, 0, 16 - straight, 16, glow=glow)
+    v = 16 - straight  # up the texture as we go along
+    arc = radius * math.radians(step)
+    for i in range(n):
+        a = math.radians((i + 0.5) * step)
+        if v < arc:
+            v += 8
+        at = (8, straight + radius * math.sin(a), 8 - radius + radius * math.cos(a))
+        # Long enough to meet the next one on the outside of the bend; every other one a hair wider, so their sides don't fight.
+        half = (radius + 3.62) * math.tan(math.radians(step / 2))
+        crook += octagon(at, half, (i + 0.5) * step, v - arc, v, wide=0.02 * (i % 2), glow=glow)
+        v -= arc
+    if v < tail:
+        v += 8
+    crook += octagon((8, straight - tail / 2, 8 - 2 * radius), tail / 2, 180, v - tail, v, caps=("up",), glow=glow)
+    return post, crook
+
+
+def giant_candy_cane(cane):
+    name = f"giant_{cane}"
+    post, crook = cane_parts(12 if cane == "glow_candy_cane" else 0)
+    textures = {"cane": b(name), "cap": b("giant_cane_end"), "particle": b(name)}
+    put(f"assets/{NS}/models/block/{name}_post.json", {"ambientocclusion": False, "textures": textures, "elements": post})
+    put(f"assets/{NS}/models/block/{name}_crook.json", {"ambientocclusion": False, "textures": textures, "elements": crook})
+    put(f"assets/{NS}/blockstates/{name}.json", {"variants": {
+        f"facing={f},part={p}": variant(b(f"{name}_crook" if p == 2 else f"{name}_post"), 0, yr) for f, yr in FACING_Y.items() for p in range(3)}})
+
+    def moved(elements, dy):
+        out = json.loads(json.dumps(elements))
+        for e in out:
+            for k in ("from", "to"):
+                e[k] = [e[k][0], round(e[k][1] + dy, 4), e[k][2] + 6]
+            if "rotation" in e:
+                o = e["rotation"]["origin"]
+                e["rotation"]["origin"] = [o[0], round(o[1] + dy, 4), o[2] + 6]
+        return out
+    put(f"assets/{NS}/models/item/{name}.json", {"gui_light": "front", "textures": textures,
+        "elements": moved(post, -16) + moved(post, 0) + moved(crook, 16), "display": {
+            "gui": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.36, 0.36, 0.36]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+            "fixed": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]},
+            "head": {"rotation": [0, 0, 0], "translation": [0, 14, 0], "scale": [0.5, 0.5, 0.5]},
+            "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 4, 1], "scale": [0.35, 0.35, 0.35]},
+            "firstperson_righthand": {"rotation": [0, 80, 0], "translation": [1, 3, 0], "scale": [0.22, 0.22, 0.22]}}})
+    item_def(name, f"{NS}:item/{name}")
+
 
 def pillar(name, side, end):
     model(name, mc("block/cube_column"), {"end": b(end), "side": b(side)})
@@ -262,6 +350,8 @@ def tree_pot():
 def treats():
     """The set-down mug (drawn by TreatsRenderer; the model is only its particles) and the white plate, a round-ish dish with a rim."""
     clay = mc("block/white_concrete")
+    for cane in CANDY_CANES:
+        giant_candy_cane(cane)
     put(f"assets/{NS}/models/block/inflatable.json", {"textures": {"particle": mc("block/white_wool")}})
     put(f"assets/{NS}/blockstates/inflatable.json", {"variants": {"": {"model": b("inflatable")}}})
     put(f"assets/{NS}/models/item/inflatable.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/inflatable"}})
@@ -486,6 +576,10 @@ def loot_tables():
     drop_self(LETTERBOX)
     drop_self(TOWN_SWITCH)
     drop_self("plate")
+    for cane in CANDY_CANES:
+        n = f"giant_{cane}"
+        loot(n, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(n),
+            "condition": {"type": "minecraft:match_block", "blocks": x(n), "state": {"part": "0"}}}]}])
     # Breaking the potted tree gives back the same Christmas tree item (the tree comes from the base's block entity).
     loot("christmas_tree", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(TREE_ITEM), "modifier": {
         "type": "minecraft:copy_components", "source": "block_entity", "include": [x(TREE_ITEM)]}}]}])
@@ -806,6 +900,7 @@ def recipes():
     # Candy canes (owner, 2026-12-07): sugar and a fruit (which picks the colour) laid out in the cane's shape, four per craft.
     for cane, (fruit, _name) in CANDY_CANES.items():
         shaped(cane, "misc", "xmas_candy_cane", ["SF", "FS", "S "], {"S": mc("sugar"), "F": mc(fruit)}, 4)
+        shaped(f"giant_{cane}", "building", "giant_candy_cane", ["CC", "C ", "C "], {"C": x(cane)})
     # Inflatables (proposed): wool, a slimeball for the bounce, glowstone for the glow. It takes a mob's shape in the world, so only
     # Santa, his reindeer and his sleigh need recipes of their own; those also turn any other inflatable into them.
     shaped("inflatable", "misc", None, ["WWW", "WSW", "WGW"], {"W": mc("white_wool"), "S": mc("slime_ball"), "G": mc("glowstone_dust")}, 2)
@@ -976,6 +1071,7 @@ def lang():
     out[f"block.{NS}.christmas_tree_part"] = "Christmas Tree"
     for cane, (_fruit, name) in CANDY_CANES.items():
         out[f"item.{NS}.{cane}"] = name
+        out[f"block.{NS}.giant_{cane}"] = "Giant " + name
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_bauble"] = c.replace("_", " ").title() + " Bauble"
     for m, (_point, name) in STARS.items():
@@ -1101,6 +1197,8 @@ def lang():
     out[f"commands.{NS}.santa.run"] = "Santa wrapped %s new present(s) for Christmas %s and left %s under trees"
     out[f"commands.{NS}.santa.presents"] = "Left presents for %s: %s under the tree, %s in their inventory. Their real gifts aren't used up"
     out[f"commands.{NS}.santa.test"] = "Test visit for %s: %s present(s) under the tree, %s in their inventory, %s stocking(s) filled. Their real gifts aren't used up"
+    out[f"commands.{NS}.pine"] = "Decorated the wild pine at %s"
+    out[f"commands.{NS}.pine.none"] = "No pine near you that is 9 to 14 blocks high and not decorated already"
     out[f"commands.{NS}.santa.fly"] = "Santa is flying over (%s player(s) in the Overworld)"
     out[f"commands.{NS}.santa.fly.nobody"] = "Nobody is in the Overworld to see Santa"
     out[f"subtitles.{NS}.santa.sleigh_bells"] = "Sleigh bells jingle"
@@ -1158,7 +1256,7 @@ def lang():
             "Or name a blank after a player on an anvil, and use it",
             "In the air: change the size. Several can share a block",
             "Placed, empty hand: change the size. Sneaking: glow on or off",
-            "It bounces, and an arrow pops it",
+            "It bounces and wobbles, and an arrow pops it",
         ],
         "snow_hat": [
             "Stack two snow blocks, clear of other snow",

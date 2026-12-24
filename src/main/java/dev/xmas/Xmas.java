@@ -40,6 +40,7 @@ public class Xmas implements ModInitializer {
 		dev.xmas.command.XmasCommand.init();
 		dev.xmas.registry.ModSounds.init();
 		dev.xmas.santa.Santa.init();
+		dev.xmas.santa.WildPines.init();
 		dev.xmas.wish.ChristmasListItem.init();
 		dev.xmas.santa.SantaFlight.init();
 		dev.xmas.town.TownLights.init();

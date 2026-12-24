@@ -111,7 +111,8 @@ public record Inflatable(Identifier shape, CompoundTag look, int size, boolean g
 		EntityDimensions life = shape.equals(SANTA) ? EntityDimensions.fixed(1.1F, 2.6F) : shape.equals(REINDEER) ? EntityDimensions.fixed(1.4F, 2.25F)
 				: shape.equals(SLEIGH) ? EntityDimensions.fixed(2.4F, 2)
 				: BuiltInRegistries.ENTITY_TYPE.getOptional(shape).map(t -> t.getDimensions()).orElse(EntityDimensions.fixed(1, 1));
-		return life.scale(blocks() / Math.max(life.width(), life.height()));
+		float scale = blocks() / Math.max(life.width(), life.height());
+		return EntityDimensions.fixed(life.width() * scale, life.height() * scale); // not life.scale: some mobs' sizes refuse it
 	}
 
 	public boolean isMob() {
