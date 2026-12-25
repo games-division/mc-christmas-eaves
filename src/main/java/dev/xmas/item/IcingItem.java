@@ -68,7 +68,7 @@ public class IcingItem extends Item {
 			cell = on.cell();
 			place = on.place();
 		}
-		if (player != null && !level.mayInteract(player, cell)) {
+		if (player != null && !dev.xmas.Claims.mayBuild(player, level, cell)) {
 			return InteractionResult.FAIL;
 		}
 		if (level.isClientSide()) {

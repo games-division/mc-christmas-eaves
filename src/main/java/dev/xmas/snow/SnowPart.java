@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** What a snowman needs before a hat will wake it: coal for the eyes, mouth and buttons, a carrot, and two stick arms. */
+/** What a snowman needs before a hat will wake it: coal for the eyes, mouth and buttons, a carrot, and two stick arms.
+ * Dead bushes do for arms too: claim mods such as GriefPrevention use the stick as their own tool and take its clicks. */
 public enum SnowPart {
 	COAL(() -> Items.COAL),
 	CARROT(() -> Items.CARROT),
@@ -48,7 +49,7 @@ public enum SnowPart {
 	}
 
 	private boolean is(ItemStack stack) {
-		return stack.is(item()) || this == COAL && stack.is(Items.CHARCOAL);
+		return stack.is(item()) || stack.is(this == COAL ? Items.CHARCOAL : this == CARROT ? Items.CARROT : Items.DEAD_BUSH);
 	}
 
 	public static List<SnowPart> missing(int parts) {

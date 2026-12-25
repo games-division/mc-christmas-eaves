@@ -55,6 +55,7 @@ public class ChristmasTreeItem extends Item {
 		}
 		if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		Player player = ctx.getPlayer();
+		if (player != null && !dev.xmas.Claims.mayBuild(player, level, root)) return InteractionResult.FAIL;
 		TreePlacing.Result result = plant ? TreePlacing.place(server, root, tree, false) : TreePlacing.placeFir(server, root, tree);
 		if (result == TreePlacing.Result.NO_ROOM) {
 			if (player != null) player.sendOverlayMessage(Component.translatable("message.xmas.no_room"));

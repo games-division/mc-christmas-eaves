@@ -1524,6 +1524,7 @@ def lang():
         "snow_hat": [
             "Stack two snow blocks, clear of other snow",
             "Right-click them with coal, a carrot and two sticks",
+            "Sticks not working? Use dead bushes, or sticks in your off hand",
             "Put this hat on: it comes to life and guards the place",
             "Snowballs heal it. Sneak + empty hand: take the hat off",
         ],

@@ -61,7 +61,7 @@ public class SnowmanBlock extends Block implements EntityBlock {
 				return InteractionResult.PASS;
 			}
 			BlockPos lower = stackAt(level, hit.getBlockPos());
-			if (lower == null || !player.mayUseItemAt(lower, hit.getDirection(), stack) || !level.mayInteract(player, lower)) {
+			if (lower == null || !player.mayUseItemAt(lower, hit.getDirection(), stack) || !dev.xmas.Claims.mayBuild(player, level, lower)) {
 				return InteractionResult.PASS;
 			}
 			if (!level.isClientSide()) {
@@ -156,6 +156,9 @@ public class SnowmanBlock extends Block implements EntityBlock {
 		}
 		if (!(level instanceof ServerLevel server)) {
 			return InteractionResult.SUCCESS;
+		}
+		if (!dev.xmas.Claims.mayBuild(player, level, lower)) {
+			return InteractionResult.FAIL;
 		}
 		if (!hat) {
 			// Already has it: don't eat the carrot instead.

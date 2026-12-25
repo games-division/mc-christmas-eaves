@@ -756,3 +756,10 @@ Owner asked for gingerbread men and women, a small gingerbread house, "big" ging
   - Used on icing of its own colour it carries on from the end nearest the click: straight, up or down a flight of stairs, round a corner. Only level lines along a wall climb stairs; upright ones and ones on top of a block don't. Used on another colour it's piped over it and the old icing comes back.
   - Not on doors, trapdoors and gates, which move.
 - **Jumpers:** Snowman (light blue wool, snow block), Santa (grey, red dye), Gingerbread (purple, gingerbread man), Holly (light grey, sweet berries), Star (black, glowstone dust), Penguin (cyan, feather), Pudding (orange, cocoa beans), Present (lime, gold nugget).
+
+### 0.25.1: dead bush arms, and claims (2026-12-25)
+
+- GriefPrevention's claim-checking tool is a stick by default, and it takes every main-hand click with one, so snowmen couldn't be given arms. Owner agreed that a **dead bush** also makes an arm. It comes back as a stick, as charcoal comes back as coal. Sticks in the off hand work too.
+- We don't take the click before the claims mod: that would let anyone add arms to snowmen in other people's claims.
+- **Claims are asked about (`Claims.mayBuild`).** GriefPrevention only stops clicks with items it knows build things, so a stranger could start a snowman, hang wreaths and string lights in someone's claim. Everything of ours that builds or decorates now asks first, as if the player were breaking a block there. Covers lights, garland, icing, ornaments, wreaths, snowmen, Christmas trees and mugs.
+- Left open to visitors on purpose (for the owner to confirm): putting treats on a plate or taking them, changing a light controller's pattern, joining it to the town, and the town light switch.

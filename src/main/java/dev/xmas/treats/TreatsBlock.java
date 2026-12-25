@@ -56,7 +56,7 @@ public class TreatsBlock extends Block implements EntityBlock {
 			return InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {
-			if (!level.setBlock(pos, state, Block.UPDATE_ALL) || !(level.getBlockEntity(pos) instanceof TreatsBlockEntity be)) {
+			if (!dev.xmas.Claims.mayBuild(player, level, pos) || !level.setBlock(pos, state, Block.UPDATE_ALL) || !(level.getBlockEntity(pos) instanceof TreatsBlockEntity be)) {
 				return InteractionResult.FAIL;
 			}
 			be.setMug(ctx.getItemInHand().copyWithCount(1), player.getYRot());
@@ -112,6 +112,9 @@ public class TreatsBlock extends Block implements EntityBlock {
 		if (!player.getMainHandItem().isEmpty() || !(level.getBlockEntity(pos) instanceof TreatsBlockEntity be)
 				|| be.items().stream().allMatch(ItemStack::isEmpty)) {
 			return InteractionResult.PASS;
+		}
+		if (!plate && !dev.xmas.Claims.mayBuild(player, level, pos)) {
+			return InteractionResult.FAIL; // picking up someone's mug takes a block away
 		}
 		if (!level.isClientSide()) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, be.takeLast());

@@ -96,7 +96,7 @@ public class ChristmasTreeBlock extends BaseEntityBlock {
 		if (be.trim(0) == dev.xmas.lights.LightKind.NONE) {
 			return net.minecraft.world.InteractionResult.PASS;
 		}
-		if (!level.isClientSide() && level.mayInteract(player, b)) {
+		if (!level.isClientSide() && dev.xmas.Claims.mayBuild(player, level, b)) {
 			net.minecraft.world.item.ItemStack off = be.unwind();
 			if (!player.hasInfiniteMaterials()) {
 				player.getInventory().placeItemBackInInventory(off, net.minecraft.util.Prediction.SERVER_ONLY);

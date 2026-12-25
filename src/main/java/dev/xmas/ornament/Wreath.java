@@ -77,7 +77,7 @@ public class Wreath extends BlockAttachedEntity {
 		if (taken || wreath.spot() == null) {
 			return InteractionResult.PASS;
 		}
-		if (!level.isClientSide() && level.mayInteract(player, at)) {
+		if (!level.isClientSide() && dev.xmas.Claims.mayBuild(player, level, at)) {
 			level.addFreshEntity(wreath);
 			wreath.playPlacementSound();
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, wreath.position());

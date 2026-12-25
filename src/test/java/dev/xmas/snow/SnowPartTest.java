@@ -30,6 +30,11 @@ class SnowPartTest {
 		assertEquals(SnowPart.CARROT, SnowPart.next(carrot, parts));
 		assertNull(SnowPart.next(carrot, parts | SnowPart.CARROT.bit()));
 		assertNull(SnowPart.next(new ItemStack(Items.DIRT), 0));
+		ItemStack bush = new ItemStack(Items.DEAD_BUSH);
+		assertEquals(SnowPart.RIGHT_ARM, SnowPart.next(bush, 0));
+		assertEquals(SnowPart.LEFT_ARM, SnowPart.next(bush, SnowPart.RIGHT_ARM.bit()));
+		assertNull(SnowPart.next(bush, SnowPart.RIGHT_ARM.bit() | SnowPart.LEFT_ARM.bit()));
+		assertEquals(SnowPart.COAL, SnowPart.next(new ItemStack(Items.CHARCOAL), 0));
 	}
 
 	@Test

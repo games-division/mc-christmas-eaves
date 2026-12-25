@@ -54,7 +54,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 
 ## Snow people
 
-- Stack **two snow blocks**, clear of other snow, and right-click them with **coal, a carrot and two sticks**.
+- Stack **two snow blocks**, clear of other snow, and right-click them with **coal, a carrot and two sticks**. Dead bushes work as arms too, which helps where a claims mod uses the stick as its tool.
 - Add a **top hat** or a **bonnet** and your snowman or snow woman comes to life. Rename the hat first to name them.
 - They guard the place they were built and fight hostile mobs, but never you, even if you hit them. They leave creepers alone.
 - They wave at players and villagers, and come up to windows to look in.
@@ -86,6 +86,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 
 - Needs **Fabric API**. Install it on the server and on every player's game.
 - The server's clock decides the date.
+- Works with land claims: lights, icing, ornaments, trees and snowmen only go where the player may build. Tested with GriefPrevention.
 - Hold Shift on an item to see how it works.
 - Server operators can try Christmas early: `/xmas santa fly`, `/xmas santa presents`, `/xmas santa test`, or `/xmas date 12-25`.
 - Open source under the Mozilla Public License 2.0. You're welcome to use it in modpacks.

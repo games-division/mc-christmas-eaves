@@ -153,7 +153,7 @@ public final class Hanging {
 	}
 
 	private static InteractionResult hangOnTree(Player player, Level level, ItemStack stack, TreeHook aim) {
-		if (!level.isClientSide() && level.mayInteract(player, aim.base())) {
+		if (!level.isClientSide() && dev.xmas.Claims.mayBuild(player, level, aim.base())) {
 			HungItem item = new HungItem(level, aim.base(), aim.index(), stack);
 			item.setYRot(Math.round(player.getYRot() / 45) * 45); // a star on top faces whoever put it there
 			level.addFreshEntity(item);
@@ -205,7 +205,7 @@ public final class Hanging {
 			tell(player, "message.xmas.hook_taken");
 			return InteractionResult.FAIL;
 		}
-		if (!level.isClientSide() && level.mayInteract(player, pos)) {
+		if (!level.isClientSide() && dev.xmas.Claims.mayBuild(player, level, pos)) {
 			HungItem item = new HungItem(level, pos, hook, stack);
 			if (hook == Direction.UP) {
 				item.setYRot(Math.round(player.getYRot() / 45) * 45);

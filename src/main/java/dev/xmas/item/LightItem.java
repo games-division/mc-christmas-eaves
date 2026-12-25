@@ -62,7 +62,7 @@ public class LightItem extends Item {
 		if (!(level.getBlockEntity(tree) instanceof dev.xmas.block.entity.ChristmasTreeBlockEntity be) || !be.canWind(kind)) {
 			return InteractionResult.FAIL;
 		}
-		if (!level.isClientSide() && level.mayInteract(player, tree)) {
+		if (!level.isClientSide() && dev.xmas.Claims.mayBuild(player, level, tree)) {
 			ItemStack old = be.wind(kind);
 			stack.consume(1, player);
 			if (!old.isEmpty() && !player.hasInfiniteMaterials()) {
@@ -105,6 +105,9 @@ public class LightItem extends Item {
 		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
+		}
+		if (player != null && !dev.xmas.Claims.mayBuild(player, level, t.pos)) {
+			return InteractionResult.FAIL;
 		}
 		if (!there.is(ModBlocks.LIGHTS)) {
 			level.setBlock(t.pos, ModBlocks.LIGHTS.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
