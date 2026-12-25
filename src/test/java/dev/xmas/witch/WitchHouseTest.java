@@ -235,6 +235,11 @@ class WitchHouseTest {
 		}
 		world.put(new BlockPos(0, 6, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "blocked off");
+		world.put(new BlockPos(0, 7, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
+		assertEquals(new BlockPos(0, 7, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "through the roof");
+		world.put(new BlockPos(0, 7, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		world.put(new BlockPos(0, 8, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "two blocks thick");
 	}
 
 	/** From the door to the village without going back through the house or further than a structure can build. */

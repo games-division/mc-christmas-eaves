@@ -167,13 +167,24 @@ public class WitchOvenBlock extends Block implements EntityBlock {
 		super.entityInside(state, level, pos, entity, effects, precise);
 	}
 
-	/** The top of the chimney: the last of the walls standing on the oven, or null if there are none or it's blocked off. */
+	/**
+	 * The top of the chimney: the last of the walls standing on the oven, or null if there are none or it's blocked off. It goes
+	 * through a floor or a roof one block thick, if there's more wall on the other side.
+	 */
 	static @Nullable BlockPos chimneyTop(BlockGetter level, BlockPos upperHalf, Predicate<BlockState> wall) {
-		BlockPos.MutableBlockPos at = upperHalf.mutable().move(Direction.UP);
-		while (wall.test(level.getBlockState(at))) {
-			at.move(Direction.UP);
+		BlockPos at = upperHalf.above(), top = null;
+		while (true) {
+			if (wall.test(level.getBlockState(at))) {
+				top = at;
+				at = at.above();
+			} else if (level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+				return top;
+			} else if (wall.test(level.getBlockState(at.above()))) {
+				at = at.above();
+			} else {
+				return null;
+			}
 		}
-		return at.getY() == upperHalf.getY() + 1 || !level.getBlockState(at).getCollisionShape(level, at).isEmpty() ? null : at.move(Direction.DOWN).immutable();
 	}
 
 	/** Holds nothing: it's what lets the chimney smoke steadily, and be seen from far away, as a campfire's does. */
