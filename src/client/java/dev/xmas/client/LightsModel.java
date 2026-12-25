@@ -30,6 +30,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -92,12 +93,13 @@ public final class LightsModel implements BlockStateModel {
 		for (LightGeometry.Rope r : layout.ropes()) {
 			rope(emitter, r);
 		}
+		int light = d.icing().isEmpty() ? 0 : LightCoordsUtil.getLightCoords(level, pos);
 		for (int p = 0; p < Icing.PLACES; p++) {
 			int colour = d.icing().colour(p);
 			if (colour >= 0) {
 				int argb = 0xFF000000 | DyeColor.byId(colour).getTextureDiffuseColor();
 				for (Icing.Bead b : IcingLines.beads(level, pos, p)) {
-					ice(emitter, b, argb);
+					ice(emitter, b, argb, light);
 				}
 			}
 		}
@@ -178,7 +180,7 @@ public final class LightsModel implements BlockStateModel {
 	}
 
 	/** One box of icing. It can reach outside the cell (down onto a slab), so each face takes its own piece of the texture. */
-	private void ice(QuadEmitter e, Icing.Bead b, int argb) {
+	private void ice(QuadEmitter e, Icing.Bead b, int argb, int light) {
 		float[] lo = {b.x0() / 16, b.y0() / 16, b.z0() / 16}, hi = {b.x1() / 16, b.y1() / 16, b.z1() / 16};
 		for (Direction face : Direction.values()) {
 			int f = face.get3DDataValue(), axis = Edges.axisOfFace(f), up = axis == Edges.Y ? Edges.Z : Edges.Y, across = 3 - axis - up;
@@ -198,6 +200,7 @@ public final class LightsModel implements BlockStateModel {
 			e.nominalFace(face);
 			e.cullFace(null);
 			e.materialBake(icing, MutableQuadView.BAKE_NORMALIZED);
+			e.minLightmap(light); // the back shows past the block's edge, and would take its light from inside the block
 			e.chunkLayer(ChunkSectionLayer.CUTOUT);
 			e.ambientOcclusion(TriState.FALSE);
 			e.emit();

@@ -79,8 +79,10 @@ public record Icing(long low, long high) {
 	 * The line for one place.
 	 *
 	 * @param boxes the iced block's shape: boxes (x0, y0, z0, x1, y1, z1) in pixels from its own corner
+	 * @param beside there's icing on the next block along, just across this side: both lines stop where the blocks meet,
+	 *               so two colours lie side by side instead of through each other
 	 */
-	public static List<Bead> beads(List<float[]> boxes, int host, int side) {
+	public static List<Bead> beads(List<float[]> boxes, int host, int side, boolean beside) {
 		int h = Edges.axisOfFace(host), d = Edges.axisOfFace(side), t = 3 - h - d;
 		boolean hostHigh = Edges.positive(host), sideHigh = Edges.positive(side);
 		float shift = hostHigh ? 16 : -16;
@@ -123,15 +125,17 @@ public record Icing(long low, long high) {
 			from = to;
 		}
 		// Lines that cross have slightly different heights, so different colours never flicker through each other.
-		float out = 1.3f - 0.06f * d, over = 0.5f - 0.03f * h;
+		float out = 1.3f - 0.06f * d, over = 0.5f - 0.03f * h, border = sideHigh ? 16 : 0;
 		int in = hostHigh ? -1 : 1, outward = sideHigh ? 1 : -1;
 		List<Bead> beads = new ArrayList<>();
 		for (int i = 0; i < runs.size(); i++) {
 			Run r = runs.get(i);
-			beads.add(bead(t, r.t0, r.t1, d, r.reach - 1.5f * outward, r.reach + over * outward, h, r.surface - 0.25f * in, r.surface + out * in, false));
+			boolean stop = beside && r.reach == border;
+			float past = stop ? 0 : over, blobPast = stop ? 0 : over + 0.3f;
+			beads.add(bead(t, r.t0, r.t1, d, r.reach - 1.5f * outward, r.reach + past * outward, h, r.surface - 0.25f * in, r.surface + out * in, false));
 			for (float c = 2; c < 16; c += 4) {
 				if (c - 1.2f >= r.t0 && c + 1.2f <= r.t1) {
-					beads.add(bead(t, c - 1.2f, c + 1.2f, d, r.reach - 2 * outward, r.reach + (over + 0.3f) * outward, h, r.surface - 0.25f * in, r.surface + (out + 0.5f) * in, true));
+					beads.add(bead(t, c - 1.2f, c + 1.2f, d, r.reach - 2 * outward, r.reach + blobPast * outward, h, r.surface - 0.25f * in, r.surface + (out + 0.5f) * in, true));
 				}
 			}
 			if (i == 0 || runs.get(i - 1).t1 != r.t0) {

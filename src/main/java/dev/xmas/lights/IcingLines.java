@@ -37,7 +37,10 @@ public final class IcingLines {
 		for (AABB b : level.getBlockState(host).getShape(level, host).toAabbs()) {
 			boxes.add(new float[] {px(b.minX), px(b.minY), px(b.minZ), px(b.maxX), px(b.maxY), px(b.maxZ)});
 		}
-		return Icing.beads(boxes, Icing.host(place), Icing.side(place));
+		int side = Icing.side(place);
+		boolean beside = level.getBlockEntityRenderData(cell.relative(Direction.from3DDataValue(side))) instanceof LightsData d
+				&& d.icing().colour(Icing.place(Icing.host(place), side ^ 1)) >= 0;
+		return Icing.beads(boxes, Icing.host(place), side, beside);
 	}
 
 	private static float px(double v) {

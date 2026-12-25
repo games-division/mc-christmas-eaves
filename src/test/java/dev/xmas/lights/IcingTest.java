@@ -29,7 +29,7 @@ class IcingTest {
 	}
 
 	private static List<Icing.Bead> line(List<float[]> boxes, int host, int side) {
-		return Icing.beads(boxes, host, side).stream().filter(b -> !b.blob()).toList();
+		return Icing.beads(boxes, host, side, false).stream().filter(b -> !b.blob()).toList();
 	}
 
 	@Test
@@ -67,7 +67,21 @@ class IcingTest {
 		assertEquals(16, b.x1());
 		assertTrue(b.y0() < 16 && b.y1() > 16 && b.y1() < 17);
 		assertTrue(b.z0() < 16 && b.z0() > 14 && b.z1() > 16 && b.z1() < 17); // stands out into the cell, and touches the block
-		assertEquals(4, Icing.beads(List.of(FULL), Edges.SOUTH, Edges.UP).stream().filter(Icing.Bead::blob).count());
+		assertEquals(4, Icing.beads(List.of(FULL), Edges.SOUTH, Edges.UP, false).stream().filter(Icing.Bead::blob).count());
+	}
+
+	/** Red along the bottom of one block and green along the top of the one below: neither goes past the join. */
+	@Test
+	void linesOnEitherSideOfAJoinDontOverlap() {
+		for (Icing.Bead b : Icing.beads(List.of(FULL), Edges.SOUTH, Edges.UP, true)) {
+			assertTrue(b.y1() <= 16);
+		}
+		for (Icing.Bead b : Icing.beads(List.of(FULL), Edges.SOUTH, Edges.DOWN, true)) {
+			assertTrue(b.y0() >= 0);
+		}
+		// A slab's top is nowhere near the block above it, so nothing is cut off there.
+		List<float[]> slab = List.of(new float[] {0, 0, 0, 16, 8, 16});
+		assertEquals(Icing.beads(slab, Edges.SOUTH, Edges.UP, false), Icing.beads(slab, Edges.SOUTH, Edges.UP, true));
 	}
 
 	@Test

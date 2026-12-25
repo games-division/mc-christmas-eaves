@@ -763,3 +763,7 @@ Owner asked for gingerbread men and women, a small gingerbread house, "big" ging
 - We don't take the click before the claims mod: that would let anyone add arms to snowmen in other people's claims.
 - **Claims are asked about (`Claims.mayBuild`).** GriefPrevention only stops clicks with items it knows build things, so a stranger could start a snowman, hang wreaths and string lights in someone's claim. Everything of ours that builds or decorates now asks first, as if the player were breaking a block there. Covers lights, garland, icing, ornaments, wreaths, snowmen, Christmas trees and mugs.
 - Left open to visitors on purpose (for the owner to confirm): putting treats on a plate or taking them, changing a light controller's pattern, joining it to the town, and the town light switch.
+
+### 0.25.2: icing side by side (2026-12-25)
+
+- Owner: icing showed a black back from some angles, and two colours either side of a join ran through each other. The back now takes at least its own cell's light (it took it from inside the block). Where the next block along is iced too, both lines stop at the join, so two colours make a neat double line.
