@@ -36,6 +36,8 @@ public final class WitchHouses {
 			(StructurePieceType) (context, tag) -> new WitchHousePiece(context.structureTemplateManager(), tag));
 	public static final StructurePieceType TRAIL_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Xmas.id("crumb_trail"),
 			(StructurePieceType) (context, tag) -> new CrumbTrailPiece(tag));
+	public static final StructurePieceType VILLAGE_TRAIL_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Xmas.id("village_trail"),
+			(StructurePieceType) (context, tag) -> new VillageTrailPiece(tag));
 	/** The house drawn on a Gingerbread Map. */
 	public static final Holder<MapDecorationType> MAP_MARKER = Registry.registerForHolder(BuiltInRegistries.MAP_DECORATION_TYPE,
 			ResourceKey.create(Registries.MAP_DECORATION_TYPE, Xmas.id("witch_house")), new MapDecorationType(Xmas.id("witch_house"), true, false));

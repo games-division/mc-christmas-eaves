@@ -1467,6 +1467,7 @@ def lang():
                 f"{NS}.hansel": "Hansel", f"{NS}.gretel": "Gretel",
                 f"{NS}.captive.help": "%s: Let us out, before she comes back!", f"{NS}.captive.thanks": "%s: Thank you! We found these in the witch's things",
                 f"{NS}.witch.nibble": "\u201cNibble, nibble, little mouse! Who is nibbling at my house?\u201d",
+                f"{NS}.witch.aside": "“Out of my way, dearie! Something smells delicious…”",
                 f"{NS}.witch.baked": "Into the oven she goes!"})
     hints = {
         "witch_oven": [
@@ -1796,7 +1797,11 @@ def witch_house_data():
     tag("worldgen/biome", NS, "has_structure/witch_house", [mc("snowy_plains"), mc("snowy_taiga")])
     tag("worldgen/structure", NS, "on_gingerbread_maps", [x("witch_house")])
     put(f"data/{NS}/worldgen/structure/witch_house.json", {"type": x("witch_house"), "biomes": f"#{NS}:has_structure/witch_house", "spawn_overrides": {}, "step": "surface_structures"})
-    put(f"data/{NS}/worldgen/structure_set/witch_houses.json", {"placement": {"type": "minecraft:random_spread", "salt": 25122026, "separation": 8, "spacing": 32},
+    put(f"data/{NS}/worldgen/structure_set/witch_houses.json", {"placement": {
+        # Not in or beside a village (its streets reach 5 chunks), but near enough for a trail of crumbs from one. That rules out a
+        # seventh of the places, so they're tried for a little closer together than igloos to stay as rare.
+        "exclusion_zone": {"chunk_count": 6, "other_set": "minecraft:villages"},
+        "type": "minecraft:random_spread", "salt": 25122026, "separation": 8, "spacing": 30},
                                                                  "structures": [{"structure": x("witch_house"), "weight": 1}]})
     for t_ in ("clonable_maps", "extendable_maps"):
         tag("item", "minecraft", t_, [x(GB_MAP)])

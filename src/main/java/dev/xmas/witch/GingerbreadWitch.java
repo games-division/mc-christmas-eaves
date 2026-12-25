@@ -27,6 +27,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -128,20 +129,47 @@ public class GingerbreadWitch extends Witch {
 			getLookControl().setLookAt(at.getX() + 0.5, at.getY() + 0.4, at.getZ() + 0.5, 30, 60);
 			time++;
 			if (!bending) {
-				if (position().distanceToSqr(front) < 0.8) {
+				double far = position().distanceToSqr(front);
+				if (far < 9 && time % 10 == 0) {
+					elbowAside(front);
+				}
+				// Close enough will do if something's in the way for long.
+				if (far < (time > 80 ? 2.6 : 0.8)) {
 					bending = true;
 					time = 0;
 					getNavigation().stop();
 				} else if (time > GIVES_UP) {
 					oven = null;
 				} else if (time % 10 == 1) {
-					getNavigation().moveTo(front.x, front.y, front.z, 1.1);
+					getNavigation().moveTo(getNavigation().createPath(at.relative(mouth), 0), 1.1); // right up to it
 				}
 			} else if (time > LOOKS) {
 				oven = null;
 			} else if (time % 40 == 1) {
 				playSound(SoundEvents.WITCH_AMBIENT, 1, 1);
 			}
+		}
+	}
+
+	/** Whoever put the dough in is usually standing just where she wants to be. */
+	private void elbowAside(Vec3 front) {
+		for (Player player : level().getEntitiesOfClass(Player.class, new AABB(front, front).inflate(1.6, 1, 1.6), p -> p.isAlive() && !p.isSpectator())) {
+			Vec3 off = player.position().subtract(front);
+			Direction side = mouth.getClockWise();
+			if (off.x * side.getStepX() + off.z * side.getStepZ() < 0) {
+				side = side.getOpposite();
+			}
+			double across = Math.abs(off.x * side.getStepX() + off.z * side.getStepZ());
+			if (across > 1) {
+				continue; // out of the way already
+			}
+			if (!level().noCollision(player, player.getBoundingBox().move(side.getUnitVec3()).deflate(0.05))) {
+				side = side.getOpposite();
+			}
+			player.setDeltaMovement(side.getStepX() * 0.5, 0.15, side.getStepZ() * 0.5);
+			player.syncVelocity = true;
+			player.sendOverlayMessage(Component.translatable("xmas.witch.aside"));
+			playSound(SoundEvents.WITCH_AMBIENT, 1, 1.3F);
 		}
 	}
 

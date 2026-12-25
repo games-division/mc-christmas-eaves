@@ -50,5 +50,9 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("snowman"),
 			new BlockEntityType<>(dev.xmas.snow.SnowmanBlockEntity::new, Set.of(ModBlocks.SNOWMAN)));
 
+	public static final BlockEntityType<dev.xmas.witch.WitchOvenBlockEntity> WITCH_OVEN = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("witch_oven"),
+			new BlockEntityType<>(dev.xmas.witch.WitchOvenBlockEntity::new, Set.of(ModBlocks.WITCH_OVEN)));
+
 	public static void init() {}
 }

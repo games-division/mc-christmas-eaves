@@ -197,4 +197,70 @@ class WitchHouseTest {
 			}
 		}
 	}
+
+	@Test
+	void wallsOnTheOvenAreItsChimney() {
+		Map<BlockPos, BlockState> world = new HashMap<>();
+		var level = new net.minecraft.world.level.BlockGetter() {
+			@Override
+			public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+				return null;
+			}
+
+			@Override
+			public BlockState getBlockState(BlockPos pos) {
+				return world.getOrDefault(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			}
+
+			@Override
+			public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
+				return getBlockState(pos).getFluidState();
+			}
+
+			@Override
+			public int getHeight() {
+				return 384;
+			}
+
+			@Override
+			public int getMinY() {
+				return -64;
+			}
+		};
+		BlockPos oven = new BlockPos(0, 1, 0);
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock));
+		for (int y = 2; y < 6; y++) {
+			world.put(new BlockPos(0, y, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
+			assertEquals(new BlockPos(0, y, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock));
+		}
+		world.put(new BlockPos(0, 6, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "blocked off");
+	}
+
+	/** From the door to the village without going back through the house or further than a structure can build. */
+	@Test
+	void theTrailFromTheVillage() {
+		BlockPos middle = new BlockPos(8, 70, 8);
+		for (int x = -11; x <= 11; x++) {
+			for (int z = -11; z <= 11; z++) {
+				if (Math.max(Math.abs(x), Math.abs(z)) < 7 || !VillageTrailPiece.near(middle, new BlockPos(x * 16, 0, z * 16))) {
+					continue;
+				}
+				BlockPos village = new BlockPos(x * 16, 0, z * 16);
+				Direction away = WitchHouseStructure.facing(village.subtract(middle)).rotate(Direction.SOUTH);
+				BlockPos from = middle.relative(away, 8 + CrumbTrailPiece.LENGTH);
+				for (int wiggle : new int[] {0, 90, 777}) {
+					BlockPos to = VillageTrailPiece.end(middle, village), last = from;
+					var path = VillageTrailPiece.path(from, away, to, wiggle);
+					for (BlockPos p : path) {
+						assertTrue(p.getX() >= -128 && p.getX() < 144 && p.getZ() >= -128 && p.getZ() < 144, village + " " + p);
+						assertTrue(Math.max(Math.abs(p.getX() - 8), Math.abs(p.getZ() - 8)) > 12, "through the house: " + village + " " + p);
+						assertTrue(p.distManhattan(last) <= 4, village + " " + last + " " + p);
+						last = p;
+					}
+					assertTrue(Math.sqrt(last.distSqr(village.atY(70))) < 70, village + " " + last);
+				}
+			}
+		}
+	}
 }

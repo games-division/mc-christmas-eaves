@@ -42,7 +42,10 @@ public class WitchHouseStructure extends Structure {
 		}
 		WorldgenRandom random = context.random();
 		Plan plan = Plan.pick(random);
-		Rotation rotation = plan.rotation;
+		// With a village near by, the door's on that side, and there's a trail of crumbs from there.
+		BlockPos village = VillageTrailPiece.nearestVillage(context);
+		BlockPos middle = new BlockPos(context.chunkPos().getMiddleBlockX(), 0, context.chunkPos().getMiddleBlockZ());
+		Rotation rotation = village == null ? plan.rotation : facing(village.subtract(middle));
 		Identifier house = plan.house;
 		int colours = plan.colours;
 		// In the middle of the chunk, whichever way it's turned.
@@ -73,8 +76,26 @@ public class WitchHouseStructure extends Structure {
 		return Optional.of(new GenerationStub(new BlockPos(context.chunkPos().getMiddleBlockX(), floor, context.chunkPos().getMiddleBlockZ()), pieces -> {
 			WitchHousePiece piece = new WitchHousePiece(context.structureTemplateManager(), house, at, rotation, colours, plan.kids);
 			pieces.addPiece(piece);
-			pieces.addPiece(new CrumbTrailPiece(piece.trailStart(), rotation.rotate(Direction.SOUTH), plan.wiggle));
+			Direction away = rotation.rotate(Direction.SOUTH);
+			BlockPos start = piece.trailStart();
+			pieces.addPiece(new CrumbTrailPiece(start, away, plan.wiggle));
+			if (village != null) {
+				BlockPos from = start.relative(away, CrumbTrailPiece.LENGTH).relative(away.getClockWise(), CrumbTrailPiece.aside(CrumbTrailPiece.LENGTH, plan.wiggle));
+				pieces.addPiece(new VillageTrailPiece(from, away, VillageTrailPiece.end(middle.atY(start.getY()), village), plan.wiggle));
+			}
 		}));
+	}
+
+	/** The way to turn a house for its door to look most nearly this way. */
+	static Rotation facing(Vec3i way) {
+		Direction front = Math.abs(way.getX()) > Math.abs(way.getZ()) ? (way.getX() > 0 ? Direction.EAST : Direction.WEST)
+				: way.getZ() > 0 ? Direction.SOUTH : Direction.NORTH;
+		for (Rotation rotation : Rotation.values()) {
+			if (rotation.rotate(Direction.SOUTH) == front) {
+				return rotation;
+			}
+		}
+		throw new IllegalStateException();
 	}
 
 	@Override

@@ -41,7 +41,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 
 ### The witch's house
 
-In newly explored snowy plains and snowy taiga you may come across a gingerbread house with a trail of crumbs to the door. Three kinds, iced in different colours.
+In newly explored snowy plains and snowy taiga you may come across a gingerbread house with a trail of crumbs to the door. If there's a village near by, the trail starts there. Three kinds, iced in different colours.
 
 - A **Gingerbread Witch** lives there and throws sticky icing. She can't resist looking in when something's baking in her **oven**: put gingerbread dough in, then give her a push.
 - There's a chest of Christmas things, and more under the rug. Sometimes **Hansel and Gretel** are locked up down there: let them out and talk to them.

@@ -30,7 +30,8 @@ public class CrumbsBlock extends Block {
 
 	@Override
 	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-		return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+		BlockState ground = level.getBlockState(pos.below());
+		return ground.is(Blocks.DIRT_PATH) || ground.isFaceSturdy(level, pos.below(), Direction.UP); // village streets too
 	}
 
 	@Override

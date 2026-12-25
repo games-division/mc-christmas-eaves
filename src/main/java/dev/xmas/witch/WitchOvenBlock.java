@@ -6,12 +6,14 @@ package dev.xmas.witch;
 import dev.xmas.Claims;
 import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModItems;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,8 +30,12 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -44,9 +50,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The witch's oven, two blocks high with a fire always in it. 8 states: facing and half. Gingerbread dough bakes in it, and
- * a {@link GingerbreadWitch} nearby can't help coming to look in.
+ * a {@link GingerbreadWitch} nearby can't help coming to look in. Walls stacked on top of it are its chimney, and smoke.
  */
-public class WitchOvenBlock extends Block {
+public class WitchOvenBlock extends Block implements EntityBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 	/** How long dough takes to bake: also about how long the witch looks in for. */
@@ -161,9 +167,43 @@ public class WitchOvenBlock extends Block {
 		super.entityInside(state, level, pos, entity, effects, precise);
 	}
 
+	/** The top of the chimney: the last of the walls standing on the oven, or null if there are none or it's blocked off. */
+	static @Nullable BlockPos chimneyTop(BlockGetter level, BlockPos upperHalf, Predicate<BlockState> wall) {
+		BlockPos.MutableBlockPos at = upperHalf.mutable().move(Direction.UP);
+		while (wall.test(level.getBlockState(at))) {
+			at.move(Direction.UP);
+		}
+		return at.getY() == upperHalf.getY() + 1 || !level.getBlockState(at).getCollisionShape(level, at).isEmpty() ? null : at.move(Direction.DOWN).immutable();
+	}
+
+	/** Holds nothing: it's what lets the chimney smoke steadily, and be seen from far away, as a campfire's does. */
+	@Override
+	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+		return new WitchOvenBlockEntity(pos, state);
+	}
+
+	@Override
+	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return level.isClientSide() && state.getValue(HALF) == DoubleBlockHalf.UPPER ? (l, pos, s, be) -> smoke(l, pos) : null;
+	}
+
+	private static void smoke(Level level, BlockPos upperHalf) {
+		if (level.getRandom().nextFloat() >= 0.11F) {
+			return;
+		}
+		BlockPos top = chimneyTop(level, upperHalf, s -> s.is(BlockTags.WALLS));
+		if (top != null) {
+			for (int i = level.getRandom().nextInt(2) + 1; i > 0; i--) {
+				level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, top.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.3,
+						top.getY() + 1 + level.getRandom().nextDouble() * 0.5, top.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.3, 0, 0.07, 0);
+			}
+		}
+	}
+
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+			level.getBlockEntity(pos); // ovens from 0.26.0 have none until they're asked for it
 			return;
 		}
 		Direction out = state.getValue(FACING);
