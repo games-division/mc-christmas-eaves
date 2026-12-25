@@ -4,6 +4,7 @@
 package dev.xmas.item;
 
 import dev.xmas.block.GiftBlock;
+import dev.xmas.gift.AddressedTo;
 import dev.xmas.gift.GiftLabel;
 import dev.xmas.registry.ModItems;
 import java.util.function.Consumer;
@@ -40,6 +41,9 @@ public class GiftItem extends BlockItem {
 			if (present) {
 				out.accept(Component.translatable("xmas.gift.to", l.toName()).withStyle(ChatFormatting.GOLD));
 				out.accept(Component.translatable("xmas.gift.from", fromName(l)).withStyle(ChatFormatting.GOLD));
+				if (l.dated() && !l.opened()) {
+					out.accept(opens(l));
+				}
 				if (l.opened()) {
 					out.accept(Component.translatable("xmas.gift.opened").withStyle(ChatFormatting.GRAY));
 				}
@@ -50,6 +54,11 @@ public class GiftItem extends BlockItem {
 		if (stack.has(DataComponents.CONTAINER)) {
 			out.accept(Component.translatable("xmas.gift.filled").withStyle(ChatFormatting.GRAY));
 		}
+	}
+
+	/** "Opens 14 March 2027", for a present with a date. */
+	public static Component opens(GiftLabel l) {
+		return Component.translatable("xmas.gift.opens", AddressedTo.words(l.unlockDay())).withStyle(ChatFormatting.YELLOW);
 	}
 
 	public static Component fromName(GiftLabel l) {

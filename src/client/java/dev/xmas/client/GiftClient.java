@@ -67,6 +67,9 @@ public final class GiftClient {
 		if (block.waitsForChristmas()) {
 			out.add(Component.translatable("xmas.gift.to", l.toName()).withStyle(ChatFormatting.GOLD));
 			out.add(Component.translatable("xmas.gift.from", GiftItem.fromName(l)).withStyle(ChatFormatting.GOLD));
+			if (l.dated() && !l.opened()) {
+				out.add(GiftItem.opens(l));
+			}
 		} else {
 			out.add(Component.translatable("xmas.stocking.owner", l.toName()).withStyle(ChatFormatting.GOLD));
 		}

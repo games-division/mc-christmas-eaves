@@ -156,7 +156,7 @@ public final class Santa {
 	private static List<ItemStack> wrap(MinecraftServer server, SantaData data, UUID id, String name, long unlockDay) {
 		ServerLevel level = server.overworld();
 		RandomSource r = level.getRandom();
-		GiftLabel label = new GiftLabel(name, Optional.of(id), "", Optional.empty(), unlockDay, false);
+		GiftLabel label = new GiftLabel(name, Optional.of(id), "", Optional.empty(), unlockDay, false, false);
 		List<ItemStack> presents = new ArrayList<>();
 		for (PresentSize size : new PresentSize[] {PresentSize.LARGE, PresentSize.MEDIUM, PresentSize.SMALL}) {
 			List<ItemStack> items = roll(level, GIFT_TABLES.get(size), null, Vec3.ZERO);

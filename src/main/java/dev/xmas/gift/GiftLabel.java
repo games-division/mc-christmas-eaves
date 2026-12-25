@@ -19,18 +19,21 @@ import net.minecraft.network.codec.StreamCodec;
  * @param toId      the recipient's UUID, when the server could resolve it
  * @param fromName  who labelled it ("" if nobody, e.g. Santa leaves it blank and the text says Santa)
  * @param fromId    the giver's UUID
- * @param unlockDay the epoch day it may be opened from (the next 25 December when labelled); 0 = any time
+ * @param unlockDay the epoch day it may be opened from: the day the giver chose if {@code dated}, else the first
+ *                  Christmas after it was labelled ({@link XmasDate#isLocked}); 0 = any time
  * @param opened    the recipient has opened it: it's theirs now (stockings are always "opened")
+ * @param dated     the giver chose the day (a birthday), so it's locked until then whatever the season
  */
 public record GiftLabel(String toName, Optional<UUID> toId, String fromName, Optional<UUID> fromId, long unlockDay,
-		boolean opened) {
+		boolean opened, boolean dated) {
 	public static final Codec<GiftLabel> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("to").forGetter(GiftLabel::toName),
 			UUIDUtil.CODEC.optionalFieldOf("to_id").forGetter(GiftLabel::toId),
 			Codec.STRING.optionalFieldOf("from", "").forGetter(GiftLabel::fromName),
 			UUIDUtil.CODEC.optionalFieldOf("from_id").forGetter(GiftLabel::fromId),
 			Codec.LONG.optionalFieldOf("unlock_day", 0L).forGetter(GiftLabel::unlockDay),
-			Codec.BOOL.optionalFieldOf("opened", false).forGetter(GiftLabel::opened)
+			Codec.BOOL.optionalFieldOf("opened", false).forGetter(GiftLabel::opened),
+			Codec.BOOL.optionalFieldOf("dated", false).forGetter(GiftLabel::dated)
 	).apply(i, GiftLabel::new));
 
 	public static final StreamCodec<ByteBuf, GiftLabel> STREAM_CODEC = StreamCodec.composite(
@@ -40,13 +43,14 @@ public record GiftLabel(String toName, Optional<UUID> toId, String fromName, Opt
 			ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), GiftLabel::fromId,
 			ByteBufCodecs.VAR_LONG, GiftLabel::unlockDay,
 			ByteBufCodecs.BOOL, GiftLabel::opened,
+			ByteBufCodecs.BOOL, GiftLabel::dated,
 			GiftLabel::new);
 
 	public GiftLabel withRecipientId(UUID id, String name) {
-		return new GiftLabel(name, Optional.of(id), fromName, fromId, unlockDay, opened);
+		return new GiftLabel(name, Optional.of(id), fromName, fromId, unlockDay, opened, dated);
 	}
 
 	public GiftLabel asOpened() {
-		return new GiftLabel(toName, toId, fromName, fromId, unlockDay, true);
+		return new GiftLabel(toName, toId, fromName, fromId, unlockDay, true, dated);
 	}
 }

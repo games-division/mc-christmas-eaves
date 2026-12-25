@@ -43,7 +43,7 @@ public abstract class GiftBlock extends Block implements EntityBlock {
 	/** How many slots (a multiple of 9). */
 	public abstract int slots();
 
-	/** Presents wait for Christmas once labelled; stockings don't. */
+	/** Labelled presents wait for Christmas, or the date on them; stockings don't. */
 	public abstract boolean waitsForChristmas();
 
 	/** The default colour (no {@code minecraft:dyed_color}). */

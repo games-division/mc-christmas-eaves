@@ -352,7 +352,7 @@ From the owner's in-game testing of icicle lights.
 - **Labelling:** use a name tag renamed in an anvil to the player's name on the placed present or stocking (like naming a mob; the tag is used up). The UUID comes from the online player, or from the server's profile cache off the main thread, or from the recipient the first time they open it.
 - **Opening:**
   - Unlabelled: anyone opens it (a vanilla chest screen, 1–3 rows).
-  - Labelled: only the recipient, and only from the unlock day (the next 25 December on or after labelling). Others see "This present is for X — no peeking!", the recipient before the day "Not until Christmas!" (action bar).
+  - Labelled: only the recipient, and only while it isn't locked (0.27.0: the four weeks before Christmas, or until its own date). Others see "This present is for X — no peeking!", the recipient before the day "Not until Christmas!" (action bar).
   - Opened once: it's the recipient's container from then on.
   - Looking at a labelled present shows "To: X / From: Y" under the crosshair; the item tooltip shows the same. Stockings show "X's stocking".
 - **The date:** `XmasDate.today()` is the one function every lock asks (server clock and time zone). `/xmas date <MM-DD|real>` (gamemaster level) pretends it's that day this year, kept in memory.
@@ -375,7 +375,7 @@ From the owner's in-game testing of icicle lights.
 
 **Proposed** (defaults chosen while building):
 - Name tags label (not anvil-renamed paper): it's what vanilla players already use to name things.
-- The unlock day is the next 25 December on or after labelling. A present labelled on 26 December waits a year.
+- The unlock day is the next 25 December on or after labelling. A present labelled on 26 December waits a year. (Changed in 0.27.0, see below.)
 - After opening, the present stays the recipient's alone. To share it, they sneak + right-click with empty hands to take the label off, and then anyone can use it. They can also relabel it to regift it.
 - Breaking: unlabelled, anyone; labelled and unopened, the giver or the recipient; opened (or a named stocking), the owner only. Ops can break any; it still drops whole.
 - Stockings need a wall to hang on but stay if the wall goes, so breaking the wall can't be used to carry someone's stocking away. No Christmas lock on stockings: the owner can open theirs any time.
@@ -805,3 +805,12 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **The trail is a structure of its own** (`xmas:witch_trail`, `TrailPlacement`), as one structure can't build further than 8 chunks out: two sections, starting a quarter and three quarters of the way along. Crumbs are thick by the village, then thin out. Water on the way is a sixth of it at most, and never more than 24 blocks wide.
 - **How common:** the owner had to go 4,000 blocks for one and expected more than one in a snowy area. Up to two houses per village now, at least 30° apart as seen from it. Each village has 96 places to try (96 structure sets, so that `/locate` and maps can find them), spread evenly round it. In the same 48,000 × 48,000 blocks: 188 houses in 0.26.3, 309 now; about one per 570 × 570 blocks of snowy land. Snowy plains and taiga are only 4% of the world, so the way there can still be long. Groves and snowy slopes would add only 5%: too steep.
 - Which places get a house is worked out once per village and remembered (`WitchHouseStructure.houses`).
+
+### 0.27.0: presents after Christmas, and birthdays (2026-12-26)
+
+- Owner: a present couldn't be opened the day after Christmas. One labelled on or after 26 December waited for the next Christmas, a year away. "Presents to be locked down leading up to XMAS for, maybe 4 weeks, and not be locked the rest of the time."
+- **The lock:** a labelled present is shut from 27 November to 24 December and can be opened the rest of the year. It's locked for one Christmas only: the first after it was labelled. After that it never locks again, opened or not. Worked out from the label's Christmas day, so ones already labelled are freed too (`XmasDate.isLocked`).
+- **Dates** (owner: "give a present to anyone at any time and add a date to it … birthdays"): written after the name, in the anvil or on the name tag: `Alex 14 March`, `Alex March 14th`, `Alex 14/3` (day first) or `Alex 2027-03-14` (`AddressedTo`). Without a year it's the next one to come, today included; 29 February is the 28th in other years. A day that's gone, or isn't one, gives no result. A dated present is locked until its day in any season, and the Christmas lock doesn't apply to it.
+- The date shows as "Opens 14 March 2027" on the item and under the crosshair, always in words, so 4/3 can't be misread.
+- Not for stockings: their owner can open them any time.
+- `/xmas date` also takes `YYYY-MM-DD`, to try out dates in another year.

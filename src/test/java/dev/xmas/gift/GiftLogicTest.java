@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
 import dev.xmas.gift.GiftRules.Refusal;
 import java.time.LocalDate;
 import java.time.MonthDay;
@@ -23,7 +25,7 @@ class GiftLogicTest {
 
 	private static GiftLabel aliceToBob(boolean opened, boolean bobKnown) {
 		return new GiftLabel("Bob", bobKnown ? Optional.of(BOB) : Optional.empty(), "Alice", Optional.of(ALICE),
-				XMAS_2026, opened);
+				XMAS_2026, opened, false);
 	}
 
 	@Test
@@ -35,10 +37,68 @@ class GiftLogicTest {
 	}
 
 	@Test
-	void lockOpensOnChristmasAndStaysOpen() {
-		assertFalse(XmasDate.isUnlocked(XMAS_2026, LocalDate.of(2026, 12, 24)));
-		assertTrue(XmasDate.isUnlocked(XMAS_2026, LocalDate.of(2026, 12, 25)));
-		assertTrue(XmasDate.isUnlocked(XMAS_2026, LocalDate.of(2027, 3, 1)));
+	void lockedOnlyInTheFourWeeksBeforeChristmasAndNeverAfterIt() {
+		GiftLabel l = aliceToBob(false, true);
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2026, 11, 26)));
+		assertEquals(Refusal.NOT_YET, open(l, LocalDate.of(2026, 11, 27)));
+		assertEquals(Refusal.NOT_YET, open(l, LocalDate.of(2026, 12, 24)));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2026, 12, 25)));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2026, 12, 26)));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2027, 12, 10)), "still not opened a year later");
+	}
+
+	/** The owner's bug: labelled the day after Christmas, it waited a year. Ones already labelled open too. */
+	@Test
+	void labelledOnBoxingDayOpensOnBoxingDay() {
+		LocalDate boxingDay = LocalDate.of(2026, 12, 26);
+		GiftLabel l = label(XmasDate.unlockFor(boxingDay), false);
+		assertEquals(Refusal.NONE, open(l, boxingDay));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2027, 7, 1)));
+		assertEquals(Refusal.NOT_YET, open(l, LocalDate.of(2027, 12, 1)), "given early for next Christmas");
+	}
+
+	@Test
+	void aBirthdayPresentWaitsForItsDate() {
+		GiftLabel l = label(LocalDate.of(2027, 3, 14), true);
+		assertEquals(Refusal.NOT_YET, open(l, LocalDate.of(2026, 12, 26)));
+		assertEquals(Refusal.NOT_YET, open(l, LocalDate.of(2027, 3, 13)));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2027, 3, 14)));
+		assertEquals(Refusal.NONE, open(l, LocalDate.of(2027, 12, 10)), "not locked again for Christmas");
+		assertEquals(Refusal.NO_PEEKING, GiftRules.openRefusal(l, EVE, "Eve", LocalDate.of(2027, 3, 14).toEpochDay()));
+		GiftLabel december = label(LocalDate.of(2026, 12, 10), true);
+		assertEquals(Refusal.NONE, open(december, LocalDate.of(2026, 12, 10)), "a December birthday opens on the day");
+	}
+
+	@Test
+	void datesAreSavedAndOldLabelsStillLoad() {
+		GiftLabel l = label(LocalDate.of(2027, 3, 14), true);
+		JsonElement saved = GiftLabel.CODEC.encodeStart(JsonOps.INSTANCE, l).getOrThrow();
+		assertEquals(l, GiftLabel.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+		saved.getAsJsonObject().remove("dated");
+		assertFalse(GiftLabel.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().dated());
+	}
+
+	@Test
+	void namesAndDatesOnTags() {
+		LocalDate today = LocalDate.of(2026, 12, 26), march = LocalDate.of(2027, 3, 14);
+		for (String s : new String[] {"Bob 14 March", "Bob, 14th mar", "Bob March 14", "Bob  14/3", "Bob 2027-03-14", "Bob 14 March 2027"}) {
+			assertEquals(new AddressedTo("Bob", Optional.of(march)), AddressedTo.parse(s, today), s);
+		}
+		assertEquals(new AddressedTo("Bob", Optional.empty()), AddressedTo.parse(" Bob ", today));
+		assertEquals(Optional.of(today), AddressedTo.parse("Bob 26 December", today).date(), "today counts");
+		assertEquals(Optional.of(LocalDate.of(2027, 2, 28)), AddressedTo.parse("Bob 29 Feb", today).date());
+		for (String s : new String[] {"", "14 March", "Bob Smith", "Bob 31 June", "Bob 3/14", "Bob 0 May", "Bob 25 December 2026", "Bob 14 Marsh", "Small Present"}) {
+			assertNull(AddressedTo.parse(s, today), s);
+		}
+		assertEquals("14 March 2027", AddressedTo.words(march.toEpochDay()));
+	}
+
+	private static GiftLabel label(LocalDate opens, boolean dated) {
+		return new GiftLabel("Bob", Optional.of(BOB), "Alice", Optional.of(ALICE), opens.toEpochDay(), false, dated);
+	}
+
+	private static Refusal open(GiftLabel l, LocalDate today) {
+		return GiftRules.openRefusal(l, BOB, "Bob", today.toEpochDay());
 	}
 
 	@Test
@@ -55,6 +115,8 @@ class GiftLogicTest {
 		assertNull(XmasDate.parse("13-01"));
 		assertNull(XmasDate.parse("12/25"));
 		assertNull(XmasDate.parse("real"));
+		assertEquals(LocalDate.of(2027, 3, 14), XmasDate.parseFull("2027-03-14"));
+		assertNull(XmasDate.parseFull("03-14"));
 	}
 
 	@Test
@@ -102,7 +164,7 @@ class GiftLogicTest {
 
 	@Test
 	void santaHasNoGiverRights() {
-		GiftLabel santa = new GiftLabel("Bob", Optional.of(BOB), "", Optional.empty(), XMAS_2026, false);
+		GiftLabel santa = new GiftLabel("Bob", Optional.of(BOB), "", Optional.empty(), XMAS_2026, false, false);
 		assertFalse(GiftRules.isGiver(santa, EVE, ""));
 		assertFalse(GiftRules.mayLabel(santa, EVE, "Eve"));
 	}

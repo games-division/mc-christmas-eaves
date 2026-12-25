@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Labelling, unlabelling and breaking presents and stockings, and making presents in code (for Santa, later).
  *
- * <p><b>Labelling</b> can be done in an anvil, with the gift and a name tag ({@link #labelled}), or on a placed one: rename a name tag to the player's name in an anvil, then use
+ * <p><b>Labelling</b> can be done in an anvil, with the gift and a name tag ({@link #labelled}), or on a placed one: rename a name tag to the player's name in an anvil (and a date, for a birthday: {@link AddressedTo}), then use
  * it on the placed present or stocking, as you would name a mob. The tag is used up. The giver (or, once it's opened,
  * its owner) can sneak + right-click with empty hands to take the label off again and get the tag back.
  */
@@ -78,8 +78,10 @@ public final class Gifts {
 			return false;
 		}
 		String to = custom.getString().trim();
-		if (!GiftRules.isPlayerName(to)) {
-			player.sendOverlayMessage(Component.translatable("message.xmas.not_a_name", to));
+		AddressedTo addressed = addressed(block, to);
+		if (addressed == null) {
+			boolean date = block.waitsForChristmas() && GiftRules.isPlayerName(to.split("[\\s,]+", 2)[0]);
+			player.sendOverlayMessage(Component.translatable(date ? "message.xmas.not_a_date" : "message.xmas.not_a_name", to));
 			return false;
 		}
 		GiftLabel old = be.label();
@@ -87,7 +89,7 @@ public final class Gifts {
 			player.sendOverlayMessage(refusalMessage(block, old, GiftRules.Refusal.NOT_YOURS));
 			return false;
 		}
-		GiftLabel label = newLabel(level.getServer(), block, player, to);
+		GiftLabel label = newLabel(level.getServer(), block, player, addressed);
 		to = label.toName();
 		be.setLabel(label);
 		resolve(level, pos, be);
@@ -95,34 +97,48 @@ public final class Gifts {
 			tag.shrink(1);
 		}
 		level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0f, 1.0f);
-		player.sendOverlayMessage(Component.translatable(block.waitsForChristmas() ? "message.xmas.labelled"
-				: "message.xmas.named", to));
+		player.sendOverlayMessage(!block.waitsForChristmas() ? Component.translatable("message.xmas.named", to)
+				: label.dated() ? Component.translatable("message.xmas.labelled_date", to, AddressedTo.words(label.unlockDay()))
+				: Component.translatable(XmasDate.isLocked(label, XmasDate.today().toEpochDay()) ? "message.xmas.labelled"
+						: "message.xmas.labelled_now", to));
 		return true;
 	}
 
+	/** Who a tag says a gift is for, and from what day if it's a present; null if it doesn't make sense. */
+	private static @Nullable AddressedTo addressed(GiftBlock block, String written) {
+		AddressedTo to = AddressedTo.parse(written, XmasDate.today());
+		return to != null && to.date().isPresent() && !block.waitsForChristmas() ? null : to; // stockings are open all year
+	}
+
 	/** A label from this player to that one. With the server at hand and them online, it knows who they are for certain. */
-	private static GiftLabel newLabel(@Nullable MinecraftServer server, GiftBlock block, Player from, String to) {
+	private static GiftLabel newLabel(@Nullable MinecraftServer server, GiftBlock block, Player from, AddressedTo addressed) {
+		String to = addressed.name();
 		ServerPlayer online = server == null ? null : server.getPlayerList().getPlayerByName(to);
 		Optional<UUID> toId = online == null ? Optional.empty() : Optional.of(online.getUUID());
 		String name = online == null ? to : name(online);
 		return block.waitsForChristmas()
-				? new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()), XmasDate.unlockFor(XmasDate.today()).toEpochDay(), false)
-				: new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()), 0L, true);
+				? new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()),
+						addressed.date().orElseGet(() -> XmasDate.unlockFor(XmasDate.today())).toEpochDay(), false, addressed.date().isPresent())
+				: new GiftLabel(name, toId, name(from), Optional.of(from.getUUID()), 0L, true, false);
 	}
 
 	/**
-	 * What an anvil makes of a gift and a name tag: the gift, labelled for the name typed, or else the name on the tag. Empty
-	 * if there's no player's name, or it isn't this player's to label.
+	 * What an anvil makes of a gift and a name tag: the gift, labelled for the name (and date) typed, or else what's on the tag.
+	 * Empty if there's no player's name, the date makes no sense, or it isn't this player's to label.
 	 */
 	public static ItemStack labelled(Player player, ItemStack gift, ItemStack tag, @Nullable String typed) {
 		Component onTag = tag.get(DataComponents.CUSTOM_NAME);
 		String to = typed != null && !typed.isBlank() ? typed.trim() : onTag == null ? "" : onTag.getString().trim();
-		if (!GiftRules.isPlayerName(to) || !(gift.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof GiftBlock block)
+		if (!(gift.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof GiftBlock block)
 				|| !GiftRules.mayLabel(gift.get(ModItems.GIFT_LABEL), player.getUUID(), name(player))) {
 			return ItemStack.EMPTY;
 		}
+		AddressedTo addressed = addressed(block, to);
+		if (addressed == null) {
+			return ItemStack.EMPTY;
+		}
 		ItemStack out = gift.copy();
-		out.set(ModItems.GIFT_LABEL, newLabel(player.level().getServer(), block, player, to));
+		out.set(ModItems.GIFT_LABEL, newLabel(player.level().getServer(), block, player, addressed));
 		return out;
 	}
 
@@ -192,7 +208,8 @@ public final class Gifts {
 		boolean stocking = !block.waitsForChristmas();
 		Component msg = switch (no) {
 			case NO_PEEKING -> Component.translatable("message.xmas.no_peeking", who);
-			case NOT_YET -> Component.translatable("message.xmas.not_yet");
+			case NOT_YET -> l != null && l.dated() ? Component.translatable("message.xmas.not_yet_date", AddressedTo.words(l.unlockDay()))
+					: Component.translatable("message.xmas.not_yet");
 			case NOT_YOURS, NONE -> Component.translatable(stocking ? "message.xmas.their_stocking" : "message.xmas.their_present", who);
 		};
 		return msg.copy().withStyle(ChatFormatting.GOLD);

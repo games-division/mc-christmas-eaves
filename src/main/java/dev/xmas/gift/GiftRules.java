@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <ul>
  * <li>Unlabelled: anyone may open, fill, label or break it.</li>
- * <li>Labelled, not yet opened (presents): only the recipient may open it, and only once it's unlocked
- * ({@link XmasDate}). The giver and the recipient may break (move) it. Only the giver may relabel it or take the
+ * <li>Labelled, not yet opened (presents): only the recipient may open it, and not while it's locked: until its date if
+ * it has one, else in the four weeks before Christmas ({@link XmasDate#isLocked}). The giver and the recipient may break (move) it. Only the giver may relabel it or take the
  * label off.</li>
  * <li>Opened, or a named stocking: it belongs to the recipient. Only they may open, break, relabel (regift) or
  * take the label off (which makes it everyone's again).</li>
@@ -56,7 +56,7 @@ public final class GiftRules {
 		if (!isRecipient(l, id, name)) {
 			return l.opened() ? Refusal.NOT_YOURS : Refusal.NO_PEEKING;
 		}
-		return l.opened() || todayEpochDay >= l.unlockDay() ? Refusal.NONE : Refusal.NOT_YET;
+		return !l.opened() && XmasDate.isLocked(l, todayEpochDay) ? Refusal.NOT_YET : Refusal.NONE;
 	}
 
 	/** Who may put a (new) label on it, or take it off. */

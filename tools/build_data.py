@@ -1428,15 +1428,20 @@ def lang():
     out[f"{NS}.gift.from"] = "From: %s"
     out[f"{NS}.gift.santa"] = "Santa"
     out[f"{NS}.gift.opened"] = "Opened"
+    out[f"{NS}.gift.opens"] = "Opens %s"
     out[f"{NS}.gift.filled"] = "Something's inside..."
     out[f"{NS}.stocking.owner"] = "%s's stocking"
     out[f"message.{NS}.rename_tag"] = "Rename the name tag to a player's name in an anvil first"
     out[f"message.{NS}.not_a_name"] = "\"%s\" isn't a player's name"
     out[f"message.{NS}.labelled"] = "Labelled for %s: they can open it on Christmas Day"
+    out[f"message.{NS}.labelled_now"] = "Labelled for %s: they can open it now"
+    out[f"message.{NS}.labelled_date"] = "Labelled for %s: they can open it from %s"
+    out[f"message.{NS}.not_a_date"] = "\"%s\": write a name and a day to come, like Alex 14 March"
     out[f"message.{NS}.named"] = "This is now %s's stocking"
     out[f"message.{NS}.unlabelled"] = "Label taken off"
     out[f"message.{NS}.no_peeking"] = "This present is for %s \u2014 no peeking!"
     out[f"message.{NS}.not_yet"] = "Not until Christmas!"
+    out[f"message.{NS}.not_yet_date"] = "Not until %s!"
     out[f"message.{NS}.their_present"] = "This present belongs to %s"
     out[f"message.{NS}.their_stocking"] = "This is %s's stocking"
     out[f"message.{NS}.cant_break"] = "You can't take it."
@@ -1456,7 +1461,7 @@ def lang():
     out[f"commands.{NS}.santa.fly.nobody"] = "Nobody is in the Overworld to see Santa"
     out[f"subtitles.{NS}.santa.sleigh_bells"] = "Sleigh bells jingle"
     out[f"commands.{NS}.santa.reset"] = "Forgot Christmas %s's gifts and stockings"
-    out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, or real)"
+    out[f"commands.{NS}.date.bad"] = "Not a date: %s (use MM-DD, e.g. 12-25, YYYY-MM-DD, or real)"
     out[f"item.{NS}.{HAT}"] = "Santa Hat"
     for design, (_wool, _colour, name, _motif) in JUMPERS.items():
         out[f"item.{NS}.{design}_jumper"] = name
@@ -1482,7 +1487,8 @@ def lang():
             "Right-click: open it and put presents inside",
             "Label it: put it in an anvil with a name tag and type their username",
             "Or use a renamed name tag on it once it is placed",
-            "Labelled: only they can open it, from Christmas Day",
+            "For a birthday, add the date after the name: Alex 14 March",
+            "Labelled: only they can open it, but not in the 4 weeks before Christmas",
             "Sneak + right-click (empty hands): take your label off",
             "Breaking it keeps everything inside. Craft with dye to recolour",
         ],

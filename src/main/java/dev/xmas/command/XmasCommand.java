@@ -16,6 +16,7 @@ import dev.xmas.santa.SantaFlight;
 import dev.xmas.santa.SantaLedger;
 import dev.xmas.santa.SantaRules;
 import dev.xmas.santa.WildPines;
+import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.Collection;
 import java.util.Set;
@@ -194,16 +195,20 @@ public final class XmasCommand {
 	private static int set(CommandContext<CommandSourceStack> ctx) {
 		String arg = StringArgumentType.getString(ctx, "day");
 		if (arg.equalsIgnoreCase("real")) {
-			XmasDate.setOverride(null);
+			XmasDate.setOverride((MonthDay) null);
 			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.date.real", XmasDate.today().toString()), true);
 			return 1;
 		}
 		MonthDay day = XmasDate.parse(arg);
-		if (day == null) {
+		LocalDate full = day == null ? XmasDate.parseFull(arg) : null;
+		if (full != null) {
+			XmasDate.setOverride(full);
+		} else if (day != null) {
+			XmasDate.setOverride(day);
+		} else {
 			ctx.getSource().sendFailure(Component.translatable("commands.xmas.date.bad", arg));
 			return 0;
 		}
-		XmasDate.setOverride(day);
 		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.date.pretend", XmasDate.today().toString()), true);
 		return 1;
 	}

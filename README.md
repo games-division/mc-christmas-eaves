@@ -10,6 +10,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Town light switch-on:** set a date and time, and every joined house on the server lights up together. Everyone online sees the countdown, then the lights spread across town with a bell and fireworks.
 - **Snowmen and snow women that wave through your window.** Build one from snow, coal, a carrot and sticks, then put a hat on: it comes to life, guards the village and peeks in to say hello.
 - **Inflatable lawn ornaments of any mob.** Point a blank one at a creeper, a ghast or your own sheep and it copies the shape. Four sizes, glowing and bouncy.
+- **Any player as a lawn ornament.** Name a blank inflatable after a Minecraft: Java Edition player and up they pop, wearing their own skin: your friends, your favourite YouTuber or yourself. They don't have to be online, or ever have joined your world.
 - **A whole Christmas, start to finish.** Write your list and post it at the North Pole Letterbox. Leave out hot chocolate, cookies and carrots. After Santa's visit you'll find presents, an empty mug and crumbs.
 - **Tree-top stars with powers.** 44 of them. Put diamond, emerald, netherite or the radiant star on top and everyone nearby gets its effect.
 - **A wreath that swings with the door.**
@@ -51,7 +52,8 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 ## Presents
 
 - Wrap any items in **presents** of three sizes and 16 colours.
-- Add a name tag and only that player can open it, and **not before Christmas Day**. Hoppers can't steal from it.
+- Add a name tag and only that player can open it. In the four weeks before Christmas it stays **locked until Christmas Day**. Hoppers can't steal from it.
+- **Birthday presents:** add a date after the name on the anvil, like `Alex 14 March`, and it opens on the day. The label shows when.
 - Write a **Christmas List** of actual game items and post it: Santa picks one to bring you.
 - Hang **stockings**, a **holly wreath** that swings with the door, and a **North Pole Letterbox**.
 
@@ -75,7 +77,9 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 - Craft **Santa, a reindeer and the sleigh** from a blank one.
 - **Four sizes,** from half a block for table-top scenes to four blocks tall: click with an empty hand to change, or use one in the air before you put it down.
 - **Mini scenes:** small ones stand exactly where you click, and up to 12 share a block.
-- **Inflatable players:** use a blank one on a friend to copy their skin, or name it after a player on an anvil and use it.
+- **Inflatable players:** two ways to make one.
+  - **By name:** rename a blank one on an anvil to any Java Edition username, then use it while you're not pointing at a mob or player. It wears that player's current skin, looked up the same way as Minecraft's own player heads.
+  - **In person:** use a blank one on a friend to copy the skin they're wearing.
 - They **glow** at night (sneak and click to switch it off), sway in the breeze and **bounce** you when you land on them. They rock when you walk into them, punch them or throw a snowball. An arrow **pops** them, leaving a blank one.
 
 ## Out and about
@@ -97,7 +101,7 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 - The server's clock decides the date.
 - Works with land claims: lights, icing, ornaments, trees and snowmen only go where the player may build. Tested with GriefPrevention.
 - Hold Shift on an item to see how it works.
-- Server operators can try Christmas early: `/xmas santa fly`, `/xmas santa presents`, `/xmas santa test`, or `/xmas date 12-25`.
+- Server operators can try Christmas early: `/xmas santa fly`, `/xmas santa presents`, `/xmas santa test`, or `/xmas date 12-25`. `/xmas date real` goes back to the real date.
 - Open source under the Mozilla Public License 2.0. You're welcome to use it in modpacks.
 
 ## Building
