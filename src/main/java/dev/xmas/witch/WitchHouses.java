@@ -32,6 +32,8 @@ public final class WitchHouses {
 
 	public static final StructureType<WitchHouseStructure> STRUCTURE =
 			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Xmas.id("witch_house"), () -> WitchHouseStructure.CODEC);
+	public static final StructureType<WitchTrailStructure> TRAIL =
+			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Xmas.id("witch_trail"), () -> WitchTrailStructure.CODEC);
 	public static final StructurePieceType HOUSE_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Xmas.id("witch_house"),
 			(StructurePieceType) (context, tag) -> new WitchHousePiece(context.structureTemplateManager(), tag));
 	public static final StructurePieceType TRAIL_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Xmas.id("crumb_trail"),
@@ -57,6 +59,7 @@ public final class WitchHouses {
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Xmas.id("near_village"), NearVillagePlacement.CODEC);
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Xmas.id("witch_trail"), TrailPlacement.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, Xmas.id("witch_house_icing"), WitchHousePiece.IcingProcessor.CODEC);
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			if (source.isBuiltin() && MAP_CHESTS.contains(key.identifier())) {

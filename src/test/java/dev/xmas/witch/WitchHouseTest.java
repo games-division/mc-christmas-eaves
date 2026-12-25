@@ -242,53 +242,81 @@ class WitchHouseTest {
 		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "two blocks thick");
 	}
 
-	/** From the door to the village without going back through the house or further than a structure can build. */
+	private static final int NEAREST = 16, FURTHEST = 24;
+
+	/** From the door to the village without going back through the house, or further than the structures that make each section can build. */
 	@Test
 	void theTrailFromTheVillage() {
-		BlockPos middle = new BlockPos(8, 70, 8);
-		for (int x = -11; x <= 11; x++) {
-			for (int z = -11; z <= 11; z++) {
-				if (Math.max(Math.abs(x), Math.abs(z)) < 7 || !VillageTrailPiece.near(middle, new BlockPos(x * 16, 0, z * 16))) {
+		var village = new net.minecraft.world.level.ChunkPos(0, 0);
+		for (int x = -FURTHEST; x <= FURTHEST; x++) {
+			for (int z = -FURTHEST; z <= FURTHEST; z++) {
+				if (x * x + z * z < NEAREST * NEAREST || x * x + z * z > FURTHEST * FURTHEST) {
 					continue;
 				}
-				BlockPos village = new BlockPos(x * 16, 0, z * 16);
-				Direction away = WitchHouseStructure.facing(village.subtract(middle)).rotate(Direction.SOUTH);
-				BlockPos from = middle.relative(away, 8 + CrumbTrailPiece.LENGTH);
+				var house = new net.minecraft.world.level.ChunkPos(x, z);
+				BlockPos middle = house.getMiddleBlockPosition(70);
+				Direction away = WitchHouseStructure.facing(BlockPos.ZERO.subtract(middle)).rotate(Direction.SOUTH);
+				BlockPos from = middle.relative(away, 8 + CrumbTrailPiece.LENGTH), to = VillageTrailPiece.end(middle, BlockPos.ZERO);
 				for (int wiggle : new int[] {0, 90, 777}) {
-					BlockPos to = VillageTrailPiece.end(middle, village), last = from;
 					var path = VillageTrailPiece.path(from, away, to, wiggle);
-					for (BlockPos p : path) {
-						assertTrue(p.getX() >= -128 && p.getX() < 144 && p.getZ() >= -128 && p.getZ() < 144, village + " " + p);
-						assertTrue(Math.max(Math.abs(p.getX() - 8), Math.abs(p.getZ() - 8)) > 12, "through the house: " + village + " " + p);
-						assertTrue(p.distManhattan(last) <= 4, village + " " + last + " " + p);
-						last = p;
+					BlockPos last = from;
+					int parts = 0;
+					for (int section = 0; section < VillageTrailPiece.SECTIONS; section++) {
+						var start = NearVillagePlacement.section(section, house, village);
+						for (BlockPos p : VillageTrailPiece.part(path, section)) {
+							assertTrue(Math.max(Math.abs((p.getX() >> 4) - start.x()), Math.abs((p.getZ() >> 4) - start.z())) <= 8, house + " " + section + " " + p);
+							assertTrue(Math.max(Math.abs(p.getX() - middle.getX()), Math.abs(p.getZ() - middle.getZ())) > 12, "through the house: " + house + " " + p);
+							assertTrue(p.distManhattan(last) <= 4, house + " " + last + " " + p);
+							last = p;
+							parts++;
+						}
 					}
-					assertTrue(Math.sqrt(last.distSqr(village.atY(70))) < 62, village + " " + last);
+					assertEquals(path.size(), parts);
+					assertTrue(Math.sqrt(last.distSqr(BlockPos.ZERO.atY(70))) < 32, house + " " + last);
 				}
 			}
 		}
 	}
 
-	/** Clear of the streets, never more than a short walk, and in the village's own square of the grid, or the game's search would miss it. */
+	/** Never too near, and in the village's own square of the grid, or the game's search would miss it. The trail's sections too. */
 	@Test
-	void everyHouseIsAWalkFromItsVillage() {
+	void everyHouseIsAHikeFromItsVillage() {
 		for (int square : new int[] {-3, -1, 0, 5}) {
 			for (int vx = 0; vx < 26; vx++) {
 				for (int vz = 0; vz < 26; vz++) {
 					var village = new net.minecraft.world.level.ChunkPos(square * 34 + vx, -square * 34 + vz);
-					Set<Object> places = new HashSet<>();
-					for (int pick = 0; pick < 200; pick++) {
-						var house = NearVillagePlacement.beside(village, 34, 7, 9, pick);
-						places.add(house);
-						int dx = Math.abs(house.x() - village.x()), dz = Math.abs(house.z() - village.z());
-						assertTrue(Math.max(dx, dz) >= 7, village + " " + house);
-						assertEquals(square, Math.floorDiv(house.x(), 34));
-						assertEquals(-square, Math.floorDiv(house.z(), 34));
-						assertTrue(VillageTrailPiece.near(house.getMiddleBlockPosition(0), new BlockPos(village.getMinBlockX(), 0, village.getMinBlockZ())), village + " " + house);
+					var places = NearVillagePlacement.places(village, 34, NEAREST, FURTHEST);
+					assertTrue(places.size() >= 96, village + ": " + places.size());
+					Set<Object> tried = new HashSet<>();
+					for (int turn = 0; turn < 96; turn++) {
+						var house = NearVillagePlacement.pick(places, 0.999F, turn);
+						tried.add(house);
+						assertTrue(Math.hypot(house.x() - village.x(), house.z() - village.z()) >= NEAREST);
+						for (var at : new net.minecraft.world.level.ChunkPos[] {house, NearVillagePlacement.section(0, house, village), NearVillagePlacement.section(1, house, village)}) {
+							assertEquals(square, Math.floorDiv(at.x(), 34));
+							assertEquals(-square, Math.floorDiv(at.z(), 34));
+						}
 					}
-					assertTrue(places.size() >= 6, "somewhere else to try: " + village + " " + places.size());
+					assertTrue(tried.size() > 80, "different ones each turn: " + tried.size());
 				}
 			}
 		}
+	}
+
+	@Test
+	void aVillagesTwoHousesAreInDifferentDirections() {
+		var village = new net.minecraft.world.level.ChunkPos(10, 10);
+		var one = new net.minecraft.world.level.ChunkPos(30, 10);
+		assertFalse(WitchHouseStructure.apart(village, one, new net.minecraft.world.level.ChunkPos(33, 14)));
+		assertTrue(WitchHouseStructure.apart(village, one, new net.minecraft.world.level.ChunkPos(26, 26)));
+		assertTrue(WitchHouseStructure.apart(village, one, new net.minecraft.world.level.ChunkPos(-10, 10)));
+	}
+
+	@Test
+	void hillsHideTheHouse() {
+		int[] flat = new int[40], hill = new int[40];
+		hill[20] = 6;
+		assertTrue(Villages.clear(flat, 7, 39));
+		assertFalse(Villages.clear(hill, 7, 39));
 	}
 }

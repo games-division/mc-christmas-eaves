@@ -1,14 +1,10 @@
 {
   "placement": {
-    "exclusion_zone": {
-      "chunk_count": 6,
-      "other_set": "minecraft:villages"
-    },
     "type": "xmas:near_village",
-    "salt": 25122031,
+    "salt": 25122026,
     "villages": "minecraft:villages",
-    "nearest": 7,
-    "furthest": 9,
+    "nearest": 16,
+    "furthest": 24,
     "turn": 5
   },
   "structures": [

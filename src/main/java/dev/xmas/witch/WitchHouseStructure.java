@@ -4,15 +4,22 @@
 package dev.xmas.witch;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -38,37 +45,87 @@ public class WitchHouseStructure extends Structure {
 		}
 	}
 
+	/** A good place for a house, and the trail that leads to it. */
+	record Site(ChunkPos chunk, ChunkPos villageChunk, Plan plan, BlockPos corner, BlockPos middle, Rotation rotation, BlockPos from, BlockPos to) {
+		Direction away() {
+			return rotation.rotate(Direction.SOUTH);
+		}
+	}
+
+	/** The most houses one village can have, each off in a different direction: at least this far round from the other. */
+	private static final int HOUSES = 2;
+	private static final double APART = Math.cos(Math.toRadians(30));
+	/** The houses of the villages looked at lately, as each of a village's places and sections of trail asks for them again. */
+	private static final Map<ChunkGenerator, Map<Long, List<Site>>> LATELY = new WeakHashMap<>();
+	private static final int REMEMBERED = 512;
+
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-		return tryHere(context).filter(here -> !context.isValidBiome(here) || !triedBefore(context));
+		if (!context.couldValidBiomeExistOnTopOfChunkCenter()) {
+			return Optional.empty();
+		}
+		return houses(context, this).stream().filter(site -> site.chunk.equals(context.chunkPos())).findFirst().map(site -> new GenerationStub(site.middle, pieces -> {
+			WitchHousePiece piece = new WitchHousePiece(context.structureTemplateManager(), site.plan.house, site.corner, site.rotation, site.plan.colours, site.plan.kids);
+			pieces.addPiece(piece);
+			pieces.addPiece(new CrumbTrailPiece(piece.trailStart(), site.away(), site.plan.wiggle));
+		}));
 	}
 
-	/** Each village has a few places to try, one structure set for each, and only the first good one gets a house. */
-	private boolean triedBefore(GenerationContext context) {
-		return context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements().map(set -> set.value())
-				.filter(set -> set.structures().stream().anyMatch(entry -> entry.structure().value() == this))
+	/** The houses of the village in this square of the grid. It has a number of places to try, one structure set for each, and the first good ones get a house. */
+	static List<Site> houses(GenerationContext context, Structure house) {
+		List<NearVillagePlacement> places = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements().map(set -> set.value())
+				.filter(set -> set.structures().stream().anyMatch(entry -> entry.structure().value() == house))
 				.map(StructureSet::placement).filter(NearVillagePlacement.class::isInstance).map(NearVillagePlacement.class::cast)
-				.sorted(Comparator.comparingInt(NearVillagePlacement::turn))
-				.map(placement -> placement.getPotentialStructureChunk(context.seed(), context.chunkPos().x(), context.chunkPos().z()))
-				.takeWhile(place -> !place.equals(context.chunkPos()))
-				.anyMatch(place -> {
-					GenerationContext there = new GenerationContext(context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(),
-							context.randomState(), context.structureTemplateManager(), context.seed(), place, context.heightAccessor(), context.validBiome());
-					return tryHere(there).filter(there::isValidBiome).isPresent();
-				});
+				.sorted(Comparator.comparingInt(NearVillagePlacement::turn)).toList();
+		if (places.isEmpty()) {
+			return List.of();
+		}
+		int spacing = places.getFirst().spacing();
+		long square = ChunkPos.pack(Math.floorDiv(context.chunkPos().x(), spacing), Math.floorDiv(context.chunkPos().z(), spacing));
+		synchronized (LATELY) {
+			List<Site> known = LATELY.computeIfAbsent(context.chunkGenerator(), g -> new LinkedHashMap<>()).get(square);
+			if (known != null) {
+				return known;
+			}
+		}
+		// Not while holding the lock: two threads may both work it out, and get the same.
+		List<Site> houses = new ArrayList<>();
+		ChunkPos village = Villages.of(context);
+		for (int i = 0; village != null && i < places.size() && houses.size() < HOUSES; i++) {
+			ChunkPos place = places.get(i).getPotentialStructureChunk(context.seed(), context.chunkPos().x(), context.chunkPos().z());
+			if (houses.stream().allMatch(other -> apart(village, other.chunk, place))) {
+				site(new GenerationContext(context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(),
+						context.randomState(), context.structureTemplateManager(), context.seed(), place, context.heightAccessor(), house.biomes()::contains), village)
+						.ifPresent(houses::add);
+			}
+		}
+		synchronized (LATELY) {
+			Map<Long, List<Site>> lately = LATELY.computeIfAbsent(context.chunkGenerator(), g -> new LinkedHashMap<>());
+			if (lately.size() >= REMEMBERED) {
+				lately.remove(lately.keySet().iterator().next());
+			}
+			lately.put(square, List.copyOf(houses));
+		}
+		return houses;
 	}
 
-	private static Optional<GenerationStub> tryHere(GenerationContext context) {
+	/** Whether two places are in different directions from the village. */
+	static boolean apart(ChunkPos village, ChunkPos one, ChunkPos other) {
+		double ax = one.x() - village.x(), az = one.z() - village.z(), bx = other.x() - village.x(), bz = other.z() - village.z();
+		return ax * bx + az * bz <= APART * Math.hypot(ax, az) * Math.hypot(bx, bz);
+	}
+
+	private static Optional<Site> site(GenerationContext context, ChunkPos villageChunk) {
 		if (!context.couldValidBiomeExistOnTopOfChunkCenter()) {
 			return Optional.empty();
 		}
 		WorldgenRandom random = context.random();
 		Plan plan = Plan.pick(random);
-		// The door's on the village's side, with a trail of crumbs from there. No village, no house.
-		BlockPos village = VillageTrailPiece.nearestVillage(context);
-		if (village == null) {
+		// The door's on the village's side.
+		if (Villages.tooNear(context, villageChunk)) {
 			return Optional.empty();
 		}
+		BlockPos village = new BlockPos(villageChunk.getMinBlockX(), 0, villageChunk.getMinBlockZ());
 		BlockPos middle = new BlockPos(context.chunkPos().getMiddleBlockX(), 0, context.chunkPos().getMiddleBlockZ());
 		Rotation rotation = facing(village.subtract(middle));
 		Identifier house = plan.house;
@@ -103,14 +160,12 @@ public class WitchHouseStructure extends Structure {
 		BlockPos start = piece.trailStart();
 		BlockPos from = start.relative(away, CrumbTrailPiece.LENGTH).relative(away.getClockWise(), CrumbTrailPiece.aside(CrumbTrailPiece.LENGTH, plan.wiggle));
 		BlockPos to = VillageTrailPiece.end(middle.atY(start.getY()), village);
-		if (!VillageTrailPiece.walkable(context, from, away, to, plan.wiggle)) {
+		BlockPos on = middle.atY(floor);
+		if (!context.isValidBiome(new GenerationStub(on, pieces -> {})) || !VillageTrailPiece.walkable(context, from, away, to, plan.wiggle)
+				|| Villages.canSee(context, village, on)) {
 			return Optional.empty();
 		}
-		return Optional.of(new GenerationStub(new BlockPos(context.chunkPos().getMiddleBlockX(), floor, context.chunkPos().getMiddleBlockZ()), pieces -> {
-			pieces.addPiece(piece);
-			pieces.addPiece(new CrumbTrailPiece(start, away, plan.wiggle));
-			pieces.addPiece(new VillageTrailPiece(from, away, to, plan.wiggle));
-		}));
+		return Optional.of(new Site(context.chunkPos(), villageChunk, plan, at, on, rotation, from, to));
 	}
 
 	/** The way to turn a house for its door to look most nearly this way. */

@@ -1748,7 +1748,7 @@ def map_entry(weight=1):
     return ours(GB_MAP, weight, extra={"type": "minecraft:exploration_map", "decoration": x("witch_house"), "destination": f"#{NS}:on_gingerbread_maps", "search_radius": 12})
 
 
-WITCH_TRIES = 6
+WITCH_TRIES = 96
 
 
 def witch_house_data():
@@ -1800,13 +1800,16 @@ def witch_house_data():
     tag("worldgen/biome", NS, "has_structure/witch_house", [mc("snowy_plains"), mc("snowy_taiga")])
     tag("worldgen/structure", NS, "on_gingerbread_maps", [x("witch_house")])
     put(f"data/{NS}/worldgen/structure/witch_house.json", {"type": x("witch_house"), "biomes": f"#{NS}:has_structure/witch_house", "spawn_overrides": {}, "step": "surface_structures"})
-    # Always a walk of 7 to 9 chunks from a village, for a trail of crumbs from its streets (which reach 5 chunks), and not in or beside
-    # another one: NearVillagePlacement. Each village has WITCH_TRIES places to look for level, dry ground, and gets one house at most.
-    for turn in range(WITCH_TRIES):
-        put(f"data/{NS}/worldgen/structure_set/witch_houses{f'_{turn + 1}' if turn else ''}.json", {
-            "placement": {"exclusion_zone": {"chunk_count": 6, "other_set": "minecraft:villages"}, "type": x("near_village"),
-                          "salt": 25122026 + turn, "villages": "minecraft:villages", "nearest": 7, "furthest": 9, "turn": turn},
+    # Always 16 to 24 chunks from a village: NearVillagePlacement. Each village has WITCH_TRIES places to look for level, dry ground out of
+    # sight, and gets two houses at most. The trail from the village is in two sections, as a structure can't build further than 8 chunks out.
+    sets = [f"witch_houses{f'_{turn + 1}' if turn else ''}" for turn in range(WITCH_TRIES)]
+    for turn, name in enumerate(sets):
+        put(f"data/{NS}/worldgen/structure_set/{name}.json", {
+            "placement": {"type": x("near_village"), "salt": 25122026, "villages": "minecraft:villages", "nearest": 16, "furthest": 24, "turn": turn},
             "structures": [{"structure": x("witch_house"), "weight": 1}]})
+    put(f"data/{NS}/worldgen/structure/witch_trail.json", {"type": x("witch_trail"), "biomes": "#minecraft:is_overworld", "spawn_overrides": {}, "step": "surface_structures"})
+    put(f"data/{NS}/worldgen/structure_set/witch_trails.json", {"placement": {"type": x("witch_trail"), "houses": [x(s) for s in sets]},
+                                                               "structures": [{"structure": x("witch_trail"), "weight": 1}]})
     for t_ in ("clonable_maps", "extendable_maps"):
         tag("item", "minecraft", t_, [x(GB_MAP)])
     trade = "cartographer/3/emerald_and_compass_gingerbread_map"

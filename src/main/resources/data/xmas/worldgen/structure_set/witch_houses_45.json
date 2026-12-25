@@ -1,0 +1,16 @@
+{
+  "placement": {
+    "type": "xmas:near_village",
+    "salt": 25122026,
+    "villages": "minecraft:villages",
+    "nearest": 16,
+    "furthest": 24,
+    "turn": 44
+  },
+  "structures": [
+    {
+      "structure": "xmas:witch_house",
+      "weight": 1
+    }
+  ]
+}

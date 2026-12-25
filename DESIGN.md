@@ -771,7 +771,7 @@ Owner asked for gingerbread men and women, a small gingerbread house, "big" ging
 ### 0.26.0: the witch's house (2026-12-25)
 
 Owner: gingerbread houses in the wild with a witch, a chest of Christmas things and a burning oven, for Hansel and Gretel. Chosen from the extras: the children (random, not guaranteed), a witch of our own, the oven trick, nibbling the house, and a secret cellar. Gingerbread guards: not for now. The owner liked the idea of a map; the details below are proposed.
-- **Where:** snowy plains and snowy taiga, about as rare as igloos, on fairly level dry ground, 7 to 9 chunks from the middle of a village (0.26.3). As with every structure, only in land nobody has been to yet. `/locate structure xmas:witch_house` finds one.
+- **Where:** snowy plains and snowy taiga, about as rare as igloos, on fairly level dry ground, 16 to 24 chunks from a village and out of sight of it (0.26.4). As with every structure, only in land nobody has been to yet. `/locate structure xmas:witch_house` finds one.
 - **Three houses**, picked at random, turned any way, with icing in one of six colour schemes: the owner's own house from Farm Dev, a tall narrow cottage with a crooked chimney, and a round tower with a hall. Drawn by `tools/build_houses.py`. A trail of gingerbread crumbs leads to the door.
 - **Gingerbread Witch:** stays at home and never despawns (except on Peaceful); isn't part of raids. Throws icing, which hurts a little and slows you.
 - **The oven:** put gingerbread dough in and it bakes, and a witch nearby can't help coming to look in. Hit her while she's bent over it and in she goes: her special loot, with the Witch's Hat.
@@ -796,3 +796,12 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **Placed from the village** (`NearVillagePlacement`, `xmas:near_village`): 7 to 9 chunks (about 110 to 150 blocks) from the middle of a village, on the villages' own grid so `/locate` and Gingerbread Maps still find them. If another village is nearer the trail goes there; never more than 160 blocks.
 - **As rare:** each village has six places to try (six structure sets), for level, dry ground and a trail that's no more than a sixth water. The first good one gets the house, so one house at most per village. Counted over 6000 × 6000 chunks: 807 houses before, about 750 now.
 - **Easier to see:** a crumb on every other block or better, and no gaps in the 24 blocks nearest the village.
+
+### 0.26.4: a hike to the house (2026-12-25)
+
+- Owner: at 7 to 9 chunks the house was "much too close. It shouldn't be within sight of the village"; "the player still has a hike to the house … The crumbs are the clue they need to find." Chosen from options: the long hike, and up to two houses per village.
+- **Distance:** 16 to 24 chunks (about 255 to 385 blocks) from the middle of its village, and at least 16 from any other.
+- **Out of sight:** the lie of the land has to hide the house, up to its eaves, from the middle and the near edge of its village (`Villages.canSee`). Trees don't count, and a roof may peep over.
+- **The trail is a structure of its own** (`xmas:witch_trail`, `TrailPlacement`), as one structure can't build further than 8 chunks out: two sections, starting a quarter and three quarters of the way along. Crumbs are thick by the village, then thin out. Water on the way is a sixth of it at most, and never more than 24 blocks wide.
+- **How common:** the owner had to go 4,000 blocks for one and expected more than one in a snowy area. Up to two houses per village now, at least 30° apart as seen from it. Each village has 96 places to try (96 structure sets, so that `/locate` and maps can find them), spread evenly round it. In the same 48,000 × 48,000 blocks: 188 houses in 0.26.3, 309 now; about one per 570 × 570 blocks of snowy land. Snowy plains and taiga are only 4% of the world, so the way there can still be long. Groves and snowy slopes would add only 5%: too steep.
+- Which places get a house is worked out once per village and remembered (`WitchHouseStructure.houses`).
