@@ -1575,6 +1575,166 @@ def santa_hat_icon(rng, layer):
     return px
 
 
+# ---------------------------------------------------------------- the witch's house
+
+def cane_bars(rng):
+    """Three striped canes between two rails, with gaps to see through."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            rail, bar = y in (1, 14), x % 5 in (2, 3)
+            if rail or bar:
+                k = ((x if rail and not bar else x % 5 + y) + (0 if bar else 2)) % 6
+                pal = CANE_RED if k < 3 else CANE_WHITE
+                px[y][x] = pal[0 if (x % 5 == 3 and bar) or (rail and not bar and y == 14) else 2 if k % 3 == 0 else 1]
+    return px
+
+
+def oven_bricks(rng):
+    """Gingerbread bricks with icing for mortar."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            row = y // 4
+            if y % 4 == 3 or (x + row % 2 * 4) % 8 == 7:
+                px[y][x] = PIPED_DARK if rng.random() < 0.5 else mix(PIPED_DARK, GINGER[3], 0.35)
+            else:
+                px[y][x] = CHOC[3] if y % 4 == 0 else rng.choice([GINGER[0], GINGER[1], GINGER[1], CHOC[3]])
+    return px
+
+
+def crumb_scatter(rng):
+    px = grid()
+    for _ in range(34):
+        x, y = min(15, max(0, round(rng.gauss(7.5, 3.6)))), min(15, max(0, round(rng.gauss(7.5, 3.6))))
+        px[y][x] = rng.choice(GINGER)
+        if rng.random() < 0.35 and x < 15:
+            px[y][x + 1] = rng.choice(GINGER[:3])
+    return px
+
+
+GUMDROPS = {"red": (0xE0, 0x2C, 0x34), "green": (0x3C, 0xB8, 0x3C), "yellow": (0xF8, 0xC8, 0x28), "purple": (0x96, 0x44, 0xC8)}
+
+
+def gumdrop(rng, colour):
+    """Rolled in sugar."""
+    return [[mix(colour, (0xFF, 0xFF, 0xFF), 0.65) if rng.random() < 0.16 else mix(colour, (0, 0, 0), rng.choice([0, 0, 0.08, 0.14])) for _x in range(16)] for _y in range(16)]
+
+
+WITCH_SKIN = [(0xB8, 0x86, 0x6A), (0xD6, 0xA8, 0x88), (0xE6, 0xBE, 0x9E), (0xF0, 0xCC, 0xAE)]
+PLUM = [(0x2E, 0x14, 0x34), (0x44, 0x1E, 0x4C), (0x58, 0x2A, 0x62), (0x6C, 0x38, 0x76)]
+HAIR = [(0x6E, 0x6A, 0x70), (0x94, 0x90, 0x96), (0xB6, 0xB2, 0xB8)]
+
+
+def witch_skin(rng):
+    """The Gingerbread Witch, on the layout vanilla's witch model uses (64 x 128): drawn from scratch, face by face."""
+    sheet = [[CLEAR] * 64 for _ in range(128)]
+
+    def cube(u, v, w, h, d, paint):
+        """paint(face, x, y, face width, face height) for each pixel of each face."""
+        for face, x0, y0, fw, fh in (("top", u + d, v, w, d), ("bottom", u + d + w, v, w, d), ("right", u, v + d, d, h), ("front", u + d, v + d, w, h),
+                                     ("left", u + d + w, v + d, d, h), ("back", u + d + w + d, v + d, w, h)):
+            for y in range(fh):
+                for x in range(fw):
+                    c = paint(face, x, y, fw, fh)
+                    if c is not None:
+                        sheet[y0 + y][x0 + x] = c
+    skin = lambda: WITCH_SKIN[rng.choice([1, 2, 2, 2, 3])]
+    plum = lambda: PLUM[rng.choice([1, 2, 2, 2, 3])]
+    hair = lambda x: HAIR[(x + rng.choice([0, 0, 1])) % 3]
+    cookie = lambda: GINGER[rng.choice([2, 3, 3, 3, 4])]
+
+    def head(face, x, y, w, h):
+        if face in ("top", "back"):
+            return hair(x)
+        if face == "bottom":
+            return WITCH_SKIN[1]
+        if face in ("left", "right"):
+            near = x if face == "left" else w - 1 - x  # from the face
+            return hair(x) if y < 3 or near > 2 else skin()
+        if y < 2 or x in (0, 7) and y < 6:
+            return hair(x)
+        if y == 4 and x in (1, 2, 5, 6):
+            return HAIR[0]  # brows
+        if y == 5 and x in (1, 2, 5, 6):
+            return (0xF4, 0xF4, 0xF0) if x in (1, 6) else (0x3C, 0x8C, 0x3C)
+        if y == 7 and x in (1, 6):
+            return (0xE4, 0x8C, 0x86)  # rosy cheeks
+        if y == 8 and 2 <= x <= 5:
+            return (0x8C, 0x2C, 0x34)
+        return WITCH_SKIN[1] if y == 9 else skin()
+
+    def jacket(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return PLUM[1]
+        if y == h - 1 or y == h - 2 and x % 3 == 1:
+            return PIPED  # an iced hem
+        if y in (h - 5, h - 4):  # candy cane stripe
+            return CANE_RED[1] if (x + y) % 4 < 2 else CANE_WHITE[1]
+        if face == "front" and 2 <= x <= 5 and y >= 7:  # apron
+            return PIPED_DARK if x in (2, 5) or y == 7 else (0xF2, 0xEA, 0xDC)
+        if face == "front" and x in (3, 4) and y in (1, 3, 5):
+            return (0xD4, 0x24, 0x2A) if x == 3 else (0xF0, 0x5C, 0x5C)  # gumdrop buttons
+        return PIPED if y == 0 else plum()
+
+    def sleeve(face, x, y, w, h):
+        return PLUM[1] if face == "top" else PIPED if y == h - 1 and face != "bottom" else plum()
+
+    def hat(face, x, y, w, h):
+        return cookie()
+
+    def brim(face, x, y, w, h):
+        if face == "top":
+            return PIPED if x in (0, w - 1) or y in (0, h - 1) else cookie()
+        return PIPED if y == 0 or x % 3 == 0 and face != "bottom" else cookie()
+
+    def crown(face, x, y, w, h):
+        if face not in ("top", "bottom") and y >= h - 2:
+            return (0xFF, 0xD8, 0x4A) if face == "front" and x in (2, 3, 4) else CANE_RED[1] if (x + y) % 4 < 2 else CANE_WHITE[1]
+        return cookie()
+    cube(0, 0, 8, 10, 8, head)
+    cube(24, 0, 2, 4, 2, lambda f, x, y, w, h: WITCH_SKIN[0 if f == "bottom" or y == h - 1 else 2])
+    sheet[1][1] = sheet[1][0] = sheet[0][1] = sheet[0][2] = sheet[1][2] = sheet[1][3] = WITCH_SKIN[0]  # the mole
+    cube(16, 20, 8, 12, 6, lambda f, x, y, w, h: plum())
+    cube(0, 38, 8, 20, 6, jacket)
+    cube(44, 22, 4, 8, 4, sleeve)
+    cube(40, 38, 8, 4, 4, lambda f, x, y, w, h: skin() if 2 <= x <= 5 and f in ("front", "bottom", "top") else plum())
+    cube(0, 22, 4, 12, 4, lambda f, x, y, w, h: CHOC[0] if y >= h - 3 or f == "bottom" else CANE_RED[1] if y % 4 < 2 else CANE_WHITE[1])  # striped stockings
+    cube(0, 64, 10, 2, 10, brim)
+    cube(0, 76, 7, 4, 7, crown)
+    cube(0, 87, 4, 4, 4, hat)
+    cube(0, 95, 1, 2, 1, lambda f, x, y, w, h: PIPED)
+    return sheet
+
+
+WITCH_INK = {**GINGER_INK, "P": PLUM[2], "p": PLUM[1], "Y": (0xFF, 0xD8, 0x4A), "R": (0xD4, 0x24, 0x2A), "S": WITCH_SKIN[2], "s": WITCH_SKIN[0], "M": (0xE4, 0xD2, 0xAC),
+             "m": (0xC8, 0xB0, 0x86), "n": (0x8E, 0x74, 0x4E), "G": (0x3C, 0x8C, 0x3C)}
+
+
+def witch_art(rows, size=16):
+    return [[WITCH_INK.get(ch, CLEAR) for ch in row.ljust(size, ".")] for row in (rows + [""] * size)[:size]]
+
+
+def witch_hat_icon():
+    return witch_art(["", ".........bbb....", "........bdeeb...", ".......bddbbb...", ".......bdcb.....", "......bddcb.....", "......bddccb....", ".....bdddccb....",
+                      ".....WRRWWRR....", "....bRWYYRWRb...", "....bddddddcb...", ".WWWWWWWWWWWWWW.", "WddddddddddddddW", ".WWdWWdWWdWWdWW.", "..W..W..W..W..W.", ""])
+
+
+def ginger_map_icon():
+    return witch_art(["", "nnnnnnnnnnnnnnn.", "nMMMMMMMMMMMMmn.", "nMmMMMMWMMMMMMn.", "nMMMMMWdWMMmMMn.", "nMMMMWdddWMMMMn.", "nMMMWdddddWMMMn.", "nMMMMbdRdbMMMMn.",
+                      "nmMMMbdRdbMMMmn.", "nMMMMMcMMMMMMMn.", "nMMMMMMcMMMMMMn.", "nMmMMcMMMMMmMMn.", "nMMMMMMcMMMMMMn.", "nmMMMMMMMMMMmMn.", "nnnnnnnnnnnnnnn.", ""])
+
+
+def witch_egg_icon():
+    return witch_art(["", "......nnnn......", ".....nPPPPn.....", "....nPPPPPPn....", "...nPWWPPPPPn...", "...nWWWWPPRPn...", "..nPPWWPPPPPPn..", "..nPPPPPPWWPPn..",
+                      "..nPRPPPWWWWPn..", "..nPPPPPPWWPPn..", "..npPPWPPPPPpn..", "...nPPPPRPPpn...", "...nppPPPPppn...", "....nnppppnn....", "......nnnn......", ""])
+
+
+def house_marker():
+    """On the map: a little gingerbread house."""
+    return witch_art(["...KK...", "..KWWK..", ".KWddWK.", "KWddddWK", "KKdddKKK", ".KdRddK.", ".KdRddK.", ".KKKKKK."], 8)
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -1647,6 +1807,14 @@ def main():
     write_png(os.path.join(item, "gingerbread_dough.png"), ginger_slab_icon(None, True))
     for name, colour in BAUBLES.items():
         write_png(os.path.join(item, f"{name}_icing.png"), icing_icon(colour))
+    for name, draw in {"candy_cane_bars": cane_bars, "witch_oven": oven_bricks, "gingerbread_crumbs": crumb_scatter,
+                       **{f"gumdrop_{c}": (lambda r, rgb=rgb: gumdrop(r, rgb)) for c, rgb in GUMDROPS.items()}}.items():
+        write_png(os.path.join(block, name + ".png"), draw(rng(name)))
+    write_png(os.path.join(OUT, "entity", "gingerbread_witch.png"), witch_skin(rng("gingerbread_witch")))
+    write_png(os.path.join(item, "witch_hat.png"), witch_hat_icon())
+    write_png(os.path.join(item, "gingerbread_map.png"), ginger_map_icon())
+    write_png(os.path.join(item, "gingerbread_witch_spawn_egg.png"), witch_egg_icon())
+    write_png(os.path.join(OUT, "map", "decorations", "witch_house.png"), house_marker())
     write_png(os.path.join(block, "santa_hat.png"), hat_felt(rng("santa_hat")))
     write_png(os.path.join(item, "santa_hat.png"), santa_hat_icon(rng("santa_hat_icon"), 0))
     write_png(os.path.join(item, "santa_hat_trim.png"), santa_hat_icon(rng("santa_hat_icon"), 1))

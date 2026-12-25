@@ -35,6 +35,7 @@ public class Xmas implements ModInitializer {
 		ModContent.init();
 		XmasAxe.init();
 		ModWorldgen.init();
+		dev.xmas.witch.WitchHouses.init();
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();

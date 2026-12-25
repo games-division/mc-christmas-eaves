@@ -1,0 +1,6 @@
+{
+  "type": "xmas:witch_house",
+  "biomes": "#xmas:has_structure/witch_house",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

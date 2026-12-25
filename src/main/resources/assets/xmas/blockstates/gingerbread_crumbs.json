@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "xmas:block/gingerbread_crumbs"
+      },
+      {
+        "model": "xmas:block/gingerbread_crumbs",
+        "y": 90
+      },
+      {
+        "model": "xmas:block/gingerbread_crumbs",
+        "y": 180
+      },
+      {
+        "model": "xmas:block/gingerbread_crumbs",
+        "y": 270
+      }
+    ]
+  }
+}

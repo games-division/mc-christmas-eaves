@@ -1234,8 +1234,13 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH)])
-    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER)] + [x(n) for n in GB_NAMES])
+    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
+    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER), x(NIBBLED), x(OVEN)] + [x(n) for n in GB_NAMES])
+    tag("block", "minecraft", "bars", [x(BARS)])
+    # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
+    # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
+    tag("block", "minecraft", "blocks_motion_no_leaves", [x(n) for n in list(GB_NAMES) + list(PRESENTS) + [f"giant_{c}" for c in CANDY_CANES] + [
+        POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED]])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1455,7 +1460,23 @@ def lang():
     out[f"item.{NS}.{HAT}"] = "Santa Hat"
     for design, (_wool, _colour, name, _motif) in JUMPERS.items():
         out[f"item.{NS}.{design}_jumper"] = name
+    out.update({f"block.{NS}.{BARS}": "Candy Cane Bars", f"block.{NS}.{OVEN}": "Witch's Oven", f"block.{NS}.{CRUMBS}": "Gingerbread Crumbs",
+                f"block.{NS}.{GUMDROP}": "Gumdrop", f"block.{NS}.{NIBBLED}": "Nibbled Gingerbread", f"item.{NS}.{WITCH_HAT}": "Witch's Hat",
+                f"item.{NS}.{GB_MAP}": "Gingerbread Map", f"item.{NS}.{WITCH_EGG}": "Gingerbread Witch Spawn Egg",
+                f"entity.{NS}.gingerbread_witch": "Gingerbread Witch", f"entity.{NS}.icing_blob": "Icing",
+                f"{NS}.hansel": "Hansel", f"{NS}.gretel": "Gretel",
+                f"{NS}.captive.help": "%s: Let us out, before she comes back!", f"{NS}.captive.thanks": "%s: Thank you! We found these in the witch's things",
+                f"{NS}.witch.nibble": "\u201cNibble, nibble, little mouse! Who is nibbling at my house?\u201d",
+                f"{NS}.witch.baked": "Into the oven she goes!"})
     hints = {
+        "witch_oven": [
+            "Always lit. Use gingerbread dough on it: it bakes, one at a time",
+            "A Gingerbread Witch nearby can't help looking in...",
+        ],
+        "gingerbread_block": [
+            "Hungry? Sneak + right-click it with empty hands: take a bite",
+            "Four bites and it's gone. Mind who is listening",
+        ],
         "present": [
             "Right-click: open it and put presents inside",
             "Label it: put it in an anvil with a name tag and type their username",
@@ -1623,8 +1644,175 @@ def lang():
     put(f"assets/{NS}/lang/en_us.json", out)
 
 
+# ---------------------------------------------------------------- the witch's house (0.26.0; the houses themselves: build_houses.py)
+
+BARS, OVEN, CRUMBS, GUMDROP, NIBBLED = "candy_cane_bars", "witch_oven", "gingerbread_crumbs", "gumdrop", "nibbled_gingerbread"
+WITCH_HAT, GB_MAP, WITCH_EGG = "witch_hat", "gingerbread_map", "gingerbread_witch_spawn_egg"
+GUMDROP_COLOURS = ("red", "green", "yellow", "purple")
+
+
+def cuboid(frm, to, texture, faces="north south east west up down", glow=0, **more):
+    """A box textured by where it is in the block, so patterns run on from box to box."""
+    x0, y0, z0, x1, y1, z1 = *frm, *to
+    uv = {"north": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "south": [x0, 16 - y1, x1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0],
+          "west": [z0, 16 - y1, z1, 16 - y0], "up": [x0, z0, x1, z1], "down": [x0, 16 - z1, x1, 16 - z0]}
+    e = {"from": frm, "to": to, "faces": {f: {"texture": texture, "uv": [min(16, max(0, v)) for v in uv[f]]} for f in faces.split()}, **more}
+    if glow:
+        e["light_emission"] = glow
+    return e
+
+
+def witch_house_assets():
+    # The bars: striped canes, drawn as a pane with gaps.
+    for part in ("post", "side", "side_alt", "noside", "noside_alt"):
+        model(f"{BARS}_{part}", mc(f"block/template_glass_pane_{part}"), {"pane": b(BARS), **({"edge": b("giant_candy_cane")} if "no" not in part else {})})
+    w = lambda part: b(f"{BARS}_{part}")
+    put(f"assets/{NS}/blockstates/{BARS}.json", {"multipart": [{"apply": variant(w("post"))}] + [
+        {"when": {d: "true"}, "apply": variant(w(part), 0, y)} for d, part, y in (("north", "side", 0), ("east", "side", 90), ("south", "side_alt", 0), ("west", "side_alt", 90))]})
+    put(f"assets/{NS}/models/item/{BARS}.json", {"parent": mc("item/generated"), "textures": {"layer0": b(BARS)}})
+    item_def(BARS, f"{NS}:item/{BARS}")
+    # The oven, drawn facing south: a mouth with a fire in it below, and a domed hood above. The boxes match WitchOvenBlock's shape.
+    t = {"particle": b(OVEN), "brick": b(OVEN), "icing": b("icing"), "embers": mc("block/magma"), "fire": mc("block/campfire_fire"), "red": mc("block/red_concrete"),
+         "black": mc("block/coal_block")}
+    lower = [cuboid([0, 0, 0], [16, 16, 8], "#brick"), cuboid([0, 0, 8], [16, 3, 16], "#brick"), cuboid([0, 3, 8], [3, 16, 16], "#brick"),
+             cuboid([13, 3, 8], [16, 16, 16], "#brick"), cuboid([3, 3, 8.01], [13, 16, 8.05], "#black", "south"),
+             cuboid([3, 3, 8.2], [13, 4, 14], "#embers", "north south east west up", 15),
+             cuboid([3, 13, 14], [5, 16, 16], "#brick"), cuboid([11, 13, 14], [13, 16, 16], "#brick"),
+             # icing round the mouth
+             cuboid([2.4, 2.6, 15.6], [3.6, 13.4, 16.6], "#icing"), cuboid([12.4, 2.6, 15.6], [13.6, 13.4, 16.6], "#icing"),
+             cuboid([2.4, 2.2, 15.6], [13.6, 3.4, 16.6], "#icing"), cuboid([3.4, 12.6, 15.6], [5.6, 13.8, 16.6], "#icing"),
+             cuboid([10.4, 12.6, 15.6], [12.6, 13.8, 16.6], "#icing")]
+    for z in (9.6, 12):
+        lower.append({"from": [3.2, 4, z], "to": [12.8, 13.6, z], "shade": False, "light_emission": 15,
+                      "faces": {f: {"texture": "#fire", "uv": [0, 0, 16, 16]} for f in ("north", "south")}})
+    upper = [cuboid([0, 0, 0], [16, 9, 16], "#brick"), cuboid([1.5, 9, 0], [14.5, 13, 14.5], "#brick"), cuboid([4, 13, 0], [12, 16, 12], "#brick"),
+             cuboid([4.4, -0.4, 15.6], [11.6, 0.8, 16.6], "#icing"),
+             cuboid([-0.4, 8.2, -0.01], [16.4, 9.4, 16.5], "#icing"), cuboid([1.1, 12.2, -0.02], [14.9, 13.4, 14.9], "#icing"),
+             cuboid([4.5, 3.5, 15.8], [6.5, 5.5, 16.8], "#red"), cuboid([9.5, 3.5, 15.8], [11.5, 5.5, 16.8], "#red"), cuboid([7, 5, 15.8], [9, 7, 16.8], "#icing")]
+    put(f"assets/{NS}/models/block/{OVEN}.json", {"parent": mc("block/block"), "textures": t, "elements": lower})
+    put(f"assets/{NS}/models/block/{OVEN}_top.json", {"parent": mc("block/block"), "textures": t, "elements": upper})
+    put(f"assets/{NS}/blockstates/{OVEN}.json", {"variants": {f"facing={f},half={h}": variant(b(OVEN + ("_top" if h == "upper" else "")), 0, y + 180)
+                                                               for f, y in FACING_Y.items() for h in ("lower", "upper")}})
+    small = []
+    for e, dy in [(e, 0) for e in lower] + [(e, 16) for e in upper]:
+        e = json.loads(json.dumps(e))
+        for k in ("from", "to"):
+            e[k] = [round(4 + e[k][0] / 2, 3), round((e[k][1] + dy) / 2, 3), round(4 + e[k][2] / 2, 3)]
+        small.append(e)
+    put(f"assets/{NS}/models/item/{OVEN}.json", {"parent": mc("block/block"), "textures": t, "elements": small, "display": {
+        "gui": {"rotation": [30, 45, 0], "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]}}})
+    item_def(OVEN, f"{NS}:item/{OVEN}")
+    # Crumbs: a flat scatter and a few bits standing up. Turned four ways so a trail doesn't repeat.
+    bits = [cuboid([bx, 0, bz], [bx + n, n * 0.7, bz + n], "#bit") for bx, bz, n in ((3, 4, 1.4), (9, 3, 1.1), (11, 9, 1.6), (5, 11, 1.2), (7.5, 7, 1.5), (13, 13, 0.9))]
+    put(f"assets/{NS}/models/block/{CRUMBS}.json", {"ambientocclusion": False, "textures": {"particle": b(GB), "bit": b(GB), "flat": b(CRUMBS)}, "elements": [
+        {"from": [0, 0.2, 0], "to": [16, 0.2, 16], "faces": {f: {"texture": "#flat", "uv": [0, 0, 16, 16]} for f in ("up", "down")}}, *bits]})
+    put(f"assets/{NS}/blockstates/{CRUMBS}.json", {"variants": {"": [variant(b(CRUMBS), 0, y) for y in (0, 90, 180, 270)]}})
+    put(f"assets/{NS}/models/item/{CRUMBS}.json", {"parent": mc("item/generated"), "textures": {"layer0": b(CRUMBS)}})
+    item_def(CRUMBS, f"{NS}:item/{CRUMBS}")
+    for c in GUMDROP_COLOURS:
+        put(f"assets/{NS}/models/block/{GUMDROP}_{c}.json", {"parent": mc("block/block"), "ambientocclusion": False, "textures": {"particle": "#sweet", "sweet": b(f"{GUMDROP}_{c}")}, "elements": [
+            cuboid([4, 0, 4], [12, 4, 12], "#sweet"), cuboid([4.6, 4, 4.6], [11.4, 6, 11.4], "#sweet"), cuboid([5.6, 6, 5.6], [10.4, 7.4, 10.4], "#sweet"), cuboid([6.6, 7.4, 6.6], [9.4, 8, 9.4], "#sweet")]})
+    put(f"assets/{NS}/blockstates/{GUMDROP}.json", {"variants": {f"colour={c}": variant(b(f"{GUMDROP}_{c}")) for c in GUMDROP_COLOURS}})
+    put(f"assets/{NS}/models/item/{GUMDROP}.json", {"parent": b(f"{GUMDROP}_red"), "display": {
+        "gui": {"rotation": [30, 225, 0], "translation": [0, 3.5, 0], "scale": [1.1, 1.1, 1.1]}}})
+    item_def(GUMDROP, f"{NS}:item/{GUMDROP}")
+    # Bites out of a block. The boxes match NibbledBlock.
+    for i, boxes in enumerate(([[0, 0, 0, 16, 10, 16], [0, 10, 0, 16, 16, 6], [0, 10, 6, 7, 16, 16]], [[0, 0, 0, 16, 5, 16], [0, 5, 0, 16, 10, 8], [0, 10, 0, 7, 14, 6]],
+                               [[1, 0, 1, 14, 3, 14], [2, 3, 2, 8, 6, 8]]), 1):
+        put(f"assets/{NS}/models/block/{NIBBLED}_{i}.json", {"parent": mc("block/block"), "textures": {"particle": b(GB), "all": b(GB)}, "elements": [cuboid(q[:3], q[3:], "#all") for q in boxes]})
+    put(f"assets/{NS}/blockstates/{NIBBLED}.json", {"variants": {f"bites={i}": variant(b(f"{NIBBLED}_{i}")) for i in (1, 2, 3)}})
+    # The hat: gingerbread felt with an iced brim and a red band. Sized like the Santa hat (see wearables).
+    hat = [cuboid([-3.5, 14.2, -3.5], [19.5, 15.4, 19.5], "#felt"), cuboid([0.6, 15.4, 0.6], [15.4, 18.6, 15.4], "#band"), cuboid([1.2, 18.6, 1.2], [14.8, 22.4, 14.8], "#felt"),
+           cuboid([3.4, 22.4, 3], [14.2, 26, 13.4], "#felt"), cuboid([6.4, 26, 5], [13.8, 29, 11.6], "#felt"), cuboid([9.4, 28.4, 6.4], [15.4, 30.6, 10.4], "#felt"),
+           cuboid([14.4, 27.2, 7], [17, 30, 9.8], "#felt"), cuboid([6, 15, 0.1], [10, 19, 0.7], "#buckle")]
+    for a0, a1 in ((-3.9, -2.7), (18.7, 19.9)):
+        hat += [cuboid([-3.9, 14, a0], [19.9, 15.8, a1], "#icing"), cuboid([a0, 14, -2.7], [a1, 15.8, 18.7], "#icing")]
+    for i in range(6):  # drips
+        hat += [cuboid([-3 + 4 * i, 12.6 + i % 2 * 0.8, -3.95], [-1.4 + 4 * i, 14, -2.65], "#icing"), cuboid([-3 + 4 * i, 12.6 + (i + 1) % 2 * 0.8, 18.65], [-1.4 + 4 * i, 14, 19.95], "#icing")]
+    put(f"assets/{NS}/models/item/{WITCH_HAT}_worn.json", {"textures": {"particle": b(GB), "felt": b(GB), "icing": b("icing"), "band": b("giant_candy_cane"), "buckle": mc("block/yellow_concrete")}, "elements": hat})
+    for name in (WITCH_HAT, GB_MAP, WITCH_EGG):
+        put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
+        item_def(name, f"{NS}:item/{name}")
+    put(f"assets/{NS}/items/{WITCH_HAT}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "head", "model": {"type": "minecraft:model", "model": f"{NS}:item/{WITCH_HAT}_worn"}}],
+        "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{WITCH_HAT}"}}})
+
+
+def ours(name, weight, lo=1, hi=None, extra=None):
+    return {**item("", weight, lo, hi, extra), "name": x(name)}
+
+
+def map_entry(weight=1):
+    """As in WitchHouses.mapPool. Nothing at all if there's no house to be found."""
+    return ours(GB_MAP, weight, extra={"type": "minecraft:exploration_map", "decoration": x("witch_house"), "destination": f"#{NS}:on_gingerbread_maps", "search_radius": 12})
+
+
+def witch_house_data():
+    nothing = lambda weight: {"type": "minecraft:empty", "weight": weight}
+    few = lambda lo, hi: {"type": "minecraft:uniform", "min": lo, "max": hi}
+
+    def table(name, pools, kind="chest"):
+        put(f"data/{NS}/loot_table/{name}.json", {"type": f"minecraft:{kind}", "random_sequence": x(name), "pools": pools})
+    icings = [ours(f"{c}_icing", w, 4, 12) for c, w in (("white", 6), ("red", 3), ("green", 3), ("pink", 3), ("yellow", 2), ("light_blue", 2))]
+    canes = [ours(c, 3 if i == 0 else 2, 1, 4) for i, c in enumerate(CANDY_CANES)]
+    baubles_ = [ours(f"{c}_bauble", 1, 2, 4) for c in ("red", "green", "yellow", "white", "blue", "purple")]
+    jumpers = [ours(f"{d}_jumper", 1) for d in JUMPERS]
+    table("witch_house", [
+        {"rolls": few(3, 5), "entries": [ours(GB, 10, 2, 8), ours("gingerbread_man", 5, 1, 4), ours("gingerbread_woman", 5, 1, 4), ours("gingerbread_dough", 4, 2, 6), ours("marshmallow", 5, 2, 6)]},
+        {"rolls": few(2, 4), "entries": icings}, {"rolls": few(1, 3), "entries": canes}, {"rolls": few(1, 2), "entries": baubles_},
+        {"rolls": 1, "entries": [nothing(24)] + jumpers + [ours("santa_hat", 2), ours("gold_star", 2), ours("holly_wreath", 4)]},
+        {"rolls": 1, "entries": [nothing(4), item("emerald", 4, 1, 4), item("gold_ingot", 3, 1, 4), item("iron_ingot", 4, 2, 5)]}])
+    table("witch_cellar", [
+        {"rolls": few(2, 3), "entries": [item("diamond", 4, 1, 3), item("emerald", 6, 3, 8), item("gold_ingot", 6, 3, 8), item("experience_bottle", 4, 3, 8),
+                                         item("golden_apple", 3), item("ender_pearl", 3, 1, 4), item("golden_carrot", 4, 3, 8)]},
+        {"rolls": 1, "entries": jumpers + [ours("radiant_star", 3), ours("diamond_star", 1), ours("emerald_star", 2), ours("amethyst_star", 3), ours("top_hat", 1), ours("bonnet", 1)]},
+        {"rolls": few(1, 2), "entries": canes},
+        {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.35}, "entries": [map_entry()]},
+        {"rolls": 1, "entries": [nothing(9), {"type": "minecraft:item", "name": mc("book"), "weight": 1, "modifier": {"type": "minecraft:set_enchantments", "enchantments": {x(ENCH): 1}}}]}])
+    table(GB_MAP, [{"rolls": 1, "entries": [map_entry()]}])
+    table("hansel_and_gretel", [
+        {"rolls": 1, "entries": [item("emerald", 6, 4, 9), item("gold_nugget", 4, 9, 27), item("diamond", 2, 1, 2), item("golden_apple", 2)]},
+        {"rolls": 1, "entries": [ours("gingerbread_man", 1, 2, 4), ours("gingerbread_woman", 1, 2, 4)]}], "gift")
+    table("witch_baked", [
+        {"rolls": 1, "entries": [ours(WITCH_HAT, 1)]},
+        {"rolls": 1, "entries": [ours("gingerbread_woman", 1, 4, 8)]},
+        {"rolls": 1, "entries": [nothing(1), ours("gingerbread_jumper", 1)]},
+        {"rolls": 2, "entries": [item("emerald", 3, 2, 6), item("diamond", 1, 1, 2), item("experience_bottle", 2, 3, 6)]}], "gift")
+    more = {"type": "minecraft:enchanted_count_increase", "count": few(0, 1), "enchantment": "minecraft:looting"}
+    table("entities/gingerbread_witch", [
+        {"rolls": 1, "entries": [ours(GB, 1, 1, 3, more)]}, {"rolls": 1, "entries": [ours("white_icing", 1, 0, 4, more), ours("pink_icing", 1, 0, 4, more), ours("red_icing", 1, 0, 4, more)]},
+        {"rolls": 1, "entries": [nothing(1), item("sugar", 1, 1, 3, more), item("glowstone_dust", 1, 1, 2, more)]}], "entity")
+    for n in (BARS, GUMDROP, CRUMBS):
+        drop_self(n)
+    loot(OVEN, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(OVEN),
+        "condition": {"type": "minecraft:match_block", "blocks": x(OVEN), "state": {"half": "lower"}}}]}])
+    loot(NIBBLED, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(CRUMBS)}]}])
+    # Proposed recipes. The hat and the oven's owner have to be found.
+    shaped(BARS, "building", None, ["CCC", "CCC"], {"C": x("candy_cane")}, 16)
+    shaped(OVEN, "misc", None, ["III", "GFG", "GGG"], {"I": x("white_icing"), "G": x(GB_BLOCK), "F": mc("furnace")})
+    recipe(CRUMBS, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [x(GB)], "result": {"count": 4, "id": x(CRUMBS)}})
+    recipe(GUMDROP, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [mc("sugar"), mc("sugar"), mc("sweet_berries")], "result": {"count": 4, "id": x(GUMDROP)}})
+    # Where it is, and what leads there.
+    tag("worldgen/biome", NS, "has_structure/witch_house", [mc("snowy_plains"), mc("snowy_taiga")])
+    tag("worldgen/structure", NS, "on_gingerbread_maps", [x("witch_house")])
+    put(f"data/{NS}/worldgen/structure/witch_house.json", {"type": x("witch_house"), "biomes": f"#{NS}:has_structure/witch_house", "spawn_overrides": {}, "step": "surface_structures"})
+    put(f"data/{NS}/worldgen/structure_set/witch_houses.json", {"placement": {"type": "minecraft:random_spread", "salt": 25122026, "separation": 8, "spacing": 32},
+                                                                 "structures": [{"structure": x("witch_house"), "weight": 1}]})
+    for t_ in ("clonable_maps", "extendable_maps"):
+        tag("item", "minecraft", t_, [x(GB_MAP)])
+    trade = "cartographer/3/emerald_and_compass_gingerbread_map"
+    put(f"data/{NS}/villager_trade/{trade}.json", {
+        "additional_wants": {"id": mc("compass")}, "wants": {"id": mc("emerald"), "count": 12}, "gives": {"id": x(GB_MAP)},
+        "given_item_modifier": [map_entry()["modifier"], {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}],
+        "max_uses": 12, "reputation_discount": 0.2, "xp": 10,
+        "merchant_predicate": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:predicates": {"minecraft:villager/variant": [mc("snow"), mc("taiga")]}}}})
+    tag("villager_trade", "minecraft", "cartographer/level_3", [x(trade)])
+
+
 if __name__ == "__main__":
     assets()
+    witch_house_assets()
+    witch_house_data()
     loot_tables()
     gameplay_loot()
     recipes()

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "bites=1": {
+      "model": "xmas:block/nibbled_gingerbread_1"
+    },
+    "bites=2": {
+      "model": "xmas:block/nibbled_gingerbread_2"
+    },
+    "bites=3": {
+      "model": "xmas:block/nibbled_gingerbread_3"
+    }
+  }
+}

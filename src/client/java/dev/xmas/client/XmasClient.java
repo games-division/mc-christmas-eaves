@@ -24,6 +24,8 @@ public class XmasClient implements ClientModInitializer {
 		SantaFlightClient.register();
 		TownSwitchScreen.register();
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(SnowPersonModel.LAYER, SnowPersonModel::create);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.GINGERBREAD_WITCH, GingerbreadWitchRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.ICING_BLOB, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.SNOW_PERSON, SnowPersonRenderer::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.SNOWMAN, SnowPersonRenderer.Still::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.INFLATABLE, ctx -> new InflatableRenderer());

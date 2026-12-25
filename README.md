@@ -39,6 +39,15 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Icing in 16 colours** pipes along the edge of any block. It climbs the steps of a stair roof, and keeps going each time you click. Lights and garland fit over the top.
 - A **small gingerbread house** with lit windows for the table.
 
+### The witch's house
+
+In newly explored snowy plains and snowy taiga you may come across a gingerbread house with a trail of crumbs to the door. Three kinds, iced in different colours.
+
+- A **Gingerbread Witch** lives there and throws sticky icing. She can't resist looking in when something's baking in her **oven**: put gingerbread dough in, then give her a push.
+- There's a chest of Christmas things, and more under the rug. Sometimes **Hansel and Gretel** are locked up down there: let them out and talk to them.
+- Hungry? Sneak and right-click gingerbread with an empty hand to **nibble** it. She'll hear.
+- A **Gingerbread Map** leads to one: look in igloos and snowy village houses, or ask a journeyman cartographer in a snowy or taiga village.
+
 ## Presents
 
 - Wrap any items in **presents** of three sizes and 16 colours.

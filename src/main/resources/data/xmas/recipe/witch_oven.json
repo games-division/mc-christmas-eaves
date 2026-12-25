@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "xmas:white_icing",
+    "G": "xmas:gingerbread_block",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "III",
+    "GFG",
+    "GGG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:witch_oven"
+  }
+}

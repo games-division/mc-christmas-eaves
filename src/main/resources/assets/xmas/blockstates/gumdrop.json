@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "colour=red": {
+      "model": "xmas:block/gumdrop_red"
+    },
+    "colour=green": {
+      "model": "xmas:block/gumdrop_green"
+    },
+    "colour=yellow": {
+      "model": "xmas:block/gumdrop_yellow"
+    },
+    "colour=purple": {
+      "model": "xmas:block/gumdrop_purple"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "values": [
+    "xmas:gingerbread_block",
+    "xmas:gingerbread_stairs",
+    "xmas:gingerbread_slab",
+    "xmas:gingerbread_wall",
+    "xmas:gingerbread_roof_tiles",
+    "xmas:gingerbread_roof_tile_stairs",
+    "xmas:gingerbread_roof_tile_slab",
+    "xmas:gingerbread_window",
+    "xmas:gingerbread_door",
+    "xmas:gingerbread_trapdoor",
+    "xmas:gingerbread_house",
+    "xmas:small_present",
+    "xmas:medium_present",
+    "xmas:large_present",
+    "xmas:giant_candy_cane",
+    "xmas:giant_glow_candy_cane",
+    "xmas:giant_chorus_candy_cane",
+    "xmas:giant_watermelon_candy_cane",
+    "xmas:giant_sour_apple_candy_cane",
+    "xmas:tree_pot",
+    "xmas:light_controller",
+    "xmas:north_pole_letterbox",
+    "xmas:town_light_switch",
+    "xmas:snowman",
+    "xmas:witch_oven",
+    "xmas:gumdrop",
+    "xmas:nibbled_gingerbread"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmas:gingerbread"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:gingerbread_crumbs"
+  }
+}

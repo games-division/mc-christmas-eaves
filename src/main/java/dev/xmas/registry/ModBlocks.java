@@ -153,6 +153,27 @@ public final class ModBlocks {
 	public static final Block GINGERBREAD_HOUSE = gingerbread("gingerbread_house", dev.xmas.block.GingerbreadHouseBlock::new,
 			gingerbread().strength(0.4f).noOcclusion().lightLevel(s -> 7).pushReaction(PushReaction.POPPED));
 
+	// The witch's house (owner, 2026-12-25).
+	/** Bars of the witch's cage: they join up as iron bars do. */
+	public static final Block CANDY_CANE_BARS = witch("candy_cane_bars", p -> new net.minecraft.world.level.block.IronBarsBlock(p) {},
+			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.BONE_BLOCK).noOcclusion());
+	/** Has a fire in it for good. 8 states: facing and half. */
+	public static final Block WITCH_OVEN = witch("witch_oven", dev.xmas.witch.WitchOvenBlock::new,
+			gingerbread().strength(2.0f, 6.0f).noOcclusion().lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE));
+	public static final Block GINGERBREAD_CRUMBS = witch("gingerbread_crumbs", dev.xmas.witch.CrumbsBlock::new,
+			gingerbread().instabreak().noCollision().noOcclusion().pushReaction(PushReaction.POPPED));
+	/** 4 states: colour. */
+	public static final Block GUMDROP = witch("gumdrop", dev.xmas.witch.GumdropBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).strength(0.2f).sound(SoundType.SLIME_BLOCK).noOcclusion().pushReaction(PushReaction.POPPED));
+	/** What's left of a gingerbread block someone has been eating: no item. 3 states: bites. */
+	public static final Block NIBBLED_GINGERBREAD = block("nibbled_gingerbread", dev.xmas.witch.NibbledBlock::new, gingerbread().strength(0.6f).noOcclusion());
+
+	private static Block witch(String name, Function<Properties, Block> factory, Properties props) {
+		Block block = block(name, factory, props);
+		item(name, block);
+		return block;
+	}
+
 	private static Properties gingerbread() {
 		return Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.0f, 3.0f).sound(SoundType.PACKED_MUD);
 	}

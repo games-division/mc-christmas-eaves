@@ -134,6 +134,18 @@ public final class ModItems {
 			"snowman", "santa", "gingerbread", "holly", "star", "penguin", "pudding", "present")
 			.map(design -> wearable(design + "_jumper", EquipmentSlot.CHEST, 3)).toList();
 
+	/** What's left when a witch falls into her own oven. */
+	public static final Item WITCH_HAT = wearable("witch_hat", EquipmentSlot.HEAD, 1);
+	private static final ResourceKey<Item> WITCH_EGG_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("gingerbread_witch_spawn_egg"));
+	public static final Item WITCH_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, WITCH_EGG_KEY,
+			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(WITCH_EGG_KEY).spawnEgg(ModEntities.GINGERBREAD_WITCH))));
+
+	private static final ResourceKey<Item> GINGERBREAD_MAP_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("gingerbread_map"));
+	/** Leads to a witch's house, as vanilla's explorer maps do to theirs. Not in the creative tab: one from there would be blank. */
+	public static final Item GINGERBREAD_MAP = Registry.register(BuiltInRegistries.ITEM, GINGERBREAD_MAP_KEY,
+			new net.minecraft.world.item.MapItem(new Item.Properties().setId(GINGERBREAD_MAP_KEY)
+					.component(DataComponents.MAP_DECORATIONS, net.minecraft.world.item.component.MapDecorations.EMPTY)));
+
 	private static Item wearable(String name, EquipmentSlot slot, int armour) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
 		Equippable.Builder worn = Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER);

@@ -767,3 +767,18 @@ Owner asked for gingerbread men and women, a small gingerbread house, "big" ging
 ### 0.25.2: icing side by side (2026-12-25)
 
 - Owner: icing showed a black back from some angles, and two colours either side of a join ran through each other. The back now takes at least its own cell's light (it took it from inside the block). Where the next block along is iced too, both lines stop at the join, so two colours make a neat double line.
+
+### 0.26.0: the witch's house (2026-12-25)
+
+Owner: gingerbread houses in the wild with a witch, a chest of Christmas things and a burning oven, for Hansel and Gretel. Chosen from the extras: the children (random, not guaranteed), a witch of our own, the oven trick, nibbling the house, and a secret cellar. Gingerbread guards: not for now. The owner liked the idea of a map; the details below are proposed.
+- **Where:** snowy plains and snowy taiga, about as rare as igloos, on fairly level dry ground. As with every structure, only in land nobody has been to yet. `/locate structure xmas:witch_house` finds one.
+- **Three houses**, picked at random, turned any way, with icing in one of six colour schemes: the owner's own house from Farm Dev, a tall narrow cottage with a crooked chimney, and a round tower with a hall. Drawn by `tools/build_houses.py`. A trail of gingerbread crumbs leads to the door.
+- **Gingerbread Witch:** stays at home and never despawns (except on Peaceful); isn't part of raids. Throws icing, which hurts a little and slows you.
+- **The oven:** put gingerbread dough in and it bakes, and a witch nearby can't help coming to look in. Hit her while she's bent over it and in she goes: her special loot, with the Witch's Hat.
+- **Hansel and Gretel:** two houses in five have them, in a candy cane cage in the cellar. Break the bars and talk to them for a reward. They're ordinary villager children from then on.
+- **Nibbling:** sneak + right-click gingerbread blocks or roof tiles with an empty hand when hungry. Four bites and it's gone. A Gingerbread Witch within 24 blocks hears, and comes for you. Needs building rights in claims.
+- **The cellar:** a trapdoor under the rug, with a better chest.
+- **Gingerbread Map:** an explorer map to a witch's house, with its own marker. In igloo and snowy village house chests, in some cellars (to another house), and sold by journeyman cartographers from snowy and taiga villages.
+- **Frosting** (owner, same day: "needs more frosting on the outside"): `frost()` in build_houses.py pipes every outside corner, the bottom edge, drips under the eaves and lines across the roofs, wherever nothing's piped already.
+- **Snow through the roof:** what stops snow and rain is the tag `blocks_motion_no_leaves`, so our solid blocks are on it now (gingerbread leaked before). The cage bars count as knocking on them: the children call out.
+- New blocks: Witch's Oven (8 states), Candy Cane Bars, Gingerbread Crumbs, Gumdrops (4 colours), and nibbled gingerbread (3 states, no item).

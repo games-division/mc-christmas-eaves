@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "xmas:block/witch_oven",
+      "y": 180
+    },
+    "facing=north,half=upper": {
+      "model": "xmas:block/witch_oven_top",
+      "y": 180
+    },
+    "facing=east,half=lower": {
+      "model": "xmas:block/witch_oven",
+      "y": 270
+    },
+    "facing=east,half=upper": {
+      "model": "xmas:block/witch_oven_top",
+      "y": 270
+    },
+    "facing=south,half=lower": {
+      "model": "xmas:block/witch_oven"
+    },
+    "facing=south,half=upper": {
+      "model": "xmas:block/witch_oven_top"
+    },
+    "facing=west,half=lower": {
+      "model": "xmas:block/witch_oven",
+      "y": 90
+    },
+    "facing=west,half=upper": {
+      "model": "xmas:block/witch_oven_top",
+      "y": 90
+    }
+  }
+}

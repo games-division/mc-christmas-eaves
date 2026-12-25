@@ -1,0 +1,46 @@
+{
+  "additional_wants": {
+    "id": "minecraft:compass"
+  },
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 12
+  },
+  "gives": {
+    "id": "xmas:gingerbread_map"
+  },
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "decoration": "xmas:witch_house",
+      "destination": "#xmas:on_gingerbread_maps",
+      "search_radius": 12
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    }
+  ],
+  "max_uses": 12,
+  "reputation_discount": 0.2,
+  "xp": 10,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:predicates": {
+        "minecraft:villager/variant": [
+          "minecraft:snow",
+          "minecraft:taiga"
+        ]
+      }
+    }
+  }
+}

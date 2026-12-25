@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "xmas:gingerbread_map",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:gingerbread_map",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:exploration_map",
+            "decoration": "xmas:witch_house",
+            "destination": "#xmas:on_gingerbread_maps",
+            "search_radius": 12
+          }
+        }
+      ]
+    }
+  ]
+}

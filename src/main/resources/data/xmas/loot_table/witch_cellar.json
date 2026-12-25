@@ -1,0 +1,307 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "xmas:witch_cellar",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ender_pearl",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_carrot",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:tree_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:reindeer_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:snowflake_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:candy_cane_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:snowman_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:santa_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:gingerbread_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:holly_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:star_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:penguin_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:pudding_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:present_jumper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:radiant_star",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:diamond_star",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:emerald_star",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:amethyst_star",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:top_hat",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:bonnet",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:candy_cane",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:glow_candy_cane",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:chorus_candy_cane",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:watermelon_candy_cane",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:sour_apple_candy_cane",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.35
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:gingerbread_map",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:exploration_map",
+            "decoration": "xmas:witch_house",
+            "destination": "#xmas:on_gingerbread_maps",
+            "search_radius": 12
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 9
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "xmas:xmas": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

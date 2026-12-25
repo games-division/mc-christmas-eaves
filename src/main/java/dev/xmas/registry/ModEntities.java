@@ -50,7 +50,18 @@ public final class ModEntities {
 					.clientTrackingRange(8)
 					.build(SNOW_PERSON_KEY));
 
+	private static final ResourceKey<EntityType<?>> GINGERBREAD_WITCH_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id("gingerbread_witch"));
+	public static final EntityType<dev.xmas.witch.GingerbreadWitch> GINGERBREAD_WITCH = Registry.register(BuiltInRegistries.ENTITY_TYPE, GINGERBREAD_WITCH_KEY,
+			EntityType.Builder.<dev.xmas.witch.GingerbreadWitch>of(dev.xmas.witch.GingerbreadWitch::new, MobCategory.MONSTER)
+					.sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(8).notInPeaceful().build(GINGERBREAD_WITCH_KEY));
+	private static final ResourceKey<EntityType<?>> ICING_BLOB_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id("icing_blob"));
+	public static final EntityType<dev.xmas.witch.IcingBlob> ICING_BLOB = Registry.register(BuiltInRegistries.ENTITY_TYPE, ICING_BLOB_KEY,
+			EntityType.Builder.<dev.xmas.witch.IcingBlob>of(dev.xmas.witch.IcingBlob::new, MobCategory.MISC)
+					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(ICING_BLOB_KEY));
+
 	public static void init() {
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(GINGERBREAD_WITCH,
+				net.minecraft.world.entity.monster.Witch.createAttributes());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SNOW_PERSON,
 				dev.xmas.snow.SnowPerson.createAttributes());
 	}

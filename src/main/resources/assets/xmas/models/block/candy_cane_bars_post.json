@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "textures": {
+    "pane": "xmas:block/candy_cane_bars",
+    "edge": "xmas:block/giant_candy_cane"
+  }
+}
