@@ -263,7 +263,30 @@ class WitchHouseTest {
 						assertTrue(p.distManhattan(last) <= 4, village + " " + last + " " + p);
 						last = p;
 					}
-					assertTrue(Math.sqrt(last.distSqr(village.atY(70))) < 70, village + " " + last);
+					assertTrue(Math.sqrt(last.distSqr(village.atY(70))) < 62, village + " " + last);
+				}
+			}
+		}
+	}
+
+	/** Clear of the streets, never more than a short walk, and in the village's own square of the grid, or the game's search would miss it. */
+	@Test
+	void everyHouseIsAWalkFromItsVillage() {
+		for (int square : new int[] {-3, -1, 0, 5}) {
+			for (int vx = 0; vx < 26; vx++) {
+				for (int vz = 0; vz < 26; vz++) {
+					var village = new net.minecraft.world.level.ChunkPos(square * 34 + vx, -square * 34 + vz);
+					Set<Object> places = new HashSet<>();
+					for (int pick = 0; pick < 200; pick++) {
+						var house = NearVillagePlacement.beside(village, 34, 7, 9, pick);
+						places.add(house);
+						int dx = Math.abs(house.x() - village.x()), dz = Math.abs(house.z() - village.z());
+						assertTrue(Math.max(dx, dz) >= 7, village + " " + house);
+						assertEquals(square, Math.floorDiv(house.x(), 34));
+						assertEquals(-square, Math.floorDiv(house.z(), 34));
+						assertTrue(VillageTrailPiece.near(house.getMiddleBlockPosition(0), new BlockPos(village.getMinBlockX(), 0, village.getMinBlockZ())), village + " " + house);
+					}
+					assertTrue(places.size() >= 6, "somewhere else to try: " + village + " " + places.size());
 				}
 			}
 		}

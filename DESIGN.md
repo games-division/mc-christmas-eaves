@@ -771,7 +771,7 @@ Owner asked for gingerbread men and women, a small gingerbread house, "big" ging
 ### 0.26.0: the witch's house (2026-12-25)
 
 Owner: gingerbread houses in the wild with a witch, a chest of Christmas things and a burning oven, for Hansel and Gretel. Chosen from the extras: the children (random, not guaranteed), a witch of our own, the oven trick, nibbling the house, and a secret cellar. Gingerbread guards: not for now. The owner liked the idea of a map; the details below are proposed.
-- **Where:** snowy plains and snowy taiga, about as rare as igloos, on fairly level dry ground, at least 7 chunks from the middle of a village (0.26.1). As with every structure, only in land nobody has been to yet. `/locate structure xmas:witch_house` finds one.
+- **Where:** snowy plains and snowy taiga, about as rare as igloos, on fairly level dry ground, 7 to 9 chunks from the middle of a village (0.26.3). As with every structure, only in land nobody has been to yet. `/locate structure xmas:witch_house` finds one.
 - **Three houses**, picked at random, turned any way, with icing in one of six colour schemes: the owner's own house from Farm Dev, a tall narrow cottage with a crooked chimney, and a round tower with a hall. Drawn by `tools/build_houses.py`. A trail of gingerbread crumbs leads to the door.
 - **Gingerbread Witch:** stays at home and never despawns (except on Peaceful); isn't part of raids. Throws icing, which hurts a little and slows you.
 - **The oven:** put gingerbread dough in and it bakes, and a witch nearby can't help coming to look in. Hit her while she's bent over it and in she goes: her special loot, with the Witch's Hat.
@@ -789,3 +789,10 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **A trail from the village** (owner: "leave a trail of breadcrumbs from the nearest village (if it's within a certain range) to the witch's house"): if there's a village up to about 11 chunks away, the house's door faces it and crumbs wind from its streets to the door (`VillageTrailPiece`). A structure can't build more than 8 chunks out, which is what sets the range. Where the village is gets worked out as the game does it, so it doesn't matter which is generated first. Crumbs can lie on village paths.
 - **Chimney (easter egg, owner):** walls of any kind stacked on a witch's oven are its chimney, and the top one smokes, unless something solid is on top of it. It passes through a roof or floor one block thick if there's more wall on the other side (0.26.2, owner). The oven has an empty block entity so that the smoke is steady and seen from far away. Not mentioned in the README or hints.
 - **Oven in survival:** whoever put the dough in stood where the witch wanted to be, and she got stuck behind them. She now elbows them aside, and goes right up to the oven.
+
+### 0.26.3: always a village (2026-12-25)
+
+- Owner: the trail was hard to find; "keep the witch's house as rare as it is, but make sure it's always got a trail to a village", at "a reasonable distance". Only one house in seven had a village near enough before.
+- **Placed from the village** (`NearVillagePlacement`, `xmas:near_village`): 7 to 9 chunks (about 110 to 150 blocks) from the middle of a village, on the villages' own grid so `/locate` and Gingerbread Maps still find them. If another village is nearer the trail goes there; never more than 160 blocks.
+- **As rare:** each village has six places to try (six structure sets), for level, dry ground and a trail that's no more than a sixth water. The first good one gets the house, so one house at most per village. Counted over 6000 × 6000 chunks: 807 houses before, about 750 now.
+- **Easier to see:** a crumb on every other block or better, and no gaps in the 24 blocks nearest the village.

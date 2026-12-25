@@ -4,10 +4,12 @@
       "chunk_count": 6,
       "other_set": "minecraft:villages"
     },
-    "type": "minecraft:random_spread",
+    "type": "xmas:near_village",
     "salt": 25122026,
-    "separation": 8,
-    "spacing": 30
+    "villages": "minecraft:villages",
+    "nearest": 7,
+    "furthest": 9,
+    "turn": 0
   },
   "structures": [
     {

@@ -1,0 +1,20 @@
+{
+  "placement": {
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "minecraft:villages"
+    },
+    "type": "xmas:near_village",
+    "salt": 25122031,
+    "villages": "minecraft:villages",
+    "nearest": 7,
+    "furthest": 9,
+    "turn": 5
+  },
+  "structures": [
+    {
+      "structure": "xmas:witch_house",
+      "weight": 1
+    }
+  ]
+}

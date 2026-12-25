@@ -48,7 +48,7 @@ public final class WitchHouses {
 
 	/** Structures a Gingerbread Map leads to. */
 	static final TagKey<Structure> ON_MAPS = TagKey.create(Registries.STRUCTURE, Xmas.id("on_gingerbread_maps"));
-	/** How far a map looks for a house, in squares of the structure's grid (32 chunks): the same as in tools/build_data.py. */
+	/** How far a map looks for a house, in squares of the structure's grid (the villages', 34 chunks): the same as in tools/build_data.py. */
 	private static final int SEARCH = 12;
 
 	/** Vanilla chests that may have a Gingerbread Map as well. */
@@ -56,6 +56,7 @@ public final class WitchHouses {
 			Identifier.withDefaultNamespace("chests/village/village_snowy_house"));
 
 	public static void init() {
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Xmas.id("near_village"), NearVillagePlacement.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, Xmas.id("witch_house_icing"), WitchHousePiece.IcingProcessor.CODEC);
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			if (source.isBuiltin() && MAP_CHESTS.contains(key.identifier())) {

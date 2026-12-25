@@ -1748,6 +1748,9 @@ def map_entry(weight=1):
     return ours(GB_MAP, weight, extra={"type": "minecraft:exploration_map", "decoration": x("witch_house"), "destination": f"#{NS}:on_gingerbread_maps", "search_radius": 12})
 
 
+WITCH_TRIES = 6
+
+
 def witch_house_data():
     nothing = lambda weight: {"type": "minecraft:empty", "weight": weight}
     few = lambda lo, hi: {"type": "minecraft:uniform", "min": lo, "max": hi}
@@ -1797,12 +1800,13 @@ def witch_house_data():
     tag("worldgen/biome", NS, "has_structure/witch_house", [mc("snowy_plains"), mc("snowy_taiga")])
     tag("worldgen/structure", NS, "on_gingerbread_maps", [x("witch_house")])
     put(f"data/{NS}/worldgen/structure/witch_house.json", {"type": x("witch_house"), "biomes": f"#{NS}:has_structure/witch_house", "spawn_overrides": {}, "step": "surface_structures"})
-    put(f"data/{NS}/worldgen/structure_set/witch_houses.json", {"placement": {
-        # Not in or beside a village (its streets reach 5 chunks), but near enough for a trail of crumbs from one. That rules out a
-        # seventh of the places, so they're tried for a little closer together than igloos to stay as rare.
-        "exclusion_zone": {"chunk_count": 6, "other_set": "minecraft:villages"},
-        "type": "minecraft:random_spread", "salt": 25122026, "separation": 8, "spacing": 30},
-                                                                 "structures": [{"structure": x("witch_house"), "weight": 1}]})
+    # Always a walk of 7 to 9 chunks from a village, for a trail of crumbs from its streets (which reach 5 chunks), and not in or beside
+    # another one: NearVillagePlacement. Each village has WITCH_TRIES places to look for level, dry ground, and gets one house at most.
+    for turn in range(WITCH_TRIES):
+        put(f"data/{NS}/worldgen/structure_set/witch_houses{f'_{turn + 1}' if turn else ''}.json", {
+            "placement": {"exclusion_zone": {"chunk_count": 6, "other_set": "minecraft:villages"}, "type": x("near_village"),
+                          "salt": 25122026 + turn, "villages": "minecraft:villages", "nearest": 7, "furthest": 9, "turn": turn},
+            "structures": [{"structure": x("witch_house"), "weight": 1}]})
     for t_ in ("clonable_maps", "extendable_maps"):
         tag("item", "minecraft", t_, [x(GB_MAP)])
     trade = "cartographer/3/emerald_and_compass_gingerbread_map"

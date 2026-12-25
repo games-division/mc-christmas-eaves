@@ -4,10 +4,12 @@
 package dev.xmas.witch;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /** A witch's gingerbread house in the snow (DESIGN 0.26.0): one of a few houses, facing any way, on fairly level dry ground. */
@@ -37,15 +40,37 @@ public class WitchHouseStructure extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		return tryHere(context).filter(here -> !context.isValidBiome(here) || !triedBefore(context));
+	}
+
+	/** Each village has a few places to try, one structure set for each, and only the first good one gets a house. */
+	private boolean triedBefore(GenerationContext context) {
+		return context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements().map(set -> set.value())
+				.filter(set -> set.structures().stream().anyMatch(entry -> entry.structure().value() == this))
+				.map(StructureSet::placement).filter(NearVillagePlacement.class::isInstance).map(NearVillagePlacement.class::cast)
+				.sorted(Comparator.comparingInt(NearVillagePlacement::turn))
+				.map(placement -> placement.getPotentialStructureChunk(context.seed(), context.chunkPos().x(), context.chunkPos().z()))
+				.takeWhile(place -> !place.equals(context.chunkPos()))
+				.anyMatch(place -> {
+					GenerationContext there = new GenerationContext(context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(),
+							context.randomState(), context.structureTemplateManager(), context.seed(), place, context.heightAccessor(), context.validBiome());
+					return tryHere(there).filter(there::isValidBiome).isPresent();
+				});
+	}
+
+	private static Optional<GenerationStub> tryHere(GenerationContext context) {
 		if (!context.couldValidBiomeExistOnTopOfChunkCenter()) {
 			return Optional.empty();
 		}
 		WorldgenRandom random = context.random();
 		Plan plan = Plan.pick(random);
-		// With a village near by, the door's on that side, and there's a trail of crumbs from there.
+		// The door's on the village's side, with a trail of crumbs from there. No village, no house.
 		BlockPos village = VillageTrailPiece.nearestVillage(context);
+		if (village == null) {
+			return Optional.empty();
+		}
 		BlockPos middle = new BlockPos(context.chunkPos().getMiddleBlockX(), 0, context.chunkPos().getMiddleBlockZ());
-		Rotation rotation = village == null ? plan.rotation : facing(village.subtract(middle));
+		Rotation rotation = facing(village.subtract(middle));
 		Identifier house = plan.house;
 		int colours = plan.colours;
 		// In the middle of the chunk, whichever way it's turned.
@@ -73,16 +98,18 @@ public class WitchHouseStructure extends Structure {
 		BlockPos wanted = new BlockPos(minX, floor - WitchHousePiece.FLOOR, minZ);
 		BoundingBox atOrigin = context.structureTemplateManager().getOrCreate(house).getBoundingBox(WitchHousePiece.settings(rotation, colours), BlockPos.ZERO);
 		BlockPos at = wanted.offset(-atOrigin.minX(), 0, -atOrigin.minZ());
+		WitchHousePiece piece = new WitchHousePiece(context.structureTemplateManager(), house, at, rotation, colours, plan.kids);
+		Direction away = rotation.rotate(Direction.SOUTH);
+		BlockPos start = piece.trailStart();
+		BlockPos from = start.relative(away, CrumbTrailPiece.LENGTH).relative(away.getClockWise(), CrumbTrailPiece.aside(CrumbTrailPiece.LENGTH, plan.wiggle));
+		BlockPos to = VillageTrailPiece.end(middle.atY(start.getY()), village);
+		if (!VillageTrailPiece.walkable(context, from, away, to, plan.wiggle)) {
+			return Optional.empty();
+		}
 		return Optional.of(new GenerationStub(new BlockPos(context.chunkPos().getMiddleBlockX(), floor, context.chunkPos().getMiddleBlockZ()), pieces -> {
-			WitchHousePiece piece = new WitchHousePiece(context.structureTemplateManager(), house, at, rotation, colours, plan.kids);
 			pieces.addPiece(piece);
-			Direction away = rotation.rotate(Direction.SOUTH);
-			BlockPos start = piece.trailStart();
 			pieces.addPiece(new CrumbTrailPiece(start, away, plan.wiggle));
-			if (village != null) {
-				BlockPos from = start.relative(away, CrumbTrailPiece.LENGTH).relative(away.getClockWise(), CrumbTrailPiece.aside(CrumbTrailPiece.LENGTH, plan.wiggle));
-				pieces.addPiece(new VillageTrailPiece(from, away, VillageTrailPiece.end(middle.atY(start.getY()), village), plan.wiggle));
-			}
+			pieces.addPiece(new VillageTrailPiece(from, away, to, plan.wiggle));
 		}));
 	}
 

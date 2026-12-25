@@ -29,10 +29,12 @@ import org.jspecify.annotations.Nullable;
 
 /** The breadcrumbs Hansel and Gretel dropped on their way from the nearest village (owner, 2026-12-25), up to where the {@link CrumbTrailPiece} starts. */
 public class VillageTrailPiece extends StructurePiece {
-	/** A structure can't build further than 8 chunks out, so a village counts as near if we can get within this many blocks of its middle: among its streets. */
-	private static final int STREETS = 64;
+	/** The furthest a village's middle may be, in blocks. A structure can't build further than 8 chunks out, and that has to reach the streets. */
+	static final int FURTHEST = 160;
 	/** As far as it goes from the house, and how far short of the middle of the village it stops, in blocks. */
-	private static final int REACH = 118, SHORT = 36;
+	private static final int REACH = 118, SHORT = 24;
+	/** This much of it nearest the village has no gaps, to be noticed. */
+	private static final int UNBROKEN = 24;
 	private static final int WANDER = 5, UP_AND_DOWN = 48;
 	private final BlockPos from;
 	private final BlockPos to;
@@ -63,7 +65,7 @@ public class VillageTrailPiece extends StructurePiece {
 		tag.putInt("Wiggle", wiggle);
 	}
 
-	/** The middle of the nearest village the trail can get to (up to 11 chunks away), worked out just as the game does when it makes one. */
+	/** The middle of the nearest village the trail can get to, worked out just as the game does when it makes one. */
 	static @Nullable BlockPos nearestVillage(Structure.GenerationContext context) {
 		StructureSet villages = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(BuiltinStructureSets.VILLAGES);
 		if (villages == null || !(villages.placement() instanceof RandomSpreadStructurePlacement spread)) {
@@ -94,7 +96,7 @@ public class VillageTrailPiece extends StructurePiece {
 	}
 
 	static boolean near(BlockPos house, BlockPos village) {
-		return end(house, village).distSqr(village.atY(house.getY())) <= STREETS * STREETS;
+		return village.atY(house.getY()).distSqr(house) <= FURTHEST * FURTHEST;
 	}
 
 	/** Where the trail starts: at the near side of the village, or as far towards it as we can build. */
@@ -126,6 +128,23 @@ public class VillageTrailPiece extends StructurePiece {
 		return path;
 	}
 
+	/** Not up a mountain, and not with more than a sixth of it under water, where there can't be any crumbs. */
+	static boolean walkable(Structure.GenerationContext context, BlockPos from, Direction away, BlockPos to, int wiggle) {
+		List<BlockPos> path = path(from, away, to, wiggle);
+		int looks = 0, wet = 0;
+		for (int i = 0; i < path.size(); i += 6, looks++) {
+			int x = path.get(i).getX(), z = path.get(i).getZ();
+			int ground = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+			if (Math.abs(ground + 1 - from.getY()) > UP_AND_DOWN) {
+				return false;
+			}
+			if (context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) < ground) {
+				wet++;
+			}
+		}
+		return wet * 6 <= looks;
+	}
+
 	private static BoundingBox box(BlockPos from, Direction away, BlockPos to, int wiggle) {
 		BlockPos.MutableBlockPos low = from.mutable(), high = from.mutable();
 		for (BlockPos p : path(from, away, to, wiggle)) {
@@ -141,9 +160,11 @@ public class VillageTrailPiece extends StructurePiece {
 		RandomSource dice = RandomSource.create(from.asLong() ^ wiggle); // the same in every chunk
 		int since = 0;
 		BlockState crumbs = ModBlocks.GINGERBREAD_CRUMBS.defaultBlockState();
-		for (BlockPos p : path(from, away, to, wiggle)) {
-			// Two in five, and never so far apart that you'd lose it.
-			if (dice.nextFloat() >= 0.4F && ++since < 4) {
+		List<BlockPos> path = path(from, away, to, wiggle);
+		for (int i = 0; i < path.size(); i++) {
+			BlockPos p = path.get(i);
+			// Every other one, and never so far apart that you'd lose it.
+			if (dice.nextFloat() >= 0.5F && i < path.size() - UNBROKEN && ++since < 3) {
 				continue;
 			}
 			since = 0;
