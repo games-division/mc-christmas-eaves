@@ -26,6 +26,7 @@ public class Xmas implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		dev.xmas.net.VersionCheck.init();
 		ModBlocks.init();
 		ModBlockEntities.init();
 		ModItems.init();

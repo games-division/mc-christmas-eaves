@@ -814,3 +814,10 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - The date shows as "Opens 14 March 2027" on the item and under the crosshair, always in words, so 4/3 can't be misread.
 - Not for stockings: their owner can open them any time.
 - `/xmas date` also takes `YYYY-MM-DD`, to try out dates in another year.
+
+### 0.27.1: the same version as the server (2026-12-28)
+
+- A player on 0.26.4 joined a 0.27.0 server, and was thrown out with a decoder error whenever a labelled present came into view: 0.27.0 sends one more byte for each. Owner agreed to a check when joining.
+- **The versions must match exactly** (`VersionCheck`). The message names the server's version and the player's. A hand-kept "network version" would let server-only fixes through without everyone updating, but forgetting to raise it once brings the bug back.
+- 0.27.0 and before don't say which version they are, so they're told they have "an older version, or none".
+- Fabric API has a module for this (`fabric-mod-protocol-api-v1`), but not in 0.166.2, which we build against and the server runs.

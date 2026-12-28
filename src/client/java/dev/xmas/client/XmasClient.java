@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 public class XmasClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.registerGlobalReceiver(
+				dev.xmas.net.VersionCheck.Payload.TYPE, (payload, ctx) -> { });
 		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
 		CustomUnbakedBlockStateModel.register(StockingModel.TYPE, StockingModel.Unbaked.CODEC);
 		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());

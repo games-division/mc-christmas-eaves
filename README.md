@@ -98,6 +98,7 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 ## Good to know
 
 - Needs **Fabric API**. Install it on the server and on every player's game.
+- Everyone needs **the same version** of Christmas Eaves as the server. Anyone with a different one is told which to get when they join.
 - The server's clock decides the date.
 - Works with land claims: lights, icing, ornaments, trees and snowmen only go where the player may build. Tested with GriefPrevention.
 - Hold Shift on an item to see how it works.
