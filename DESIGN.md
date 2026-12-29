@@ -896,3 +896,7 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 ### 0.32.0-alpha.5: the aurora (2026-12-30)
 
 - **Owner:** northern lights at night in Frostheim, showing through the snow; pointing to the village comes later. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.6: candy cane aurora (2026-12-30)
+
+- **Owner:** over Christmas the aurora sometimes turns candy cane striped. Details are in [FROSTHEIM.md](FROSTHEIM.md).

@@ -34,6 +34,7 @@ public final class Frostheim {
 	}
 
 	public static void init() {
+		CandyNights.init();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Xmas.id("candy_cane_tree"), CandyCaneTreeFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Xmas.id("gingerbread_tree"), GingerbreadTreeFeature.CODEC);
 		Scenery.init();

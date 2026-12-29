@@ -13,7 +13,11 @@ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.xmas.Xmas;
+import dev.xmas.frostheim.CandyNights;
 import dev.xmas.frostheim.Frostheim;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -22,7 +26,7 @@ import org.joml.Vector4f;
 
 /**
  * Northern lights over Frostheim, every night (owner, 2026-12-30). It nearly always snows there, so unlike the stars they show
- * through it. The ribbons are one still mesh; the shader makes them wave.
+ * through it. Some nights over Christmas they're candy cane striped ({@link CandyNights}). The ribbons are one still mesh; the shader makes them wave.
  */
 public final class Aurora {
 	private static final int RIBBONS = 4;
@@ -44,10 +48,22 @@ public final class Aurora {
 
 	private static GpuBuffer ribbons;
 
+	/** Ticks to turn into candy canes, or back. */
+	private static final float FADE = 100;
+	private static boolean candy;
+	private static float stripes;
+
 	private Aurora() {}
 
 	/** Before the game makes its pipelines. */
-	public static void init() {}
+	public static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(CandyNights.Payload.TYPE, (payload, ctx) -> candy = payload.candy());
+		ClientTickEvents.END_LEVEL_TICK.register(level -> stripes = Mth.approach(stripes, candy ? 1 : 0, 1f / FADE));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			candy = false;
+			stripes = 0;
+		});
+	}
 
 	/** How bright, with the sun at this angle (0 at noon, in radians) and this much snow falling. */
 	static float strength(float sunAngle, float snow) {
@@ -65,7 +81,7 @@ public final class Aurora {
 		int indices = RIBBONS * PIECES * 6;
 		var quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		var indexBuffer = quads.getBuffer(indices);
-		var transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1, 1, 1, strength));
+		var transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(stripes, 0, 0, strength));
 		pass.pushDebugGroup(() -> "Aurora");
 		pass.setPipeline(pipeline);
 		RenderSystem.bindDefaultUniforms(pass);

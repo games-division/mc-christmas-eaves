@@ -1,6 +1,6 @@
 # Frostheim: a world of its own (design draft)
 
-Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.5), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
+Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.6), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
 **Owner** = the owner's idea or decision. **Proposed** = a suggestion waiting for a yes or no.
 
 ## The idea
@@ -166,6 +166,8 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 - Fireplaces go in pairs and remember each other. The first trip builds the other end on level ground nearby. If one end is knocked down, going through builds a new one near where it was.
 - Candy cane blocks in five flavours, candy cane trees and gingerbread trees.
 - Hostile mobs for now: strays, skeletons, zombies and spiders. No creepers or endermen (proposed).
+- **Candy cane aurora (owner, 2026-12-30: sometimes over Christmas, or seen from Santa's village; 0.32.0-alpha.6).** Red and white slanting stripes in place of the green. Proposed numbers: 1 December to 6 January, one night in three; every night on 24 and 25 December. The server picks the nights (`CandyNights`), so everyone sees the same, and it follows `/xmas date`. It fades over 5 seconds.
+  - **Proposed for the village:** always striped when seen from there, all year, fading in as you come near. That makes it a sign you've arrived.
 - Not yet: coming home by dropping down the chimney, the ice skeleton, the village, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
 - Checked: an existing world gains the North Pole without errors. Not checked: land claims, memory on the server, taking the mod out again.
 
