@@ -37,10 +37,11 @@ public class Xmas implements ModInitializer {
 		XmasAxe.init();
 		ModWorldgen.init();
 		dev.xmas.witch.WitchHouses.init();
-		dev.xmas.pole.NorthPole.init();
+		dev.xmas.frostheim.Frostheim.init();
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();
+		dev.xmas.command.FrostheimCommand.init();
 		dev.xmas.registry.ModSounds.init();
 		dev.xmas.santa.Santa.init();
 		dev.xmas.santa.WildPines.init();

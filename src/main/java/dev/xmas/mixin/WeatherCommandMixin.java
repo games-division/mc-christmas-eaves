@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.mixin;
 
-import dev.xmas.pole.NorthPole;
+import dev.xmas.frostheim.Frostheim;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.WeatherCommand;
@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** /weather, run at the North Pole, sets the weather there. */
+/** /weather, run at Frostheim, sets the weather there. */
 @Mixin(WeatherCommand.class)
 abstract class WeatherCommandMixin {
 	@Redirect(method = {"setClear", "setRain", "setThunder"}, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/server/MinecraftServer;setWeatherParameters(IIZZ)V"))
 	private static void xmas$here(MinecraftServer server, int clear, int rain, boolean raining, boolean thundering, CommandSourceStack source, int duration) {
-		if (source.getLevel().dimension() != NorthPole.LEVEL) {
+		if (source.getLevel().dimension() != Frostheim.LEVEL) {
 			server.setWeatherParameters(clear, rain, raining, thundering);
 			return;
 		}

@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import dev.xmas.Claims;
 import dev.xmas.registry.ModBlocks;
@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * An enchanted Yule log (owner, 2026-12-30). They go right across the bottom of a brick hearth, and each is lit with
- * flint and steel; when the last one catches, they burn away and the way to the North Pole opens.
+ * flint and steel; when the last one catches, they burn away and the way to Frostheim opens.
  * Fire spreads to a log from a burning one beside it, or from ordinary fire (owner, 2026-12-30). 4 states: which way it
  * lies, and lit.
  */
@@ -60,7 +60,7 @@ public class YuleLogBlock extends Block {
 		if (level.isClientSide()) return InteractionResult.SUCCESS;
 		// Always "consumed": anything else and the flint and steel would go on to light an ordinary fire beside it.
 		if (!Claims.mayBuild(player, level, pos)) return InteractionResult.CONSUME;
-		if (NorthPole.otherEnd(level.dimension()) == null) {
+		if (Frostheim.otherEnd(level.dimension()) == null) {
 			player.sendOverlayMessage(Component.translatable("message.xmas.yule_log.wrong_world"));
 			return InteractionResult.CONSUME;
 		}
@@ -118,14 +118,14 @@ public class YuleLogBlock extends Block {
 			for (Direction side : Direction.values()) lit |= burning(level.getBlockState(pos.relative(side)));
 			if (!lit) return;
 		}
-		Optional<Hearth> hearth = NorthPole.otherEnd(level.dimension()) == null ? Optional.empty() : hearthRound(level, pos);
+		Optional<Hearth> hearth = Frostheim.otherEnd(level.dimension()) == null ? Optional.empty() : hearthRound(level, pos);
 		if (hearth.isPresent()) burn(level, pos, state, hearth.get());
 		if (level.getBlockState(pos).is(this)) again(level, pos, this, random);
 	}
 
 	static Optional<Hearth> hearthRound(BlockGetter level, BlockPos pos) {
-		return Hearth.find(level, pos, Direction.Axis.X, NorthPole::isFrame, YuleLogBlock::empty)
-				.or(() -> Hearth.find(level, pos, Direction.Axis.Z, NorthPole::isFrame, YuleLogBlock::empty));
+		return Hearth.find(level, pos, Direction.Axis.X, Frostheim::isFrame, YuleLogBlock::empty)
+				.or(() -> Hearth.find(level, pos, Direction.Axis.Z, Frostheim::isFrame, YuleLogBlock::empty));
 	}
 
 	static boolean empty(BlockState state) {

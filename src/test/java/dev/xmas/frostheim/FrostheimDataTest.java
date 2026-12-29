@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -20,25 +20,25 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
-/** The North Pole's world data: that the six biomes are all there, and fit together. */
-class NorthPoleDataTest {
+/** Frostheim's world data: that the six biomes are all there, and fit together. */
+class FrostheimDataTest {
 	private static final Set<String> BIOMES = Set.of("ice_fields", "tundra", "candy_forest", "snowy_pine_forest", "frozen_sea", "ice_mountains");
 
 	private static JsonObject read(String path) throws Exception {
-		try (var in = NorthPoleDataTest.class.getResourceAsStream(path)) {
+		try (var in = FrostheimDataTest.class.getResourceAsStream(path)) {
 			assertNotNull(in, path);
 			return JsonParser.parseReader(new InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 		}
 	}
 
 	private static JsonArray climate() throws Exception {
-		return read("/data/xmas/dimension/north_pole.json").getAsJsonObject("generator").getAsJsonObject("biome_source").getAsJsonArray("biomes");
+		return read("/data/xmas/dimension/frostheim.json").getAsJsonObject("generator").getAsJsonObject("biome_source").getAsJsonArray("biomes");
 	}
 
 	/** Owner, 2026-12-30: 1 block there is 1 chunk here. */
 	@Test
 	void oneBlockIsAChunk() throws Exception {
-		assertEquals(16, read("/data/xmas/dimension_type/north_pole.json").get("coordinate_scale").getAsDouble());
+		assertEquals(16, read("/data/xmas/dimension_type/frostheim.json").get("coordinate_scale").getAsDouble());
 	}
 
 	@Test
@@ -80,7 +80,7 @@ class NorthPoleDataTest {
 				coast = place.getAsJsonObject().getAsJsonObject("parameters").getAsJsonArray("continentalness").get(1).getAsDouble();
 			}
 		}
-		JsonArray points = read("/data/xmas/worldgen/density_function/north_pole/offset.json").getAsJsonObject("input").getAsJsonObject("right")
+		JsonArray points = read("/data/xmas/worldgen/density_function/frostheim/offset.json").getAsJsonObject("input").getAsJsonObject("right")
 				.getAsJsonObject("left").getAsJsonObject("spline").getAsJsonArray("points");
 		double seaLevel = 63 / 128.0 - 1;
 		JsonObject deep = points.get(0).getAsJsonObject();

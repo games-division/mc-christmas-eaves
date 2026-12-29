@@ -1,8 +1,8 @@
 {
-  "type": "xmas:north_pole",
+  "type": "xmas:frostheim",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "xmas:north_pole",
+    "settings": "xmas:frostheim",
     "biome_source": {
       "type": "minecraft:multi_noise",
       "biomes": [

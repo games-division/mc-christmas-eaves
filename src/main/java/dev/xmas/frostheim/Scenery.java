@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -26,7 +26,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** The shapes that fill the open land at the North Pole (owner, 2026-12-30: it looked bare). None reaches more than 15 blocks from where it starts. */
+/** The shapes that fill the open land at Frostheim (owner, 2026-12-30: it looked bare). None reaches more than 15 blocks from where it starts. */
 public final class Scenery {
 	private Scenery() {}
 

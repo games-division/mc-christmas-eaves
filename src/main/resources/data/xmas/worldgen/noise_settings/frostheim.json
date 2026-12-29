@@ -4,7 +4,7 @@
   "disable_mob_generation": false,
   "legacy_random_source": false,
   "sea_level": 63,
-  "material_rule": "xmas:north_pole",
+  "material_rule": "xmas:frostheim",
   "noise": {
     "min_y": -64,
     "height": 384
@@ -15,11 +15,11 @@
     "continents": "minecraft:overworld/continents",
     "erosion": "minecraft:overworld/erosion",
     "ridges": "minecraft:overworld/ridges",
-    "chunk_surface_level": "xmas:north_pole/chunk_surface_level",
-    "depth": "xmas:north_pole/depth",
-    "final_density": "xmas:north_pole/final_density",
-    "temperature": "xmas:north_pole/temperature",
-    "vegetation": "xmas:north_pole/vegetation"
+    "chunk_surface_level": "xmas:frostheim/chunk_surface_level",
+    "depth": "xmas:frostheim/depth",
+    "final_density": "xmas:frostheim/final_density",
+    "temperature": "xmas:frostheim/temperature",
+    "vegetation": "xmas:frostheim/vegetation"
   },
   "aquifers": {
     "barrier": {
@@ -46,7 +46,7 @@
       "xz_scale": 1.0,
       "y_scale": 1.0
     },
-    "surface_level": "xmas:north_pole/preliminary_surface_level",
+    "surface_level": "xmas:frostheim/preliminary_surface_level",
     "exclusion": {
       "type": "minecraft:min",
       "left": {
@@ -58,7 +58,7 @@
         "type": "minecraft:max",
         "left": {
           "type": "minecraft:sub",
-          "left": "xmas:north_pole/depth",
+          "left": "xmas:frostheim/depth",
           "right": 0.9
         },
         "right": 0.0

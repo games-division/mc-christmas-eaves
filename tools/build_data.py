@@ -1467,7 +1467,17 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"block.{NS}.{YULE_LOG}"] = "Enchanted Yule Log"
-    out[f"block.{NS}.fireplace_portal"] = "Fireplace to the North Pole"
+    out[f"block.{NS}.fireplace_portal"] = "Fireplace to Frostheim"
+    out[f"commands.{NS}.frostheim.go"] = "Players sent to Frostheim: %s"
+    out[f"commands.{NS}.frostheim.go.already"] = "Already in Frostheim"
+    out[f"commands.{NS}.frostheim.home"] = "Players sent home from Frostheim: %s"
+    out[f"commands.{NS}.frostheim.home.already"] = "Not in Frostheim"
+    out[f"commands.{NS}.frostheim.snow.on"] = "It's starting to snow in Frostheim"
+    out[f"commands.{NS}.frostheim.snow.off"] = "The snow is stopping in Frostheim"
+    out[f"commands.{NS}.frostheim.snow.snowing"] = "It's snowing in Frostheim, for about %s more min"
+    out[f"commands.{NS}.frostheim.snow.clear"] = "It's clear in Frostheim, for about %s more min"
+    out[f"commands.{NS}.frostheim.none"] = "This server has no Frostheim: its data pack may be turned off"
+    out[f"dimension.{NS}.frostheim"] = "Frostheim"  # other mods' maps and menus look for this
     out[f"message.{NS}.yule_log.no_hearth"] = "Yule logs need a brick hearth: at least 2 wide and 3 high inside"
     out[f"message.{NS}.yule_log.more"] = "The logs have to reach right across the hearth: %s more"
     out[f"message.{NS}.yule_log.wrong_world"] = "Santa's fireplaces don't work here"
@@ -1987,7 +1997,7 @@ def witch_house_data():
     tag("villager_trade", "minecraft", "cartographer/level_3", [x(trade)])
 
 
-# ---------------------------------------------------------------- the North Pole (NORTH-POLE.md)
+# ---------------------------------------------------------------- Frostheim (FROSTHEIM.md)
 
 YULE_LOG = "yule_log"
 
@@ -2048,7 +2058,7 @@ POLE_COAST = -0.455  # continentalness where the sea stops; the Overworld's is a
 def pole_terrain():
     """The Overworld's terrain with its shallow seas raised into low, rolling land, so only the deep ocean is left as sea (2026-12-30).
     Heights here are the game's: a surface at 128 * (1 + offset), so sea level (63) is about -0.51."""
-    over, ours_ = lambda n: mc("overworld/" + n), lambda n: x("north_pole/" + n)
+    over, ours_ = lambda n: mc("overworld/" + n), lambda n: x("frostheim/" + n)
     op = lambda t: lambda a, b_: {"type": mc(t), "left": a, "right": b_}
     add, mul, sub, div, low, high = (op(t) for t in ("add", "mul", "sub", "div", "min", "max"))
     noise = lambda n, xz, y: {"type": mc("noise"), "noise": mc(n), "xz_scale": xz, "y_scale": y}
@@ -2058,7 +2068,7 @@ def pole_terrain():
     pick = lambda v, top, inside, outside: {"type": mc("range_choice"), "input": v, "min_inclusive": -1000000.0, "max_exclusive": top,
                                             "when_in_range": inside, "when_out_of_range": outside}
     ends = lambda v: lerp(slope(-64, 0.0, -40, 1.0), 0.1171875, lerp(slope(240, 1.0, 256, 0.0), -0.078125, v))  # solid at the bottom, air at the top
-    fn = lambda n, f: put(f"data/{NS}/worldgen/density_function/north_pole/{n}.json", f)
+    fn = lambda n, f: put(f"data/{NS}/worldgen/density_function/frostheim/{n}.json", f)
     point = lambda at, v: {"location": at, "value": v, "derivative": 0.0}
     plain = {"type": mc("spline"), "spline": {"coordinate": over("continents"), "points": [
         point(-0.51, -0.75), point(-0.42, -0.468), point(-0.2, -0.455), point(0.0, -0.47), point(0.12, -0.75)]}}
@@ -2117,7 +2127,7 @@ def pole_ground():
               biome("ice_mountains", mc("overworld/biome_surface/frozen_peaks")),
               biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.2, 0.3), block("coarse_dirt")), when(noise(-0.34, -0.28), block("gravel")),
                                   when(noise(0.45, 0.6), block("moss_block")), when(noise(-0.6, -0.45), block("snow_block")), block("grass_block"))))
-    put(f"data/{NS}/worldgen/material_rule/north_pole.json", seq(
+    put(f"data/{NS}/worldgen/material_rule/frostheim.json", seq(
         mc("bedrock_floor"), mc("overworld/copper_ore_vein"), mc("overworld/iron_ore_vein"),
         when({"type": "minecraft:above_preliminary_surface"}, seq(when(mc("on_floor"), when(mc("not_underwater"), top)),
                                                               # No brown edges where snowy land steps down.
@@ -2126,9 +2136,9 @@ def pole_ground():
         mc("overworld/underground")))
 
 
-def north_pole():
+def frostheim():
     # The world.
-    put(f"data/{NS}/dimension_type/north_pole.json", {
+    put(f"data/{NS}/dimension_type/frostheim.json", {
         "ambient_light": 0.0, "coordinate_scale": 16.0, "default_clock": mc("overworld"), "has_ceiling": False, "has_ender_dragon_fight": False,
         "has_skylight": True, "height": 384, "min_y": -64, "logical_height": 384, "infiniburn": "#minecraft:infiniburn_overworld",
         "monster_spawn_block_light_limit": 0, "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
@@ -2138,26 +2148,26 @@ def north_pole():
             mc("gameplay/bed_rule"): {"can_set_spawn": "always", "can_sleep": "when_dark", "error_message": {"translate": "block.minecraft.bed.no_sleep"}},
             mc("gameplay/respawn_anchor_works"): False, mc("visual/ambient_light_color"): "#0a0a0a", mc("visual/cloud_color"): "#ccffffff",
             mc("visual/cloud_height"): 192.33, mc("visual/fog_color"): "#dcebff", mc("visual/sky_color"): "#8fb4ff"}})
-    put(f"data/{NS}/dimension/north_pole.json", {"type": x("north_pole"), "generator": {
-        "type": "minecraft:noise", "settings": x("north_pole"), "biome_source": {"type": "minecraft:multi_noise", "biomes": pole_climate()}}})
+    put(f"data/{NS}/dimension/frostheim.json", {"type": x("frostheim"), "generator": {
+        "type": "minecraft:noise", "settings": x("frostheim"), "biome_source": {"type": "minecraft:multi_noise", "biomes": pole_climate()}}})
     for ours_, theirs in (("temperature", "temperature"), ("vegetation", "vegetation")):  # finer than the Overworld's 0.25, so biomes are about 60% as wide
-        put(f"data/{NS}/worldgen/density_function/north_pole/{ours_}.json", {
+        put(f"data/{NS}/worldgen/density_function/frostheim/{ours_}.json", {
             "type": "minecraft:noise", "noise": mc(theirs), "shift_x": mc("shift_x"), "shift_z": mc("shift_z"), "xz_scale": 0.4, "y_scale": 0.0})
     pole_terrain()
     over = lambda n: mc("overworld/" + n)
     noise = lambda n, y: {"type": "minecraft:noise", "noise": mc(n), "xz_scale": 1.0, "y_scale": y}
     sub = lambda a, c: {"type": "minecraft:sub", "left": a, "right": c}
-    put(f"data/{NS}/worldgen/noise_settings/north_pole.json", {
+    put(f"data/{NS}/worldgen/noise_settings/frostheim.json", {
         "default_block": mc("stone"), "default_fluid": mc("water"), "disable_mob_generation": False, "legacy_random_source": False, "sea_level": 63,
-        "material_rule": x("north_pole"), "noise": {"min_y": -64, "height": 384}, "spawn_target": [], "debug_functions": [],
+        "material_rule": x("frostheim"), "noise": {"min_y": -64, "height": 384}, "spawn_target": [], "debug_functions": [],
         "noise_router": {**{k: over(k) for k in ("continents", "erosion", "ridges")},
-                         **{k: x("north_pole/" + k) for k in ("chunk_surface_level", "depth", "final_density")},
-                         "temperature": x("north_pole/temperature"), "vegetation": x("north_pole/vegetation")},
+                         **{k: x("frostheim/" + k) for k in ("chunk_surface_level", "depth", "final_density")},
+                         "temperature": x("frostheim/temperature"), "vegetation": x("frostheim/vegetation")},
         "aquifers": {"barrier": noise("aquifer_barrier", 0.5), "fluid_level_floodedness": noise("aquifer_fluid_level_floodedness", 0.67),
                      "fluid_level_spread": noise("aquifer_fluid_level_spread", 0.7142857142857143), "lava": noise("aquifer_lava", 1.0),
-                     "surface_level": x("north_pole/preliminary_surface_level"),
+                     "surface_level": x("frostheim/preliminary_surface_level"),
                      "exclusion": {"type": "minecraft:min", "left": sub(-0.225, over("erosion")),
-                                   "right": {"type": "minecraft:max", "left": sub(x("north_pole/depth"), 0.9), "right": 0.0}}}})
+                                   "right": {"type": "minecraft:max", "left": sub(x("frostheim/depth"), 0.9), "right": 0.0}}}})
     pole_ground()
     for name, b_ in POLE_BIOMES.items():
         pole_biome(name, b_)
@@ -2259,7 +2269,7 @@ if __name__ == "__main__":
     assets()
     witch_house_assets()
     witch_house_data()
-    north_pole()
+    frostheim()
     loot_tables()
     gameplay_loot()
     recipes()

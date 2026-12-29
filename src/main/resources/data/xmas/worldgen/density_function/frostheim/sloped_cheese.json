@@ -10,7 +10,7 @@
           "type": "minecraft:mul",
           "left": {
             "type": "minecraft:add",
-            "left": "xmas:north_pole/depth",
+            "left": "xmas:frostheim/depth",
             "right": {
               "type": "minecraft:cache",
               "input": {

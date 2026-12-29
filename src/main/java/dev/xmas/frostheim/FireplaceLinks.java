@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -39,7 +39,7 @@ public final class FireplaceLinks extends SavedData {
 	}
 
 	private List<Pair> pairs() {
-		return partners.entrySet().stream().filter(e -> e.getKey().dimension() != NorthPole.LEVEL).map(e -> new Pair(e.getKey(), e.getValue())).toList();
+		return partners.entrySet().stream().filter(e -> e.getKey().dimension() != Frostheim.LEVEL).map(e -> new Pair(e.getKey(), e.getValue())).toList();
 	}
 
 	public static FireplaceLinks get(MinecraftServer server) {

@@ -1,0 +1,115 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.command;
+
+import com.mojang.brigadier.context.CommandContext;
+import dev.xmas.frostheim.FireplaceTravel;
+import dev.xmas.frostheim.Frostheim;
+import dev.xmas.frostheim.FrostheimWeather;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.saveddata.WeatherData;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Commands for the world of Frostheim (owner, 2026-12-30); {@code /xmas} keeps the ones about Christmas. Ops only.
+ *
+ * <p>{@code /frostheim go [players]}: there without a fireplace, to where one from here would lead; {@code /frostheim home
+ * [players]}: back to where they'd respawn, or the Overworld's spawn if their bed is in Frostheim.
+ *
+ * <p>{@code /frostheim snow}: is it snowing, and how long for; {@code on} and {@code off} change it, for a while.
+ */
+public final class FrostheimCommand {
+	private FrostheimCommand() {}
+
+	private interface Trip {
+		void send(ServerPlayer player);
+	}
+
+	public static void init() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, registries, selection) -> dispatcher.register(Commands.literal("frostheim")
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("go")
+						.executes(ctx -> go(ctx, List.of(ctx.getSource().getPlayerOrException())))
+						.then(Commands.argument("players", EntityArgument.players())
+								.executes(ctx -> go(ctx, EntityArgument.getPlayers(ctx, "players")))))
+				.then(Commands.literal("home")
+						.executes(ctx -> home(ctx, List.of(ctx.getSource().getPlayerOrException())))
+						.then(Commands.argument("players", EntityArgument.players())
+								.executes(ctx -> home(ctx, EntityArgument.getPlayers(ctx, "players")))))
+				.then(Commands.literal("snow")
+						.executes(FrostheimCommand::weather)
+						.then(Commands.literal("on").executes(ctx -> snow(ctx, true)))
+						.then(Commands.literal("off").executes(ctx -> snow(ctx, false))))));
+	}
+
+	private static int go(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
+		ServerLevel to = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		if (to == null) return none(ctx);
+		return trip(ctx, players, true, p -> {
+			double scale = p.level().dimension() == Level.OVERWORLD ? 1 / to.dimensionType().coordinateScale() : 0;
+			BlockPos at = FireplaceTravel.landing(to, BlockPos.containing(p.getX() * scale, 0, p.getZ() * scale));
+			p.teleport(new TeleportTransition(to, Vec3.atBottomCenterOf(at), Vec3.ZERO, p.getYRot(), p.getXRot(), Set.of(), TeleportTransition.DO_NOTHING));
+		});
+	}
+
+	private static int home(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
+		return trip(ctx, players, false, p -> {
+			TeleportTransition bed = p.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
+			if (bed.newLevel().dimension() == Frostheim.LEVEL) { // their bed is there
+				ServerLevel overworld = ctx.getSource().getServer().overworld();
+				BlockPos at = FireplaceTravel.landing(overworld, overworld.getRespawnData().pos());
+				bed = new TeleportTransition(overworld, Vec3.atBottomCenterOf(at), Vec3.ZERO, p.getYRot(), p.getXRot(), Set.of(), TeleportTransition.DO_NOTHING);
+			}
+			p.teleport(bed);
+		});
+	}
+
+	/** Moves only those on the wrong side. */
+	private static int trip(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players, boolean there, Trip trip) {
+		int moved = 0;
+		for (ServerPlayer p : players) {
+			if ((p.level().dimension() == Frostheim.LEVEL) == there) continue;
+			trip.send(p);
+			moved++;
+		}
+		int n = moved;
+		if (n == 0) {
+			ctx.getSource().sendFailure(Component.translatable(there ? "commands.xmas.frostheim.go.already" : "commands.xmas.frostheim.home.already"));
+		} else {
+			ctx.getSource().sendSuccess(() -> Component.translatable(there ? "commands.xmas.frostheim.go" : "commands.xmas.frostheim.home", n), true);
+		}
+		return n;
+	}
+
+	private static int snow(CommandContext<CommandSourceStack> ctx, boolean on) {
+		if (ctx.getSource().getServer().getLevel(Frostheim.LEVEL) == null) return none(ctx);
+		FrostheimWeather.set(ctx.getSource().getServer(), on);
+		ctx.getSource().sendSuccess(() -> Component.translatable(on ? "commands.xmas.frostheim.snow.on" : "commands.xmas.frostheim.snow.off"), true);
+		return 1;
+	}
+
+	private static int weather(CommandContext<CommandSourceStack> ctx) {
+		WeatherData now = FrostheimWeather.get(ctx.getSource().getServer());
+		int minutes = Math.max(1, Math.round(Math.max(now.getClearWeatherTime(), now.getRainTime()) / 1200f));
+		ctx.getSource().sendSuccess(() -> Component.translatable(now.isRaining() ? "commands.xmas.frostheim.snow.snowing" : "commands.xmas.frostheim.snow.clear", minutes), false);
+		return now.isRaining() ? 1 : 0;
+	}
+
+	private static int none(CommandContext<CommandSourceStack> ctx) {
+		ctx.getSource().sendFailure(Component.translatable("commands.xmas.frostheim.none"));
+		return 0;
+	}
+}

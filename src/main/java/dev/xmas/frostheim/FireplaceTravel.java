@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import dev.xmas.registry.ModBlocks;
 import java.util.Set;
@@ -34,7 +34,7 @@ public final class FireplaceTravel {
 	private static final int HEIGHT = Hearth.MIN_HEIGHT;
 
 	static TeleportTransition destination(ServerLevel from, Entity entity, BlockPos inside) {
-		ResourceKey<Level> other = NorthPole.otherEnd(from.dimension());
+		ResourceKey<Level> other = Frostheim.otherEnd(from.dimension());
 		ServerLevel to = other == null ? null : from.getServer().getLevel(other);
 		BlockState fire = from.getBlockState(inside);
 		if (to == null || !fire.is(ModBlocks.FIREPLACE_PORTAL)) return null;
@@ -69,16 +69,31 @@ public final class FireplaceTravel {
 				TeleportTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(corner)));
 	}
 
-	/** Builds a lit fireplace on the ground near {@code near}, always out in the open. Returns the corner of its hearth. */
-	static BlockPos build(ServerLevel level, BlockPos near, Direction.Axis axis) {
-		Direction right = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-		Direction front = right.getClockWise();
-		// Heights are only known where the land is loaded.
+	/** Somewhere to stand near here, under the sky: dry ground if there's any close by. */
+	public static BlockPos landing(ServerLevel level, BlockPos near) {
+		loadRound(level, near);
+		for (BlockPos.MutableBlockPos column : BlockPos.spiralAround(near, SEARCH, Direction.EAST, Direction.SOUTH)) {
+			BlockPos feet = ground(level, column);
+			BlockState floor = level.getBlockState(feet.below());
+			if (floor.isSolid() && !floor.is(Blocks.ICE) && free(level.getBlockState(feet)) && free(level.getBlockState(feet.above()))) return feet;
+		}
+		return near.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, near.getX(), near.getZ()));
+	}
+
+	/** Heights are only known where the land is loaded. */
+	private static void loadRound(ServerLevel level, BlockPos near) {
 		for (int x = near.getX() - SEARCH - 4 >> 4; x <= near.getX() + SEARCH + 4 >> 4; x++) {
 			for (int z = near.getZ() - SEARCH - 4 >> 4; z <= near.getZ() + SEARCH + 4 >> 4; z++) {
 				level.getChunk(x, z);
 			}
 		}
+	}
+
+	/** Builds a lit fireplace on the ground near {@code near}, always out in the open. Returns the corner of its hearth. */
+	static BlockPos build(ServerLevel level, BlockPos near, Direction.Axis axis) {
+		Direction right = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+		Direction front = right.getClockWise();
+		loadRound(level, near);
 		BlockPos best = null;
 		BlockPos passable = null;
 		for (BlockPos.MutableBlockPos column : BlockPos.spiralAround(near, SEARCH, Direction.EAST, Direction.SOUTH)) {

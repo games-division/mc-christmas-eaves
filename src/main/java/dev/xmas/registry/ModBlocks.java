@@ -220,7 +220,7 @@ public final class ModBlocks {
 		return block;
 	}
 
-	// The North Pole (owner, 2026-12-30): NORTH-POLE.md.
+	// Frostheim (owner, 2026-12-30): FROSTHEIM.md.
 	/** Full blocks of candy cane, the trunks of the candy forest, one for each flavour. 3 states: axis. */
 	public static final List<Block> CANDY_CANE_BLOCKS = List.of(caneBlock("candy_cane", MapColor.COLOR_RED, 0),
 			caneBlock("glow_candy_cane", MapColor.COLOR_ORANGE, 12), caneBlock("chorus_candy_cane", MapColor.COLOR_PURPLE, 0),
@@ -230,12 +230,12 @@ public final class ModBlocks {
 		return witch(cane + "_block", RotatedPillarBlock::new, Properties.of().mapColor(colour).strength(0.8f).sound(SoundType.BONE_BLOCK).lightLevel(s -> light));
 	}
 
-	/** A row of them, all lit, in a brick hearth opens the way to the North Pole. 4 states: axis and lit. */
-	public static final Block YULE_LOG = witch("yule_log", dev.xmas.pole.YuleLogBlock::new,
+	/** A row of them, all lit, in a brick hearth opens the way to Frostheim. 4 states: axis and lit. */
+	public static final Block YULE_LOG = witch("yule_log", dev.xmas.frostheim.YuleLogBlock::new,
 			Properties.of().mapColor(BARK).instrument(NoteBlockInstrument.BASS).strength(1.0f).sound(SoundType.WOOD).noOcclusion()
-					.lightLevel(s -> s.getValue(dev.xmas.pole.YuleLogBlock.LIT) ? 12 : 0));
+					.lightLevel(s -> s.getValue(dev.xmas.frostheim.YuleLogBlock.LIT) ? 12 : 0));
 	/** The magic fire in a lit fireplace (no item). 2 states: axis. */
-	public static final Block FIREPLACE_PORTAL = block("fireplace_portal", dev.xmas.pole.FireplacePortalBlock::new,
+	public static final Block FIREPLACE_PORTAL = block("fireplace_portal", dev.xmas.frostheim.FireplacePortalBlock::new,
 			Properties.of().noCollision().noOcclusion().strength(-1.0f).sound(SoundType.GLASS).lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
 
 	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */

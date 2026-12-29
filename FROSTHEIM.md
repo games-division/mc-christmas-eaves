@@ -1,6 +1,6 @@
-# The North Pole: a world of its own (design draft)
+# Frostheim: a world of its own (design draft)
 
-Status: draft for the owner to mark up, 2026-12-30. The basic world is built on the branch `north-pole` (0.32.0-alpha.1), not released.
+Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.4), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
 **Owner** = the owner's idea or decision. **Proposed** = a suggestion waiting for a yes or no.
 
 ## The idea
@@ -157,7 +157,9 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
   - Tundra: wind-bent dwarf spruces, half-frozen ponds, red shrubs, lichen, ferns and bushes, a few poppies, small crags, fallen logs, gravel.
   - Ice fields: jagged ice ridges, long snow dunes, frozen ponds, now and then a big ice arch. Snow all the way down where the ground steps, not dirt.
   - Ice mountains: leaning crags of rock and of ice, frozen waterfalls on cliffs, snow dunes, a few dwarf spruces. Rock under the snow, not dirt.
-- **Weather (owner, 2026-12-30: snowfall should be very common; 0.32.0-alpha.3).** The world has weather of its own (`PoleWeather`): snow for 10 to 30 minutes, then 2.5 to 7.5 clear, about four fifths of the time (numbers proposed). No thunder. On the tundra it falls but doesn't settle. `/weather` run there sets the weather there.
+- **Name (owner, 2026-12-30): the world is Frostheim**, "home of frost", chosen over The Frost Fields, Winterheim, Forstheim and Iskaldheim. No Minecraft mod was found using it. The North Pole is the spot in Santa's village with the barber's pole (proposed). Its id is `xmas:frostheim` from 0.32.0-alpha.4; worlds made with alpha.1 to alpha.3 still open, but what was at the old `xmas:north_pole` doesn't carry over.
+- **Commands (owner, 2026-12-30): `/frostheim` for this world, `/xmas` for Christmas itself.** Ops only: `/frostheim go [players]`, `/frostheim home [players]`, `/frostheim snow`, `/frostheim snow on`, `/frostheim snow off`.
+- **Weather (owner, 2026-12-30: snowfall should be very common; 0.32.0-alpha.3).** The world has weather of its own (`FrostheimWeather`): snow for 10 to 30 minutes, then 2.5 to 7.5 clear, about four fifths of the time (numbers proposed). No thunder. On the tundra it falls but doesn't settle. `/weather` run there sets the weather there.
   - Fixed with it: alpha.1 and alpha.2 shared the Overworld's weather, which made the Overworld's change twice as fast.
   - For the aurora: clear nights are now rare, so it should show through snow, or the clear spells should favour nights.
 - New fireplaces are never built on ordinary ice, which their light would melt: they go on land within 16 blocks, or on a raised brick floor.
@@ -179,4 +181,3 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 Answered 2026-12-30: fireplace; no golden ticket; open all year with December changes; building allowed; no named snowman; Jack Frost a trickster; Yule log lights the fireplace; Christmas jumpers keep you safe from winter piglins.
 
 1. Santa's sack: one per player each year, or something else? (Not needed until stage 5.)
-- **The world's name (owner, 2026-12-30: not chosen yet).** The North Pole could stay the name of the spot with the barber's pole. Players' worlds are saved under the id `xmas:north_pole`, so if the id is to change too, that has to happen before release.

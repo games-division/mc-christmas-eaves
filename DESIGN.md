@@ -879,12 +879,16 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 
 ### 0.32.0-alpha.1: the North Pole, basic world (2026-12-30)
 
-A world of its own, reached through a brick fireplace lit with a row of enchanted Yule logs. The owner's decisions, what's built and what's still to come are in [NORTH-POLE.md](NORTH-POLE.md). Not for release yet.
+A world of its own, reached through a brick fireplace lit with a row of enchanted Yule logs. The owner's decisions, what's built and what's still to come are in [FROSTHEIM.md](FROSTHEIM.md). Not for release yet.
 
 ### 0.32.0-alpha.2: scenery at the North Pole (2026-12-30)
 
-- **Owner:** the land looked bare. The tundra, ice fields and ice mountains now have ponds, dwarf spruces, ice ridges and arches, snow dunes, crags and frozen waterfalls. Details are in [NORTH-POLE.md](NORTH-POLE.md).
+- **Owner:** the land looked bare. The tundra, ice fields and ice mountains now have ponds, dwarf spruces, ice ridges and arches, snow dunes, crags and frozen waterfalls. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
 ### 0.32.0-alpha.3: snow at the North Pole (2026-12-30)
 
-- **Owner:** snowfall should be very common there. The North Pole now has its own weather, snowing about four fifths of the time. This also stops the Overworld's weather running twice as fast, as it did in alpha.1 and alpha.2. Details are in [NORTH-POLE.md](NORTH-POLE.md).
+- **Owner:** snowfall should be very common there. The North Pole now has its own weather, snowing about four fifths of the time. This also stops the Overworld's weather running twice as fast, as it did in alpha.1 and alpha.2. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.4: Frostheim (2026-12-30)
+
+- **Owner:** the world at the other end of the fireplace is called Frostheim. New `/frostheim` commands go with it; `/xmas` keeps the Christmas ones. Details are in [FROSTHEIM.md](FROSTHEIM.md).

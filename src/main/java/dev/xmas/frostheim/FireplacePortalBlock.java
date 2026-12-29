@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,7 +68,7 @@ public class FireplacePortalBlock extends Block implements Portal {
 			BlockState neighbour, RandomSource random) {
 		Direction.Axis axis = state.getValue(AXIS);
 		boolean inPlane = side.getAxis() == axis || side.getAxis() == Direction.Axis.Y;
-		if (inPlane && neighbour != state && Hearth.find(level, pos, axis, NorthPole::isFrame, s -> s == state).isEmpty()) {
+		if (inPlane && neighbour != state && Hearth.find(level, pos, axis, Frostheim::isFrame, s -> s == state).isEmpty()) {
 			return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
 		}
 		return super.updateShape(state, level, ticks, pos, side, neighbourPos, neighbour, random);

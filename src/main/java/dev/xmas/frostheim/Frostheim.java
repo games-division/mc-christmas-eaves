@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import dev.xmas.Xmas;
 import net.minecraft.core.Registry;
@@ -14,13 +14,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The North Pole: a world of snow and ice, reached through a fireplace (NORTH-POLE.md). The world itself is data:
- * data/xmas/dimension/north_pole.json and what it refers to, written by tools/build_data.py.
+ * Frostheim: a world of snow and ice, reached through a fireplace (FROSTHEIM.md). The world itself is data:
+ * data/xmas/dimension/frostheim.json and what it refers to, written by tools/build_data.py.
  */
-public final class NorthPole {
-	private NorthPole() {}
+public final class Frostheim {
+	private Frostheim() {}
 
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Xmas.id("north_pole"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Xmas.id("frostheim"));
 	/** What a hearth can be built of. */
 	public static final TagKey<Block> FRAME = TagKey.create(Registries.BLOCK, Xmas.id("fireplace_frame"));
 

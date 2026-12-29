@@ -36,7 +36,7 @@
                 "type": "minecraft:quarter_negative",
                 "input": {
                   "type": "minecraft:mul",
-                  "left": "xmas:north_pole/depth",
+                  "left": "xmas:frostheim/depth",
                   "right": "minecraft:overworld/factor"
                 }
               },
@@ -64,7 +64,7 @@
             "left": 0.2734375,
             "right": "minecraft:overworld/factor"
           },
-          "right": "xmas:north_pole/offset"
+          "right": "xmas:frostheim/offset"
         },
         "right": -128.0
       },

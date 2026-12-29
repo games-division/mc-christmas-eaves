@@ -1,7 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-package dev.xmas.pole;
+package dev.xmas.frostheim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.material.FluidState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Hearths and which leads to which (NORTH-POLE.md). */
+/** Hearths and which leads to which (FROSTHEIM.md). */
 class FireplaceTest {
 	@BeforeAll
 	static void start() {
@@ -139,10 +139,10 @@ class FireplaceTest {
 
 	@Test
 	void whereTheyLead() {
-		assertEquals(NorthPole.LEVEL, NorthPole.otherEnd(Level.OVERWORLD));
-		assertEquals(Level.OVERWORLD, NorthPole.otherEnd(NorthPole.LEVEL));
-		assertNull(NorthPole.otherEnd(Level.NETHER));
-		assertNull(NorthPole.otherEnd(Level.END));
+		assertEquals(Frostheim.LEVEL, Frostheim.otherEnd(Level.OVERWORLD));
+		assertEquals(Level.OVERWORLD, Frostheim.otherEnd(Frostheim.LEVEL));
+		assertNull(Frostheim.otherEnd(Level.NETHER));
+		assertNull(Frostheim.otherEnd(Level.END));
 	}
 
 	private static GlobalPos home(int x) {
@@ -150,7 +150,7 @@ class FireplaceTest {
 	}
 
 	private static GlobalPos away(int x) {
-		return GlobalPos.of(NorthPole.LEVEL, new BlockPos(x, 64, 0));
+		return GlobalPos.of(Frostheim.LEVEL, new BlockPos(x, 64, 0));
 	}
 
 	/** Neighbours 32 blocks apart are 2 apart at the Pole: each still gets their own way home. */
