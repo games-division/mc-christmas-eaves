@@ -2004,7 +2004,7 @@ POLE_BIOMES = {
     "tundra": {"surface": [x("pole_open_pond"), x("pole_crag_small")],
                "plants": [x("pole_boulder"), x("trees_dwarf_spruce"), x("pole_fallen_spruce"), mc("patch_red_shrub"), mc("patch_grass_taiga_2"), x("pole_lichen"),
                           x("pole_heath"), x("pole_poppies"), mc("patch_berry_common")], "snow": False,
-               "animals": [("fox", 8, 2, 4), ("rabbit", 10, 2, 3), ("polar_bear", 1, 1, 2)], "rain": False, "grass": "#9a8f55"},
+               "animals": [("fox", 8, 2, 4), ("rabbit", 10, 2, 3), ("polar_bear", 1, 1, 2)], "grass": "#9a8f55"},
     "candy_forest": {"surface": [], "plants": [x("trees_candy_cane"), x("trees_gingerbread"), x("pole_gumdrops")], "animals": [("rabbit", 6, 2, 3)],
                      "sky": "#f2b8d8", "fog": "#ffe3f0", "water": "#6b3a1e"},
     "snowy_pine_forest": {"surface": [], "plants": [x("trees_pole_radiata"), mc("trees_taiga"), mc("patch_berry_common")],

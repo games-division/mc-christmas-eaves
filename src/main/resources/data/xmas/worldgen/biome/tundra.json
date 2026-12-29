@@ -106,7 +106,7 @@
     "water_color": "#3d57d6",
     "grass_color": "#9a8f55"
   },
-  "has_precipitation": false,
+  "has_precipitation": true,
   "temperature": 0.0,
   "features": [
     [],

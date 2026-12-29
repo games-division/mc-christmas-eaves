@@ -157,6 +157,9 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
   - Tundra: wind-bent dwarf spruces, half-frozen ponds, red shrubs, lichen, ferns and bushes, a few poppies, small crags, fallen logs, gravel.
   - Ice fields: jagged ice ridges, long snow dunes, frozen ponds, now and then a big ice arch. Snow all the way down where the ground steps, not dirt.
   - Ice mountains: leaning crags of rock and of ice, frozen waterfalls on cliffs, snow dunes, a few dwarf spruces. Rock under the snow, not dirt.
+- **Weather (owner, 2026-12-30: snowfall should be very common; 0.32.0-alpha.3).** The world has weather of its own (`PoleWeather`): snow for 10 to 30 minutes, then 2.5 to 7.5 clear, about four fifths of the time (numbers proposed). No thunder. On the tundra it falls but doesn't settle. `/weather` run there sets the weather there.
+  - Fixed with it: alpha.1 and alpha.2 shared the Overworld's weather, which made the Overworld's change twice as fast.
+  - For the aurora: clear nights are now rare, so it should show through snow, or the clear spells should favour nights.
 - New fireplaces are never built on ordinary ice, which their light would melt: they go on land within 16 blocks, or on a raised brick floor.
 - Fireplaces go in pairs and remember each other. The first trip builds the other end on level ground nearby. If one end is knocked down, going through builds a new one near where it was.
 - Candy cane blocks in five flavours, candy cane trees and gingerbread trees.
@@ -176,3 +179,4 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 Answered 2026-12-30: fireplace; no golden ticket; open all year with December changes; building allowed; no named snowman; Jack Frost a trickster; Yule log lights the fireplace; Christmas jumpers keep you safe from winter piglins.
 
 1. Santa's sack: one per player each year, or something else? (Not needed until stage 5.)
+- **The world's name (owner, 2026-12-30: not chosen yet).** The North Pole could stay the name of the spot with the barber's pole. Players' worlds are saved under the id `xmas:north_pole`, so if the id is to change too, that has to happen before release.
