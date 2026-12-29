@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:large_present_dyed"
+      }
+    },
+    "has_large_present": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:large_present"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_large_present"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:large_present_dyed"
+    ]
+  }
+}

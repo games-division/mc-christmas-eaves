@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:penguin_jumper_dyed"
+      }
+    },
+    "has_penguin_jumper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:penguin_jumper"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_penguin_jumper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:penguin_jumper_dyed"
+    ]
+  }
+}

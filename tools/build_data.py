@@ -1082,6 +1082,20 @@ def stars():
 
 def recipe(name, obj):
     put(f"data/{NS}/recipe/{name}.json", obj)
+    unlock(name, obj)
+
+
+def unlock(name, r):
+    """The recipe book only shows recipes a player has unlocked: having any one ingredient unlocks ours (for dyeing, the item to dye)."""
+    if r["type"] == f"{NS}:speckled_star":
+        return  # a recipe worked out in code, which the book can't show
+    wanted = [r["target"]] if "target" in r else r.get("ingredients") or list(r.get("key", {}).values()) or [r["ingredient"]]
+    wanted = list(dict.fromkeys(wanted))
+    criteria = {"has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": x(name)}}}
+    for w in wanted:
+        criteria["has_" + w.split(":")[1]] = {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": w}]}}
+    put(f"data/{NS}/advancement/recipes/{name}.json", {"parent": "minecraft:recipes/root", "criteria": criteria,
+        "requirements": [list(criteria)], "rewards": {"recipes": [x(name)]}})
 
 
 def shaped(name, category, group, pattern, key, count=1):
@@ -1176,6 +1190,8 @@ def recipes():
     lights_recipe("warm_white_string_lights", ["white_dye", "yellow_dye"])
     lights_recipe("icicle_lights", ["white_dye", "light_blue_dye"])
     lights_recipe("star_lights", ["gold_nugget", "gold_nugget"])
+    recipe("power_cable", {"type": "minecraft:crafting_shapeless", "category": "redstone", "group": "xmas_lights",
+                           "ingredients": [mc("string"), mc("redstone"), mc("copper_ingot")], "result": {"count": 8, "id": x("power_cable")}})
     # Garland and tinsel (proposed): needles threaded on string with a few berries; string and shiny nuggets.
     shaped("pine_garland", "misc", "xmas_garland", ["NNN", "SBS"], {"N": x(NEEDLES), "S": mc("string"), "B": mc("sweet_berries")}, 6)
     for name, extra in TINSELS.items():

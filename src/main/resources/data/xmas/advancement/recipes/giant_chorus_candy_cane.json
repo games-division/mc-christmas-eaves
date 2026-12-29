@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:giant_chorus_candy_cane"
+      }
+    },
+    "has_chorus_candy_cane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:chorus_candy_cane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chorus_candy_cane"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:giant_chorus_candy_cane"
+    ]
+  }
+}

@@ -855,3 +855,10 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **Pieces (numbers proposed):** ham 4 slices (8 hunger each); turkey 2 legs (8), then 2 slices (6); chocolate cake 7 (3); fruit cake 7 (4); pavlova 7 (3).
 - The whole foods are no longer in `c:foods/edible_when_placed`, as they aren't eaten where they stand. They're in `xmas:santa_treats`, so they still go on the plate. The meats are in `c:foods/cooked_meat`.
 - Anyone can take a piece, as with treats on a plate, even in someone else's claim.
+
+### 0.30.1: recipes you can look up (2026-12-29)
+
+- **Owner:** searching the recipe book found none of our recipes. The book only shows recipes a player has unlocked, and nothing unlocked ours.
+- Every recipe now has an unlock (`data/xmas/advancement/recipes/`, written by `recipe()` in `tools/build_data.py`): having **any one** of its ingredients shows it. Dyeing unlocks by the thing to dye, not the dye. A player who already holds the ingredients gets them the next time they join.
+- Speckled stars stay out of the book: they're one recipe worked out in code.
+- **Owner:** every recipe is in the description, with pictures that go through the colours, woods and flavours in one animation. They're taken in the game by `the-farm/tools/recipe-shots` (`run-xmas.sh`, then `gifs.py`) and kept in `docs/recipes/`.

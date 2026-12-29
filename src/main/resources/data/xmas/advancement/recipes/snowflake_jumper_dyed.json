@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:snowflake_jumper_dyed"
+      }
+    },
+    "has_snowflake_jumper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:snowflake_jumper"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_snowflake_jumper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:snowflake_jumper_dyed"
+    ]
+  }
+}

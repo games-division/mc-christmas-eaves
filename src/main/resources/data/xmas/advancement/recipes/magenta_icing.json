@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:magenta_icing"
+      }
+    },
+    "has_white_icing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:white_icing"
+          }
+        ]
+      }
+    },
+    "has_magenta_dye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:magenta_dye"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_white_icing",
+      "has_magenta_dye"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:magenta_icing"
+    ]
+  }
+}

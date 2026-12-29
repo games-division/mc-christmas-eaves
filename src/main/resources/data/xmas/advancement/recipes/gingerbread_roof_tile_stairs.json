@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:gingerbread_roof_tile_stairs"
+      }
+    },
+    "has_gingerbread_roof_tiles": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:gingerbread_roof_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gingerbread_roof_tiles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:gingerbread_roof_tile_stairs"
+    ]
+  }
+}

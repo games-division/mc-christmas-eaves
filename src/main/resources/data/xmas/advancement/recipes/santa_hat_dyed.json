@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:santa_hat_dyed"
+      }
+    },
+    "has_santa_hat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:santa_hat"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_santa_hat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:santa_hat_dyed"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:reindeer_jumper_dyed"
+      }
+    },
+    "has_reindeer_jumper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:reindeer_jumper"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_reindeer_jumper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:reindeer_jumper_dyed"
+    ]
+  }
+}

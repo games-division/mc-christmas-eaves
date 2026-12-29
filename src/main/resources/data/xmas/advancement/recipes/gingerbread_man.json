@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:gingerbread_man"
+      }
+    },
+    "has_gingerbread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:gingerbread"
+          }
+        ]
+      }
+    },
+    "has_white_icing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:white_icing"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gingerbread",
+      "has_white_icing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:gingerbread_man"
+    ]
+  }
+}

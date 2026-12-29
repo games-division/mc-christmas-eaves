@@ -107,6 +107,109 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 - Server operators can try Christmas early: `/xmas santa fly`, `/xmas santa presents`, `/xmas santa test`, or `/xmas date 12-25`. `/xmas date real` goes back to the real date.
 - Open source under the Mozilla Public License 2.0. You're welcome to use it in modpacks.
 
+## Recipes
+
+Every recipe shows in the recipe book once you have one of its ingredients, except speckled stars. Where there's a choice of colour, wood or flavour, the picture goes through them.
+
+### Christmas dinner
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Christmas Ham** | Honey bottle over 3 cooked porkchops, with a bone below. | ![Christmas Ham recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/ham-fa278dbd.png) |
+| **Roast Turkey** | Sweet berries over 3 cooked chicken, with bread below. | ![Roast Turkey recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/turkey-24ccf7e2.png) |
+| **Chocolate Cake** | Cocoa beans, milk bucket, cocoa beans; sugar, any egg, sugar; 3 wheat. | ![Chocolate Cake recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/chocolate_cake-b5bab970.gif) |
+| **Fruit Cake** | Sweet berries, apple, sweet berries; sugar, any egg, sugar; 3 wheat. | ![Fruit Cake recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/fruit_cake-413fd4cd.gif) |
+| **Pavlova** | Sweet berries, milk bucket, glow berries; 3 sugar; 3 eggs of any kind. | ![Pavlova recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/pavlova-77542731.gif) |
+| **Fruit Mince Pie ×4** | 2 wheat, sugar, apple and sweet berries, in any order. | ![Fruit Mince Pie recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/fruit_mince_pie-bf906dc0.png) |
+
+### Sweets and hot chocolate
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Candy Cane ×4** | 3 sugar and 2 of the flavour: sweet berries, glow berries, chorus fruit, melon slices or apples. | ![Candy Cane recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/candy_canes-13f346a1.gif) |
+| **Marshmallow ×3** | 2 sugar and bone meal. | ![Marshmallow recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/marshmallow-64d4a15b.png) |
+| **Gumdrop ×4** | 2 sugar and sweet berries. | ![Gumdrop recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gumdrop-db7da1b9.png) |
+| **Hot Chocolate** | Marshmallow, cocoa beans, milk bucket and any mug. | ![Hot Chocolate recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/hot_chocolate_one-0412d546.gif) |
+| **Hot Chocolate ×3** | 3 marshmallows; cocoa beans, milk bucket, cocoa beans; 3 mugs of the same kind. | ![Hot Chocolate recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/hot_chocolate_three-102050a1.gif) |
+| **Mug ×3** | 5 clay balls in a U. | ![Mug recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/mug-05909477.png) |
+| **Coloured Mug ×3** | The same, with a dye in the gap. All 16 colours. | ![Coloured Mug recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/coloured_mugs-511efd5f.gif) |
+| **Christmas mugs** | A plain mug with: red and white dye (Santa), brown and red dye (reindeer), a snowball and a carrot (snowman), blue and green dye (tree), or a candy cane. | ![Christmas mugs recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/christmas_mugs-7a125506.gif) |
+| **Plate ×2** | 3 clay balls in a row. | ![Plate recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/plate-5224146d.png) |
+
+### Gingerbread
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Gingerbread Dough ×4** | 3 wheat, sugar, cocoa beans and any egg. | ![Gingerbread Dough recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_dough-45280350.gif) |
+| **Gingerbread** | Bake the dough in a furnace or smoker, or on a campfire. | ![Gingerbread recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread-85646f2c.gif) |
+| **Gingerbread Man or Woman ×2** | Gingerbread with white icing for a man, pink for a woman. | ![Gingerbread Man or Woman recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_people-b98b9a6d.gif) |
+| **White Icing ×8** | 2 sugar and any egg. | ![White Icing recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/white_icing-97e627c7.gif) |
+| **Coloured Icing ×8** | 8 white icing round a dye. | ![Coloured Icing recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/coloured_icing-b6ae50a0.gif) |
+| **Building pieces** | 4 gingerbread make 4 blocks; the blocks make stairs, slabs and walls. Doors and trapdoors are made from gingerbread like wooden ones, and windows from 6 gingerbread with 3 glass. | ![Building pieces recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_building-0bba8df2.gif) |
+| **Roof tiles** | 4 gingerbread blocks make 4 roof tiles, which make stairs and slabs too. | ![Roof tiles recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_roof-420790b1.gif) |
+| **Small gingerbread house** | White icing on top; 3 gingerbread; a torch between 2 more. | ![Small gingerbread house recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_house-087753f9.png) |
+| **Gingerbread Crumbs ×4** | 1 gingerbread. | ![Gingerbread Crumbs recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/gingerbread_crumbs-7a85f353.png) |
+| **Witch's Oven** | 3 white icing over a furnace, with 5 gingerbread blocks round it. | ![Witch's Oven recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/witch_oven-a9bc6390.png) |
+| **Candy Cane Bars ×16** | 6 candy canes in two rows. | ![Candy Cane Bars recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/candy_cane_bars-b1e137eb.png) |
+
+### The tree
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Tree Pot** | 2 bricks for the rim, dirt in the middle, 3 terracotta round it. | ![Tree Pot recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/tree_pot-771ee548.png) |
+| **Bauble ×4** | 4 stained glass round a torch. All 16 colours. | ![Bauble recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/baubles-958abd28.gif) |
+| **Metal, gem and ice stars** | 5 of the material round glowstone dust: iron, copper, gold, diamond, emerald, netherite, redstone, lapis, amethyst, quartz, prismarine or ice. | ![Metal, gem and ice stars recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/metal_and_gem_stars-db9deaeb.gif) |
+| **Wooden stars** | The same, with any planks. | ![Wooden stars recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/wooden_stars-59d79c2e.gif) |
+| **Glass stars** | The same, with plain or stained glass. | ![Glass stars recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/glass_stars-4ac039b8.gif) |
+| **Speckled star** | Any of those stars, with a speckle in the empty bottom square: an iron, copper or gold nugget, redstone, lapis, emerald, diamond or amethyst. The speckle has to differ from the star. | ![Speckled star recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/speckled_star-05ed5e93.gif) |
+| **Radiant Star** | 5 gold ingots round a nether star. | ![Radiant Star recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/radiant_star-4deb510a.png) |
+
+### Lights and garlands
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Light strings ×4** | String, glowstone dust and a glass pane, with red, lime and blue dye (multicoloured), white and yellow dye (warm white), 2 gold nuggets (stars), or white and light blue dye (icicles). | ![Light strings recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/string_and_star_lights-5e6e1f8d.gif) |
+| **Light Controller** | Redstone, comparator, redstone over 3 pine planks. | ![Light Controller recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/light_controller-fa16e941.png) |
+| **Power Cable ×8** | String, redstone and a copper ingot. | ![Power Cable recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/power_cable-a3483e29.png) |
+| **Town Light Switch** | Stone button; red dye, light controller, red dye; 3 iron ingots. | ![Town Light Switch recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/town_light_switch-4db0870d.png) |
+| **Pine Garland ×6** | 3 pine needles over string, sweet berries, string. | ![Pine Garland recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/pine_garland-9f51ce11.png) |
+| **Tinsel ×4** | String with 3 gold nuggets (gold) or 3 iron nuggets (silver); add red dye to the iron for red. | ![Tinsel recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/tinsel-af235afd.gif) |
+
+### Presents and post
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Presents** | Paper round string and gold nuggets, in three sizes. The large one has a chest inside. | ![Presents recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/presents-268c7cae.gif) |
+| **Stocking** | White wool on top and 3 wool of any colour in a boot shape. | ![Stocking recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/stocking-ffe9204b.gif) |
+| **Any colour you like** | Put a present or stocking with a dye. What's inside stays there. | ![Any colour you like recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/dyed_gifts-56767c86.gif) |
+| **Christmas List** | Paper and red dye. | ![Christmas List recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/christmas_list-e6928368.png) |
+| **North Pole Letterbox** | 5 iron ingots, a snowball and red dye. | ![North Pole Letterbox recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/north_pole_letterbox-c7ddeee9.png) |
+| **Holly Wreath** | 4 leaves of any kind, 3 sweet berries and red dye in a ring. | ![Holly Wreath recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/holly_wreath-d67c6ab9.gif) |
+
+### Out on the lawn
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Blank inflatable ×2** | 7 white wool round a slime ball, with glowstone dust below. | ![Blank inflatable recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/inflatable-9e207bf1.png) |
+| **Santa, reindeer and sleigh** | An inflatable with red and white wool (Santa), brown wool and a carrot (reindeer), or red wool and a chest (sleigh). | ![Santa, reindeer and sleigh recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/santa_reindeer_sleigh-19c1d2d8.gif) |
+| **Giant Candy Cane** | 4 candy canes of one flavour in the shape of a hook. | ![Giant Candy Cane recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/giant_candy_canes-e93410b3.gif) |
+| **Top Hat** | Black wool; red dye; 3 black wool. | ![Top Hat recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/top_hat-054a5afd.png) |
+| **Bonnet** | A poppy over 3 pink wool. | ![Bonnet recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/bonnet-06b319f9.png) |
+
+### Hats and jumpers
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Santa Hat** | White wool; 3 red wool; 3 white wool. | ![Santa Hat recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/santa_hat-e8e8b23b.png) |
+| **Christmas jumpers** | 8 wool of one colour, with the design in the neck: pine sapling, carrot, snowball, candy cane, snow block, red dye, gingerbread man, sweet berries, glowstone dust, feather, cocoa beans or gold nugget. | ![Christmas jumpers recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/christmas_jumpers-02e4827c.gif) |
+| **Any colour you like** | Put a hat or jumper with a dye. | ![Any colour you like recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/dyed_clothes-753b3e04.gif) |
+
+### Pine timber
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **The wood set** | The same recipes as any other wood: planks, stairs, slabs, fences, gates, doors, trapdoors, pressure plates, buttons and wood. Stripped pine wood makes stairs and slabs too. | ![The wood set recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/pine_timber-e2756bf1.gif) |
+
 ## Building
 
 Needs Java 25: `./gradlew build` puts the jar in `build/libs/`. The files in `src/main/resources` are written by `tools/build_data.py` and `tools/build_textures.py`, so change those rather than the files. Design decisions are in [DESIGN.md](DESIGN.md).

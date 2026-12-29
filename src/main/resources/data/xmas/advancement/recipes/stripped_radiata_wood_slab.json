@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:stripped_radiata_wood_slab"
+      }
+    },
+    "has_stripped_radiata_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:stripped_radiata_wood"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_radiata_wood"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:stripped_radiata_wood_slab"
+    ]
+  }
+}

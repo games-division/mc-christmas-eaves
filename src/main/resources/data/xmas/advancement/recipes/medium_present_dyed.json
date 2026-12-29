@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:medium_present_dyed"
+      }
+    },
+    "has_medium_present": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:medium_present"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_medium_present"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:medium_present_dyed"
+    ]
+  }
+}

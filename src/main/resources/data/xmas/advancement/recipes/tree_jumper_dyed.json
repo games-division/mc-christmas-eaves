@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:tree_jumper_dyed"
+      }
+    },
+    "has_tree_jumper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:tree_jumper"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tree_jumper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:tree_jumper_dyed"
+    ]
+  }
+}
