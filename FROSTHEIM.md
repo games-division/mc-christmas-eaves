@@ -1,6 +1,6 @@
 # Frostheim: a world of its own (design draft)
 
-Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.4), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
+Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.5), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
 **Owner** = the owner's idea or decision. **Proposed** = a suggestion waiting for a yes or no.
 
 ## The idea
@@ -62,7 +62,7 @@ A separate world of snow and ice, as rich as the Nether, with Santa's village hi
 - **Proposed:** the village can't be broken or looted, so the first visitors don't spoil it.
 
 ### Clues to find it
-1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night in clear weather. Some shader packs may hide it.
+1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night. The lights themselves are in 0.32.0-alpha.5; they don't point anywhere until there's a village. Some shader packs may hide them.
 2. **Elf villages** (owner): an elf will point you roughly the right way.
 3. **North Pole compass** (owner). **Proposed:** earned from elf trades or loot, not crafted. If everyone starts with one, there's no search.
 
@@ -161,12 +161,12 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 - **Commands (owner, 2026-12-30): `/frostheim` for this world, `/xmas` for Christmas itself.** Ops only: `/frostheim go [players]`, `/frostheim home [players]`, `/frostheim snow`, `/frostheim snow on`, `/frostheim snow off`.
 - **Weather (owner, 2026-12-30: snowfall should be very common; 0.32.0-alpha.3).** The world has weather of its own (`FrostheimWeather`): snow for 10 to 30 minutes, then 2.5 to 7.5 clear, about four fifths of the time (numbers proposed). No thunder. On the tundra it falls but doesn't settle. `/weather` run there sets the weather there.
   - Fixed with it: alpha.1 and alpha.2 shared the Overworld's weather, which made the Overworld's change twice as fast.
-  - For the aurora: clear nights are now rare, so it should show through snow, or the clear spells should favour nights.
+- **Aurora (owner, 2026-12-30: showing through the snow; 0.32.0-alpha.5).** Four waving ribbons every night, green at the foot, teal then violet above, at 70% while it snows. Drawn by the player's own computer with a small shader (`Aurora`), so it costs the server nothing. Checked in both OpenGL and Vulkan. If the shader can't be made, there's just no aurora. For the village: turn the ribbons, which run east to west now, to stream towards it.
 - New fireplaces are never built on ordinary ice, which their light would melt: they go on land within 16 blocks, or on a raised brick floor.
 - Fireplaces go in pairs and remember each other. The first trip builds the other end on level ground nearby. If one end is knocked down, going through builds a new one near where it was.
 - Candy cane blocks in five flavours, candy cane trees and gingerbread trees.
 - Hostile mobs for now: strays, skeletons, zombies and spiders. No creepers or endermen (proposed).
-- Not yet: aurora, coming home by dropping down the chimney, the ice skeleton, the village, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
+- Not yet: coming home by dropping down the chimney, the ice skeleton, the village, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
 - Checked: an existing world gains the North Pole without errors. Not checked: land claims, memory on the server, taking the mod out again.
 
 ## To check in stage 1

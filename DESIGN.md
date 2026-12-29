@@ -892,3 +892,7 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 ### 0.32.0-alpha.4: Frostheim (2026-12-30)
 
 - **Owner:** the world at the other end of the fireplace is called Frostheim. New `/frostheim` commands go with it; `/xmas` keeps the Christmas ones. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.5: the aurora (2026-12-30)
+
+- **Owner:** northern lights at night in Frostheim, showing through the snow; pointing to the village comes later. Details are in [FROSTHEIM.md](FROSTHEIM.md).
