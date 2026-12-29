@@ -862,3 +862,9 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - Every recipe now has an unlock (`data/xmas/advancement/recipes/`, written by `recipe()` in `tools/build_data.py`): having **any one** of its ingredients shows it. Dyeing unlocks by the thing to dye, not the dye. A player who already holds the ingredients gets them the next time they join.
 - Speckled stars stay out of the book: they're one recipe worked out in code.
 - **Owner:** every recipe is in the description, with pictures that go through the colours, woods and flavours in one animation. They're taken in the game by `the-farm/tools/recipe-shots` (`run-xmas.sh`, then `gifs.py`) and kept in `docs/recipes/`.
+
+### 0.30.2: food pushes icing aside (2026-12-29)
+
+- **Owner:** a turkey wouldn't go on a table next to an iced flower pot. Icing on a block's side is kept in the space beside that block, so a space that looked empty was taken.
+- Christmas dinner (ham, turkey, the cakes, pavlova) can now be set down in a space that holds **only icing**. The icing pops off above the food, one item a line (none in creative, as when it's broken).
+- Lights, power cable, garland and tinsel still block the space, with or without icing. So does icing for any other block.

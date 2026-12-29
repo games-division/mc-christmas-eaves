@@ -248,7 +248,7 @@ public final class ModBlocks {
 	public static final java.util.List<Block> FEAST = java.util.List.of(HAM, TURKEY, CHOCOLATE_CAKE, FRUIT_CAKE, PAVLOVA);
 
 	static {
-		FEAST.forEach(food -> item(BuiltInRegistries.BLOCK.getKey(food).getPath(), food, (b, p) -> new BlockItem(b, p.stacksTo(1))));
+		FEAST.forEach(food -> item(BuiltInRegistries.BLOCK.getKey(food).getPath(), food, (b, p) -> new dev.xmas.item.FeastItem(b, p.stacksTo(1))));
 	}
 
 	private static Properties feastProps(MapColor colour) {

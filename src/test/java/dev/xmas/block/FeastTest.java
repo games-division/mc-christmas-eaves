@@ -89,6 +89,7 @@ class FeastTest {
 			assertTrue(lang.has("block.xmas." + name(food)));
 			assertTrue(json("/data/xmas/tags/item/santa_treats.json").toString().contains("\"xmas:" + name(food) + '"'), name(food)); // whole, on the plate
 			assertEquals(1, food.asItem().components().get(DataComponents.MAX_STACK_SIZE));
+			assertTrue(food.asItem() instanceof dev.xmas.item.FeastItem, name(food)); // pushes icing aside
 		}
 		for (String n : names) {
 			assertEquals("xmas:" + n, json("/data/xmas/recipe/" + n + ".json").getAsJsonObject("result").get("id").getAsString());

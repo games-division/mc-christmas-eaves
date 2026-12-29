@@ -172,6 +172,11 @@ public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
 		return withDrape(face, 0, Piece.SINGLE, 0);
 	}
 
+	/** Icing, and no lights, cable, garland or tinsel? */
+	public boolean onlyIcing() {
+		return !icing.isEmpty() && !hasLights() && trims == 0;
+	}
+
 	public boolean isEmpty() {
 		return edgeKinds == 0 && drapes == 0 && trims == 0 && icing.isEmpty();
 	}

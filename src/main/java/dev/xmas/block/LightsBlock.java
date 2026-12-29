@@ -4,6 +4,7 @@
 package dev.xmas.block;
 
 import dev.xmas.block.entity.LightsBlockEntity;
+import dev.xmas.item.FeastItem;
 import dev.xmas.lights.Edges;
 import dev.xmas.lights.Icing;
 import dev.xmas.lights.IcingLines;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -111,6 +113,13 @@ public class LightsBlock extends Block implements EntityBlock {
 	@Override
 	protected boolean propagatesSkylightDown(BlockState state) {
 		return true;
+	}
+
+	/** Christmas dinner can take the place of icing, which {@link FeastItem} gives back; lights and garland stay put. */
+	@Override
+	protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
+		return ctx.getItemInHand().getItem() instanceof FeastItem
+				&& ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof LightsBlockEntity be && be.data().onlyIcing();
 	}
 
 	/** One item back per lit edge, garlanded edge and hanging strip piece. */

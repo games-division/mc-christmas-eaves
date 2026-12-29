@@ -125,4 +125,17 @@ class IcingTest {
 		assertEquals(2, drops.stream().filter(s -> s.is(ModItems.ICING.get(DyeColor.RED))).findFirst().orElseThrow().getCount());
 		assertEquals(1, drops.stream().filter(s -> s.is(ModItems.ICING.get(DyeColor.WHITE))).findFirst().orElseThrow().getCount());
 	}
+
+	/** Owner, 2026-12-29: Christmas food can go where there's only icing. */
+	@Test
+	void onlyIcingGivesWayToFood() {
+		int edge = Edges.of(Edges.UP, Edges.NORTH);
+		LightsData iced = LightsData.EMPTY.withIcing(Icing.place(Edges.EAST, Edges.UP), DyeColor.WHITE.getId());
+		assertTrue(iced.onlyIcing());
+		assertFalse(LightsData.EMPTY.onlyIcing());
+		assertFalse(iced.withEdge(edge, LightKind.MULTI.id).onlyIcing());
+		assertFalse(iced.withEdge(edge, LightKind.CABLE.id).onlyIcing());
+		assertFalse(iced.withTrim(edge, LightKind.GARLAND.id).onlyIcing());
+		assertFalse(iced.withDrape(Edges.WEST, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0).onlyIcing());
+	}
 }
