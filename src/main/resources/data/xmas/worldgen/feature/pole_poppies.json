@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:poppy"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:oxeye_daisy"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

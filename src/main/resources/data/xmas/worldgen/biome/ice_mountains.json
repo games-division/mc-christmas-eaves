@@ -101,7 +101,12 @@
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
     ],
-    [],
+    [
+      "xmas:pole_crag",
+      "xmas:pole_serac",
+      "xmas:pole_fall",
+      "xmas:pole_dune"
+    ],
     [],
     [
       "minecraft:ore_dirt",
@@ -139,7 +144,8 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "xmas:trees_dwarf_spruce_rare"
     ],
     [
       "minecraft:freeze_top_layer"

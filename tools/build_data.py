@@ -1999,9 +1999,11 @@ ORES = [mc(n) for n in ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower
 # name -> its own features by step (4: what stands on the surface, 9: plants), the animals, its sky and water, and anything else.
 # Every biome lists shared features in the same order: the game refuses to load a world where two disagree.
 POLE_BIOMES = {
-    "ice_fields": {"surface": [mc("ice_spike"), mc("ice_patch")], "plants": [x("pole_ice_boulder"), x("pole_snow_drift"), mc("patch_berry_rare"), x("trees_pole_spruce")],
+    "ice_fields": {"surface": [x("pole_pond"), x("pole_arch"), x("pole_ridge"), x("pole_dune"), mc("ice_spike"), mc("ice_patch")], "plants": [x("pole_ice_boulder"), x("pole_snow_drift"), mc("patch_berry_rare"), x("trees_pole_spruce")],
                    "animals": [("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
-    "tundra": {"surface": [], "plants": [x("pole_boulder"), mc("patch_grass_taiga_2"), mc("patch_berry_common")], "snow": False,
+    "tundra": {"surface": [x("pole_open_pond"), x("pole_crag_small")],
+               "plants": [x("pole_boulder"), x("trees_dwarf_spruce"), x("pole_fallen_spruce"), mc("patch_red_shrub"), mc("patch_grass_taiga_2"), x("pole_lichen"),
+                          x("pole_heath"), x("pole_poppies"), mc("patch_berry_common")], "snow": False,
                "animals": [("fox", 8, 2, 4), ("rabbit", 10, 2, 3), ("polar_bear", 1, 1, 2)], "rain": False, "grass": "#9a8f55"},
     "candy_forest": {"surface": [], "plants": [x("trees_candy_cane"), x("trees_gingerbread"), x("pole_gumdrops")], "animals": [("rabbit", 6, 2, 3)],
                      "sky": "#f2b8d8", "fog": "#ffe3f0", "water": "#6b3a1e"},
@@ -2009,7 +2011,7 @@ POLE_BIOMES = {
                           "animals": [("fox", 8, 2, 4), ("rabbit", 6, 2, 3)]},
     "frozen_sea": {"icebergs": [mc("iceberg_packed"), mc("iceberg_blue")], "surface": [mc("blue_ice")], "plants": [], "modifier": "frozen",
                    "animals": [("polar_bear", 2, 1, 2)], "water": "#3938c9"},
-    "ice_mountains": {"surface": [], "plants": [], "animals": [("goat", 5, 1, 3)]},
+    "ice_mountains": {"surface": [x("pole_crag"), x("pole_serac"), x("pole_fall"), x("pole_dune")], "plants": [x("trees_dwarf_spruce_rare")], "animals": [("goat", 5, 1, 3)]},
 }
 
 
@@ -2113,11 +2115,14 @@ def pole_ground():
                                       when(noise(-0.25, 0.25), block("grass_block")), block("snow_block"))),
               biome("candy_forest", block("snow_block")),
               biome("ice_mountains", mc("overworld/biome_surface/frozen_peaks")),
-              biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.2, 0.3), block("coarse_dirt")),
+              biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.2, 0.3), block("coarse_dirt")), when(noise(-0.34, -0.28), block("gravel")),
                                   when(noise(0.45, 0.6), block("moss_block")), when(noise(-0.6, -0.45), block("snow_block")), block("grass_block"))))
     put(f"data/{NS}/worldgen/material_rule/north_pole.json", seq(
         mc("bedrock_floor"), mc("overworld/copper_ore_vein"), mc("overworld/iron_ore_vein"),
-        when({"type": "minecraft:above_preliminary_surface"}, seq(when(mc("on_floor"), when(mc("not_underwater"), top)), mc("overworld/surface"))),
+        when({"type": "minecraft:above_preliminary_surface"}, seq(when(mc("on_floor"), when(mc("not_underwater"), top)),
+                                                              # No brown edges where snowy land steps down.
+                                                              when(mc("under_floor"), when(mc("not_underwater"), seq(biome("ice_fields", block("snow_block")), biome("ice_mountains", block("stone"))))),
+                                                              mc("overworld/surface"))),
         mc("overworld/underground")))
 
 
@@ -2173,6 +2178,34 @@ def north_pole():
     for heap, of, how in (("ice_boulder", "packed_ice", {"type": "minecraft:rarity_filter", "chance": 5}), ("snow_drift", "snow_block", {"type": "minecraft:rarity_filter", "chance": 2})):
         put(f"data/{NS}/worldgen/feature/pole_{heap}.json", {"type": "minecraft:block_blob", "can_place_on": on_snow, "state": mc(of)})
         placed(f"pole_{heap}", x(f"pole_{heap}"), how)
+    # The shapes in Scenery.java.
+    rare = lambda n: {"type": "minecraft:rarity_filter", "chance": n}
+    state = lambda n: {"id": mc(n)}
+    crag = lambda rock, streak, lo, hi: {"rock": state(rock), "streak": state(streak), "low": lo, "high": hi}
+    for name, kind, how, more in (
+            ("pole_pond", "frozen_pond", rare(3), {"open": 0.0}), ("pole_open_pond", "frozen_pond", count(1), {"open": 0.7}),
+            ("pole_arch", "ice_arch", rare(24), {}), ("pole_ridge", "ice_ridge", rare(7), {}), ("pole_dune", "snow_dune", rare(2), {}),
+            ("pole_crag", "crag", rare(3), crag("stone", "andesite", 4, 11)), ("pole_crag_small", "crag", rare(9), crag("andesite", "mossy_cobblestone", 2, 5)),
+            ("pole_serac", "crag", rare(5), crag("packed_ice", "blue_ice", 4, 12)), ("pole_fall", "frozen_fall", count(3), {}),
+            ("trees_dwarf_spruce", "dwarf_spruce", count(2), {}), ("trees_dwarf_spruce_rare", "dwarf_spruce", rare(2), {})):
+        put(f"data/{NS}/worldgen/feature/{name}.json", {"type": x(kind), **more})
+        placed(name, x(name), how)
+    placed("pole_fallen_spruce", mc("fallen_spruce_tree"), rare(14))
+
+    def patch(name, blocks, tries, *how):
+        """Low plants scattered round a spot, as the game's own patches are."""
+        put(f"data/{NS}/worldgen/feature/{name}.json", {"type": "minecraft:simple_block", "to_place": blocks})
+        near = lambda n: {"type": "minecraft:trapezoid", "min": -n, "max": n, "plateau": 0}
+        put(f"data/{NS}/worldgen/placed_feature/{name}.json", {"feature": x(name), "placement": [
+            *how, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}, count(tries),
+            {"type": "minecraft:offset", "x": near(6), "y": near(2), "z": near(6)},
+            {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"},
+                {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": [mc("grass_block"), mc("coarse_dirt"), mc("moss_block")]}]}}]})
+    some = lambda *kinds: {"type": "minecraft:weighted", "entries": [{"data": s_, "weight": w} for s_, w in kinds]}
+    patch("pole_lichen", some((state("pale_moss_carpet"), 3), (state("moss_carpet"), 1)), 40)
+    patch("pole_heath", some((state("fern"), 3), (state("bush"), 3), (state("short_dry_grass"), 2)), 24)
+    patch("pole_poppies", some((state("poppy"), 3), (state("oxeye_daisy"), 1)), 14, rare(4))
     placed("pole_boulder", mc("forest_rock"), {"type": "minecraft:rarity_filter", "chance": 6})
     put(f"data/{NS}/worldgen/feature/pole_gumdrops.json", {"type": "minecraft:simple_block", "to_place": {"type": "minecraft:weighted", "entries": [
         {"data": {"id": x("gumdrop"), "properties": {"colour": c}}, "weight": 1} for c in ("red", "green", "yellow", "purple")]}})

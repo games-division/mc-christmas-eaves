@@ -1,0 +1,11 @@
+{
+  "type": "xmas:crag",
+  "rock": {
+    "id": "minecraft:packed_ice"
+  },
+  "streak": {
+    "id": "minecraft:blue_ice"
+  },
+  "low": 4,
+  "high": 12
+}

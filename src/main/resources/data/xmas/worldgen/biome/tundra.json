@@ -120,7 +120,10 @@
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
     ],
-    [],
+    [
+      "xmas:pole_open_pond",
+      "xmas:pole_crag_small"
+    ],
     [],
     [
       "minecraft:ore_dirt",
@@ -160,7 +163,13 @@
     [
       "minecraft:glow_lichen",
       "xmas:pole_boulder",
+      "xmas:trees_dwarf_spruce",
+      "xmas:pole_fallen_spruce",
+      "minecraft:patch_red_shrub",
       "minecraft:patch_grass_taiga_2",
+      "xmas:pole_lichen",
+      "xmas:pole_heath",
+      "xmas:pole_poppies",
       "minecraft:patch_berry_common"
     ],
     []

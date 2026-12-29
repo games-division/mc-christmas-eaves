@@ -880,3 +880,7 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 ### 0.32.0-alpha.1: the North Pole, basic world (2026-12-30)
 
 A world of its own, reached through a brick fireplace lit with a row of enchanted Yule logs. The owner's decisions, what's built and what's still to come are in [NORTH-POLE.md](NORTH-POLE.md). Not for release yet.
+
+### 0.32.0-alpha.2: scenery at the North Pole (2026-12-30)
+
+- **Owner:** the land looked bare. The tundra, ice fields and ice mountains now have ponds, dwarf spruces, ice ridges and arches, snow dunes, crags and frozen waterfalls. Details are in [NORTH-POLE.md](NORTH-POLE.md).

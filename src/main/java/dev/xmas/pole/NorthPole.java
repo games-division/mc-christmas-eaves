@@ -36,5 +36,6 @@ public final class NorthPole {
 	public static void init() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Xmas.id("candy_cane_tree"), CandyCaneTreeFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Xmas.id("gingerbread_tree"), GingerbreadTreeFeature.CODEC);
+		Scenery.init();
 	}
 }

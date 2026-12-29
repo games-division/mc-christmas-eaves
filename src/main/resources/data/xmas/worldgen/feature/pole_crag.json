@@ -1,0 +1,11 @@
+{
+  "type": "xmas:crag",
+  "rock": {
+    "id": "minecraft:stone"
+  },
+  "streak": {
+    "id": "minecraft:andesite"
+  },
+  "low": 4,
+  "high": 11
+}

@@ -153,6 +153,10 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 - The Yule log, the fireplace and its magic fire. The hearth is bricks round an opening at least 2 wide and 3 high; corners don't matter. It works between the Overworld and the North Pole only.
 - Yule logs go right across the bottom of the hearth, one per block of width, and every one has to be burning before the way opens (owner, 2026-12-30). Fire spreads to a log from a burning one beside it, or from ordinary fire, within a few seconds (owner, 2026-12-30). A lit log stays lit until the row is complete.
 - Ice fields: ice spikes, packed ice boulders, snow drifts, a few spruces, berry bushes, patches of snowy grass, igloos, and polar bears, rabbits and foxes. No villages (the North Pole gets its own).
+- **Scenery (owner, 2026-12-30: the land looked bare; 0.32.0-alpha.2).** Our own shapes are in `Scenery.java`; how often each appears is in `tools/build_data.py`.
+  - Tundra: wind-bent dwarf spruces, half-frozen ponds, red shrubs, lichen, ferns and bushes, a few poppies, small crags, fallen logs, gravel.
+  - Ice fields: jagged ice ridges, long snow dunes, frozen ponds, now and then a big ice arch. Snow all the way down where the ground steps, not dirt.
+  - Ice mountains: leaning crags of rock and of ice, frozen waterfalls on cliffs, snow dunes, a few dwarf spruces. Rock under the snow, not dirt.
 - New fireplaces are never built on ordinary ice, which their light would melt: they go on land within 16 blocks, or on a raised brick floor.
 - Fireplaces go in pairs and remember each other. The first trip builds the other end on level ground nearby. If one end is knocked down, going through builds a new one near where it was.
 - Candy cane blocks in five flavours, candy cane trees and gingerbread trees.

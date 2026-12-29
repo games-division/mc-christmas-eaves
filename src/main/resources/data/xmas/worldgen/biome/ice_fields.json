@@ -120,6 +120,10 @@
       "minecraft:monster_room_deep"
     ],
     [
+      "xmas:pole_pond",
+      "xmas:pole_arch",
+      "xmas:pole_ridge",
+      "xmas:pole_dune",
       "minecraft:ice_spike",
       "minecraft:ice_patch"
     ],
