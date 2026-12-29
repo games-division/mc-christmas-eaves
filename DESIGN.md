@@ -847,3 +847,11 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **States:** 7 for each cake (`bites`), 16 for each roast (`facing`, and `carved` for the four stages). Plain models, no block entity or renderer.
 - **Turkey is made of chicken:** the game has no turkeys, and a new animal for one dinner would be too much.
 - They're in the shared tags `c:foods/edible_when_placed` and `c:foods/pie`, which is also how our plate knows the blocks are food.
+
+### 0.30.0: a slice in the hand (2026-12-29)
+
+- **Owner:** right-clicking the food took a serving and left nothing in the hand (it was eaten on the spot, as the game's cake is). "You end up with a slice, or piece (turkey leg, turkey slice) when you right click on the main item, and you can then eat the slice."
+- A right-click cuts a piece, hungry or not: into an empty hand, onto a stack of the same in it, or else into the inventory (dropped if that's full). Pieces stack to 64, and go on Santa's plate.
+- **Pieces (numbers proposed):** ham 4 slices (8 hunger each); turkey 2 legs (8), then 2 slices (6); chocolate cake 7 (3); fruit cake 7 (4); pavlova 7 (3).
+- The whole foods are no longer in `c:foods/edible_when_placed`, as they aren't eaten where they stand. They're in `xmas:santa_treats`, so they still go on the plate. The meats are in `c:foods/cooked_meat`.
+- Anyone can take a piece, as with treats on a plate, even in someone else's claim.

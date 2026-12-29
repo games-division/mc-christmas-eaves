@@ -3,6 +3,11 @@
     "minecraft:cookie",
     "xmas:gingerbread_man",
     "xmas:gingerbread_woman",
-    "minecraft:carrot"
+    "minecraft:carrot",
+    "xmas:chocolate_cake",
+    "xmas:fruit_cake",
+    "xmas:pavlova",
+    "xmas:ham",
+    "xmas:turkey"
   ]
 }

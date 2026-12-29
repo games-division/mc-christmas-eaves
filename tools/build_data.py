@@ -392,6 +392,8 @@ def treats():
 CAKES = {"chocolate_cake": "Chocolate Cake", "fruit_cake": "Fruit Cake", "pavlova": "Pavlova"}
 ROASTS = {"ham": "Christmas Ham", "turkey": "Roast Turkey"}
 MINCE_PIE = "fruit_mince_pie"
+PIECES = {"ham_slice": "Slice of Ham", "turkey_leg": "Turkey Leg", "turkey_slice": "Slice of Turkey", "chocolate_cake_slice": "Slice of Chocolate Cake",
+          "fruit_cake_slice": "Slice of Fruit Cake", "pavlova_slice": "Slice of Pavlova"}
 # Plain colours for the small pieces, 4 x 4 pixels each in feast_bits.png (build_textures.py).
 BITS = ["cream", "cherry", "leaf", "kiwi", "passionfruit", "blueberry", "bone", "chocolate"]
 
@@ -478,7 +480,7 @@ def feast():
             write(f"{name}_{gone}", elements, {"dish": b("plate"), "skin": b(f"{name}_skin"), "inside": b(f"{name}_inner"), "particle": b(f"{name}_skin")})
         put(f"assets/{NS}/blockstates/{name}.json", {"variants": {
             f"carved={gone},facing={side}": variant(b(f"{name}_{gone}"), yr=yr) for gone in range(4) for side, yr in FACING_Y.items()}})
-    for name in [*CAKES, *ROASTS, MINCE_PIE]:
+    for name in [*CAKES, *ROASTS, *PIECES, MINCE_PIE]:
         put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
         item_def(name, f"{NS}:item/{name}")
 
@@ -1305,8 +1307,8 @@ def tags():
     warm = [x(HAT)] + [x(f"{d}_jumper") for d in JUMPERS]
     tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
     tag("item", "minecraft", "cauldron_can_remove_dye", warm)
-    tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")])  # always goes on a plate, as does anything edible (ModItems.goesOnPlate)
-    tag("item", "c", "foods/edible_when_placed", [x(n) for n in [*CAKES, *ROASTS]])  # other mods' plates and the like; ours goes by it too
+    tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")] + [x(n) for n in [*CAKES, *ROASTS]])  # always goes on a plate, as does anything edible (ModItems.goesOnPlate)
+    tag("item", "c", "foods/cooked_meat", [x(n) for n in ("ham_slice", "turkey_leg", "turkey_slice")])
     tag("item", "c", "foods/pie", [x(MINCE_PIE)])
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
@@ -1465,6 +1467,8 @@ def lang():
         out[f"item.{NS}.{c}_icing"] = c.replace("_", " ").title() + " Icing"
     out[f"item.{NS}.marshmallow"] = "Marshmallow"
     out[f"item.{NS}.{MINCE_PIE}"] = "Fruit Mince Pie"
+    for n, name in PIECES.items():
+        out[f"item.{NS}.{n}"] = name
     for n, name in {**CAKES, **ROASTS}.items():
         out[f"block.{NS}.{n}"] = name
     for mug in MUGS:
@@ -1705,7 +1709,7 @@ def lang():
             "Right-click to set it down, empty hand to pick it up",
         ],
         "feast": [
-            "Set it down on a table and right-click to eat a serving",
+            "Set it down on a table and right-click it: cut a piece to eat",
             "Uncut, you can break it to pick it up again",
         ],
         "plate": [

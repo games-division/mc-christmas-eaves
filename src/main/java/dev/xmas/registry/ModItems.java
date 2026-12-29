@@ -175,8 +175,18 @@ public final class ModItems {
 	public static final Item GINGERBREAD_MAN = plain("gingerbread_man", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
 	public static final Item GINGERBREAD_WOMAN = plain("gingerbread_woman", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
 
-	/** Christmas dinner's little one (owner, 2026-12-29); the rest is set down to eat: {@link ModBlocks#FEAST}. */
-	public static final Item FRUIT_MINCE_PIE = plain("fruit_mince_pie", new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build());
+	/** Christmas dinner (owner, 2026-12-29): what's cut from {@link ModBlocks#FEAST}, and pies to eat as they are. */
+	public static final Item HAM_SLICE = plain("ham_slice", serving(8, 0.8F));
+	public static final Item TURKEY_LEG = plain("turkey_leg", serving(8, 0.8F));
+	public static final Item TURKEY_SLICE = plain("turkey_slice", serving(6, 0.6F));
+	public static final Item CHOCOLATE_CAKE_SLICE = plain("chocolate_cake_slice", serving(3, 0.2F));
+	public static final Item FRUIT_CAKE_SLICE = plain("fruit_cake_slice", serving(4, 0.4F));
+	public static final Item PAVLOVA_SLICE = plain("pavlova_slice", serving(3, 0.1F));
+	public static final Item FRUIT_MINCE_PIE = plain("fruit_mince_pie", serving(4, 0.3F));
+
+	private static FoodProperties serving(int nutrition, float saturation) {
+		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
+	}
 
 	private static Item plain(String name, @org.jspecify.annotations.Nullable FoodProperties food) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));

@@ -239,12 +239,12 @@ public final class ModBlocks {
 	public static final Block PLATE = block("plate", p -> new dev.xmas.treats.TreatsBlock(true, p), treatsProps());
 	public static final Item PLATE_ITEM = item("plate", PLATE);
 
-	/** Christmas dinner (owner, 2026-12-29): eaten where it stands. The cakes have 7 states each, the roasts 16. */
-	public static final Block CHOCOLATE_CAKE = block("chocolate_cake", p -> new dev.xmas.block.FeastBlock.Cake(3, 0.2F, 8, p), feastProps(MapColor.COLOR_BROWN));
-	public static final Block FRUIT_CAKE = block("fruit_cake", p -> new dev.xmas.block.FeastBlock.Cake(4, 0.4F, 7, p), feastProps(MapColor.SNOW));
-	public static final Block PAVLOVA = block("pavlova", p -> new dev.xmas.block.FeastBlock.Cake(3, 0.1F, 6, p), feastProps(MapColor.SNOW));
-	public static final Block HAM = block("ham", p -> new dev.xmas.block.FeastBlock.Roast(8, 0.8F, p), feastProps(MapColor.COLOR_PINK));
-	public static final Block TURKEY = block("turkey", p -> new dev.xmas.block.FeastBlock.Roast(7, 0.6F, p), feastProps(MapColor.COLOR_ORANGE));
+	/** Christmas dinner (owner, 2026-12-29): set down and cut into pieces. The cakes have 7 states each, the roasts 16. */
+	public static final Block CHOCOLATE_CAKE = block("chocolate_cake", p -> new dev.xmas.block.FeastBlock.Cake(gone -> ModItems.CHOCOLATE_CAKE_SLICE, 8, p), feastProps(MapColor.COLOR_BROWN));
+	public static final Block FRUIT_CAKE = block("fruit_cake", p -> new dev.xmas.block.FeastBlock.Cake(gone -> ModItems.FRUIT_CAKE_SLICE, 7, p), feastProps(MapColor.SNOW));
+	public static final Block PAVLOVA = block("pavlova", p -> new dev.xmas.block.FeastBlock.Cake(gone -> ModItems.PAVLOVA_SLICE, 6, p), feastProps(MapColor.SNOW));
+	public static final Block HAM = block("ham", p -> new dev.xmas.block.FeastBlock.Roast(gone -> ModItems.HAM_SLICE, p), feastProps(MapColor.COLOR_PINK));
+	public static final Block TURKEY = block("turkey", p -> new dev.xmas.block.FeastBlock.Roast(gone -> gone < 2 ? ModItems.TURKEY_LEG : ModItems.TURKEY_SLICE, p), feastProps(MapColor.COLOR_ORANGE));
 	public static final java.util.List<Block> FEAST = java.util.List.of(HAM, TURKEY, CHOCOLATE_CAKE, FRUIT_CAKE, PAVLOVA);
 
 	static {

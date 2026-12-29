@@ -3,14 +3,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 package dev.xmas.block;
 
+import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -31,16 +35,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Christmas dinner (owner, 2026-12-29): set down on a table and eaten a serving at a time, as the game's cake is. */
+/** Christmas dinner (owner, 2026-12-29): set down on a table, and cut into pieces to eat. */
 public abstract class FeastBlock extends Block {
-	private final int nutrition;
-	private final float saturation;
+	/** What each cut gives, by how many went before. Looked up when it's needed: the items are made after the blocks. */
+	private final IntFunction<Item> pieces;
 
-	protected FeastBlock(int nutrition, float saturation, Properties props) {
+	protected FeastBlock(IntFunction<Item> pieces, Properties props) {
 		super(props);
-		this.nutrition = nutrition;
-		this.saturation = saturation;
+		this.pieces = pieces;
 		registerDefaultState(stateDefinition.any().setValue(eaten(), 0));
+	}
+
+	/** What the next cut gives. */
+	public Item piece(BlockState state) {
+		return pieces.apply(state.getValue(eaten()));
 	}
 
 	/** How many servings are gone. */
@@ -56,17 +64,22 @@ public abstract class FeastBlock extends Block {
 		return gone < servings() ? state.setValue(eaten(), gone) : Blocks.AIR.defaultBlockState();
 	}
 
+	/** A right-click cuts the next piece, hungry or not: into the hand if it's empty or holds the same, or else the inventory. */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!player.canEat(false)) {
-			return InteractionResult.PASS;
-		}
 		if (!level.isClientSide()) {
-			player.awardStat(Stats.EAT_CAKE_SLICE);
-			player.getFoodData().eat(nutrition, saturation);
-			level.playSound(null, pos, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
-			level.gameEvent(player, GameEvent.EAT, pos);
+			ItemStack piece = new ItemStack(piece(state));
+			ItemStack held = player.getMainHandItem();
+			if (held.isEmpty()) {
+				player.setItemInHand(InteractionHand.MAIN_HAND, piece);
+			} else if (ItemStack.isSameItemSameComponents(held, piece) && held.getCount() < held.getMaxStackSize()) {
+				held.grow(1);
+			} else {
+				player.getInventory().placeItemBackInInventory(piece, Prediction.SERVER_ONLY); // dropped if it's full
+			}
+			level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.7F, 1.2F);
 			level.setBlockAndUpdate(pos, afterServing(state));
+			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -103,8 +116,8 @@ public abstract class FeastBlock extends Block {
 	public static class Cake extends FeastBlock {
 		private final VoxelShape[] shapes;
 
-		public Cake(int nutrition, float saturation, double height, Properties props) {
-			super(nutrition, saturation, props);
+		public Cake(IntFunction<Item> pieces, double height, Properties props) {
+			super(pieces, props);
 			shapes = Block.boxes(6, gone -> Block.box(1 + gone * 2, 0, 1, 15, height, 15));
 		}
 
@@ -130,8 +143,8 @@ public abstract class FeastBlock extends Block {
 		public static final IntegerProperty CARVED = IntegerProperty.create("carved", 0, 3);
 		private static final VoxelShape ALONG_X = Block.box(1, 0, 2, 15, 9, 14), ALONG_Z = Block.box(2, 0, 1, 14, 9, 15);
 
-		public Roast(int nutrition, float saturation, Properties props) {
-			super(nutrition, saturation, props);
+		public Roast(IntFunction<Item> pieces, Properties props) {
+			super(pieces, props);
 			registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
 		}
 

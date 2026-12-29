@@ -13,6 +13,7 @@ import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModItems;
 import java.io.InputStreamReader;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,7 +51,7 @@ class FeastTest {
 	}
 
 	@Test
-	void eachIsEatenServingByServing() {
+	void eachIsCutPieceByPiece() {
 		assertEquals(5, ModBlocks.FEAST.size());
 		for (Block block : ModBlocks.FEAST) {
 			var food = (FeastBlock) block;
@@ -60,6 +61,10 @@ class FeastTest {
 			var state = food.defaultBlockState();
 			for (int gone = 0; gone < food.servings(); gone++) {
 				assertEquals(gone, state.getValue(food.eaten()));
+				var piece = food.piece(state);
+				assertTrue(piece.components().has(DataComponents.FOOD), piece.toString());
+				String whole = food == ModBlocks.TURKEY && gone < 2 ? "turkey_leg" : name(food) + "_slice"; // two legs, then the breast
+				assertEquals("xmas:" + whole, piece.toString());
 				state = food.afterServing(state);
 			}
 			assertTrue(state.isAir(), name(food));
@@ -82,12 +87,17 @@ class FeastTest {
 				}
 			}
 			assertTrue(lang.has("block.xmas." + name(food)));
-			assertTrue(sharedTag("foods/edible_when_placed").contains("\"xmas:" + name(food) + '"'), name(food));
+			assertTrue(json("/data/xmas/tags/item/santa_treats.json").toString().contains("\"xmas:" + name(food) + '"'), name(food)); // whole, on the plate
 			assertEquals(1, food.asItem().components().get(DataComponents.MAX_STACK_SIZE));
 		}
 		for (String n : names) {
 			assertEquals("xmas:" + n, json("/data/xmas/recipe/" + n + ".json").getAsJsonObject("result").get("id").getAsString());
 			assertNotNull(FeastTest.class.getResource("/assets/xmas/textures/item/" + n + ".png"), n);
+		}
+		for (String piece : List.of("ham_slice", "turkey_leg", "turkey_slice", "chocolate_cake_slice", "fruit_cake_slice", "pavlova_slice")) {
+			assertTrue(lang.has("item.xmas." + piece), piece);
+			assertNotNull(FeastTest.class.getResource("/assets/xmas/textures/item/" + piece + ".png"), piece);
+			json("/assets/xmas/items/" + piece + ".json");
 		}
 		assertTrue(lang.has("item.xmas.fruit_mince_pie"));
 		assertTrue(sharedTag("foods/pie").contains("\"xmas:fruit_mince_pie\""));
