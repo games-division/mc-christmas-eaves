@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "candy_cane_block",
+  "key": {
+    "C": "xmas:glow_candy_cane"
+  },
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:glow_candy_cane_block"
+  }
+}

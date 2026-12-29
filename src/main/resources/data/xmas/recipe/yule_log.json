@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:sweet_berries",
+    "L": "#xmas:radiata_logs",
+    "P": "minecraft:blaze_powder"
+  },
+  "pattern": [
+    " B ",
+    "LLL",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:yule_log"
+  }
+}

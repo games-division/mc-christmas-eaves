@@ -649,6 +649,48 @@ def controller_side(rng):
     return px
 
 
+def yule_log(rng):
+    """Bark with a gold ribbon round the middle. The top half has snow along it, with holly leaves and berries."""
+    px = bark_side(rng)
+    px = [[px[x][y] for x in range(16)] for y in range(16)]  # the grain runs along the log
+    for y in range(16):
+        for x in (7, 8):
+            px[y][x] = [(0xE0, 0xAC, 0x28), (0xFF, 0xD8, 0x5A)][(x + y) % 2]
+    for x in range(16):
+        for y in range(2 + (x * 7 % 3), 5 + (x * 5 % 3)):
+            if x not in (7, 8):
+                px[y][x] = [(0xE6, 0xEE, 0xF8), (0xFB, 0xFD, 0xFF)][(x * 3 + y) % 3 > 0]
+    for cx in (3, 12):
+        for dx, dy in ((-2, 0), (-1, 0), (-1, -1), (1, 0), (2, 0), (1, 1), (0, 1)):
+            px[4 + dy][cx + dx] = NEEDLE[3 if dx < 0 else 4]
+        px[4][cx], px[3][cx] = CANE_RED[1], CANE_RED[2]
+    return px
+
+
+def fireplace_portal():
+    """Magic fire: wavering ribbons of ice-blue flame rising, white at the heart with a few gold sparks. 32 frames that loop; see-through."""
+    blues = [(0x14, 0x3A, 0x8E), (0x1E, 0x56, 0xB4), (0x2F, 0x7C, 0xD6), (0x55, 0xAA, 0xF0), (0x96, 0xD6, 0xFF), (0xDE, 0xF5, 0xFF)]
+    wave = lambda v: math.sin(2 * math.pi * v)
+    sparks = [(random.Random(f"spark{i}").randrange(16), random.Random(f"sparky{i}").randrange(32)) for i in range(5)]
+    frames = []
+    for f in range(32):
+        t = f / 32
+        for y in range(16):
+            row = []
+            for x in range(16):
+                u, v = x / 16, y / 16 + t
+                bend = 0.16 * wave(v) + 0.09 * wave(2 * v + u) + 0.05 * wave(3 * v - 2 * u)
+                ribbon = 0.5 + 0.5 * wave(2 * (u + bend))
+                fine = 0.5 + 0.5 * wave(5 * (u + bend) - 2 * v)
+                k = 0.72 * ribbon ** 1.5 + 0.28 * fine
+                row.append((*blues[min(5, int(k * 6))], 160 + round(70 * k)))
+            for sx, sy in sparks:  # up two pixels a frame
+                if (sy - 2 * f) % 32 == y:
+                    row[(sx + (1 if f % 8 < 4 else 0)) % 16] = (0xFF, 0xD0, 0x5A, 240)
+            frames.append(row)
+    return frames
+
+
 def switch_post(rng):
     """Candy stripes, red and white, for the town light switch's post."""
     red, white = [(0xB4, 0x14, 0x1C), (0xD0, 0x20, 0x28)], [(0xE4, 0xE4, 0xEA), (0xF8, 0xF8, 0xFC)]
@@ -2046,6 +2088,10 @@ def main():
         write_png(os.path.join(item, f"{name}.png"), candy_cane_icon(rng(name), stripe))
         write_png(os.path.join(block, f"giant_{name}.png"), giant_cane_side(rng("giant_" + name), stripe))
     write_png(os.path.join(block, "giant_cane_end.png"), giant_cane_end(rng("giant_cane_end")))
+    write_png(os.path.join(block, "yule_log.png"), yule_log(rng("yule_log")))
+    write_png(os.path.join(block, "fireplace_portal.png"), fireplace_portal())
+    with open(os.path.join(block, "fireplace_portal.png.mcmeta"), "w") as f:
+        f.write('{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
     write_png(os.path.join(OUT, "entity", "felt.png"), felt(rng("felt")))
     write_png(os.path.join(OUT, "entity", "glow.png"), [[(0xFF, 0xFF, 0xFF)] * 16 for _y in range(16)])
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))

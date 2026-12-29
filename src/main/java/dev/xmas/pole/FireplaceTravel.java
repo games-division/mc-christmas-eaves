@@ -1,0 +1,173 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.xmas.pole;
+
+import dev.xmas.registry.ModBlocks;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.BlockUtil;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.PortalShape;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+
+/** Going through a fireplace: to the one it's paired with, or to a new one built for it at the other end. */
+public final class FireplaceTravel {
+	private FireplaceTravel() {}
+
+	/** How far from the exact spot to look for a level place to build. */
+	private static final int SEARCH = 16;
+	private static final int WIDTH = Hearth.MIN_WIDTH;
+	private static final int HEIGHT = Hearth.MIN_HEIGHT;
+
+	static TeleportTransition destination(ServerLevel from, Entity entity, BlockPos inside) {
+		ResourceKey<Level> other = NorthPole.otherEnd(from.dimension());
+		ServerLevel to = other == null ? null : from.getServer().getLevel(other);
+		BlockState fire = from.getBlockState(inside);
+		if (to == null || !fire.is(ModBlocks.FIREPLACE_PORTAL)) return null;
+		Direction.Axis axis = fire.getValue(FireplacePortalBlock.AXIS);
+		GlobalPos here = GlobalPos.of(from.dimension(), opening(from, inside).minCorner);
+		FireplaceLinks links = FireplaceLinks.get(from.getServer());
+		GlobalPos there = links.partner(here);
+		if (there == null || !to.getBlockState(there.pos()).is(ModBlocks.FIREPLACE_PORTAL)) {
+			if (entity.isSpectator()) return null;
+			double scale = DimensionType.getTeleportationScale(from.dimensionType(), to.dimensionType());
+			BlockPos near = there != null ? there.pos() : to.getWorldBorder().clampToBounds(entity.getX() * scale, entity.getY(), entity.getZ() * scale);
+			there = GlobalPos.of(to.dimension(), build(to, near, axis));
+			links.link(here, there);
+		}
+		return arriveAt(to, there.pos(), axis, entity);
+	}
+
+	private static BlockUtil.FoundRectangle opening(ServerLevel level, BlockPos inside) {
+		BlockState fire = level.getBlockState(inside);
+		return BlockUtil.getLargestRectangleAround(inside, fire.getValue(FireplacePortalBlock.AXIS), Hearth.MAX, Direction.Axis.Y, Hearth.MAX,
+				p -> level.getBlockState(p) == fire);
+	}
+
+	private static TeleportTransition arriveAt(ServerLevel to, BlockPos corner, Direction.Axis leftAlong, Entity entity) {
+		Direction.Axis axis = to.getBlockState(corner).getValue(FireplacePortalBlock.AXIS);
+		BlockUtil.FoundRectangle opening = opening(to, corner);
+		double middle = opening.axis1Size / 2.0;
+		BlockPos low = opening.minCorner;
+		Vec3 feet = axis == Direction.Axis.X ? new Vec3(low.getX() + middle, low.getY(), low.getZ() + 0.5) : new Vec3(low.getX() + 0.5, low.getY(), low.getZ() + middle);
+		feet = PortalShape.findCollisionFreePosition(feet, to, entity, entity.getDimensions(entity.getPose()));
+		return new TeleportTransition(to, feet, Vec3.ZERO, entity.getYRot() + (axis == leftAlong ? 0 : 90), entity.getXRot(), Set.of(),
+				TeleportTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(corner)));
+	}
+
+	/** Builds a lit fireplace on the ground near {@code near}, always out in the open. Returns the corner of its hearth. */
+	static BlockPos build(ServerLevel level, BlockPos near, Direction.Axis axis) {
+		Direction right = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+		Direction front = right.getClockWise();
+		// Heights are only known where the land is loaded.
+		for (int x = near.getX() - SEARCH - 4 >> 4; x <= near.getX() + SEARCH + 4 >> 4; x++) {
+			for (int z = near.getZ() - SEARCH - 4 >> 4; z <= near.getZ() + SEARCH + 4 >> 4; z++) {
+				level.getChunk(x, z);
+			}
+		}
+		BlockPos best = null;
+		BlockPos passable = null;
+		for (BlockPos.MutableBlockPos column : BlockPos.spiralAround(near, SEARCH, Direction.EAST, Direction.SOUTH)) {
+			if (!level.getWorldBorder().isWithinBounds(column)) continue;
+			BlockPos corner = ground(level, column);
+			if (!fits(level, corner, right, front, 0)) continue;
+			if (fits(level, corner, right, front, 1) && fits(level, corner, right, front, -1)) {
+				best = corner;
+				break;
+			}
+			if (passable == null) passable = corner;
+		}
+		if (best == null) best = passable != null ? passable : platform(level, near, right, front);
+		put(level, best, right, front);
+		return best;
+	}
+
+	/** The first space above the ground, treating snow as nothing. */
+	private static BlockPos ground(ServerLevel level, BlockPos column) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(column.getX(),
+				level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()), column.getZ());
+		while (pos.getY() > level.getMinY() && free(level.getBlockState(pos.below()))) {
+			pos.move(Direction.DOWN);
+		}
+		return pos.immutable();
+	}
+
+	static boolean free(BlockState state) {
+		return state.getFluidState().isEmpty() && (state.canBeReplaced() || state.is(Blocks.SNOW));
+	}
+
+	/** Is there room for the fireplace (frame and all) on solid ground, {@code out} blocks in front of its line? */
+	private static boolean fits(ServerLevel level, BlockPos corner, Direction right, Direction front, int out) {
+		if (corner.getY() + HEIGHT + 5 > level.getMaxY()) return false;
+		for (int w = -1; w <= WIDTH; w++) {
+			BlockPos foot = corner.relative(right, w).relative(front, out);
+			BlockState floor = level.getBlockState(foot.below());
+			// Not on frozen water: the fire would melt it, and whoever comes through would fall in.
+			if (!floor.isSolid() || floor.is(Blocks.ICE)) return false;
+			for (int h = 0; h <= HEIGHT; h++) {
+				if (!free(level.getBlockState(foot.above(h)))) return false;
+			}
+		}
+		return true;
+	}
+
+	/** Nowhere level (steep hills, water, thin ice): a brick floor above whatever's there, so nothing is destroyed. */
+	private static BlockPos platform(ServerLevel level, BlockPos near, Direction right, Direction front) {
+		int y = level.getSeaLevel();
+		for (int w = -1; w <= WIDTH; w++) {
+			for (int out = -1; out <= 1; out++) {
+				BlockPos p = near.relative(right, w).relative(front, out);
+				y = Math.max(y, level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()));
+			}
+		}
+		BlockPos corner = near.atY(Math.min(y + 1, level.getMaxY() - HEIGHT - 6));
+		for (int w = -1; w <= WIDTH; w++) {
+			for (int out = -1; out <= 1; out++) {
+				level.setBlockAndUpdate(corner.relative(right, w).relative(front, out).below(), Blocks.BRICKS.defaultBlockState());
+			}
+		}
+		return corner;
+	}
+
+	/** The hearth, a mantelpiece front and back, and a chimney. */
+	private static void put(ServerLevel level, BlockPos corner, Direction right, Direction front) {
+		BlockState bricks = Blocks.BRICKS.defaultBlockState();
+		for (int w = -1; w <= WIDTH; w++) {
+			for (int h = -1; h <= HEIGHT; h++) {
+				if (w == -1 || w == WIDTH || h == -1 || h == HEIGHT) level.setBlockAndUpdate(corner.relative(right, w).above(h), bricks);
+			}
+			for (Direction side : new Direction[] {front, front.getOpposite()}) {
+				trim(level, corner.relative(right, w).above(HEIGHT).relative(side),
+						Blocks.BRICK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.FACING, side.getOpposite()));
+			}
+		}
+		for (int w = 0; w < WIDTH; w++) {
+			for (int h = 1; h <= 3; h++) {
+				trim(level, corner.relative(right, w).above(HEIGHT + h), bricks);
+			}
+			trim(level, corner.relative(right, w).above(HEIGHT + 4), Blocks.BRICK_WALL.defaultBlockState());
+		}
+		BlockState fire = ModBlocks.FIREPLACE_PORTAL.defaultBlockState().setValue(FireplacePortalBlock.AXIS, right.getAxis());
+		for (BlockPos cell : new Hearth(right.getAxis(), corner, WIDTH, HEIGHT).cells()) {
+			level.setBlock(cell, fire, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+	}
+
+	private static void trim(ServerLevel level, BlockPos pos, BlockState state) {
+		if (free(level.getBlockState(pos))) level.setBlockAndUpdate(pos, state);
+	}
+}

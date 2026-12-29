@@ -26,6 +26,12 @@
     "xmas:snowman",
     "xmas:witch_oven",
     "xmas:gumdrop",
-    "xmas:nibbled_gingerbread"
+    "xmas:nibbled_gingerbread",
+    "xmas:yule_log",
+    "xmas:candy_cane_block",
+    "xmas:glow_candy_cane_block",
+    "xmas:chorus_candy_cane_block",
+    "xmas:watermelon_candy_cane_block",
+    "xmas:sour_apple_candy_cane_block"
   ]
 }

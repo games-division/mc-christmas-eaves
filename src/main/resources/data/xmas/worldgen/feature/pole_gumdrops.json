@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "xmas:gumdrop",
+          "properties": {
+            "colour": "red"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "xmas:gumdrop",
+          "properties": {
+            "colour": "green"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "xmas:gumdrop",
+          "properties": {
+            "colour": "yellow"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "xmas:gumdrop",
+          "properties": {
+            "colour": "purple"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "xmas:block/giant_cane_end",
+    "side": "xmas:block/giant_watermelon_candy_cane"
+  }
+}

@@ -876,3 +876,7 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **Pine garland berries (colours proposed):** glow berry (orange), white, gold, blue, purple and pink, besides the red ones. Glow berries take the place of the sweet berries; the others add a dye (gold: a gold nugget) under them. 6 a craft, as before. None of them gives off light.
 - **One saved format (owner):** 25 kinds don't fit in the old 4 bits, so all garland and tinsel is now saved the same new way, 8 bits each (`Garlands`), with a format number (`garland_format`, now 2). Old garland and tinsel, in cells and on small trees, is converted as it loads, and saved in the new format when its chunk next saves. Still 2 block states.
 - There's no way back: 0.30.2 and older don't read format 2, so going back means restoring a backup.
+
+### 0.32.0-alpha.1: the North Pole, basic world (2026-12-30)
+
+A world of its own, reached through a brick fireplace lit with a row of enchanted Yule logs. The owner's decisions, what's built and what's still to come are in [NORTH-POLE.md](NORTH-POLE.md). Not for release yet.

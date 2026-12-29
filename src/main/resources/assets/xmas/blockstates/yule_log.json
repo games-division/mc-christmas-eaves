@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,lit=false": {
+      "model": "xmas:block/yule_log"
+    },
+    "axis=x,lit=true": {
+      "model": "xmas:block/yule_log_lit"
+    },
+    "axis=z,lit=false": {
+      "model": "xmas:block/yule_log",
+      "y": 90
+    },
+    "axis=z,lit=true": {
+      "model": "xmas:block/yule_log_lit",
+      "y": 90
+    }
+  }
+}

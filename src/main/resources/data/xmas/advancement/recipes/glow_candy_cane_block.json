@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:glow_candy_cane_block"
+      }
+    },
+    "has_glow_candy_cane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:glow_candy_cane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glow_candy_cane"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:glow_candy_cane_block"
+    ]
+  }
+}

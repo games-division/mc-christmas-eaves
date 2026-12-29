@@ -1377,12 +1377,12 @@ def tags():
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
     tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
-    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER), x(NIBBLED), x(OVEN)] + [x(n) for n in GB_NAMES])
+    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
     tag("block", "minecraft", "bars", [x(BARS)])
     # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
     # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
     tag("block", "minecraft", "blocks_motion_no_leaves", [x(n) for n in list(GB_NAMES) + list(PRESENTS) + [f"giant_{c}" for c in CANDY_CANES] + [
-        POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED]])
+        POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1466,6 +1466,15 @@ def lang():
         out[f"{NS}.speckle.{s}"] = s.title()
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
+    out[f"block.{NS}.{YULE_LOG}"] = "Enchanted Yule Log"
+    out[f"block.{NS}.fireplace_portal"] = "Fireplace to the North Pole"
+    out[f"message.{NS}.yule_log.no_hearth"] = "Yule logs need a brick hearth: at least 2 wide and 3 high inside"
+    out[f"message.{NS}.yule_log.more"] = "The logs have to reach right across the hearth: %s more"
+    out[f"message.{NS}.yule_log.wrong_world"] = "Santa's fireplaces don't work here"
+    for cane, (_fruit, name) in CANDY_CANES.items():
+        out[f"block.{NS}.{cane}_block"] = name + " Block"
+    for biome in POLE_BIOMES:
+        out[f"biome.{NS}.{biome}"] = biome.replace("_", " ").title()
     out[f"message.{NS}.star_taken"] = "This tree already has its star"
     out[f"block.{NS}.inflatable"] = "Blank Inflatable"
     out[f"item.{NS}.inflatable.shaped"] = "Inflatable %s"
@@ -1978,10 +1987,246 @@ def witch_house_data():
     tag("villager_trade", "minecraft", "cartographer/level_3", [x(trade)])
 
 
+# ---------------------------------------------------------------- the North Pole (NORTH-POLE.md)
+
+YULE_LOG = "yule_log"
+
+ORES = [mc(n) for n in ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower ore_diorite_upper ore_diorite_lower ore_andesite_upper "
+                        "ore_andesite_lower ore_tuff ore_coal_upper ore_coal_lower ore_iron_upper ore_iron_middle ore_iron_small ore_gold ore_gold_lower "
+                        "ore_redstone ore_redstone_lower ore_diamond ore_diamond_medium ore_diamond_large ore_diamond_buried ore_lapis ore_lapis_buried "
+                        "ore_copper underwater_magma disk_clay disk_gravel").split()]
+
+# name -> its own features by step (4: what stands on the surface, 9: plants), the animals, its sky and water, and anything else.
+# Every biome lists shared features in the same order: the game refuses to load a world where two disagree.
+POLE_BIOMES = {
+    "ice_fields": {"surface": [mc("ice_spike"), mc("ice_patch")], "plants": [x("pole_ice_boulder"), x("pole_snow_drift"), mc("patch_berry_rare"), x("trees_pole_spruce")],
+                   "animals": [("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
+    "tundra": {"surface": [], "plants": [x("pole_boulder"), mc("patch_grass_taiga_2"), mc("patch_berry_common")], "snow": False,
+               "animals": [("fox", 8, 2, 4), ("rabbit", 10, 2, 3), ("polar_bear", 1, 1, 2)], "rain": False, "grass": "#9a8f55"},
+    "candy_forest": {"surface": [], "plants": [x("trees_candy_cane"), x("trees_gingerbread"), x("pole_gumdrops")], "animals": [("rabbit", 6, 2, 3)],
+                     "sky": "#f2b8d8", "fog": "#ffe3f0", "water": "#6b3a1e"},
+    "snowy_pine_forest": {"surface": [], "plants": [x("trees_pole_radiata"), mc("trees_taiga"), mc("patch_berry_common")],
+                          "animals": [("fox", 8, 2, 4), ("rabbit", 6, 2, 3)]},
+    "frozen_sea": {"icebergs": [mc("iceberg_packed"), mc("iceberg_blue")], "surface": [mc("blue_ice")], "plants": [], "modifier": "frozen",
+                   "animals": [("polar_bear", 2, 1, 2)], "water": "#3938c9"},
+    "ice_mountains": {"surface": [], "plants": [], "animals": [("goat", 5, 1, 3)]},
+}
+
+
+def pole_biome(name, b_):
+    def spawns(kinds):
+        return [{"type": mc(kind), "weight": w, "count": lo if lo == hi else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}}
+                for kind, w, lo, hi in kinds]
+    # No creepers or endermen (proposed). The ice skeleton will take the stray's place.
+    mobs = {"creature": spawns(b_["animals"]), "monster": spawns([("stray", 80, 2, 4), ("skeleton", 30, 1, 3), ("zombie", 30, 1, 3), ("spider", 30, 1, 3)]),
+            "ambient": spawns([("bat", 10, 8, 8)]), "underground_water_creature": spawns([("glow_squid", 10, 4, 6)])}
+    if name == "frozen_sea":
+        mobs["water_creature"] = spawns([("squid", 1, 1, 4)])
+        mobs["water_ambient"] = spawns([("salmon", 15, 1, 5), ("cod", 10, 2, 5)])
+    attributes = {mc("gameplay/natural_mob_spawns"): {"argument": {"spawn_costs": {}, "spawns_by_category": mobs}, "modifier": "overlay"},
+                  mc("gameplay/creature_world_gen_spawn_probability"): b_.get("herds", 0.07), mc("visual/sky_color"): b_.get("sky", "#8fb4ff")}
+    if "fog" in b_:
+        attributes[mc("visual/fog_color")] = b_["fog"]
+    effects = {"water_color": b_.get("water", "#3d57d6")}
+    if "grass" in b_:
+        effects["grass_color"] = b_["grass"]
+    out = {"attributes": attributes, "carvers": [mc("cave"), mc("cave_extra_underground"), mc("canyon")], "downfall": 0.4, "effects": effects,
+           "has_precipitation": b_.get("rain", True), "temperature": 0.0,
+           "features": [[], [mc("lake_lava_underground")], b_.get("icebergs", []) + [mc("amethyst_geode")], [mc("monster_room"), mc("monster_room_deep")],
+                        b_["surface"], [], ORES, [], [mc("spring_water"), mc("spring_lava")], [mc("glow_lichen")] + b_["plants"],
+                        [mc("freeze_top_layer")] if b_.get("snow", True) else []]}
+    if "modifier" in b_:
+        out["temperature_modifier"] = b_["modifier"]
+    put(f"data/{NS}/worldgen/biome/{name}.json", out)
+
+
+POLE_COAST = -0.455  # continentalness where the sea stops; the Overworld's is about -0.19
+
+
+def pole_terrain():
+    """The Overworld's terrain with its shallow seas raised into low, rolling land, so only the deep ocean is left as sea (2026-12-30).
+    Heights here are the game's: a surface at 128 * (1 + offset), so sea level (63) is about -0.51."""
+    over, ours_ = lambda n: mc("overworld/" + n), lambda n: x("north_pole/" + n)
+    op = lambda t: lambda a, b_: {"type": mc(t), "left": a, "right": b_}
+    add, mul, sub, div, low, high = (op(t) for t in ("add", "mul", "sub", "div", "min", "max"))
+    noise = lambda n, xz, y: {"type": mc("noise"), "noise": mc(n), "xz_scale": xz, "y_scale": y}
+    clamp = lambda v, lo, hi: {"type": mc("clamp"), "input": v, "min": lo, "max": hi}
+    lerp = lambda alpha, a, b_: {"type": mc("lerp"), "alpha": alpha, "first": a, "second": b_}
+    slope = lambda y0, v0, y1, v1: {"type": mc("gradient"), "axis": "y", "from_coordinate": y0, "from_value": v0, "to_coordinate": y1, "to_value": v1}
+    pick = lambda v, top, inside, outside: {"type": mc("range_choice"), "input": v, "min_inclusive": -1000000.0, "max_exclusive": top,
+                                            "when_in_range": inside, "when_out_of_range": outside}
+    ends = lambda v: lerp(slope(-64, 0.0, -40, 1.0), 0.1171875, lerp(slope(240, 1.0, 256, 0.0), -0.078125, v))  # solid at the bottom, air at the top
+    fn = lambda n, f: put(f"data/{NS}/worldgen/density_function/north_pole/{n}.json", f)
+    point = lambda at, v: {"location": at, "value": v, "derivative": 0.0}
+    plain = {"type": mc("spline"), "spline": {"coordinate": over("continents"), "points": [
+        point(-0.51, -0.75), point(-0.42, -0.468), point(-0.2, -0.455), point(0.0, -0.47), point(0.12, -0.75)]}}
+    # The game's own ridges give it low hills, and winding frozen rivers where they dip.
+    fn("offset", {"type": mc("cache"), "input": high(over("offset"), add(plain, mul(over("ridges_folded"), 0.05)))})
+    fn("depth", add(slope(-64, 1.5, 320, -1.5), ours_("offset")))
+    jagged = {"type": mc("cache"), "input": mul(over("jaggedness"), {"type": mc("half_negative"), "input": noise("jagged", 1500.0, 0.0)})}
+    fn("sloped_cheese", {"type": mc("cache"), "input": add(mul({"type": mc("quarter_negative"), "input": mul(add(ours_("depth"), jagged), over("factor"))}, 4.0),
+                                                           over("base_3d_noise"))})
+    cheese, cave = ours_("sloped_cheese"), lambda n: over("caves/" + n)
+    rooms = add(mul({"type": mc("square"), "input": noise("cave_layer", 1.0, 8.0)}, 4.0),
+                add(clamp(add(noise("cave_cheese", 1.0, 2 / 3), 0.27), -1.0, 1.0), clamp(add(mul(cheese, -0.64), 1.5), 0.0, 0.5)))
+    underground = high(low(low(rooms, cave("entrances")), add(cave("spaghetti_2d"), cave("spaghetti_roughness_function"))),
+                       pick(cave("pillars"), 0.03, -1000000.0, cave("pillars")))
+    solid = {"type": mc("blend_density"), "input": ends(pick(cheese, 1.5625, low(cheese, mul(cave("entrances"), 5.0)), underground))}
+    fn("final_density", add(low({"type": mc("squeeze"), "input": {"type": mc("interpolated"), "cell_size_xz": 4, "cell_size_y": 8, "input": mul(solid, 0.64)}},
+                                cave("noodle")), {"type": mc("beardifier")}))
+    rough = mul({"type": mc("quarter_negative"), "input": mul(ours_("depth"), over("factor"))}, 4.0)
+    fn("preliminary_surface_level", {"type": mc("find_top_surface"), "cell_height": 8, "lower_bound": -64,
+        "density": add(ends(clamp(add(rough, -0.703125), -64.0, 64.0)), -0.390625),
+        "upper_bound": clamp(add(mul(sub(div(0.2734375, over("factor")), ours_("offset")), -128.0), 128.0), -40.0, 320.0)})
+    fn("chunk_surface_level", {"type": mc("interpolated"), "cell_size_xz": 16, "cell_size_y": 1, "input": ours_("preliminary_surface_level")})
+
+
+def pole_climate():
+    """Where each biome goes. Sea and mountains follow the terrain (see pole_terrain); the rest go by our own two maps."""
+    every = [-2.0, 2.0]
+    land = [[[POLE_COAST, 0.03], every], [[0.03, 2.0], [-0.22, 2.0]]]
+    places = [("frozen_sea", every, every, [-2.0, POLE_COAST], every), ("ice_mountains", every, every, [0.03, 2.0], [-2.0, -0.22])]
+    for name, warm, wet in (("ice_fields", [-2.0, -0.05], every), ("snowy_pine_forest", [-0.05, 2.0], [0.08, 2.0]), ("tundra", [-0.05, 0.16], [-2.0, 0.08]),
+                            ("tundra", [0.16, 2.0], [-0.06, 0.08]), ("candy_forest", [0.16, 2.0], [-2.0, -0.06])):
+        places += [(name, warm, wet, far, flat) for far, flat in land]
+    return [{"biome": x(n), "parameters": {"temperature": t, "humidity": h, "continentalness": c, "erosion": e, "depth": 0.0, "weirdness": every, "offset": 0.0}}
+            for n, t, h, c, e in places]
+
+
+def pole_ground():
+    """What the top block of each biome is; everything else is as in the Overworld."""
+    def when(cond, then):
+        return {"type": "minecraft:condition", "if_true": cond, "then_run": then}
+
+    def block(name):
+        return {"type": "minecraft:block", "result_state": mc(name)}
+
+    def noise(lo, hi, name="surface"):
+        return {"type": "minecraft:noise_threshold", "noise": mc(name), "min_threshold": lo, "max_threshold": hi}
+
+    def seq(*rules):
+        return {"type": "minecraft:sequence", "sequence": list(rules)}
+
+    def biome(name, rule):
+        return when({"type": "minecraft:biome", "biome_is": x(name)}, rule)
+    top = seq(biome("ice_fields", seq(when(noise(0.0, 0.05, "packed_ice"), block("packed_ice")),
+                                      when(noise(-0.25, 0.25), block("grass_block")), block("snow_block"))),
+              biome("candy_forest", block("snow_block")),
+              biome("ice_mountains", mc("overworld/biome_surface/frozen_peaks")),
+              biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.2, 0.3), block("coarse_dirt")),
+                                  when(noise(0.45, 0.6), block("moss_block")), when(noise(-0.6, -0.45), block("snow_block")), block("grass_block"))))
+    put(f"data/{NS}/worldgen/material_rule/north_pole.json", seq(
+        mc("bedrock_floor"), mc("overworld/copper_ore_vein"), mc("overworld/iron_ore_vein"),
+        when({"type": "minecraft:above_preliminary_surface"}, seq(when(mc("on_floor"), when(mc("not_underwater"), top)), mc("overworld/surface"))),
+        mc("overworld/underground")))
+
+
+def north_pole():
+    # The world.
+    put(f"data/{NS}/dimension_type/north_pole.json", {
+        "ambient_light": 0.0, "coordinate_scale": 16.0, "default_clock": mc("overworld"), "has_ceiling": False, "has_ender_dragon_fight": False,
+        "has_skylight": True, "height": 384, "min_y": -64, "logical_height": 384, "infiniburn": "#minecraft:infiniburn_overworld",
+        "monster_spawn_block_light_limit": 0, "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
+        "timelines": "#minecraft:in_overworld", "attributes": {
+            mc("audio/ambient_sounds"): {"mood": {"block_search_extent": 8, "offset": 2.0, "sound": mc("ambient.cave"), "tick_delay": 6000}},
+            mc("audio/background_music"): {"default": {"min_delay": 12000, "max_delay": 24000, "sound": mc("music.game")}},
+            mc("gameplay/bed_rule"): {"can_set_spawn": "always", "can_sleep": "when_dark", "error_message": {"translate": "block.minecraft.bed.no_sleep"}},
+            mc("gameplay/respawn_anchor_works"): False, mc("visual/ambient_light_color"): "#0a0a0a", mc("visual/cloud_color"): "#ccffffff",
+            mc("visual/cloud_height"): 192.33, mc("visual/fog_color"): "#dcebff", mc("visual/sky_color"): "#8fb4ff"}})
+    put(f"data/{NS}/dimension/north_pole.json", {"type": x("north_pole"), "generator": {
+        "type": "minecraft:noise", "settings": x("north_pole"), "biome_source": {"type": "minecraft:multi_noise", "biomes": pole_climate()}}})
+    for ours_, theirs in (("temperature", "temperature"), ("vegetation", "vegetation")):  # finer than the Overworld's 0.25, so biomes are about 60% as wide
+        put(f"data/{NS}/worldgen/density_function/north_pole/{ours_}.json", {
+            "type": "minecraft:noise", "noise": mc(theirs), "shift_x": mc("shift_x"), "shift_z": mc("shift_z"), "xz_scale": 0.4, "y_scale": 0.0})
+    pole_terrain()
+    over = lambda n: mc("overworld/" + n)
+    noise = lambda n, y: {"type": "minecraft:noise", "noise": mc(n), "xz_scale": 1.0, "y_scale": y}
+    sub = lambda a, c: {"type": "minecraft:sub", "left": a, "right": c}
+    put(f"data/{NS}/worldgen/noise_settings/north_pole.json", {
+        "default_block": mc("stone"), "default_fluid": mc("water"), "disable_mob_generation": False, "legacy_random_source": False, "sea_level": 63,
+        "material_rule": x("north_pole"), "noise": {"min_y": -64, "height": 384}, "spawn_target": [], "debug_functions": [],
+        "noise_router": {**{k: over(k) for k in ("continents", "erosion", "ridges")},
+                         **{k: x("north_pole/" + k) for k in ("chunk_surface_level", "depth", "final_density")},
+                         "temperature": x("north_pole/temperature"), "vegetation": x("north_pole/vegetation")},
+        "aquifers": {"barrier": noise("aquifer_barrier", 0.5), "fluid_level_floodedness": noise("aquifer_fluid_level_floodedness", 0.67),
+                     "fluid_level_spread": noise("aquifer_fluid_level_spread", 0.7142857142857143), "lava": noise("aquifer_lava", 1.0),
+                     "surface_level": x("north_pole/preliminary_surface_level"),
+                     "exclusion": {"type": "minecraft:min", "left": sub(-0.225, over("erosion")),
+                                   "right": {"type": "minecraft:max", "left": sub(x("north_pole/depth"), 0.9), "right": 0.0}}}})
+    pole_ground()
+    for name, b_ in POLE_BIOMES.items():
+        pole_biome(name, b_)
+
+    # What grows there.
+    def placed(name, feature, *how):
+        put(f"data/{NS}/worldgen/placed_feature/{name}.json", {"feature": feature, "placement": [
+            *how, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+            {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]})
+    count = lambda n: {"type": "minecraft:count", "count": n}
+    for tree in ("candy_cane", "gingerbread"):
+        put(f"data/{NS}/worldgen/feature/{tree}_tree.json", {"type": x(f"{tree}_tree")})
+    placed("trees_candy_cane", x("candy_cane_tree"), count(4))
+    placed("trees_gingerbread", x("gingerbread_tree"), count(3))
+    placed("trees_pole_radiata", x(f"{W}_pine"), count(3))
+    placed("trees_pole_spruce", mc("trees_snowy"), {"type": "minecraft:rarity_filter", "chance": 2})
+    on_snow = {"type": "minecraft:matching_blocks", "blocks": [mc("snow_block"), mc("grass_block")]}
+    for heap, of, how in (("ice_boulder", "packed_ice", {"type": "minecraft:rarity_filter", "chance": 5}), ("snow_drift", "snow_block", {"type": "minecraft:rarity_filter", "chance": 2})):
+        put(f"data/{NS}/worldgen/feature/pole_{heap}.json", {"type": "minecraft:block_blob", "can_place_on": on_snow, "state": mc(of)})
+        placed(f"pole_{heap}", x(f"pole_{heap}"), how)
+    placed("pole_boulder", mc("forest_rock"), {"type": "minecraft:rarity_filter", "chance": 6})
+    put(f"data/{NS}/worldgen/feature/pole_gumdrops.json", {"type": "minecraft:simple_block", "to_place": {"type": "minecraft:weighted", "entries": [
+        {"data": {"id": x("gumdrop"), "properties": {"colour": c}}, "weight": 1} for c in ("red", "green", "yellow", "purple")]}})
+    placed("pole_gumdrops", x("pole_gumdrops"), count(3))
+
+    # The game's own buildings that belong here.
+    tag("worldgen/biome", "minecraft", "has_structure/igloo", [x("ice_fields"), x("snowy_pine_forest")])
+    tag("worldgen/biome", "minecraft", "has_structure/shipwreck", [x("frozen_sea")])
+
+    # Tags.
+    tag("block", NS, "fireplace_frame", [mc("bricks")])
+    tag("block", "minecraft", "portals", [x("fireplace_portal")])
+    tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
+    tag("worldgen/biome", "minecraft", "polar_bears_spawn_on_alternate_blocks", [x("ice_fields"), x("frozen_sea")])
+    for t_ in ("spawns_snow_foxes", "spawns_white_rabbits", "spawns_cold_variant_farm_animals", "spawns_cold_variant_frogs"):
+        tag("worldgen/biome", "minecraft", t_, [x(n) for n in POLE_BIOMES])
+
+    # Blocks.
+    for cane in CANDY_CANES:
+        n = f"{cane}_block"
+        model(n, mc("block/cube_column"), {"end": b("giant_cane_end"), "side": b(f"giant_{cane}")})
+        put(f"assets/{NS}/blockstates/{n}.json", {"variants": {"axis=x": variant(b(n), 90, 90), "axis=y": variant(b(n)), "axis=z": variant(b(n), 90)}})
+        item_def(n, b(n))
+        drop_self(n)
+        shaped(n, "building", "candy_cane_block", ["CC", "CC"], {"C": x(cane)})
+    face = lambda uv, tex: {"uv": uv, "texture": tex}
+    put(f"assets/{NS}/models/block/{YULE_LOG}.json", {
+        "parent": mc("block/block"), "textures": {"side": b(YULE_LOG), "end": b(f"{W}_log_top"), "particle": b(f"{W}_log")}, "elements": [
+            {"from": [0, 0, 4], "to": [16, 8, 12], "faces": {
+                **{f: face([0, 8, 16, 16], "#side") for f in ("north", "south", "down")}, "up": face([0, 0, 16, 8], "#side"),
+                "east": face([0, 0, 16, 16], "#end"), "west": face([0, 0, 16, 16], "#end")}}]})
+    flame = lambda angle: {"from": [0.8, 7, 8], "to": [15.2, 23, 8], "shade": False, "rotation": {"origin": [8, 7, 8], "axis": "y", "angle": angle, "rescale": True},
+                           "faces": {f: face([0, 0, 16, 16], "#fire") for f in ("north", "south")}}
+    with open(os.path.join(ROOT, f"assets/{NS}/models/block/{YULE_LOG}.json")) as f:
+        lit = json.load(f)
+    lit["textures"]["fire"] = mc("block/campfire_fire")
+    lit["elements"] += [flame(45), flame(-45)]
+    put(f"assets/{NS}/models/block/{YULE_LOG}_lit.json", lit)
+    put(f"assets/{NS}/blockstates/{YULE_LOG}.json", {"variants": {f"axis={a},lit={str(on).lower()}": variant(b(YULE_LOG + ("_lit" if on else "")), 0, 90 if a == "z" else 0)
+                                                                  for a in "xz" for on in (False, True)}})
+    item_def(YULE_LOG, b(YULE_LOG))
+    drop_self(YULE_LOG)
+    shaped(YULE_LOG, "misc", None, [" B ", "LLL", " P "], {"B": mc("sweet_berries"), "L": f"#{NS}:{W}_logs", "P": mc("blaze_powder")})
+    portal = "fireplace_portal"
+    put(f"assets/{NS}/models/block/{portal}.json", {"textures": {"particle": b(portal), "portal": b(portal)}, "elements": [
+        {"from": [0, 0, 6], "to": [16, 16, 10], "faces": {f: face([0, 0, 16, 16], "#portal") for f in ("north", "south")}}]})
+    put(f"assets/{NS}/blockstates/{portal}.json", {"variants": {"axis=x": variant(b(portal)), "axis=z": variant(b(portal), 0, 90)}})
+
+
 if __name__ == "__main__":
     assets()
     witch_house_assets()
     witch_house_data()
+    north_pole()
     loot_tables()
     gameplay_loot()
     recipes()
