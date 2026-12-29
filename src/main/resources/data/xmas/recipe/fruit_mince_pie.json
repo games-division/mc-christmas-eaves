@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:sugar",
+    "minecraft:apple",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "count": 4,
+    "id": "xmas:fruit_mince_pie"
+  }
+}

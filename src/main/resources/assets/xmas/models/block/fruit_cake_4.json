@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "xmas:block/fruit_cake_side",
+    "top": "xmas:block/fruit_cake_top",
+    "inside": "xmas:block/fruit_cake_inner",
+    "particle": "xmas:block/fruit_cake_side",
+    "bits": "xmas:block/feast_bits"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            1,
+            9,
+            7,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            9,
+            9,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            1,
+            9,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#inside",
+          "uv": [
+            1,
+            9,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            9,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#inside",
+          "uv": [
+            9,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        7,
+        8
+      ],
+      "to": [
+        12,
+        7.4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#bits",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:pavlova",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "xmas:pavlova",
+            "state": {
+              "bites": "0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/pavlova"
+}

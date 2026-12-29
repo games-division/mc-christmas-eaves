@@ -6,6 +6,7 @@ Default output: src/main/resources/assets/xmas/textures. Deterministic: the same
 Look (Pinus radiata / Monterey pine): reddish-brown, deeply furrowed bark; pale yellow-tan wood;
 dark green long needles.
 """
+import math
 import os
 import random
 import struct
@@ -1735,6 +1736,158 @@ def house_marker():
     return witch_art(["...KK...", "..KWWK..", ".KWddWK.", "KWddddWK", "KKdddKKK", ".KdRddK.", ".KdRddK.", ".KKKKKK."], 8)
 
 
+# ---------------------------------------------------------------- Christmas dinner (owner, 2026-12-29)
+
+COCOA = [(0x2C, 0x15, 0x0C), (0x42, 0x22, 0x14), (0x58, 0x30, 0x1C), (0x70, 0x42, 0x28), (0x8C, 0x58, 0x38)]
+FRUITY = [(0x4A, 0x26, 0x12), (0x62, 0x36, 0x1A), (0x7A, 0x48, 0x24), (0x94, 0x5C, 0x30)]
+MERINGUE = [(0xD8, 0xC2, 0xA0), (0xEA, 0xDA, 0xBE), (0xF6, 0xEC, 0xDA), (0xFF, 0xFA, 0xF0)]
+WHITE_ICING = [(0xDC, 0xE2, 0xEA), (0xF0, 0xF3, 0xF7), (0xFF, 0xFF, 0xFF)]
+HAM_PINK = [(0xC8, 0x66, 0x68), (0xDE, 0x82, 0x82), (0xEC, 0x9C, 0x98), (0xF6, 0xB8, 0xB0)]
+GLAZE = [(0x7A, 0x34, 0x14), (0xA2, 0x4C, 0x1A), (0xC4, 0x68, 0x24), (0xDC, 0x88, 0x38), (0xF0, 0xAC, 0x58)]
+ROAST = [(0x74, 0x3C, 0x14), (0x98, 0x54, 0x1C), (0xB8, 0x6E, 0x28), (0xD0, 0x88, 0x38), (0xE4, 0xA4, 0x54)]
+WHITE_MEAT = [(0xD0, 0xA8, 0x80), (0xE4, 0xC4, 0x9E), (0xF0, 0xD8, 0xB8), (0xF8, 0xE8, 0xD0)]
+PASTRY = [(0x8A, 0x54, 0x22), (0xB4, 0x78, 0x36), (0xD4, 0x9C, 0x50), (0xE8, 0xBC, 0x74), (0xF6, 0xD8, 0x9C)]
+CHERRY, LEAF, KIWI, PASSION, BLUEBERRY = (0xC8, 0x1C, 0x28), (0x2E, 0x7A, 0x34), (0x8C, 0xC0, 0x3C), (0xF2, 0xB4, 0x2A), (0x44, 0x4C, 0x98)
+FRUIT_BITS = [CHERRY, (0xE8, 0xA0, 0x30), (0x3C, 0x8A, 0x38), (0x2C, 0x12, 0x0A), (0xD8, 0x60, 0x20)]
+
+
+def mottled(rng, shades, weights):
+    """Shades scattered in small patches: a colour carries on from its neighbour half the time."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            near = [px[y][x - 1]] * bool(x) + [px[y - 1][x]] * bool(y)
+            px[y][x] = rng.choice(near) if near and rng.random() < 0.5 else rng.choices(shades, weights)[0]
+    return px
+
+
+def fruited(rng, px, count, rows=range(16)):
+    """Raisins, cherries and peel, one or two pixels each."""
+    for _ in range(count):
+        x, y, c = rng.randrange(15), rng.choice(rows), rng.choice(FRUIT_BITS)
+        px[y][x] = c
+        if rng.random() < 0.5:
+            px[y][x + 1] = mix(c, (0, 0, 0), 0.2)
+    return px
+
+
+def poured(rng, px, top, shades, least, most):
+    """Icing over the edge from row {top}, running down further in some places than others."""
+    run = 0
+    for x in range(16):
+        run = min(most, max(least, run + rng.choice([-1, 0, 1]))) if x else rng.randint(least, most)
+        for y in range(top, top + run):
+            px[y][x] = shades[-1] if y == top else shades[0] if y == top + run - 1 else shades[1]
+    return px
+
+
+def feast_textures(rng):
+    """Every block texture for the feast; {rng} makes a fresh generator from a name. The cakes' sides stand on the bottom row."""
+    out = {}
+    sponge = mottled(rng("choc_sponge"), COCOA[1:4], (2, 4, 2))
+    side = [row[:] for row in sponge]
+    for x in range(16):
+        side[12][x] = MERINGUE[2 if x % 5 else 1]  # the cream in the middle
+    inner = [row[:] for row in side]
+    for x in range(16):
+        inner[8][x] = COCOA[0]
+    out["chocolate_cake_side"] = poured(rng("choc_drip"), side, 8, [COCOA[0], COCOA[1], COCOA[3]], 2, 4)
+    out["chocolate_cake_inner"] = inner
+    top = grid()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) + math.atan2(y - 7.5, x - 7.5) * 3 / (2 * math.pi)
+            top[y][x] = COCOA[3 if d % 3 < 0.9 else 1 if d % 3 < 1.9 else 2]
+    out["chocolate_cake_top"] = top
+
+    cake = fruited(rng("fruit_side"), mottled(rng("fruit_crumb"), FRUITY, (2, 4, 4, 1)), 34)
+    inner = [row[:] for row in cake]
+    for x in range(16):
+        inner[9][x], inner[10][x] = WHITE_ICING[1], (0xF0, 0xD0, 0x7C)  # icing, and the marzipan under it
+    side = poured(rng("fruit_drip"), [row[:] for row in cake], 9, WHITE_ICING, 1, 3)
+    for x in range(16):
+        side[13][x], side[14][x] = (0xD8, 0x2A, 0x34), (0xA8, 0x18, 0x24)  # a red ribbon round it
+    out["fruit_cake_side"], out["fruit_cake_inner"] = side, inner
+    out["fruit_cake_top"] = mottled(rng("fruit_top"), WHITE_ICING, (1, 4, 5))
+
+    out["pavlova_meringue"] = mottled(rng("meringue"), MERINGUE, (1, 3, 5, 3))
+    out["pavlova_cream"] = mottled(rng("pav_cream"), WHITE_ICING, (1, 3, 7))
+    inner = mottled(rng("pav_inner"), MERINGUE[2:], (1, 3))
+    for x in range(16):
+        inner[15][x] = MERINGUE[0]
+        inner[11][x] = MERINGUE[1]
+    out["pavlova_inner"] = inner
+
+    skin = mottled(rng("ham_skin"), GLAZE[1:4], (2, 5, 3))
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                skin[y][x] = GLAZE[1]  # scored in diamonds
+            if (x + y) % 5 == 0 and (x - y) % 5 == 0:
+                skin[y][x] = GLAZE[0]  # a clove where the cuts cross
+            elif (x + y) % 5 in (2, 3) and (x - y) % 5 in (2, 3):
+                skin[y][x] = GLAZE[4 if (x + y) % 5 == 2 else 3]
+    out["ham_skin"] = skin
+    # The cut end, as it lies on the ham: z 4..12 across, y 1..9 up (rows 7..14). A rim of fat, and the bone.
+    cut = mottled(rng("ham_cut"), HAM_PINK, (1, 4, 4, 1))
+    for y in range(16):
+        for x in range(16):
+            if max(abs(x - 7.5), abs(y - 10.5)) > 3:
+                cut[y][x] = (0xFA, 0xE6, 0xD8)
+    for x, y, c in ((7, 11, 0xF4E8D0), (8, 11, 0xE4D2B0), (7, 12, 0xE4D2B0), (8, 12, 0xC8A888)):
+        cut[y][x] = (c >> 16, c >> 8 & 255, c & 255)
+    out["ham_inner"] = cut
+
+    skin = mottled(rng("turkey_skin"), ROAST[1:], (2, 5, 4, 2))
+    out["turkey_skin"] = skin
+    meat = mottled(rng("turkey_meat"), WHITE_MEAT, (1, 4, 4, 2))
+    for y in range(16):
+        for x in range(16):
+            if 6 <= x <= 9 and 11 <= y <= 13:
+                meat[y][x] = FRUITY[(x + y) % 3 + 1] if (x * 3 + y) % 4 else LEAF  # the stuffing
+    out["turkey_inner"] = meat
+
+    bits = grid()
+    for i, c in enumerate([WHITE_ICING[2], CHERRY, LEAF, KIWI, PASSION, BLUEBERRY, (0xF2, 0xE8, 0xD2), COCOA[2]]):
+        for y in range(4):
+            for x in range(4):
+                bits[i // 4 * 4 + y][i % 4 * 4 + x] = mix(c, (255, 255, 255), 0.35) if (x, y) == (1, 1) else mix(c, (0, 0, 0), 0.12) if x == 3 or y == 3 else c
+    for x, y in ((13, 1), (14, 1), (13, 2)):
+        bits[y][x] = (0x34, 0x40, 0x18)  # kiwi seeds
+    for x, y in ((1, 5), (2, 6), (0, 6)):
+        bits[y][x] = (0x3A, 0x28, 0x10)  # passionfruit seeds
+    out["feast_bits"] = bits
+    return out
+
+
+FEAST_INK = {
+    "0": COCOA[0], "1": COCOA[1], "2": COCOA[2], "3": COCOA[3], "4": COCOA[4], "w": (255, 255, 255), "u": WHITE_ICING[0], "v": (0xB4, 0xBE, 0xCC),
+    "r": CHERRY, "R": (0xF0, 0x58, 0x58), "d": (0x86, 0x10, 0x1C), "g": LEAF, "G": (0x54, 0xA8, 0x48), "k": KIWI, "y": PASSION, "b": BLUEBERRY,
+    "m": MERINGUE[2], "n": MERINGUE[1], "o": MERINGUE[0], "O": (0xA8, 0x8C, 0x64),
+    "e": FRUITY[0], "f": FRUITY[1], "h": FRUITY[2], "p": HAM_PINK[1], "P": HAM_PINK[3], "q": HAM_PINK[0],
+    "A": GLAZE[0], "B": GLAZE[1], "C": GLAZE[2], "D": GLAZE[3], "E": GLAZE[4], "V": ROAST[0], "W": ROAST[1], "X": ROAST[2], "Y": ROAST[3], "Z": ROAST[4],
+    "a": PASTRY[0], "c": PASTRY[1], "i": PASTRY[2], "j": PASTRY[3], "l": PASTRY[4], "z": (0xF2, 0xE8, 0xD2),
+}
+FEAST_ICONS = {
+    "chocolate_cake": ["", "", "......r..r......", "...r..ww.ww..r..", "..www333333.www.", ".33333r33r33333.", ".3333wwwwww3333.", ".11333333333311.", ".11113311331111.", ".21121111112112.",
+                       ".22222212222222.", ".mmmnmmmmnmmmmm.", ".22322222322223.", ".12222322222221.", "..000000000000.."],
+    "fruit_cake": ["", "", "", "......gg.rr.....", "...wwgGgrRrgww..", ".wwwwwggrrgGgwu.", ".wwwwwwwwwwggwu.", ".uwwwwwwwwwwwuv.", ".wuwwuuwwwuuwuv.", ".wfuwfhuwfrhufe.",
+                   ".fhrfyfhefhfgfe.", ".rrrrrrRrrrrrrd.", ".dddddddddddddd.", ".ehfyhfrhgfhefe.", "..eeeeeeeeeeee.."],
+    "pavlova": ["", "", "......r.........", "....kkRrb.r.....", "...rkkrryyRr....", "..rRrwbwyykkr...", "..wrwwwwwwkkww..", ".wwwuwwwwuwwwww.", ".uwwwwuwwwwwuwu.", "omuuwwwwuwwuumno",
+                "nmmmuuuuuuuummmn", "mmnmmmmnmmmmnmmn", "onmmmnmmmmnmmmno", ".Oonnnmnnnnnnno.", "...OOOOOOOOOO..."],
+    "ham": ["", "", "....AAAAAA......", "...ACDCDECBA....", "..ADEDADEDCBA...", ".AwwwCEDADEDCA..", ".wPPPwDCEDADBA..", "wPpppPwDEDCDCBz.", "wPpzzpwEDADEDBzz", "wppzqpwDCDEDCAzz",
+            "wPppppwADEDCBA..", ".wPppwDCDADBA...", "g.wwwCDDCBBAgr..", "GgvAAAAAAAAGgrg.", ".uwwwwwwwwwwwwu.", "..vvvvvvvvvvvv.."],
+    "turkey": ["", "", "", "....VVVVV.......", "...VYZZYXV......", "..VYZZYYXXVV....", ".VYZYYYXXVYYV...", ".VYYYXXXVYZYXV.w", ".VXYYXXVYZYXXVzz", ".VXXYXXVYYXXWVzw",
+               "..VXXYXXVXXWVw..", "g.VWXXXXXVVV....", "GrgVVWWWWWV..gr.", "gGuwwwwwwwwwwGgr", ".vuuwwwwwwwwuuv.", "...vvvvvvvvvv..."],
+    "fruit_mince_pie": ["", "", "", ".....aaaaaa.....", "...aajjljjjaa...", "..ajljjeejjwja..", ".ajjwjjeejjjlja.", ".ajjeeefeeeejja.", ".ajljeeeefejwja.", ".ajjjeejjeejjja.",
+                        ".aajwjjljjjljaa.", ".vaaijjjjjjiaav.", "..vucacacacauv..", "..vuucacacauuv..", "...vvuuuuuuvv..."],
+}
+
+
+def feast_icon(name):
+    return [[FEAST_INK.get(ch, CLEAR) for ch in row.ljust(16, ".")] for row in (FEAST_ICONS[name] + [""] * 16)[:16]]
+
+
 def main():
     def rng(name):
         return random.Random("xmas:" + name)
@@ -1827,6 +1980,10 @@ def main():
         write_png(os.path.join(item, f"{design}_jumper.png"), jumper_icon(design, 1))
     write_png(os.path.join(item, "marshmallow.png"), marshmallow_icon() + [[CLEAR] * 16] * 2)
     write_png(os.path.join(block, "plate.png"), plate())
+    for name, px in feast_textures(rng).items():
+        write_png(os.path.join(block, name + ".png"), px)
+    for name in FEAST_ICONS:
+        write_png(os.path.join(item, name + ".png"), feast_icon(name))
     for name in all_mugs():
         write_png(os.path.join(item, name + ".png"), mug_icon(name, False))
         write_png(os.path.join(item, name.replace("mug", "hot_chocolate") + ".png"), mug_icon(name, True))

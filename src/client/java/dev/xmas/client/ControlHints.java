@@ -63,6 +63,7 @@ public final class ControlHints {
 		keys.put(ModBlocks.GINGERBREAD_BLOCK.asItem(), "gingerbread_block");
 		keys.put(ModBlocks.GINGERBREAD_TILES.asItem(), "gingerbread_block");
 		keys.put(ModBlocks.PLATE_ITEM, "plate");
+		ModBlocks.FEAST.forEach(food -> keys.put(food.asItem(), "feast"));
 		ModItems.MUGS.values().forEach(mug -> keys.put(mug, "mug"));
 		ModItems.HOT_CHOCOLATES.values().forEach(drink -> keys.put(drink, "hot_chocolate"));
 		for (Item bauble : ModItems.BAUBLES.values()) {

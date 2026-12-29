@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:sweet_berries",
+    "A": "minecraft:apple",
+    "S": "minecraft:sugar",
+    "E": "#minecraft:eggs",
+    "W": "minecraft:wheat"
+  },
+  "pattern": [
+    "BAB",
+    "SES",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:fruit_cake"
+  }
+}

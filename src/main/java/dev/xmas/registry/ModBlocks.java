@@ -239,6 +239,22 @@ public final class ModBlocks {
 	public static final Block PLATE = block("plate", p -> new dev.xmas.treats.TreatsBlock(true, p), treatsProps());
 	public static final Item PLATE_ITEM = item("plate", PLATE);
 
+	/** Christmas dinner (owner, 2026-12-29): eaten where it stands. The cakes have 7 states each, the roasts 16. */
+	public static final Block CHOCOLATE_CAKE = block("chocolate_cake", p -> new dev.xmas.block.FeastBlock.Cake(3, 0.2F, 8, p), feastProps(MapColor.COLOR_BROWN));
+	public static final Block FRUIT_CAKE = block("fruit_cake", p -> new dev.xmas.block.FeastBlock.Cake(4, 0.4F, 7, p), feastProps(MapColor.SNOW));
+	public static final Block PAVLOVA = block("pavlova", p -> new dev.xmas.block.FeastBlock.Cake(3, 0.1F, 6, p), feastProps(MapColor.SNOW));
+	public static final Block HAM = block("ham", p -> new dev.xmas.block.FeastBlock.Roast(8, 0.8F, p), feastProps(MapColor.COLOR_PINK));
+	public static final Block TURKEY = block("turkey", p -> new dev.xmas.block.FeastBlock.Roast(7, 0.6F, p), feastProps(MapColor.COLOR_ORANGE));
+	public static final java.util.List<Block> FEAST = java.util.List.of(HAM, TURKEY, CHOCOLATE_CAKE, FRUIT_CAKE, PAVLOVA);
+
+	static {
+		FEAST.forEach(food -> item(BuiltInRegistries.BLOCK.getKey(food).getPath(), food, (b, p) -> new BlockItem(b, p.stacksTo(1))));
+	}
+
+	private static Properties feastProps(MapColor colour) {
+		return Properties.of().mapColor(colour).forceSolidOn().strength(0.5f).sound(SoundType.WOOL).noOcclusion().pushReaction(PushReaction.POPPED);
+	}
+
 	private static Properties treatsProps() {
 		return Properties.of().mapColor(MapColor.QUARTZ).instabreak().sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.POPPED);
 	}

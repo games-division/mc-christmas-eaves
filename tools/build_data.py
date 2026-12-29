@@ -388,6 +388,101 @@ def treats():
     item_def("plate", f"{NS}:item/plate")
 
 
+# Christmas dinner (owner, 2026-12-29): name -> what it's called.
+CAKES = {"chocolate_cake": "Chocolate Cake", "fruit_cake": "Fruit Cake", "pavlova": "Pavlova"}
+ROASTS = {"ham": "Christmas Ham", "turkey": "Roast Turkey"}
+MINCE_PIE = "fruit_mince_pie"
+# Plain colours for the small pieces, 4 x 4 pixels each in feast_bits.png (build_textures.py).
+BITS = ["cream", "cherry", "leaf", "kiwi", "passionfruit", "blueberry", "bone", "chocolate"]
+
+
+def bit(colour, x0, y0, z0, x1, y1, z1):
+    """A small piece in one plain colour."""
+    i = BITS.index(colour)
+    u, v = i % 4 * 4, i // 4 * 4
+    return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": {
+        f: {"texture": "#bits", "uv": [u, v, u + 4, v + 4]} for f in ("up", "down", "north", "south", "east", "west")}}
+
+
+def cut(elements, at):
+    """What's left once everything west of x = at has been cut away, showing the inside where the knife went."""
+    left = []
+    for e in elements:
+        if e["to"][0] <= at:
+            continue
+        if e["from"][0] < at:
+            if e["faces"]["up"]["texture"] == "#bits":
+                continue  # nobody cuts a cherry in half
+            whole, e = e, cuboid([at, *e["from"][1:]], e["to"], "#inside")
+            for side in e["faces"]:
+                e["faces"][side]["texture"] = "#inside" if side == "west" else whole["faces"][side]["texture"]
+        left.append(e)
+    return left
+
+
+def feast():
+    """Cakes to slice, a ham and a turkey to carve, and fruit mince pies."""
+    def layer(frm, to, side, top):
+        e = cuboid(frm, to, side)
+        e["faces"]["up"]["texture"] = top
+        e["faces"]["down"]["texture"] = "#inside"
+        return e
+
+    def write(name, elements, textures):
+        put(f"assets/{NS}/models/block/{name}.json", {"parent": mc("block/block"), "textures": textures | {"bits": b("feast_bits")}, "elements": elements})
+
+    around = [(3, 3), (7, 2), (11, 3), (12, 7), (11, 11), (7, 12), (3, 11), (2, 7)]
+    cakes = {
+        "chocolate_cake": [layer([1, 0, 1], [15, 8, 15], "#side", "#top")]
+        + [bit("cream", x_, 8, z, x_ + 2, 8.75, z + 2) for x_, z in around] + [bit("cherry", x_ + 0.5, 8.75, z + 0.5, x_ + 1.5, 9.75, z + 1.5) for x_, z in around],
+        "fruit_cake": [layer([1, 0, 1], [15, 7, 15], "#side", "#top"),
+                       bit("leaf", 7, 7, 4, 9, 7.4, 7), bit("leaf", 9, 7, 8, 12, 7.4, 10), bit("leaf", 5, 7, 9, 7, 7.4, 12),
+                       bit("cherry", 7, 7, 7, 8.5, 8.2, 8.5), bit("cherry", 8.5, 7, 6.5, 10, 8.2, 8), bit("cherry", 7.2, 7, 8.6, 8.7, 8.2, 10.1)],
+        "pavlova": [layer([1, 0, 1], [15, 3, 15], "#side", "#side"), layer([2, 3, 2], [14, 4.5, 14], "#side", "#side"),
+                    layer([3, 4.5, 3], [13, 5.5, 13], "#cream", "#cream")]
+        + [bit(c, x_, 5.5, z, x_ + s, 5.5 + h, z + s) for c, x_, z, s, h in [
+            ("cherry", 4, 4, 2, 1.5), ("kiwi", 7, 3.5, 2.5, 0.6), ("cherry", 10.5, 4.5, 2, 1.5), ("blueberry", 6.2, 6.4, 1.2, 1.2), ("passionfruit", 8, 7, 2, 0.5),
+            ("kiwi", 3.5, 7.5, 2.5, 0.6), ("cherry", 6.6, 9, 2, 1.5), ("blueberry", 9.4, 9.4, 1.2, 1.2), ("kiwi", 10.4, 7.4, 2.2, 0.6), ("blueberry", 4.4, 11, 1.2, 1.2),
+            ("passionfruit", 9.2, 11, 1.8, 0.5), ("cherry", 11, 10.6, 1.8, 1.4)]],
+    }
+    for name, elements in cakes.items():
+        textures = {"side": b("pavlova_meringue"), "cream": b("pavlova_cream"), "inside": b("pavlova_inner"), "particle": b("pavlova_meringue")} if name == "pavlova" else {
+            "side": b(f"{name}_side"), "top": b(f"{name}_top"), "inside": b(f"{name}_inner"), "particle": b(f"{name}_side")}
+        for gone in range(7):
+            write(f"{name}_{gone}", cut(elements, 1 + gone * 2), textures)
+        put(f"assets/{NS}/blockstates/{name}.json", {"variants": {f"bites={gone}": variant(b(f"{name}_{gone}")) for gone in range(7)}})
+
+    def dish(e):
+        return {**e, "faces": {f: {**v, "texture": "#dish"} for f, v in e["faces"].items()}}
+    platter = [dish(cuboid([2, 0, 3], [14, 0.5, 13], "#dish")), dish(cuboid([1, 0.5, 2], [15, 1, 14], "#dish"))]
+    ham = [cuboid([3, 1, 5], [11, 9, 11], "#skin"), cuboid([3, 2, 4], [11, 8, 12], "#skin"), cuboid([11, 2, 5], [13, 7.5, 11], "#skin")]
+    for e in ham[:2]:
+        e["faces"]["west"]["texture"] = "#inside"
+    shank = [bit("bone", 13, 4, 7.2, 14.8, 5.6, 8.8), bit("bone", 14.6, 3.6, 6.7, 15.6, 6, 9.3)]
+    greens = [bit("leaf", 11.5, 1, 2.8, 14, 1.5, 4.5), bit("cherry", 12.2, 1.5, 3, 13.4, 2.5, 4.2), bit("leaf", 11.5, 1, 11.5, 14, 1.5, 13.2), bit("cherry", 12.2, 1.5, 11.8, 13.4, 2.5, 13)]
+    bird = [cuboid([4, 1, 4.5], [13, 7.5, 11.5], "#skin"), cuboid([5, 2, 3.8], [12, 6.5, 12.2], "#skin"), cuboid([5, 7.5, 5.5], [11.5, 9, 10.5], "#skin")]
+
+    def leg(z, mirrored):
+        def at(z0, z1):
+            return (16 - z1, 16 - z0) if mirrored else (z0, z1)
+        (a, c), (d, e), (f, g), (h, i) = at(z, z + 2.8), at(z + 0.7, z + 2.1), at(z + 0.4, z + 2.4), at(z + 0.6, z + 1.8)
+        return [cuboid([8.5, 2.5, a], [13, 5.5, c], "#skin"), bit("bone", 13, 3.3, d, 15.4, 4.7, e), bit("cream", 13.2, 3, f, 14.2, 5, g),
+                cuboid([4.8, 4, h], [8, 6, i], "#skin")]
+    near, far = leg(2, False), leg(2, True)
+    veg = [bit("leaf", 1.6, 1, 6, 3.6, 1.5, 10), bit("cherry", 1.9, 1.5, 6.5, 3.1, 2.5, 7.7), bit("cherry", 2.1, 1.5, 8.3, 3.3, 2.5, 9.5)]
+    stages = {
+        "ham": [platter + cut(ham, 3 + 2 * gone) + shank + greens for gone in range(4)],
+        "turkey": [platter + bird + near + far + veg, platter + bird + far + veg, platter + bird + veg, platter + cut(bird, 8) + veg]}
+    for name, looks in stages.items():
+        for gone, elements in enumerate(looks):
+            write(f"{name}_{gone}", elements, {"dish": b("plate"), "skin": b(f"{name}_skin"), "inside": b(f"{name}_inner"), "particle": b(f"{name}_skin")})
+        put(f"assets/{NS}/blockstates/{name}.json", {"variants": {
+            f"carved={gone},facing={side}": variant(b(f"{name}_{gone}"), yr=yr) for gone in range(4) for side, yr in FACING_Y.items()}})
+    for name in [*CAKES, *ROASTS, MINCE_PIE]:
+        put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
+        item_def(name, f"{NS}:item/{name}")
+
+
 def letterbox():
     """A pillar box: dark base, red body with the slot on its north face, a striped cap with snow on top."""
     def box(a, y0, y1, tex, v=None, front=None):
@@ -723,6 +818,7 @@ def assets():
     for treat in ["top_hat", "bonnet", "marshmallow"] + MUGS + [m.replace("mug", "hot_chocolate") for m in MUGS]:
         put(f"assets/{NS}/models/item/{treat}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{treat}"}})
         item_def(treat, f"{NS}:item/{treat}")
+    feast()
     baubles()
     stars()
     put(f"assets/{NS}/models/item/christmas_list.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/christmas_list"}})
@@ -765,6 +861,11 @@ def loot_tables():
     drop_self(LETTERBOX)
     drop_self(TOWN_SWITCH)
     drop_self("plate")
+    # Uncut, it can be picked up again (the game's cake can't).
+    for state, names in (("bites", CAKES), ("carved", ROASTS)):
+        for n in names:
+            loot(n, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(n),
+                "condition": {"type": "minecraft:match_block", "blocks": x(n), "state": {state: "0"}}}]}])
     for cane in CANDY_CANES:
         n = f"giant_{cane}"
         loot(n, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(n),
@@ -1162,6 +1263,15 @@ def recipes():
                                   "ingredients": [x("marshmallow"), mc("cocoa_beans"), mc("milk_bucket"), x(mug)], "result": {"id": x(full)}})
     # A plate for Santa's cookies and carrots (owner, 2026-12-24; the recipe is proposed).
     shaped("plate", "misc", None, ["CCC"], {"C": mc("clay_ball")}, 2)
+    # Christmas dinner (owner, 2026-12-29; the recipes are proposed). The cakes start from the game's cake.
+    egg, berries, milk = "#minecraft:eggs", mc("sweet_berries"), mc("milk_bucket")
+    shaped("ham", "misc", None, [" H ", "PPP", " B "], {"H": mc("honey_bottle"), "P": mc("cooked_porkchop"), "B": mc("bone")})
+    shaped("turkey", "misc", None, [" S ", "CCC", " B "], {"S": berries, "C": mc("cooked_chicken"), "B": mc("bread")})
+    shaped("chocolate_cake", "misc", None, ["CMC", "SES", "WWW"], {"C": mc("cocoa_beans"), "M": milk, "S": mc("sugar"), "E": egg, "W": mc("wheat")})
+    shaped("fruit_cake", "misc", None, ["BAB", "SES", "WWW"], {"B": berries, "A": mc("apple"), "S": mc("sugar"), "E": egg, "W": mc("wheat")})
+    shaped("pavlova", "misc", None, ["BMG", "SSS", "EEE"], {"B": berries, "M": milk, "G": mc("glow_berries"), "S": mc("sugar"), "E": egg})
+    recipe(MINCE_PIE, {"type": "minecraft:crafting_shapeless", "category": "misc",
+                       "ingredients": [mc("wheat"), mc("wheat"), mc("sugar"), mc("apple"), berries], "result": {"count": 4, "id": x(MINCE_PIE)}})
     # Baubles (owner, 2026-12-23): four stained glass round a torch make four of that colour.
     for c in BAUBLE_COLOURS:
         shaped(f"{c}_bauble", "misc", "xmas_bauble", [" G ", "GTG", " G "], {"G": mc(f"{c}_stained_glass"), "T": mc("torch")}, 4)
@@ -1196,6 +1306,8 @@ def tags():
     tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
     tag("item", "minecraft", "cauldron_can_remove_dye", warm)
     tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")])  # always goes on a plate, as does anything edible (ModItems.goesOnPlate)
+    tag("item", "c", "foods/edible_when_placed", [x(n) for n in [*CAKES, *ROASTS]])  # other mods' plates and the like; ours goes by it too
+    tag("item", "c", "foods/pie", [x(MINCE_PIE)])
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
         "bedrock barrier command_block chain_command_block repeating_command_block command_block_minecart structure_block "
@@ -1352,6 +1464,9 @@ def lang():
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_icing"] = c.replace("_", " ").title() + " Icing"
     out[f"item.{NS}.marshmallow"] = "Marshmallow"
+    out[f"item.{NS}.{MINCE_PIE}"] = "Fruit Mince Pie"
+    for n, name in {**CAKES, **ROASTS}.items():
+        out[f"block.{NS}.{n}"] = name
     for mug in MUGS:
         out[f"item.{NS}.{mug}"] = mug_name(mug)
         out[f"item.{NS}.{mug.replace('mug', 'hot_chocolate')}"] = f"Hot Chocolate in a {mug_name(mug)}".replace(" a Orange", " an Orange")
@@ -1588,6 +1703,10 @@ def lang():
             "Craft with a marshmallow, cocoa beans and a milk bucket",
             "for one hot chocolate, or fill three matching mugs at once",
             "Right-click to set it down, empty hand to pick it up",
+        ],
+        "feast": [
+            "Set it down on a table and right-click to eat a serving",
+            "Uncut, you can break it to pick it up again",
         ],
         "plate": [
             "Right-click it with any food: up to four",

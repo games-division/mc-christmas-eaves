@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "xmas:block/chocolate_cake_side",
+    "top": "xmas:block/chocolate_cake_top",
+    "inside": "xmas:block/chocolate_cake_inner",
+    "particle": "xmas:block/chocolate_cake_side",
+    "bits": "xmas:block/feast_bits"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            1,
+            8,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            13,
+            8,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            1,
+            8,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#inside",
+          "uv": [
+            1,
+            8,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            13,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#inside",
+          "uv": [
+            13,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

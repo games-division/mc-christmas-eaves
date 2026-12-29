@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "carved=0,facing=north": {
+      "model": "xmas:block/ham_0"
+    },
+    "carved=0,facing=east": {
+      "model": "xmas:block/ham_0",
+      "y": 90
+    },
+    "carved=0,facing=south": {
+      "model": "xmas:block/ham_0",
+      "y": 180
+    },
+    "carved=0,facing=west": {
+      "model": "xmas:block/ham_0",
+      "y": 270
+    },
+    "carved=1,facing=north": {
+      "model": "xmas:block/ham_1"
+    },
+    "carved=1,facing=east": {
+      "model": "xmas:block/ham_1",
+      "y": 90
+    },
+    "carved=1,facing=south": {
+      "model": "xmas:block/ham_1",
+      "y": 180
+    },
+    "carved=1,facing=west": {
+      "model": "xmas:block/ham_1",
+      "y": 270
+    },
+    "carved=2,facing=north": {
+      "model": "xmas:block/ham_2"
+    },
+    "carved=2,facing=east": {
+      "model": "xmas:block/ham_2",
+      "y": 90
+    },
+    "carved=2,facing=south": {
+      "model": "xmas:block/ham_2",
+      "y": 180
+    },
+    "carved=2,facing=west": {
+      "model": "xmas:block/ham_2",
+      "y": 270
+    },
+    "carved=3,facing=north": {
+      "model": "xmas:block/ham_3"
+    },
+    "carved=3,facing=east": {
+      "model": "xmas:block/ham_3",
+      "y": 90
+    },
+    "carved=3,facing=south": {
+      "model": "xmas:block/ham_3",
+      "y": 180
+    },
+    "carved=3,facing=west": {
+      "model": "xmas:block/ham_3",
+      "y": 270
+    }
+  }
+}

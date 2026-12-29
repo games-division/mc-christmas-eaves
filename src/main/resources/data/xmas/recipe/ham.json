@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:honey_bottle",
+    "P": "minecraft:cooked_porkchop",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    " H ",
+    "PPP",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:ham"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:sweet_berries",
+    "M": "minecraft:milk_bucket",
+    "G": "minecraft:glow_berries",
+    "S": "minecraft:sugar",
+    "E": "#minecraft:eggs"
+  },
+  "pattern": [
+    "BMG",
+    "SSS",
+    "EEE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:pavlova"
+  }
+}

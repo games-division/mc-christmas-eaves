@@ -90,6 +90,8 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 
 ## Treats
 
+- **Christmas dinner:** a glazed **ham** and a **roast turkey** to carve, and **chocolate cake**, **fruit cake** and **pavlova** to slice. Set them down on the table and right-click to eat, or put them on Santa's plate.
+- **Fruit mince pies**, made four at a time.
 - **Hot chocolate** with marshmallows: filling, warms you up if you're freezing, and gives two extra hearts for two minutes.
 - **22 mugs** you can set down anywhere: 16 dye colours, plain clay, and Santa, reindeer, snowman, tree and candy cane designs.
 - **Candy canes** in five flavours: Speed, Night Vision, Slow Falling, Regeneration and Jump Boost.

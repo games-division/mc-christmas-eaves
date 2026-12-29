@@ -175,6 +175,9 @@ public final class ModItems {
 	public static final Item GINGERBREAD_MAN = plain("gingerbread_man", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
 	public static final Item GINGERBREAD_WOMAN = plain("gingerbread_woman", new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build());
 
+	/** Christmas dinner's little one (owner, 2026-12-29); the rest is set down to eat: {@link ModBlocks#FEAST}. */
+	public static final Item FRUIT_MINCE_PIE = plain("fruit_mince_pie", new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build());
+
 	private static Item plain(String name, @org.jspecify.annotations.Nullable FoodProperties food) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
 		Item.Properties props = new Item.Properties().setId(key);

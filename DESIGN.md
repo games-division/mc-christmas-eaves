@@ -829,3 +829,21 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - `ModItems.goesOnPlate` asks how the item is used, so it needs no list of mods. On: a `food` component or the eating animation; the shared tag `c:foods/edible_when_placed`, or an item that places a kind of cake (cake is only eaten once it's set down). Off: the drinking animation or the shared tag `c:drinks`, so honey bottles and hot chocolate stay off. Stews are eaten, so they go on.
 - The `xmas:santa_treats` tag always lets an item on: a data pack can add one that isn't recognised (e.g. a pie block from a mod that doesn't tag it).
 - **Santa (proposed):** he eats all of it, and leaves the bowl from a stew on the plate, as he leaves the mug. Plain carrots are still the reindeer's. His thanks say "the food", not "the cookies".
+
+### 0.29.0: Christmas dinner (2026-12-29)
+
+- **Owner:** add ham, turkey, chocolate cake, fruit cake, pavlova and fruit mince pies. How they work, their recipes and numbers are proposed.
+- **Set down and shared:** all but the pies are blocks eaten where they stand, as the game's cake is (`FeastBlock`), only when hungry. Uncut, one drops when broken; once cut it's lost. A comparator reads two per serving left. They need something under their middle, and don't take candles.
+
+| Food | Servings | Hunger each | Recipe |
+|---|---|---|---|
+| Christmas Ham | 4 | 8 | honey bottle, 3 cooked porkchops, bone |
+| Roast Turkey | 4 | 7 | sweet berries, 3 cooked chicken, bread |
+| Chocolate Cake | 7 | 3 | 2 cocoa beans, milk, 2 sugar, egg, 3 wheat |
+| Fruit Cake | 7 | 4 | 2 sweet berries, apple, 2 sugar, egg, 3 wheat |
+| Pavlova | 7 | 3 | sweet berries, milk, glow berries, 3 sugar, 3 eggs |
+| Fruit Mince Pie | eaten from the hand | 4 | 2 wheat, sugar, apple, sweet berries: makes 4 |
+
+- **States:** 7 for each cake (`bites`), 16 for each roast (`facing`, and `carved` for the four stages). Plain models, no block entity or renderer.
+- **Turkey is made of chicken:** the game has no turkeys, and a new animal for one dinner would be too much.
+- They're in the shared tags `c:foods/edible_when_placed` and `c:foods/pie`, which is also how our plate knows the blocks are food.

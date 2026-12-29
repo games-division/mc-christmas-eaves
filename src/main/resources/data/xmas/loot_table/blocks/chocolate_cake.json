@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:chocolate_cake",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "xmas:chocolate_cake",
+            "state": {
+              "bites": "0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/chocolate_cake"
+}
