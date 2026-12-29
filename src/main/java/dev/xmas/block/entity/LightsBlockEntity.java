@@ -4,6 +4,7 @@
 package dev.xmas.block.entity;
 
 import dev.xmas.block.LightsBlock;
+import dev.xmas.lights.Garlands;
 import dev.xmas.lights.Icing;
 import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightsData;
@@ -199,8 +200,10 @@ public class LightsBlockEntity extends BlockEntity {
 	private void write(ValueOutput out) {
 		out.putLong("edges", data.edgeKinds());
 		out.putInt("drapes", data.drapes());
-		if (data.trims() != 0) {
-			out.putLong("trims", data.trims());
+		if (data.hasTrim()) {
+			out.putInt("garland_format", Garlands.FORMAT);
+			out.putLong("garland_low", data.garlands().low());
+			out.putLong("garland_high", data.garlands().high());
 		}
 		if (!data.icing().isEmpty()) {
 			out.putLong("icing_low", data.icing().low());
@@ -218,7 +221,9 @@ public class LightsBlockEntity extends BlockEntity {
 		LightsData before = data;
 		data = LightsData.read(in.getLongOr("edges", 0L), in.getInt("drapes").orElse(null), in.getIntOr("drape_face", -1),
 				in.getIntOr("drape_kind", 0), in.getIntOr("piece", 0), in.getIntOr("attach", ATTACH_LOWER));
-		data = new LightsData(data.edgeKinds(), data.drapes(), in.getLongOr("trims", 0L),
+		Garlands garlands = in.getIntOr("garland_format", 1) < Garlands.FORMAT ? Garlands.fromFormat1(in.getLongOr("trims", 0L))
+				: new Garlands(in.getLongOr("garland_low", 0L), in.getLongOr("garland_high", 0L));
+		data = new LightsData(data.edgeKinds(), data.drapes(), garlands,
 				new Icing(in.getLongOr("icing_low", 0L), in.getLongOr("icing_high", 0L)));
 		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
 		firstBulb = in.getIntOr("first_bulb", 0);

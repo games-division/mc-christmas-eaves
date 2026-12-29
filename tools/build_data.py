@@ -45,7 +45,14 @@ POT, TREE_ITEM, ENCH = "tree_pot", "christmas_tree", "xmas"
 LIGHTS, CONTROLLER, LETTERBOX = "lights", "light_controller", "north_pole_letterbox"
 TOWN_SWITCH = "town_light_switch"
 LIGHT_ITEMS = ["string_lights", "warm_white_string_lights", "icicle_lights", "star_lights"]
-TINSELS = {"gold_tinsel": ["gold_nugget"] * 3, "silver_tinsel": ["iron_nugget"] * 3, "red_tinsel": ["iron_nugget"] * 3 + ["red_dye"]}
+# Tinsel (every dye colour: owner, 2026-12-29): name -> what goes with the string.
+TINSELS = {"gold_tinsel": ["gold_nugget"] * 3, "silver_tinsel": ["iron_nugget"] * 3,
+           **{f"{d}_tinsel": ["iron_nugget"] * 3 + [f"{d}_dye"] for d in (
+               "red", "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "black")}}
+# Pine garland with other berries: name -> (the berries, what colours them).
+BERRY_GARLANDS = {"glow_berry_garland": ("glow_berries", None), "white_berry_garland": ("sweet_berries", "white_dye"),
+                  "gold_berry_garland": ("sweet_berries", "gold_nugget"), "blue_berry_garland": ("sweet_berries", "blue_dye"),
+                  "purple_berry_garland": ("sweet_berries", "purple_dye"), "pink_berry_garland": ("sweet_berries", "pink_dye")}
 # Presents: name -> (half width, box height, bow height, ribbon half width), in pixels; see PresentSize.java.
 PRESENTS = {"small_present": (4, 7, 2, 1), "medium_present": (5, 10, 2, 1), "large_present": (7, 13, 3, 1.5)}
 STOCKING = "stocking"
@@ -532,7 +539,7 @@ def town_switch():
 def lights():
     # One custom model for both lit states: the wire and sockets come from the block entity (LightsModel).
     put(f"assets/{NS}/blockstates/{LIGHTS}.json", {"variants": {"": {"fabric:type": x(LIGHTS)}}})
-    for name in LIGHT_ITEMS + ["pine_garland"] + list(TINSELS):
+    for name in LIGHT_ITEMS + ["pine_garland"] + list(BERRY_GARLANDS) + list(TINSELS):
         put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
         item_def(name, f"{NS}:item/{name}")
     for on in (False, True):
@@ -1194,6 +1201,11 @@ def recipes():
                            "ingredients": [mc("string"), mc("redstone"), mc("copper_ingot")], "result": {"count": 8, "id": x("power_cable")}})
     # Garland and tinsel (proposed): needles threaded on string with a few berries; string and shiny nuggets.
     shaped("pine_garland", "misc", "xmas_garland", ["NNN", "SBS"], {"N": x(NEEDLES), "S": mc("string"), "B": mc("sweet_berries")}, 6)
+    for name, (berries, colour) in BERRY_GARLANDS.items():
+        key = {"N": x(NEEDLES), "S": mc("string"), "B": mc(berries)}
+        if colour:
+            key["C"] = mc(colour)
+        shaped(name, "misc", "xmas_garland", ["NNN", "SBS"] + ([" C "] if colour else []), key, 6)
     for name, extra in TINSELS.items():
         recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "xmas_garland",
                       "ingredients": [mc("string")] + [mc(i) for i in extra], "result": {"count": 4, "id": x(name)}})
@@ -1465,7 +1477,7 @@ def lang():
     out[f"message.{NS}.inflatable_full"] = "No room for another inflatable here"
     out[f"item.{NS}.power_cable"] = "Power Cable"
     out[f"item.{NS}.pine_garland"] = "Pine Garland"
-    for t in TINSELS:
+    for t in [*BERRY_GARLANDS, *TINSELS]:
         out[f"item.{NS}.{t}"] = t.replace("_", " ").title()
     out[f"item.{NS}.top_hat"] = "Snowman's Top Hat"
     out[f"item.{NS}.bonnet"] = "Snow Woman's Bonnet"

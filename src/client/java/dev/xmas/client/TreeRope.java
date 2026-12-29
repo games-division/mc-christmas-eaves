@@ -39,7 +39,7 @@ final class TreeRope {
 
 	static void submit(LightKind kind, FirTree.Design d, int spiral, long time, PoseStack pose, SubmitNodeCollector collector, int light) {
 		float[][] path = path(d, spiral);
-		int frames = kind == LightKind.GARLAND ? 1 : FRAMES;
+		int frames = kind.garland() ? 1 : FRAMES;
 		float frame = time / FRAME_TICKS % frames;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(Xmas.id("textures/block/" + kind.itemName + ".png")), (p, vc) -> {
 			for (int plane = 0; plane < 3; plane++) {

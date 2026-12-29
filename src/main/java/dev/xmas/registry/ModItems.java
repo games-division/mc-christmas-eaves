@@ -77,10 +77,16 @@ public final class ModItems {
 	public static final Item STAR_LIGHTS = light(dev.xmas.lights.LightKind.STAR);
 	public static final Item POWER_CABLE = light(dev.xmas.lights.LightKind.CABLE);
 
-	public static final Item PINE_GARLAND = light(dev.xmas.lights.LightKind.GARLAND);
-	public static final Item GOLD_TINSEL = light(dev.xmas.lights.LightKind.GOLD_TINSEL);
-	public static final Item SILVER_TINSEL = light(dev.xmas.lights.LightKind.SILVER_TINSEL);
-	public static final Item RED_TINSEL = light(dev.xmas.lights.LightKind.RED_TINSEL);
+	/** Garlands, then tinsel: each {@link dev.xmas.lights.LightKind#trim} kind (look one up with {@link #lightItem}). */
+	static {
+		for (boolean garland : new boolean[] {true, false}) {
+			for (dev.xmas.lights.LightKind kind : dev.xmas.lights.LightKind.values()) {
+				if (kind.trim() && kind.garland() == garland) {
+					light(kind);
+				}
+			}
+		}
+	}
 
 	private static Item light(dev.xmas.lights.LightKind kind) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(kind.itemName));

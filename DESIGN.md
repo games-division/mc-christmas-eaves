@@ -868,3 +868,11 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **Owner:** a turkey wouldn't go on a table next to an iced flower pot. Icing on a block's side is kept in the space beside that block, so a space that looked empty was taken.
 - Christmas dinner (ham, turkey, the cakes, pavlova) can now be set down in a space that holds **only icing**. The icing pops off above the food, one item a line (none in creative, as when it's broken).
 - Lights, power cable, garland and tinsel still block the space, with or without icing. So does icing for any other block.
+
+### 0.31.0: tinsel in every colour, more berries (2026-12-29)
+
+- **Owner:** tinsel only came in gold, silver and red. "Cover all colours and add some extra colour options for the berry tinsel."
+- **Tinsel** in all 16 dye colours, with gold and silver: 18. Same recipe as red was: string, 3 iron nuggets and the dye make 4.
+- **Pine garland berries (colours proposed):** glow berry (orange), white, gold, blue, purple and pink, besides the red ones. Glow berries take the place of the sweet berries; the others add a dye (gold: a gold nugget) under them. 6 a craft, as before. None of them gives off light.
+- **One saved format (owner):** 25 kinds don't fit in the old 4 bits, so all garland and tinsel is now saved the same new way, 8 bits each (`Garlands`), with a format number (`garland_format`, now 2). Old garland and tinsel, in cells and on small trees, is converted as it loads, and saved in the new format when its chunk next saves. Still 2 block states.
+- There's no way back: 0.30.2 and older don't read format 2, so going back means restoring a backup.

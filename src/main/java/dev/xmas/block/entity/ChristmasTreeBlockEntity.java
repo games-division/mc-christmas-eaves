@@ -4,6 +4,7 @@
 package dev.xmas.block.entity;
 
 import dev.xmas.registry.ModBlockEntities;
+import dev.xmas.lights.Garlands;
 import dev.xmas.lights.LightKind;
 import dev.xmas.registry.ModItems;
 import dev.xmas.tree.ChristmasTree;
@@ -123,7 +124,8 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 		super.saveAdditional(out);
 		out.storeNullable("tree", ChristmasTree.CODEC, tree);
 		if (trims[0] != LightKind.NONE) {
-			out.putInt("trims", trims[0].id | trims[1].id << 4);
+			out.putInt("garland_format", Garlands.FORMAT);
+			out.putInt("garlands", Garlands.pair(trims[0], trims[1]));
 		}
 	}
 
@@ -131,9 +133,9 @@ public class ChristmasTreeBlockEntity extends BlockEntity {
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
 		tree = in.read("tree", ChristmasTree.CODEC).orElse(null);
-		int saved = in.getIntOr("trims", 0);
-		trims[0] = LightKind.byId(saved & 0xF);
-		trims[1] = LightKind.byId(saved >> 4 & 0xF);
+		int format = in.getIntOr("garland_format", 1), saved = in.getIntOr(format < Garlands.FORMAT ? "trims" : "garlands", 0);
+		trims[0] = Garlands.ofPair(saved, 0, format);
+		trims[1] = Garlands.ofPair(saved, 1, format);
 	}
 
 	@Override

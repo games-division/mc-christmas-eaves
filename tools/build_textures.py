@@ -548,10 +548,37 @@ TINSELS = {
     "silver_tinsel": [(0x70, 0x78, 0x84), (0xA0, 0xA8, 0xB4), (0xC8, 0xD0, 0xDA), (0xEC, 0xF2, 0xF8)],
     "red_tinsel": [(0x74, 0x0A, 0x12), (0xAE, 0x14, 0x1E), (0xDC, 0x2A, 0x30), (0xFF, 0x6E, 0x66)],
 }
+
+
+def foil(rgb):
+    """Four shades of coloured tinsel, dark to bright. Dark colours get a stronger shine, or the strands can't be told apart."""
+    dull = 0.45 if max(rgb) < 0x60 else 0.3
+    def towards(level, share):
+        return tuple(round(c + (level - c) * share) for c in rgb)
+    return [towards(0, 0.45), towards(0, 0.2), rgb, towards(255, dull)]
+
+
+# The other dye colours (owner, 2026-12-29), brighter than the dyes themselves, as foil is.
+TINSELS.update({f"{name}_tinsel": foil(rgb) for name, rgb in {
+    "orange": (0xF0, 0x7C, 0x18), "magenta": (0xD0, 0x40, 0xC4), "light_blue": (0x4C, 0xB8, 0xEC), "yellow": (0xFA, 0xDC, 0x30),
+    "lime": (0x7C, 0xD4, 0x20), "pink": (0xF6, 0x8C, 0xB4), "gray": (0x5A, 0x62, 0x68), "cyan": (0x14, 0xA4, 0xA8),
+    "purple": (0x8C, 0x34, 0xC4), "blue": (0x30, 0x48, 0xD0), "brown": (0x8A, 0x54, 0x2C), "green": (0x20, 0x8C, 0x34),
+    "black": (0x24, 0x24, 0x2C)}.items()})
+TINSELS["white_tinsel"] = [(0xC0, 0xC4, 0xCC), (0xDE, 0xE2, 0xE8), (0xF2, 0xF4, 0xF8), (0xFF, 0xFF, 0xFF)]  # snowy: far paler than silver
+TINSELS["light_gray_tinsel"] = [(0x5C, 0x5C, 0x58), (0x7C, 0x7C, 0x76), (0x98, 0x98, 0x92), (0xB4, 0xB4, 0xAE)]  # duller than silver
+# Garland berries: dark, middle and bright.
+BERRIES = {
+    "glow_berry_garland": [(0xB4, 0x5C, 0x10), (0xF6, 0x9C, 0x20), (0xFF, 0xD8, 0x70)],
+    "white_berry_garland": [(0xB0, 0xB8, 0xC4), (0xEC, 0xF0, 0xF4), (0xFF, 0xFF, 0xFF)],
+    "gold_berry_garland": [(0x9A, 0x6C, 0x10), (0xE8, 0xBC, 0x2C), (0xFF, 0xF0, 0x90)],
+    "blue_berry_garland": [(0x1C, 0x2C, 0x90), (0x3C, 0x5C, 0xE0), (0x90, 0xB0, 0xFF)],
+    "purple_berry_garland": [(0x56, 0x18, 0x80), (0x96, 0x38, 0xCC), (0xD4, 0x90, 0xF8)],
+    "pink_berry_garland": [(0xB4, 0x3C, 0x74), (0xF4, 0x78, 0xAC), (0xFF, 0xC0, 0xDC)],
+}
 TINSEL_FRAMES = 8
 
 
-def garland(rng):
+def garland(rng, berry=HOLLY_RED):
     px = grid()
     for band in (0, 8):
         for x in range(16):
@@ -560,8 +587,8 @@ def garland(rng):
                 edge = y in (4 - up, 3 + down)
                 px[band + y][x] = NEEDLE[rng.choice([3, 4]) if edge else rng.choice([1, 2, 2, 3])]
         for bx in (3, 11) if band == 0 else (7,):  # berries, in twos
-            px[band + 3][bx], px[band + 3][bx + 1] = HOLLY_RED[2], HOLLY_RED[1]
-            px[band + 4][bx], px[band + 4][bx + 1] = HOLLY_RED[1], HOLLY_RED[0]
+            px[band + 3][bx], px[band + 3][bx + 1] = berry[2], berry[1]
+            px[band + 4][bx], px[band + 4][bx + 1] = berry[1], berry[0]
     return px
 
 
@@ -589,7 +616,7 @@ def tinsel(rng, shades):
     return px
 
 
-def swag_icon(rng, shades, berries=False):
+def swag_icon(rng, shades, berry=None):
     """A fluffy swag hanging from its two ends."""
     px = grid()
     line = [(x, 3 + round(7 * (1 - ((x - 7.5) / 7.5) ** 2))) for x in range(16)]
@@ -599,10 +626,10 @@ def swag_icon(rng, shades, berries=False):
         for yy in range(max(0, top - steep), min(16, bottom + steep + 1)):
             edge = yy in (top - steep, bottom + steep)
             px[yy][x] = shades[0] if yy == bottom + steep else shades[-1] if edge else rng.choice(shades[1:])
-    if berries:
+    if berry:
         for x in (2, 7, 12):
             y = line[x][1]
-            px[y][x], px[y][x + 1], px[y + 1][x], px[y + 1][x + 1] = HOLLY_RED[2], HOLLY_RED[1], HOLLY_RED[1], HOLLY_RED[0]
+            px[y][x], px[y][x + 1], px[y + 1][x], px[y + 1][x + 1] = berry[2], berry[1], berry[1], berry[0]
     else:
         for x in (1, 5, 9, 13):
             px[line[x][1] - (x % 4 == 1)][x] = (0xFF, 0xFF, 0xFF)
@@ -1929,7 +1956,10 @@ def main():
     write_png(os.path.join(item, "star_lights.png"), star_lights_icon(rng("star_lights")))
     write_png(os.path.join(item, "power_cable.png"), power_cable_icon(rng("power_cable")))
     write_png(os.path.join(block, "pine_garland.png"), garland(rng("pine_garland")))
-    write_png(os.path.join(item, "pine_garland.png"), swag_icon(rng("pine_garland_item"), NEEDLE, True))
+    write_png(os.path.join(item, "pine_garland.png"), swag_icon(rng("pine_garland_item"), NEEDLE, HOLLY_RED))
+    for name, berry in BERRIES.items():
+        write_png(os.path.join(block, f"{name}.png"), garland(rng("pine_garland"), berry))
+        write_png(os.path.join(item, f"{name}.png"), swag_icon(rng("pine_garland_item"), NEEDLE, berry))
     for name, shades in TINSELS.items():
         write_png(os.path.join(block, f"{name}.png"), tinsel(rng("tinsel"), shades))
         with open(os.path.join(block, f"{name}.png.mcmeta"), "w") as f:

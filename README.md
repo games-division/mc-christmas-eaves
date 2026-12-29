@@ -17,6 +17,8 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - **Gingerbread houses you can live in.** Bake the walls, tile the roof, fit sugar-glass windows, then pipe coloured icing along the edges.
 - **22 mugs to collect** and set down round the house.
 
+**And there's more to find.** Some of the best bits aren't on a crafting table: they turn up out in the snow, in the woods, or on one particular night. If you spot a trail of crumbs, follow it...
+
 ## The tree
 
 - **Radiata pines** grow in taiga and mountain forests, with a full wood set: planks, stairs, slabs, fences, doors and more.
@@ -30,7 +32,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 - Multicoloured strings, warm white strings, hanging stars, and icicles with a running drip.
 - Craft a **Town Light Switch** and right-click any controller with glowstone dust to join it, however far away it is. Set the day and time on the switch, or switch on now.
 - Bulbs are tinted glass when they're off, and give real light when they're on.
-- Pine garlands and shimmering tinsel run along the same edges. Weave string lights through them, or wind them round your tree.
+- **Tinsel in 18 colours** (every dye, plus gold and silver) and **pine garlands with 7 kinds of berries** run along the same edges. Weave string lights through them, or wind them round your tree.
 - One controller runs up to 256 joined lights, and a thin power cable reaches the awkward spots.
 
 ## Gingerbread
@@ -172,8 +174,8 @@ Every recipe shows in the recipe book once you have one of its ingredients, exce
 | **Light Controller** | Redstone, comparator, redstone over 3 pine planks. | ![Light Controller recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/light_controller-fa16e941.png) |
 | **Power Cable ×8** | String, redstone and a copper ingot. | ![Power Cable recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/power_cable-a3483e29.png) |
 | **Town Light Switch** | Stone button; red dye, light controller, red dye; 3 iron ingots. | ![Town Light Switch recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/town_light_switch-4db0870d.png) |
-| **Pine Garland ×6** | 3 pine needles over string, sweet berries, string. | ![Pine Garland recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/pine_garland-9f51ce11.png) |
-| **Tinsel ×4** | String with 3 gold nuggets (gold) or 3 iron nuggets (silver); add red dye to the iron for red. | ![Tinsel recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/tinsel-af235afd.gif) |
+| **Pine Garland ×6** | 3 pine needles over string, sweet berries, string. Use glow berries for orange, or add white, blue, purple or pink dye or a gold nugget under the berries. | ![Pine Garland recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/pine_garlands-b3d5a528.gif) |
+| **Tinsel ×4** | String with 3 gold nuggets (gold) or 3 iron nuggets (silver); add any dye to the iron for that colour. | ![Tinsel recipe](https://raw.githubusercontent.com/games-division/mc-christmas-eaves/main/docs/recipes/tinsel-cf5cd99e.gif) |
 
 ### Presents and post
 

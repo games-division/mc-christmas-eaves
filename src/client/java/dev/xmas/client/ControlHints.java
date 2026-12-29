@@ -45,8 +45,10 @@ public final class ControlHints {
 		for (Item cane : ModItems.CANDY_CANES) {
 			keys.put(cane, cane == ModItems.GLOW_CANDY_CANE ? "glow_candy_cane" : "candy_cane");
 		}
-		for (Item trim : List.of(ModItems.PINE_GARLAND, ModItems.GOLD_TINSEL, ModItems.SILVER_TINSEL, ModItems.RED_TINSEL)) {
-			keys.put(trim, "garland");
+		for (dev.xmas.lights.LightKind kind : dev.xmas.lights.LightKind.values()) {
+			if (kind.trim()) {
+				keys.put(ModItems.lightItem(kind), "garland");
+			}
 		}
 		keys.put(ModBlocks.INFLATABLE_ITEM, "inflatable");
 		keys.put(ModItems.SANTA_HAT, "santa_hat");

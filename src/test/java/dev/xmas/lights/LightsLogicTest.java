@@ -287,6 +287,76 @@ class LightsLogicTest {
 		assertEquals(Pattern.STEADY, Pattern.CHASE.cycle(1));
 	}
 
+	/** Owner, 2026-12-29: tinsel in every dye colour, and garland with more berries. More kinds than 4 bits hold. */
+	@Test
+	void everyGarlandAndTinselIsKept() {
+		for (int i = 0; i < LightKind.values().length; i++) {
+			assertEquals(i, LightKind.values()[i].id, "saved by id");
+			assertEquals(LightKind.values()[i], LightKind.byId(i));
+		}
+		for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) {
+			String name = dye.getSerializedName() + "_tinsel";
+			assertEquals(1, java.util.Arrays.stream(LightKind.values()).filter(k -> k.trim() && !k.garland() && k.itemName.equals(name)).count(), name);
+		}
+		LightsData all = LightsData.EMPTY;
+		LightKind[] on = new LightKind[Edges.COUNT];
+		for (LightKind k : LightKind.values()) {
+			if (!k.trim()) {
+				continue;
+			}
+			LightsData one = LightsData.EMPTY.withTrim(11, k.id); // the last edge
+			assertEquals(k.id, one.trimKind(11));
+			assertEquals(1 << 11, one.trimMask());
+			assertTrue(one.hasTrim() && !one.isEmpty() && !one.hasLights() && one.taken(11, true));
+			assertEquals(1, one.itemCount(k));
+			assertEquals(LightsData.EMPTY, one.withTrim(11, 0), "taken off again");
+			all = all.withTrim(k.id % Edges.COUNT, k.id);
+			on[k.id % Edges.COUNT] = k;
+			for (LightKind other : new LightKind[] {LightKind.NONE, LightKind.GARLAND, LightKind.PINK_BERRY_GARLAND}) {
+				int saved = Garlands.pair(k, other);
+				assertEquals(k, Garlands.ofPair(saved, 0, Garlands.FORMAT));
+				assertEquals(other, Garlands.ofPair(saved, 1, Garlands.FORMAT));
+			}
+		}
+		LightsData lit = all.withEdge(0, LightKind.MULTI.id).withDrape(Edges.NORTH, LightKind.ICICLE.id, LightsData.Piece.SINGLE, 0).withIcing(0, 3);
+		for (int e = 0; e < Edges.COUNT; e++) {
+			assertEquals(on[e].id, lit.trimKind(e), "every edge keeps its own");
+		}
+	}
+
+	/** Owner, 2026-12-29: garlands already placed move to the new format. As saved up to 0.30.2: 4 bits each. */
+	@Test
+	void oldGarlandsAreConverted() {
+		long old = 0;
+		for (int e = 0; e < Edges.COUNT; e++) {
+			old = LightsData.withEdge(old, e, e % 5 == 0 ? 0 : 5 + e % 5); // garland, gold, silver, red, and gaps
+		}
+		Garlands g = Garlands.fromFormat1(old);
+		for (int e = 0; e < Edges.COUNT; e++) {
+			assertEquals(e % 5 == 0 ? 0 : 5 + e % 5, g.kind(e), "edge " + e);
+		}
+		assertEquals(Garlands.NONE, Garlands.fromFormat1(0));
+		int tree = LightKind.GOLD_TINSEL.id | LightKind.GARLAND.id << 4;
+		assertEquals(LightKind.GOLD_TINSEL, Garlands.ofPair(tree, 0, 1));
+		assertEquals(LightKind.GARLAND, Garlands.ofPair(tree, 1, 1));
+		assertEquals(LightKind.NONE, Garlands.ofPair(LightKind.RED_TINSEL.id, 1, 1));
+	}
+
+	/** An item, a name, a recipe and pictures for each; tinsel moves, garland doesn't. */
+	@Test
+	void everyGarlandAndTinselIsMade() throws Exception {
+		String lang = new String(LightsLogicTest.class.getResourceAsStream("/assets/xmas/lang/en_us.json").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		for (LightKind k : LightKind.values()) {
+			if (k.trim()) {
+				assertTrue(lang.contains("\"item.xmas." + k.itemName + "\""), k.itemName);
+				for (String path : new String[] {"/assets/xmas/items/%s.json", "/assets/xmas/textures/item/%s.png", "/assets/xmas/textures/block/%s.png", "/data/xmas/recipe/%s.json"}) {
+					assertTrue(LightsLogicTest.class.getResource(path.formatted(k.itemName)) != null, path.formatted(k.itemName));
+				}
+				assertEquals(!k.garland(), LightsLogicTest.class.getResource("/assets/xmas/textures/block/" + k.itemName + ".png.mcmeta") != null, k.itemName);
+			}
+		}
+	}
+
 	@Test
 	void garlandAndLightsShareAnEdgeButNotAStrand() {
 		int top = Edges.of(Edges.UP, Edges.NORTH), floor = Edges.of(Edges.DOWN, Edges.NORTH);

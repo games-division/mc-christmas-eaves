@@ -16,13 +16,13 @@ package dev.xmas.lights;
  *                  strip's {@link LightKind} id (0 = none), bits 4-5 its {@link Piece}, bit 6 its attachment
  *                  ({@link #ATTACH_LOWER} or {@link #ATTACH_UPPER})
  * @param icing     icing on the blocks round the cell, which follows their shape and is no part of the lights
- * @param trims     garland and tinsel, packed as {@code edgeKinds}: an edge can have lights and garland together
+ * @param garlands  garland and tinsel, in a layer of their own: an edge can have lights and garland together
  */
-public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
+public record LightsData(long edgeKinds, int drapes, Garlands garlands, Icing icing) {
 	public static final LightsData EMPTY = new LightsData(0L, 0);
 
 	public LightsData(long edgeKinds, int drapes) {
-		this(edgeKinds, drapes, 0L, Icing.NONE);
+		this(edgeKinds, drapes, Garlands.NONE, Icing.NONE);
 	}
 
 	/** How a hanging strip's top cell is held: from the lower edge of the block above, or the upper edge of the block beside. */
@@ -58,26 +58,31 @@ public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
 	}
 
 	public LightsData withEdge(int edge, int kind) {
-		return new LightsData(withEdge(edgeKinds, edge, kind), drapes, trims, icing);
+		return new LightsData(withEdge(edgeKinds, edge, kind), drapes, garlands, icing);
 	}
 
 	/** The garland or tinsel on an edge (0 = none). */
 	public int trimKind(int edge) {
-		return (int) (trims >>> (4 * edge)) & 0xF;
+		return garlands.kind(edge);
 	}
 
 	public LightsData withTrim(int edge, int kind) {
-		return new LightsData(edgeKinds, drapes, withEdge(trims, edge, kind), icing);
+		return new LightsData(edgeKinds, drapes, garlands.with(edge, kind), icing);
 	}
 
 	/** Icing of this colour (dye id, -1: none) at one of the cell's {@link Icing places}. */
 	public LightsData withIcing(int place, int colour) {
-		return new LightsData(edgeKinds, drapes, trims, icing.with(place, colour));
+		return new LightsData(edgeKinds, drapes, garlands, icing.with(place, colour));
 	}
 
 	/** Bit e set when edge e carries garland or tinsel. */
 	public int trimMask() {
-		return new LightsData(trims, 0).edgeMask();
+		return garlands.edgeMask();
+	}
+
+	/** Any garland or tinsel? */
+	public boolean hasTrim() {
+		return !garlands.isEmpty();
 	}
 
 	/** Any lights or cable (not just garland)? Only these join a controller's strand. */
@@ -161,7 +166,7 @@ public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
 		}
 		int s = kind == 0 ? 0 : (kind & 0xF) | piece.ordinal() << 4 | (attach & 1) << 6;
 		int shift = 8 * (face - 2);
-		return new LightsData(edgeKinds, (drapes & ~(0xFF << shift)) | s << shift, trims, icing);
+		return new LightsData(edgeKinds, (drapes & ~(0xFF << shift)) | s << shift, garlands, icing);
 	}
 
 	public LightsData withPiece(int face, Piece piece) {
@@ -174,11 +179,11 @@ public record LightsData(long edgeKinds, int drapes, long trims, Icing icing) {
 
 	/** Icing, and no lights, cable, garland or tinsel? */
 	public boolean onlyIcing() {
-		return !icing.isEmpty() && !hasLights() && trims == 0;
+		return !icing.isEmpty() && !hasLights() && !hasTrim();
 	}
 
 	public boolean isEmpty() {
-		return edgeKinds == 0 && drapes == 0 && trims == 0 && icing.isEmpty();
+		return edgeKinds == 0 && drapes == 0 && !hasTrim() && icing.isEmpty();
 	}
 
 	/** Items this cell gives back when broken: one per lit edge, garlanded edge and hanging strip. */
