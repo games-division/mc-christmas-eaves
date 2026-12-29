@@ -9,6 +9,7 @@ import dev.xmas.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -18,6 +19,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -96,7 +98,7 @@ public class TreatsBlockEntity extends BlockEntity {
 		}
 	}
 
-	/** Santa drinks the hot chocolate (the mug stays) and eats what's on the plate; the reindeer have the carrots. */
+	/** Santa drinks the hot chocolate (the mug stays) and eats what's on the plate, leaving any bowl; the reindeer have the carrots. */
 	public Enjoyed enjoy() {
 		Enjoyed had = Enjoyed.NOTHING;
 		if (getBlockState().is(ModBlocks.SET_DOWN_MUG)) {
@@ -107,8 +109,10 @@ public class TreatsBlockEntity extends BlockEntity {
 			}
 		} else {
 			for (int i = 0; i < PLATE_SLOTS; i++) {
-				ItemStack treat = items.set(i, ItemStack.EMPTY);
-				if (!treat.isEmpty()) {
+				ItemStack treat = items.get(i);
+				if (ModItems.goesOnPlate(treat)) { // not a bowl left from last time
+					UseRemainder left = treat.get(DataComponents.USE_REMAINDER);
+					items.set(i, left == null ? ItemStack.EMPTY : left.convertInto().create());
 					boolean carrot = treat.is(Items.CARROT);
 					had = had.and(new Enjoyed(false, !carrot, carrot));
 					crumbs = true;

@@ -61,7 +61,7 @@ In newly explored snowy plains and snowy taiga you may come across a gingerbread
 
 - On 25 December he may fly over at night with nine reindeer and sleigh bells, and hostile mobs run from him.
 - Everyone who played in the week before Christmas gets three presents under the nearest Christmas tree: enchanted gear, something rare and a treat. Occasionally it's coal. Missed the day? They wait for you.
-- Leave a **mug of hot chocolate** and a **plate of cookies and carrots** near the tree. You'll find an empty mug and crumbs.
+- Leave a **mug of hot chocolate** and a **plate of food** near the tree: cookies, carrots for the reindeer, or anything else you can eat, from other mods too. You'll find an empty mug and crumbs.
 
 ## Snow people
 

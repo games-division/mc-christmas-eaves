@@ -215,7 +215,7 @@ public final class Santa {
 	}
 
 	/**
-	 * While he's at the tree, Santa has the hot chocolate and cookies left out within {@link #TREATS_RANGE} of it, and his
+	 * While he's at the tree, Santa has the hot chocolate and food left out within {@link #TREATS_RANGE} of it, and his
 	 * reindeer the carrots (owner, 2026-12-24). The player whose presents he brought gets his thanks.
 	 */
 	private static void enjoyTreats(ServerLevel level, BlockPos foot, ServerPlayer player) {

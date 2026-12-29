@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Something left out for Santa (owner, 2026-12-24): a mug, or a plate of cookies and carrots. One state each; what's on
+ * Something left out for Santa (owner, 2026-12-24): a mug, or a plate of food. One state each; what's on
  * it is in the {@link TreatsBlockEntity}.
  */
 public class TreatsBlock extends Block implements EntityBlock {
@@ -88,11 +88,11 @@ public class TreatsBlock extends Block implements EntityBlock {
 				: super.updateShape(state, level, ticks, pos, side, otherPos, other, random);
 	}
 
-	/** A cookie or carrot goes on the plate. */
+	/** Any food goes on the plate. */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hit) {
-		if (!plate || !stack.is(ModItems.SANTA_TREATS) || !(level.getBlockEntity(pos) instanceof TreatsBlockEntity be)) {
+		if (!plate || !ModItems.goesOnPlate(stack) || !(level.getBlockEntity(pos) instanceof TreatsBlockEntity be)) {
 			return super.useItemOn(stack, state, level, pos, player, hand, hit);
 		}
 		if (be.items().stream().noneMatch(ItemStack::isEmpty)) {

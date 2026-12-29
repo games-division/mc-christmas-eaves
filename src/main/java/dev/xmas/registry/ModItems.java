@@ -6,31 +6,36 @@ package dev.xmas.registry;
 import dev.xmas.Xmas;
 import dev.xmas.item.ChristmasTreeItem;
 import dev.xmas.tree.ChristmasTree;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.equipment.EquipmentAssets;
-import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.CakeBlock;
 
 /** The Christmas tree item and its data component. */
 public final class ModItems {
@@ -210,8 +215,25 @@ public final class ModItems {
 		return java.util.Collections.unmodifiableMap(all);
 	}
 
-	/** What can go on a plate: cookies for Santa, carrots for the reindeer. */
+	/** What can always go on a plate, for foods {@link #goesOnPlate} can't recognise. */
 	public static final net.minecraft.tags.TagKey<Item> SANTA_TREATS = net.minecraft.tags.TagKey.create(Registries.ITEM, Xmas.id("santa_treats"));
+
+	/**
+	 * Anything eaten can go on a plate, from any mod, and nothing that's drunk (owner, 2026-12-29). How an item is used
+	 * tells which it is; the tags shared between mods cover cakes, eaten once they're set down, and drinks that look like food.
+	 */
+	public static boolean goesOnPlate(ItemStack stack) {
+		if (stack.is(SANTA_TREATS)) {
+			return true;
+		}
+		Consumable use = stack.get(DataComponents.CONSUMABLE);
+		if (stack.is(ConventionalItemTags.DRINKS) || use != null && use.animation() == ItemUseAnimation.DRINK) {
+			return false;
+		}
+		return stack.has(DataComponents.FOOD) || use != null && use.animation() == ItemUseAnimation.EAT
+				|| stack.is(ConventionalItemTags.EDIBLE_WHEN_PLACED_FOODS)
+				|| stack.getItem() instanceof BlockItem placed && placed.getBlock() instanceof CakeBlock;
+	}
 
 	/** The mug a hot chocolate leaves when it's drunk; empty if {@code stack} isn't one. */
 	public static ItemStack emptyMug(ItemStack stack) {

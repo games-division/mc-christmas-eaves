@@ -821,3 +821,11 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 - **The versions must match exactly** (`VersionCheck`). The message names the server's version and the player's. A hand-kept "network version" would let server-only fixes through without everyone updating, but forgetting to raise it once brings the bug back.
 - 0.27.0 and before don't say which version they are, so they're told they have "an older version, or none".
 - Fabric API has a module for this (`fabric-mod-protocol-api-v1`), but not in 0.166.2, which we build against and the server runs.
+
+### 0.28.0: any food on the plate (2026-12-29)
+
+- **Owner:** only cookies and carrots could go on the plate; allow any food item.
+- **Owner:** other mods' edible items too, but not drinkable ones.
+- `ModItems.goesOnPlate` asks how the item is used, so it needs no list of mods. On: a `food` component or the eating animation; the shared tag `c:foods/edible_when_placed`, or an item that places a kind of cake (cake is only eaten once it's set down). Off: the drinking animation or the shared tag `c:drinks`, so honey bottles and hot chocolate stay off. Stews are eaten, so they go on.
+- The `xmas:santa_treats` tag always lets an item on: a data pack can add one that isn't recognised (e.g. a pie block from a mod that doesn't tag it).
+- **Santa (proposed):** he eats all of it, and leaves the bowl from a stew on the plate, as he leaves the mug. Plain carrots are still the reindeer's. His thanks say "the food", not "the cookies".

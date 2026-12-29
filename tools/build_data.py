@@ -1195,7 +1195,7 @@ def tags():
     warm = [x(HAT)] + [x(f"{d}_jumper") for d in JUMPERS]
     tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
     tag("item", "minecraft", "cauldron_can_remove_dye", warm)
-    tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")])  # what goes on a plate
+    tag("item", NS, "santa_treats", [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), mc("carrot")])  # always goes on a plate, as does anything edible (ModItems.goesOnPlate)
     # What a Christmas list can't bring: things survival players can't get (or can't pick up), and things that need more detail.
     tag("item", NS, "not_from_santa", [mc(n) for n in (
         "bedrock barrier command_block chain_command_block repeating_command_block command_block_minecart structure_block "
@@ -1367,9 +1367,9 @@ def lang():
     out[f"{NS}.list.note.cannot"] = "Santa can't bring that one"
     out[f"block.{NS}.plate"] = "Plate"
     out[f"block.{NS}.set_down_mug"] = "Mug"
-    out[f"message.{NS}.treats_both"] = "He finished the hot chocolate and cookies. Thank you!"
+    out[f"message.{NS}.treats_both"] = "He finished the hot chocolate and the food. Thank you!"
     out[f"message.{NS}.treats_drink"] = "He finished the hot chocolate. Thank you!"
-    out[f"message.{NS}.treats_food"] = "He finished the cookies. Thank you!"
+    out[f"message.{NS}.treats_food"] = "He finished the food. Thank you!"
     out[f"message.{NS}.treats_carrots"] = "The reindeer loved the carrots."
     out[f"message.{NS}.list_written"] = "Now post it in a North Pole letterbox"
     out[f"message.{NS}.list_empty"] = "Write something Santa can bring on your list first"
@@ -1590,7 +1590,7 @@ def lang():
             "Right-click to set it down, empty hand to pick it up",
         ],
         "plate": [
-            "Right-click it with cookies and carrots: up to four",
+            "Right-click it with any food: up to four",
             "Empty hand takes one back",
             "Within 2 chunks of your tree, they're for Santa and his reindeer",
         ],
