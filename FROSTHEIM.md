@@ -79,12 +79,20 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
 - **The owner's reference pictures belong to other people.** They were to explain ideas: never recreate what's in them.
 - Houses sit square to the block grid, so streets wind by stepping the house fronts.
 
-### How it's built (0.32.0-alpha.9; `village/`, `tools/build_village.py`)
+### How it's built (0.32.0-alpha.10; `village/`, `tools/build_village.py`)
 
-- **Built so far:** the mountain (about 90 high), three cliff streets with steps and railings, every street and alley with lamps, the square, the skating pond, the ice wall with a walk along the top, twelve round towers and two square ones with ladders, and the gates. House plots are bare snow. Not yet: any building, the pole, the big tree, the ramp, elves.
-- **One file for each chunk** (`data/xmas/village/`, 279 files, 100 KB in all). The village is wider than the game's own structures can be, so `ChunkGeneratorMixin` puts it down instead of the usual ponds, spikes and trees. The land for 24 blocks round it is reshaped to meet it.
+- **Built so far:** the mountain (about 115 high), three cliff streets with steps and railings, every street and alley with lamps, the square, the skating pond, the ice wall with a walk along the top, thirteen round towers and two square ones with ladders, and the gates. House plots are bare snow. Not yet: any building, the pole, the big tree, the ramp, elves.
+- **One file for each chunk** (`data/xmas/village/`, 472 files, 190 KB in all). The village is wider than the game's own structures can be, so `ChunkGeneratorMixin` puts it down instead of the usual ponds, spikes and trees. The land for 24 blocks round it is reshaped to meet it.
 - **Where:** chosen once per world, when it first starts with this version, and kept in the world's saved data so it never moves. The flattest dry spot of up to 32, 600 to 1,200 blocks from the middle, in the ice fields if possible, and never where chunks were already made. It faces any of four ways.
 - **Gates:** a button on a stone post on each side opens or shuts both doors. The works are under the ground: the buttons flip a copper bulb, and while it's lit the torches under the hinges are out and the doors stay shut.
+- **After the owner's first walk round (2026-12-30):**
+  - Everything is spread out by about a third (1.35), so it's about 270 wide inside the walls, not 200. Main streets are 6 to 9 wide and alleys 5; every street joins the others by ways at least 4 wide.
+  - Every plot has a clear circle at least 10 across, and most have 20 or more. Corners and slivers narrower than 9 are paved.
+  - The walls run on into the mountain at both ends (owner). On the west the wall goes round the lowest cliff street first. Outside the walls the rock starts with a sheer face, so nobody can walk round the end.
+  - The towers stood out past the village's edge and were cut off there. The edge now goes round them, and `build_village.py` stops if anything is built outside it.
+  - The walls mix ice bricks with cracked, snowy, chiseled (a snowflake) and polished ice: big blocks at the foot, a band with snowflakes under the walk, snow on the ledges.
+  - **Ice carvings (owner, 2026-12-30):** the heads of Santa, Mrs Claus, an elf and a reindeer. Every other snowflake in the bands is one of them, the gate towers have one of each at eye level, and two posts by the road have all four.
+  - The gate's canes dip where they meet: two blocks fewer at the top in the middle (owner).
 - **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village).
 - **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
 - **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`, then Claude copies the files into the mod. After the first such save, `build_village.py` must not be run again: it would undo the work. Mobs and item frames aren't saved.

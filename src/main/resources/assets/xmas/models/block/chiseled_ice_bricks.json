@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "xmas:block/chiseled_ice_bricks"
+  }
+}

@@ -250,6 +250,19 @@ public final class ModBlocks {
 	public static final Block ICE_BRICK_SLAB = witch("ice_brick_slab", SlabBlock::new, iceBricks());
 	public static final Block ICE_BRICK_WALL = witch("ice_brick_wall", net.minecraft.world.level.block.WallBlock::new, iceBricks().forceSolidOn());
 
+	/** So a big wall isn't all one texture (owner, 2026-12-30). */
+	public static final Block CRACKED_ICE_BRICKS = witch("cracked_ice_bricks", Block::new, iceBricks());
+	public static final Block SNOWY_ICE_BRICKS = witch("snowy_ice_bricks", Block::new, iceBricks());
+	public static final Block CHISELED_ICE_BRICKS = witch("chiseled_ice_bricks", Block::new, iceBricks());
+	public static final Block POLISHED_ICE = witch("polished_ice", Block::new, iceBricks());
+
+	/** Heads carved in ice (owner, 2026-12-30): one all round, or all four on one block, which has 4 states: facing. */
+	public static final Block SANTA_ICE_CARVING = witch("santa_ice_carving", Block::new, iceBricks());
+	public static final Block MRS_CLAUS_ICE_CARVING = witch("mrs_claus_ice_carving", Block::new, iceBricks());
+	public static final Block ELF_ICE_CARVING = witch("elf_ice_carving", Block::new, iceBricks());
+	public static final Block REINDEER_ICE_CARVING = witch("reindeer_ice_carving", Block::new, iceBricks());
+	public static final Block ICE_CARVING = witch("ice_carving", net.minecraft.world.level.block.GlazedTerracottaBlock::new, iceBricks());
+
 	private static Properties iceBricks() {
 		return Properties.of().mapColor(MapColor.ICE).strength(1.5f, 6.0f).sound(SoundType.GLASS);
 	}

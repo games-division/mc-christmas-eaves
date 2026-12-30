@@ -1,6 +1,15 @@
 {
   "values": [
     "xmas:ice_bricks",
+    "xmas:cracked_ice_bricks",
+    "xmas:snowy_ice_bricks",
+    "xmas:chiseled_ice_bricks",
+    "xmas:polished_ice",
+    "xmas:santa_ice_carving",
+    "xmas:mrs_claus_ice_carving",
+    "xmas:reindeer_ice_carving",
+    "xmas:elf_ice_carving",
+    "xmas:ice_carving",
     "xmas:ice_brick_stairs",
     "xmas:ice_brick_slab",
     "xmas:tree_pot",

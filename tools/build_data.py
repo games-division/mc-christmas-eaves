@@ -1049,6 +1049,10 @@ def gameplay_loot():
 # ---------------------------------------------------------------- recipes
 
 # Candy canes (owner, 2026-12-07): fruit -> name. Vanilla fruits only.
+# One head all round, or a different one on each side: clockwise from the front.
+ICE_FIGURES = ("santa", "mrs_claus", "reindeer", "elf")
+ICE_CARVINGS = tuple(f"{n}_ice_carving" for n in ICE_FIGURES) + ("ice_carving",)
+ICE_VARIATIONS = ("cracked_ice_bricks", "snowy_ice_bricks", "chiseled_ice_bricks", "polished_ice")
 CANDY_CANES = {
     "candy_cane": ("sweet_berries", "Candy Cane"),
     "glow_candy_cane": ("glow_berries", "Glow Berry Candy Cane"),
@@ -1386,13 +1390,13 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x("ice_bricks"), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
+    tag("block", "minecraft", "mineable/pickaxe", [x("ice_bricks"), *(x(n) for n in ICE_VARIATIONS + ICE_CARVINGS), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
     tag("block", "minecraft", "mineable/axe", [x("grand_door"), x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
     tag("block", "minecraft", "bars", [x(BARS)])
     # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
     # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
     tag("block", "minecraft", "blocks_motion_no_leaves", [x(n) for n in list(GB_NAMES) + list(PRESENTS) + [f"giant_{c}" for c in CANDY_CANES] + [
-        "ice_bricks", "sugar_block", POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
+        "ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS, "sugar_block", POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1477,7 +1481,10 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"block.{NS}.{YULE_LOG}"] = "Enchanted Yule Log"
-    for n, name in {"ice_bricks": "Ice Bricks", "ice_brick_stairs": "Ice Brick Stairs", "ice_brick_slab": "Ice Brick Slab", "ice_brick_wall": "Ice Brick Wall"}.items():
+    for n, name in {"ice_bricks": "Ice Bricks", "ice_brick_stairs": "Ice Brick Stairs", "ice_brick_slab": "Ice Brick Slab", "ice_brick_wall": "Ice Brick Wall",
+                    "cracked_ice_bricks": "Cracked Ice Bricks", "snowy_ice_bricks": "Snowy Ice Bricks", "chiseled_ice_bricks": "Chiseled Ice Bricks", "polished_ice": "Polished Ice",
+                    "santa_ice_carving": "Santa Ice Carving", "mrs_claus_ice_carving": "Mrs Claus Ice Carving", "elf_ice_carving": "Elf Ice Carving",
+                    "reindeer_ice_carving": "Reindeer Ice Carving", "ice_carving": "Four-Sided Ice Carving"}.items():
         out[f"block.{NS}.{n}"] = name
     out[f"block.{NS}.sugar_block"] = "Sugar Block"
     for c in BAUBLE_COLOURS:
@@ -2263,7 +2270,7 @@ def frostheim():
     # Tags.
     tag("block", NS, "fireplace_frame", [mc("bricks")])
     # Kept clear of snow in Santa's village: what tools/build_village.py paves and builds with.
-    tag("block", NS, "village_paving", [x("ice_bricks")] + [mc(n) for n in (
+    tag("block", NS, "village_paving", [x(n) for n in ("ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
         "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks")])
     tag("block", "minecraft", "portals", [x("fireplace_portal")])
     tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
@@ -2328,6 +2335,27 @@ def frostheim():
     shaped("ice_brick_wall", "building", None, ["###", "###"], {"#": x("ice_bricks")}, 6)
     for n, count in (("ice_brick_stairs", 1), ("ice_brick_slab", 2), ("ice_brick_wall", 1)):
         recipe(f"{n}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x("ice_bricks"), "result": {"count": count, "id": x(n)}})
+    # Variations, so a big wall isn't all one texture (owner, 2026-12-30).
+    for n in ICE_VARIATIONS:
+        simple(n, mc("block/cube_all"), {"all": b(n)})
+        item_def(n, b(n))
+        drop_self(n)
+        if n != "snowy_ice_bricks":
+            recipe(f"{n}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x("ice_bricks"), "result": {"count": 1, "id": x(n)}})
+    shaped("chiseled_ice_bricks", "building", None, ["#", "#"], {"#": x("ice_brick_slab")})
+    shaped("snowy_ice_bricks", "building", None, ["S", "#"], {"S": mc("snowball"), "#": x("ice_bricks")})
+    shaped("polished_ice", "building", None, ["##", "##"], {"#": x("ice_bricks")}, 4)
+    # Heads carved in ice (owner, 2026-12-30).
+    for n in ICE_CARVINGS:
+        if n == "ice_carving":
+            sides = dict(zip(("north", "east", "south", "west"), (b(f"{f}_ice_carving") for f in ICE_FIGURES)))
+            model(n, mc("block/cube"), {**sides, "up": b("polished_ice"), "down": b("polished_ice"), "particle": b("polished_ice")})
+            put(f"assets/{NS}/blockstates/{n}.json", {"variants": {f"facing={f}": variant(b(n), 0, 90 * k) for k, f in enumerate(("north", "east", "south", "west"))}})
+        else:
+            simple(n, mc("block/cube_column"), {"end": b("polished_ice"), "side": b(n)})
+        item_def(n, b(n))
+        drop_self(n)
+        recipe(f"{n}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x("ice_bricks"), "result": {"count": 1, "id": x(n)}})
     # The grand door is drawn by GrandDoorRenderer; its blocks only need something for their crumbs.
     put(f"assets/{NS}/models/block/grand_door.json", {"textures": {"particle": mc("block/spruce_planks")}})
     put(f"assets/{NS}/blockstates/grand_door.json", {"variants": {"": {"model": b("grand_door")}}})

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:cracked_ice_bricks"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/cracked_ice_bricks"
+}

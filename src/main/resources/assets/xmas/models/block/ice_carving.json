@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "xmas:block/santa_ice_carving",
+    "east": "xmas:block/mrs_claus_ice_carving",
+    "south": "xmas:block/reindeer_ice_carving",
+    "west": "xmas:block/elf_ice_carving",
+    "up": "xmas:block/polished_ice",
+    "down": "xmas:block/polished_ice",
+    "particle": "xmas:block/polished_ice"
+  }
+}

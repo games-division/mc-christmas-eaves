@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:mrs_claus_ice_carving"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/mrs_claus_ice_carving"
+}

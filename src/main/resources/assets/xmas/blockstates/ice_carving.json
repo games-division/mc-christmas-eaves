@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xmas:block/ice_carving"
+    },
+    "facing=east": {
+      "model": "xmas:block/ice_carving",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xmas:block/ice_carving",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xmas:block/ice_carving",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:mrs_claus_ice_carving_from_stonecutting"
+      }
+    },
+    "has_ice_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:ice_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ice_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:mrs_claus_ice_carving_from_stonecutting"
+    ]
+  }
+}

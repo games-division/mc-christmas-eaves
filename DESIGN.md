@@ -909,6 +909,12 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
+### 0.32.0-alpha.10: a roomier village and more ice bricks (2026-12-30)
+
+- **Owner, after walking round it:** some towers were cut off in front; some streets pinch to two wide; some plots are too small to build on, so scale it all out; the walls should run into the mountain; the ice bricks are too uniform; the canes dip where they meet.
+- **Owner:** a block with the heads of Santa, Mrs Claus, an elf and a reindeer on its sides. **Built:** the Four-Sided Ice Carving (its front faces you when you place it, so turn round it to choose), and one block for each head, the same all round, because a block set in a wall only shows one side. All cut from ice bricks at a stonecutter. Shaded as if carved, with a different tint of ice for hats, faces, fur and cheeks (owner: finer colour variation).
+- **Added:** Cracked, Snowy and Chiseled Ice Bricks and Polished Ice. All but the snowy ones can be cut from ice bricks at a stonecutter; snowy is ice bricks with a snowball on top, chiseled is two ice brick slabs, polished ice is four ice bricks.
+
 ### 0.32.0-alpha.9: grand doors, ice bricks, patterned sugar and the ground of Santa's village (2026-12-30)
 
 - **Owner:** start on the village. The first part is its mountain, cliff streets, streets, ice wall and working gates; one fixed design, placed once in each world.

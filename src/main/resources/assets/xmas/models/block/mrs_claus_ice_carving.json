@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "xmas:block/polished_ice",
+    "side": "xmas:block/mrs_claus_ice_carving"
+  }
+}

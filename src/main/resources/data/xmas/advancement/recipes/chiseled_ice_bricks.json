@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:chiseled_ice_bricks"
+      }
+    },
+    "has_ice_brick_slab": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:ice_brick_slab"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ice_brick_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:chiseled_ice_bricks"
+    ]
+  }
+}

@@ -44,11 +44,11 @@ public final class Village {
 	private Village() {}
 
 	/** Tiles each way from the middle one, as in tools/build_village.py. */
-	public static final int TILES = 9;
+	public static final int TILES = 12;
 	/** Proposed: a real journey on foot, in blocks from the middle of the world. */
 	private static final int NEAREST = 600, FURTHEST = 1200;
 	/** Places to look at, and how far apart to test the ground there. */
-	private static final int TRIES = 32, STEP = 32, REACH = 128;
+	private static final int TRIES = 32, STEP = 32, REACH = 160;
 	private static final ResourceKey<Biome> ICE_FIELDS = ResourceKey.create(Registries.BIOME, Xmas.id("ice_fields"));
 	private static final ResourceKey<PlacedFeature> SNOW = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace("freeze_top_layer"));
 	/** Streets and walls, where snow doesn't settle: the elves keep them swept. */
@@ -77,7 +77,7 @@ public final class Village {
 	}
 
 	/** The corner of the first tile on the plan, as in tools/build_village.py. */
-	private static final int PLAN_X = -152, PLAN_Z = -164;
+	private static final int PLAN_X = -200, PLAN_Z = -212;
 
 	/** A tile's place, turned clockwise about the middle tile. */
 	static int[] turn(int i, int j, int turns) {

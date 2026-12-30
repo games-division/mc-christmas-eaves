@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:elf_ice_carving"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/elf_ice_carving"
+}

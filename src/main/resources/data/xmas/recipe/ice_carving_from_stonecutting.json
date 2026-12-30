@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "xmas:ice_bricks",
+  "result": {
+    "count": 1,
+    "id": "xmas:ice_carving"
+  }
+}

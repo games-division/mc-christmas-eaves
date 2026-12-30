@@ -691,6 +691,103 @@ def ice_bricks(rng):
     return px
 
 
+def cracked_ice_bricks(rng):
+    """Ice bricks with cracks run through them, white where the ice has split."""
+    px = ice_bricks(rng)
+    dark, split = (0x4A, 0x7C, 0xAA), (0xE6, 0xF6, 0xFF)
+    for path in ([(2, 0), (3, 1), (3, 2), (4, 3), (5, 3), (6, 4), (6, 5), (7, 6)], [(5, 3), (5, 2), (6, 1)], [(12, 1), (11, 2), (11, 3), (10, 4), (9, 5), (9, 6)],
+                 [(1, 9), (2, 10), (3, 10), (4, 11), (4, 12), (5, 13), (5, 14)], [(14, 8), (13, 9), (13, 10), (12, 11), (11, 12), (11, 13), (10, 14)], [(12, 11), (13, 12), (14, 13)]):
+        for x, y in path:
+            px[y][x] = dark
+            if px[y][x - 1] != dark and (x + y) % 3:
+                px[y][x - 1] = split
+    return px
+
+
+def snowy_ice_bricks(rng):
+    """Ice bricks with snow packed on the ledge of each course and into the joints."""
+    px = ice_bricks(rng)
+    snow = [(0xDC, 0xE8, 0xF4), (0xEE, 0xF5, 0xFC), (0xFC, 0xFE, 0xFF)]
+    for top, depth in ((0, (3, 4, 3, 2, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1, 1, 2)), (8, (1, 2, 3, 3, 4, 3, 2, 1, 1, 2, 2, 3, 4, 3, 2, 1))):
+        for x in range(16):
+            for y in range(depth[x]):
+                px[top + y][x] = snow[0] if y == depth[x] - 1 and y else rng.choice(snow[1:])
+            if rng.random() < .55:
+                px[(top - 1) % 16][x] = snow[0]
+    for _ in range(9):
+        px[rng.randrange(16)][rng.randrange(16)] = snow[1]
+    return px
+
+
+def polished_ice(rng):
+    """One big smooth block: a pale edge above and to the left, a dark one below and to the right, a few long glints."""
+    joint, low, body, high, frost = (0x5C, 0x8F, 0xBC), (0x76, 0xA6, 0xD0), (0x86, 0xB4, 0xDC), (0x94, 0xC0, 0xE6), (0xC2, 0xE0, 0xF6)
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = joint if x == 15 or y == 15 else frost if y == 0 else high if x == 0 or y == 1 else low if x == 14 or y == 14 else rng.choice([body] * 7 + [low, high])
+    for x, y, n in ((3, 8, 5), (4, 9, 3), (9, 12, 4), (10, 6, 3)):
+        for i in range(n):
+            px[y - i][x + i] = frost if n > 3 else high
+    return px
+
+
+def chiseled_ice_bricks(rng):
+    """A square block with a snowflake cut into it."""
+    joint, low, body, high, frost = (0x5C, 0x8F, 0xBC), (0x76, 0xA6, 0xD0), (0x8A, 0xB8, 0xE0), (0xA8, 0xD0, 0xF0), (0xF2, 0xFA, 0xFF)
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            ring = min(x, y, 15 - x, 15 - y)
+            px[y][x] = joint if ring == 0 else (high if x == 1 or y == 1 else low) if ring == 1 else joint if ring == 2 else rng.choice([low, low, body])
+    flake = ["....##....", ".#..##..#.", "..#.##.#..", "...####...", "##########", "##########", "...####...", "..#.##.#..", ".#..##..#.", "....##...."]
+    for y, row in enumerate(flake):
+        for x, c in enumerate(row):
+            if c == "#":
+                px[y + 3][x + 3] = frost
+    return px
+
+
+# Heads for the ice carvings (owner, 2026-12-30), 14 x 14: # white (beard, trim, antlers), f face, c cheek, h hat, r fur, n nose, g glasses and band, x cut deep, . cut back.
+CARVINGS = {
+    "santa": ["....hhhh......", "...hhhhhh.##..", "..hhhhhhhh##..", "..hhhhhhhhh...", ".############.", ".############.", "..ffffffffff..",
+              "..fxxffffxxf..", "..ccffnnffcc..", ".#####nn#####.", ".####xxxx####.", ".############.", "..##########..", "....######...."],
+    "mrs_claus": [".....####.....", "....######....", ".....gggg.....", "...########...", "..####ff####..", ".###ffffff###.", ".##ggffffgg##.",
+                  ".#gfxggggxfg#.", ".##ggfnnfgg##.", ".#ccffffffcc#.", "..fffxffxfff..", "...fffxxfff...", ".#.#ffffff#.#.", "#.##########.#"],
+    "elf": ["......##......", "......hh......", ".....hhhh.....", "....hhhhhh....", "...hhhhhhhh...", "..##########..", "#..ffffffff..#",
+            "##ffxxffxxff##", ".#ffxxffxxff#.", "..ccffnnffcc..", "..ffxffffxff..", "...ffxxxxff...", "....ffffff....", "..h.h.hh.h.h.."],
+    "reindeer": ["#..#......#..#", "#..#......#..#", "##.##....##.##", ".####....####.", "...##....##...", "...rrrrrrrr...", ".rrrrrrrrrrrr.",
+                 "rr.rxxrrxxr.rr", "...rxxrrxxr...", "...rrrrrrrr...", "....ffffff....", "....ff##ff....", "....ff##ff....", ".....ffff....."],
+}
+
+
+def ice_carving(rows, rng):
+    """A head cut into a square of ice: every part its own tint, rounded off and lit from the top left, with a shadow in the cut."""
+    tint = {"#": (0xE6, 0xF3, 0xFD), "f": (0xB6, 0xD6, 0xF0), "c": (0xBC, 0xC6, 0xEC), "h": (0x86, 0xB6, 0xE4), "r": (0xA6, 0xCC, 0xE8), "n": (0xD4, 0xE4, 0xFA),
+            "g": (0x62, 0x90, 0xC2), "x": (0x3A, 0x68, 0x98), ".": (0x66, 0x97, 0xC4)}
+    raised = {"#": 3, "n": 3.2, "c": 2.3, "f": 2, "r": 2, "h": 2.2, "g": 2.4, "x": .4, ".": 0}
+    at = lambda x, y: rows[y][x] if 0 <= x < 14 and 0 <= y < 14 else "."
+    px = [[(0x5C, 0x8F, 0xBC)] * 16 for _ in range(16)]
+    for i in range(16):                                      # the edge is cut at a slant: dark above, light below
+        px[0][i], px[i][0], px[15][i], px[i][15] = (0x4E, 0x80, 0xAE), (0x55, 0x88, 0xB6), (0x7E, 0xAE, 0xD8), (0x72, 0xA3, 0xCE)
+    for y, row in enumerate(rows):
+        assert len(row) == 14 and len(rows) == 14, row
+        for x, c in enumerate(row):
+            here = raised[c]
+            towards = (raised[at(x - 1, y)] + raised[at(x, y - 1)] + .5 * raised[at(x - 1, y - 1)]) / 2.5
+            away = (raised[at(x + 1, y)] + raised[at(x, y + 1)] + .5 * raised[at(x + 1, y + 1)]) / 2.5
+            if c == ".":
+                light = -9 * min(towards, 2.5) + 3 * (y / 13)    # in the shadow of what stands above and to the left
+            elif c == "x":
+                light = -8 * (at(x, y - 1) != "x") + 10 * (at(x, y + 1) != "x")
+            else:
+                light = 7 * (here - towards) - 13 * (here - away) + 9 * (.5 - (x + y) / 26)
+            light += rng.uniform(-5, 5)
+            r, g, b = tint[c]
+            px[y + 1][x + 1] = tuple(max(0, min(255, round(v + light * k))) for v, k in ((r, 1.25), (g, 1.0), (b, .7)))  # shadows in ice go bluer, not greyer
+    return px
+
+
 def grand_door(rng):
     """The whole leaf, 112 x 176, on a 128 x 256 sheet: dark boards, gold straps, a ring and a snowflake let into it. Beside it, a strip for the edges."""
     wide, high = 112, 176
@@ -2209,6 +2306,10 @@ def main():
     write_png(os.path.join(block, "giant_cane_end.png"), giant_cane_end(rng("giant_cane_end")))
     write_png(os.path.join(block, "yule_log.png"), yule_log(rng("yule_log")))
     write_png(os.path.join(block, "ice_bricks.png"), ice_bricks(rng("ice_bricks")))
+    for name, rows in CARVINGS.items():
+        write_png(os.path.join(block, f"{name}_ice_carving.png"), ice_carving(rows, rng(f"{name}_ice_carving")))
+    for draw in (cracked_ice_bricks, snowy_ice_bricks, chiseled_ice_bricks, polished_ice):
+        write_png(os.path.join(block, f"{draw.__name__}.png"), draw(rng("ice_bricks" if "ed_ice_b" in draw.__name__ or "snowy" in draw.__name__ else draw.__name__)))
     write_png(os.path.join(OUT, "entity", "grand_door.png"), grand_door(rng("grand_door")))
     write_png(os.path.join(item, "grand_door.png"), grand_door_item())
     write_png(os.path.join(block, "sugar.png"), sugar_grain(rng("sugar")))
