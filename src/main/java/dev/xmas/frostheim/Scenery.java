@@ -109,7 +109,7 @@ public final class Scenery {
 
 		@Override
 		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-			for (int size = 4 + random.nextInt(4); size >= 2; size--) {
+			for (int size = 4 + random.nextInt(6); size >= 3; size--) {
 				float wide = size;
 				float deep = size * (0.6f + random.nextFloat() * 0.4f);
 				if (!level(level, origin, wide + 1, deep + 1)) continue;

@@ -54,5 +54,15 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("witch_oven"),
 			new BlockEntityType<>(dev.xmas.witch.WitchOvenBlockEntity::new, Set.of(ModBlocks.WITCH_OVEN)));
 
+	/** Each block of a grand door; the foot of the hinge draws it. */
+	public static final BlockEntityType<dev.xmas.door.GrandDoorBlockEntity> GRAND_DOOR = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("grand_door"),
+			new BlockEntityType<>(dev.xmas.door.GrandDoorBlockEntity::new, Set.of(ModBlocks.GRAND_DOOR)));
+
+	/** The pattern of a sugar block. */
+	public static final BlockEntityType<dev.xmas.sugar.SugarBlockEntity> SUGAR = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("sugar_block"),
+			new BlockEntityType<>(dev.xmas.sugar.SugarBlockEntity::new, Set.of(ModBlocks.SUGAR_BLOCK)));
+
 	public static void init() {}
 }

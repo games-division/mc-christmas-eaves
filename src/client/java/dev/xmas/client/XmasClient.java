@@ -16,6 +16,8 @@ public class XmasClient implements ClientModInitializer {
 				dev.xmas.net.VersionCheck.Payload.TYPE, (payload, ctx) -> { });
 		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
 		CustomUnbakedBlockStateModel.register(StockingModel.TYPE, StockingModel.Unbaked.CODEC);
+		CustomUnbakedBlockStateModel.register(SugarModel.TYPE, SugarModel.Unbaked.CODEC);
+		SugarModel.AsItem.register();
 		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());
 		BlockEntityRendererRegistry.register(ModBlockEntities.CHRISTMAS_TREE, ctx -> new ChristmasTreeRenderer());
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.HUNG_ITEM, HungItemRenderer::new);
@@ -32,6 +34,7 @@ public class XmasClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.SNOW_PERSON, SnowPersonRenderer::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.SNOWMAN, SnowPersonRenderer.Still::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.INFLATABLE, ctx -> new InflatableRenderer());
+		BlockEntityRendererRegistry.register(ModBlockEntities.GRAND_DOOR, ctx -> new GrandDoorRenderer());
 		InflatableRenderer.AsItem.register();
 		dev.xmas.wish.ChristmasListItem.openScreen = ChristmasListScreen::open;
 	}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "xmas:item/sugar_block",
+    "model": {
+      "type": "xmas:sugar"
+    }
+  }
+}

@@ -234,6 +234,16 @@ public final class ModItems {
 		return java.util.Collections.unmodifiableMap(all);
 	}
 
+	/** Sugar in every dye colour, to press into patterned blocks (owner, 2026-12-30). */
+	public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> COLOURED_SUGAR = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
+
+	static {
+		for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(c.getName() + "_sugar"));
+			COLOURED_SUGAR.put(c, registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)))));
+		}
+	}
+
 	/** What can always go on a plate, for foods {@link #goesOnPlate} can't recognise. */
 	public static final net.minecraft.tags.TagKey<Item> SANTA_TREATS = net.minecraft.tags.TagKey.create(Registries.ITEM, Xmas.id("santa_treats"));
 

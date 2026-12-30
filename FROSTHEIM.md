@@ -1,6 +1,6 @@
 # Frostheim: a world of its own (design draft)
 
-Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.7), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
+Status: draft for the owner to mark up, 2026-12-30. The world is built on the branch `north-pole` (0.32.0-alpha.9), not released. Until alpha.3 it was called the North Pole, and parts of these notes still say so.
 **Owner** = the owner's idea or decision. **Proposed** = a suggestion waiting for a yes or no.
 
 ## The idea
@@ -60,6 +60,36 @@ A separate world of snow and ice, as rich as the Nether, with Santa's village hi
 - **Proposed:** fixed by the world seed, 600 to 1,200 blocks from the centre, in any direction. That is a real journey on foot, and an easy one by reindeer.
 - A striped barber's pole at its centre (owner), Santa's workshop, elves, stables.
 - **Proposed:** the village can't be broken or looted, so the first visitors don't spoil it.
+
+### Village layout (second draft, 2026-12-30; the ground, wall and gates are built, no houses yet)
+
+Drawn in the "Santa's village plan" design: map, view up the mountain, gates, shops, decisions.
+
+- **Owner:** the feel of a medieval to 18th-century city: packed, winding, flowing streets, never a grid; bustle; side alleys with themed speciality shops to discover. Not strongly steampunk.
+- **Owner:** the centre keeps the pole, the big tree and the skating pond.
+- **Owner:** Santa's workshop is big and built into the side of a mountain. The sleigh barn is beside it, with a big ramp sweeping up into the air for take-off. Some streets climb the mountain too.
+- **Owner:** important buildings are larger, with imposing fronts and several storeys.
+- **Owner:** the gates are a pair of tall doors meeting in the middle, stepped at the top, framed by two candy canes that make an M (no post between them, and the canes stop at the top; built from patterned sugar blocks with wide stripes), in large walls of **ice bricks**, in the style of stone bricks. The two open and close together, by redstone rather than anything built into the doors, so players can use the doors too.
+- **Proposed:** about 200 blocks across inside the walls; workshop 74 wide and 70 tall; ramp ends 40 up; three levels of cliff streets; wall 14 tall with a walk along the top; doors 7 wide and 11 tall each (owner); 13 big places and 22 speciality shops, four of them hidden; about 40 elves, Santa and Mrs Claus.
+- **Proposed:** quiet to October, the present store fills in November, everything lit and crowded in December, Santa away from dark on the 24th until the 26th. Nothing inside the walls can be broken, built or taken; no hostile mobs; a Christmas jumper on a player's first visit.
+- **Decided (owner, 2026-12-30):** about 200 across to start with. Every house can be entered, preferably, with up to two storeys. The mountain looks natural and is the same one every time, so the village is one fixed design and only its place and the way it faces vary. A one-way fireplace home in the inn. Mrs Claus is in the kitchen, baking.
+- **Shops (owner):** also a bakery, candy store, decorations, chocolatery, toy store and a mystic weapons store: not everything has to be for children. Shops are spread through the whole village, not gathered round the square. Names and what the weapons store sells (frost blades, enchanted bows) are proposed.
+- **Later (owner):** the elves rebuild the village, or build on to it over time. It doesn't mend itself for now.
+- **Assumed, not yet confirmed:** only the workshop is higher than two storeys; players can't damage the village; Claude builds rough versions, the owner changes them in creative, and they're saved into the mod.
+- **The owner's reference pictures belong to other people.** They were to explain ideas: never recreate what's in them.
+- Houses sit square to the block grid, so streets wind by stepping the house fronts.
+
+### How it's built (0.32.0-alpha.9; `village/`, `tools/build_village.py`)
+
+- **Built so far:** the mountain (about 90 high), three cliff streets with steps and railings, every street and alley with lamps, the square, the skating pond, the ice wall with a walk along the top, twelve round towers and two square ones with ladders, and the gates. House plots are bare snow. Not yet: any building, the pole, the big tree, the ramp, elves.
+- **One file for each chunk** (`data/xmas/village/`, 279 files, 100 KB in all). The village is wider than the game's own structures can be, so `ChunkGeneratorMixin` puts it down instead of the usual ponds, spikes and trees. The land for 24 blocks round it is reshaped to meet it.
+- **Where:** chosen once per world, when it first starts with this version, and kept in the world's saved data so it never moves. The flattest dry spot of up to 32, 600 to 1,200 blocks from the middle, in the ice fields if possible, and never where chunks were already made. It faces any of four ways.
+- **Gates:** a button on a stone post on each side opens or shuts both doors. The works are under the ground: the buttons flip a copper bulb, and while it's lit the torches under the hinges are out and the doors stay shut.
+- **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village).
+- **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
+- **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`, then Claude copies the files into the mod. After the first such save, `build_village.py` must not be run again: it would undo the work. Mobs and item frames aren't saved.
+- A village that's already in a world doesn't change when the mod does: only a new world, or one where nobody has been near it, gets the new version.
+- Not protected yet: players can break it, and mobs can spawn there.
 
 ### Clues to find it
 1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night. The lights themselves are in 0.32.0-alpha.5; they don't point anywhere until there's a village. Some shader packs may hide them.
@@ -162,12 +192,27 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 - **Weather (owner, 2026-12-30: snowfall should be very common; 0.32.0-alpha.3).** The world has weather of its own (`FrostheimWeather`): snow for 10 to 30 minutes, then 2.5 to 7.5 clear, about four fifths of the time (numbers proposed). No thunder. On the tundra it falls but doesn't settle. `/weather` run there sets the weather there.
   - Fixed with it: alpha.1 and alpha.2 shared the Overworld's weather, which made the Overworld's change twice as fast.
 - **Aurora (owner, 2026-12-30: showing through the snow; 0.32.0-alpha.5).** Four waving ribbons every night, green at the foot, teal then violet above, at 70% while it snows. Drawn by the player's own computer with a small shader (`Aurora`), so it costs the server nothing. Checked in both OpenGL and Vulkan. If the shader can't be made, there's just no aurora. For the village: turn the ribbons, which run east to west now, to stream towards it.
+- **Thinned out (owner, 2026-12-30; 0.32.0-alpha.8).** Ice arches one per 150 chunks tried (was 24). Ponds one per 12 chunks on the tundra (was every chunk) and one per 14 in the ice fields (was 3), 3 to 9 blocks from middle to rim. The tundra's gravel rings are gone and its bare dirt lies in patches: both were laid where a noise fell in a narrow band, which always draws a ring. The snow streaks are made the same way and are still there.
 - New fireplaces are never built on ordinary ice, which their light would melt: they go on land within 16 blocks, or on a raised brick floor.
 - Fireplaces go in pairs and remember each other. The first trip builds the other end on level ground nearby. If one end is knocked down, going through builds a new one near where it was.
 - Candy cane blocks in five flavours, candy cane trees and gingerbread trees.
 - Hostile mobs for now: strays, skeletons, zombies and spiders. No creepers or endermen (proposed).
 - **Candy cane aurora (owner, 2026-12-30: sometimes over Christmas, or seen from Santa's village; 0.32.0-alpha.6).** Red melting into white, with patches of green. The rays, dark gaps and fading tops of the ordinary lights stay (owner, after alpha.6 looked too much like strips of ribbon; softened in alpha.7). Proposed numbers: 1 December to 6 January, one night in three; every night on 24 and 25 December. The server picks the nights (`CandyNights`), so everyone sees the same, and it follows `/xmas date`. It fades over 5 seconds.
   - **Proposed for the village:** always candy cane coloured when seen from there, all year, fading in as you come near. That makes it a sign you've arrived.
+- **Grand doors (owner, 2026-12-30; 0.32.0-alpha.9)** for the village gates, and for players to craft. One leaf, 7 wide and 11 high (`door/`): nine full rows, then 5 and 3, so the top looks curved (owner's layout). It needs 7 clear blocks behind it to swing, and the way cut square behind the arch, or the tops have nowhere to go.
+  - It only follows redstone, like an iron door: power anywhere up the hinge side (the nine full rows) opens it, away from whoever placed it. Only the hinge side is checked, because it's the one part that never moves.
+  - No pairing in the code. Two doors on one line of redstone open together; that's the gates' mechanism. Dust right under a door doesn't power it, just as with an iron door. To hide it all under the floor: a redstone torch two blocks below each hinge, with the line running into the blocks the torches stand on. The torches turn the signal round, so put one more torch at the lever's end.
+  - If something is in its way it stays as it is and tries again every second. Breaking any block of it takes the whole door and drops one.
+  - 4 states: the side the leaf stands against. The rest is in the block entity, and the foot of the hinge draws the whole leaf.
+- **Coloured sugar and sugar blocks (owner, 2026-12-30; 0.32.0-alpha.9; `sugar/`).** The way to get slanted stripes from ordinary blocks, and later a base for pulled-sugar lollies that keep their pattern.
+  - One dye colours up to eight sugar. Nine sugar, any colours, make one sugar block with that pattern. Both are one code recipe (`SugarRecipe`); each colour and a few striped blocks are in the recipe book too.
+  - The pattern runs right through: the front faces whoever places it, the back is the mirror image, the other faces are striped. So one block, turned round, makes stripes that lean the other way.
+  - Squares that step diagonally are joined into clean lines (`SugarPicture`), looking at the sugar blocks around it so that lines carry on from block to block.
+  - Beside a solid block of its own colour, a thin stripe flares into it (the corners fill in). **Owner (2026-12-30): leave it like that.** Beside plain sugar its end narrows to a point.
+  - Candy cane stripes: wide (owner's choice for the gates) are two blocks turn about, `SSS/SSR/SRR` and `RRR/RRS/RSS`; thin is `SSR/SRS/RSS`.
+  - 4 states: facing. The nine colours are in the block entity and the item's `xmas:sugar_pattern`; it's drawn into the chunk like the lights.
+  - **Decided (owner, 2026-12-30):** the gate's canes are 2 wide and stand one block out from the wall, like pillars (2 deep). With the doors that makes the arch 18 wide and 13 high. The left half faces out and the right half is turned round, so the stripes mirror. Chosen over 3 wide with a raised line, after seeing both in the game.
+- **Ice bricks (owner, 2026-12-30; 0.32.0-alpha.9):** blocks, stairs, slabs and walls, from packed ice or a stonecutter. Not slippery, never melt (proposed).
 - Not yet: coming home by dropping down the chimney, the ice skeleton, the village, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
 - Checked: an existing world gains the North Pole without errors. Not checked: land claims, memory on the server, taking the mod out again.
 

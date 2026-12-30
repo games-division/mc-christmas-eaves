@@ -904,3 +904,13 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 ### 0.32.0-alpha.7: a softer candy cane aurora (2026-12-30)
 
 - **Owner:** alpha.6 looked too much like strips. The tops fade out more, red blends into white, there's green in places, and the dark gaps of the ordinary aurora are back.
+
+### 0.32.0-alpha.8: thinner scenery (2026-12-30)
+
+- **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.9: grand doors, ice bricks, patterned sugar and the ground of Santa's village (2026-12-30)
+
+- **Owner:** start on the village. The first part is its mountain, cliff streets, streets, ice wall and working gates; one fixed design, placed once in each world.
+- **Owner:** coloured sugar (one dye for up to eight), and nine sugar pressed into a block that keeps their pattern, for candy cane stripes and, later, pulled-sugar lollies.
+- **Owner:** a pair of tall doors at the village gates, 7 wide and 11 high each with stepped tops, that open together through redstone, so players can use them for themselves (new block: the grand door), and ice bricks for the village wall, in the style of stone bricks (blocks, stairs, slabs, walls). Details are in [FROSTHEIM.md](FROSTHEIM.md).

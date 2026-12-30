@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.xmas.frostheim.FireplaceTravel;
 import dev.xmas.frostheim.Frostheim;
 import dev.xmas.frostheim.FrostheimWeather;
+import dev.xmas.village.Village;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>{@code /frostheim go [players]}: there without a fireplace, to where one from here would lead; {@code /frostheim home
  * [players]}: back to where they'd respawn, or the Overworld's spawn if their bed is in Frostheim.
  *
+ * <p>{@code /frostheim village}: how far Santa's village is; {@code go} takes you to its gates; {@code save} writes it, as it
+ * stands now, to the folder xmas_village, to be put in the mod.
+ *
  * <p>{@code /frostheim snow}: is it snowing, and how long for; {@code on} and {@code off} change it, for a while.
  */
 public final class FrostheimCommand {
@@ -49,6 +53,10 @@ public final class FrostheimCommand {
 						.executes(ctx -> home(ctx, List.of(ctx.getSource().getPlayerOrException())))
 						.then(Commands.argument("players", EntityArgument.players())
 								.executes(ctx -> home(ctx, EntityArgument.getPlayers(ctx, "players")))))
+				.then(Commands.literal("village")
+						.executes(FrostheimCommand::village)
+						.then(Commands.literal("go").executes(FrostheimCommand::toVillage))
+						.then(Commands.literal("save").executes(FrostheimCommand::saveVillage)))
 				.then(Commands.literal("snow")
 						.executes(FrostheimCommand::weather)
 						.then(Commands.literal("on").executes(ctx -> snow(ctx, true)))
@@ -99,6 +107,41 @@ public final class FrostheimCommand {
 		FrostheimWeather.set(ctx.getSource().getServer(), on);
 		ctx.getSource().sendSuccess(() -> Component.translatable(on ? "commands.xmas.frostheim.snow.on" : "commands.xmas.frostheim.snow.off"), true);
 		return 1;
+	}
+
+	private static int village(CommandContext<CommandSourceStack> ctx) {
+		ServerLevel level = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		Village.Site site = level == null ? null : Village.site(level);
+		if (site == null) return none(ctx);
+		BlockPos at = site.onPlan(0, 1, 0);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.frostheim.village", at.getX(), at.getY(), at.getZ()), false);
+		return 1;
+	}
+
+	/** Outside the gates, looking at them. */
+	private static int toVillage(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ServerLevel level = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		Village.Site site = level == null ? null : Village.site(level);
+		if (site == null) return none(ctx);
+		player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(site.onPlan(4, 1, 108)), Vec3.ZERO, 180 + 90 * site.turns(), 0, Set.of(), TeleportTransition.DO_NOTHING));
+		return 1;
+	}
+
+	private static int saveVillage(CommandContext<CommandSourceStack> ctx) {
+		ServerLevel level = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		Village.Site site = level == null ? null : Village.site(level);
+		if (site == null) return none(ctx);
+		java.nio.file.Path folder = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("xmas_village");
+		try {
+			int files = Village.save(level, folder);
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.frostheim.village.save", files, folder.toString()), true);
+			return files;
+		} catch (java.io.IOException | IllegalStateException e) {
+			dev.xmas.Xmas.LOG.error("Couldn't save the village", e);
+			ctx.getSource().sendFailure(Component.translatable("commands.xmas.frostheim.village.save.failed", String.valueOf(e.getMessage())));
+			return 0;
+		}
 	}
 
 	private static int weather(CommandContext<CommandSourceStack> ctx) {

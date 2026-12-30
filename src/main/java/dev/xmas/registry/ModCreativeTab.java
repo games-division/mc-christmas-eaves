@@ -42,6 +42,10 @@ public final class ModCreativeTab {
 						}
 					}
 					output.accept(ModItems.sampleTree());
+					for (String stripes : new String[] {"SSSSSRSRR", "RRRRRSRSS", "SSRSRSRSS"}) { // candy cane sugar: wide stripes (two blocks) and thin
+						output.accept(dev.xmas.sugar.SugarBlock.stack(new dev.xmas.sugar.SugarPattern(stripes.chars()
+								.mapToObj(c -> c == 'R' ? net.minecraft.world.item.DyeColor.RED.ordinal() : dev.xmas.sugar.SugarPattern.PLAIN).toList())));
+					}
 					for (dev.xmas.star.Speckle s : dev.xmas.star.Speckle.values()) { // one of each speckle; the rest are crafted
 						ItemStack star = new ItemStack(ModItems.STARS.get("quartz"));
 						star.set(ModItems.SPECKLE, s);

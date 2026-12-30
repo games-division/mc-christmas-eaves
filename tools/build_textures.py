@@ -667,6 +667,125 @@ def yule_log(rng):
     return px
 
 
+def ice_bricks(rng):
+    """Blocks of clear ice, one above two halves: a frosted top edge, a dark joint, and a few cracks and glints."""
+    joint, low, body, high, frost = (0x5C, 0x8F, 0xBC), (0x7C, 0xAC, 0xD6), (0x93, 0xC0, 0xE6), (0xA8, 0xD0, 0xF0), (0xD8, 0xEE, 0xFB)
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            along = (x + (8 if y > 7 else 0)) % 16
+            row = y % 8
+            if row == 7 or along == 15:
+                c = joint
+            elif row == 0:
+                c = frost if rng.random() < 0.8 else high
+            elif along == 0:
+                c = high
+            elif row == 6 or along == 14:
+                c = low
+            else:
+                c = rng.choice([body, body, body, high, low])
+            px[y][x] = c
+    for x, y in ((4, 4), (5, 3), (6, 2), (10, 5), (11, 4), (3, 12), (4, 11), (12, 13), (13, 12), (14, 11)):  # glints
+        px[y][x] = frost
+    return px
+
+
+def grand_door(rng):
+    """The whole leaf, 112 x 176, on a 128 x 256 sheet: dark boards, gold straps, a ring and a snowflake let into it. Beside it, a strip for the edges."""
+    wide, high = 112, 176
+    sheet = [[CLEAR] * 128 for _ in range(256)]
+    boards = [(0x35, 0x20, 0x14), (0x48, 0x2C, 0x1B), (0x57, 0x37, 0x22), (0x64, 0x41, 0x29)]
+    gold = [(0x7A, 0x55, 0x1C), (0xB8, 0x86, 0x2C), (0xE2, 0xB4, 0x4C), (0xF7, 0xDA, 0x88)]
+    ice = [(0x8F, 0xBE, 0xD6), (0xC6, 0xE4, 0xF2)]
+    tone = [rng.choice([-1, 0, 0, 1]) for _ in range(wide // 8)]
+
+    def on(x, y):  # the top steps in: GrandDoorBlock.inset
+        step = max(0, 2 - y // 16) * 16
+        return 0 <= y < high and step <= x < wide - step
+
+    for y in range(high):
+        for x in range(wide):
+            board, at = divmod(x, 8)
+            k = 0 if at == 0 else 2 + (at == 1) + tone[board]
+            if at and rng.random() < 0.16 or (y + board * 37) % 71 == 0:
+                k -= 1
+            if on(x, y):
+                sheet[y][x] = boards[max(0, min(3, k))]
+                near = [r for r in (1, 2) if not all(on(x + dx, y + dy) for dx, dy in ((r, 0), (-r, 0), (0, -r)))]
+                if near:  # its frame
+                    sheet[y][x] = boards[1 if near[0] == 1 else 0]
+    for top in (36, 106, 160):  # straps with studs
+        for y in range(8):
+            for x in range(wide):
+                sheet[top + y][x] = gold[0 if y == 7 else 3 if y == 0 else 1 + ((x * 5 + y * 3) % 7 == 0)]
+        for x in range(6, wide, 11):
+            for dx, dy, k in ((0, 0, 3), (1, 0, 2), (0, 1, 2), (1, 1, 0)):
+                sheet[top + 3 + dy][x + dx] = gold[k]
+    for deg in range(0, 360, 3):  # the ring, near the free edge
+        for r, k in ((8, 2), (7, 1), (6.4, 1)):
+            sheet[round(132 + r * math.sin(math.radians(deg)))][round(98 + r * math.cos(math.radians(deg)))] = gold[k]
+    for dx in range(-2, 3):
+        for dy in range(3):
+            sheet[122 + dy][98 + dx] = gold[3 - dy]
+
+    def dot(x, y, k):
+        for dx in (0, 1):
+            for dy in (0, 1):
+                sheet[round(y) + dy][round(x) + dx] = ice[k]
+
+    for arm in range(6):
+        a = math.radians(90 + arm * 60)
+        for r in range(0, 28):
+            dot(55 + r * math.cos(a), 74 - r * math.sin(a), r % 5 > 0)
+        for r in (12, 20):
+            for turn in (-60, 60):
+                for t in range(1, 9 if r == 12 else 7):
+                    c = a + math.radians(turn)
+                    dot(55 + r * math.cos(a) + t * math.cos(c), 74 - r * math.sin(a) - t * math.sin(c), 1)
+    for y in range(high):
+        for x in range(wide, wide + 4):
+            sheet[y][x] = boards[1 if x in (wide, wide + 3) else 2 - (rng.random() < 0.2)]
+    return sheet
+
+
+def grand_door_item():
+    """The same door, small."""
+    px = grid()
+    dark, mid, light, gold, ice = (0x35, 0x20, 0x14), (0x57, 0x37, 0x22), (0x64, 0x41, 0x29), (0xE2, 0xB4, 0x4C), (0xC6, 0xE4, 0xF2)
+    on = lambda x, y: 1 <= y <= 14 and 3 + max(0, 3 - y) <= x <= 12 - max(0, 3 - y)
+    for y in range(16):
+        for x in range(16):
+            if on(x, y):
+                edge = not all(on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, -1), (0, 1)))
+                px[y][x] = dark if edge else gold if y in (4, 9, 12) else (mid, light)[x % 2]
+    for x, y in ((7, 5), (8, 5), (7, 8), (8, 8), (6, 6), (6, 7), (9, 6), (9, 7), (7, 6), (8, 7)):
+        px[y][x] = ice
+    px[10][10] = px[11][10] = gold
+    return px
+
+
+def sugar_grain(rng):
+    """Pressed sugar: near white with a fine sparkle, tinted by the block."""
+    return [[(v, v, v) for v in (rng.choice([0xEC, 0xF4, 0xF8, 0xFB, 0xFF, 0xFF]) for _ in range(16))] for _ in range(16)]
+
+
+def sugar_heap(rng):
+    """A heap of coloured sugar, in greys for the item to tint."""
+    px = grid()
+    tops = [None, None, 12, 11, 10, 8, 7, 5, 5, 6, 8, 9, 11, 12, None, None]
+    for x, top in enumerate(tops):
+        if top is None:
+            continue
+        for y in range(top, 14):
+            v = 0xFF if y <= top + 1 and x < 10 else 0xE4 if x < 9 else 0xC4
+            v -= rng.choice([0, 0, 0, 0x18])
+            px[y][x] = (0x9C, 0x9C, 0x9C) if y == 13 else (v, v, v)
+    for x, y in ((1, 13), (14, 13), (13, 10), (3, 9)):
+        px[y][x] = (0xD8, 0xD8, 0xD8)
+    return px
+
+
 def fireplace_portal():
     """Magic fire: wavering ribbons of ice-blue flame rising, white at the heart with a few gold sparks. 32 frames that loop; see-through."""
     blues = [(0x14, 0x3A, 0x8E), (0x1E, 0x56, 0xB4), (0x2F, 0x7C, 0xD6), (0x55, 0xAA, 0xF0), (0x96, 0xD6, 0xFF), (0xDE, 0xF5, 0xFF)]
@@ -2089,6 +2208,11 @@ def main():
         write_png(os.path.join(block, f"giant_{name}.png"), giant_cane_side(rng("giant_" + name), stripe))
     write_png(os.path.join(block, "giant_cane_end.png"), giant_cane_end(rng("giant_cane_end")))
     write_png(os.path.join(block, "yule_log.png"), yule_log(rng("yule_log")))
+    write_png(os.path.join(block, "ice_bricks.png"), ice_bricks(rng("ice_bricks")))
+    write_png(os.path.join(OUT, "entity", "grand_door.png"), grand_door(rng("grand_door")))
+    write_png(os.path.join(item, "grand_door.png"), grand_door_item())
+    write_png(os.path.join(block, "sugar.png"), sugar_grain(rng("sugar")))
+    write_png(os.path.join(item, "coloured_sugar.png"), sugar_heap(rng("coloured_sugar")))
     write_png(os.path.join(block, "fireplace_portal.png"), fireplace_portal())
     with open(os.path.join(block, "fireplace_portal.png.mcmeta"), "w") as f:
         f.write('{\n  "animation": {\n    "frametime": 2\n  }\n}\n')

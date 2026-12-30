@@ -718,6 +718,18 @@ GB_NAMES = {GB_BLOCK: "Gingerbread Block", GB_STAIRS: "Gingerbread Stairs", GB_S
             GB_WINDOW: "Gingerbread Window", GB_DOOR: "Gingerbread Door", GB_TRAPDOOR: "Gingerbread Trapdoor", GB_HOUSE: "Small Gingerbread House"}
 
 
+def wall(name, tex):
+    t = {"wall": b(tex)}
+    model(f"{name}_post", mc("block/template_wall_post"), t)
+    model(f"{name}_side", mc("block/template_wall_side"), t)
+    model(f"{name}_side_tall", mc("block/template_wall_side_tall"), t)
+    model(f"{name}_inventory", mc("block/wall_inventory"), t)
+    put(f"assets/{NS}/blockstates/{name}.json", {"multipart": [{"when": {"up": "true"}, "apply": variant(b(f"{name}_post"))}] + [
+        {"when": {d: size}, "apply": variant(b(f"{name}_side{tall}"), 0, yr, uvlock=True)}
+        for size, tall in (("low", ""), ("tall", "_tall")) for d, yr in FACING_Y.items()]})
+    item_def(name, b(f"{name}_inventory"))
+
+
 def gingerbread():
     """Building blocks, the food and icing icons, and the small house."""
     simple(GB_BLOCK, mc("block/cube_all"), {"all": b(GB)})
@@ -730,15 +742,7 @@ def gingerbread():
     slab(GB_TILE_SLAB, GB_TILES, GB_TILES, GB)
     door(GB_DOOR)
     trapdoor(GB_TRAPDOOR)
-    t = {"wall": b(GB)}
-    model(f"{GB_WALL}_post", mc("block/template_wall_post"), t)
-    model(f"{GB_WALL}_side", mc("block/template_wall_side"), t)
-    model(f"{GB_WALL}_side_tall", mc("block/template_wall_side_tall"), t)
-    model(f"{GB_WALL}_inventory", mc("block/wall_inventory"), t)
-    put(f"assets/{NS}/blockstates/{GB_WALL}.json", {"multipart": [{"when": {"up": "true"}, "apply": variant(b(f"{GB_WALL}_post"))}] + [
-        {"when": {d: size}, "apply": variant(b(f"{GB_WALL}_side{tall}"), 0, yr, uvlock=True)}
-        for size, tall in (("low", ""), ("tall", "_tall")) for d, yr in FACING_Y.items()]})
-    item_def(GB_WALL, b(f"{GB_WALL}_inventory"))
+    wall(GB_WALL, GB)
     glass = {"force_translucent": True, "sprite": b(GB_WINDOW)}
     for part in ("post", "side", "side_alt", "noside", "noside_alt"):
         model(f"{GB_WINDOW}_{part}", mc(f"block/template_glass_pane_{part}"), {"pane": glass, **({"edge": b(GB)} if "no" not in part else {})})
@@ -889,7 +893,7 @@ def loot_tables():
             "include": [mc("custom_name"), mc("container"), mc("dyed_color"), x("gift_label")]}}]}])
     for n in (GB_BLOCK, GB_STAIRS, GB_WALL, GB_TILES, GB_TILE_STAIRS, GB_WINDOW, GB_TRAPDOOR, GB_HOUSE):
         drop_self(n)
-    for sl in (SLAB, SWOOD_SLAB, GB_SLAB, GB_TILE_SLAB):
+    for sl in (SLAB, SWOOD_SLAB, GB_SLAB, GB_TILE_SLAB, "ice_brick_slab"):
         loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
             {"type": "minecraft:set_count", "count": 2,
              "condition": {"type": "minecraft:match_block", "blocks": x(sl), "state": {"type": "double"}}},
@@ -1058,6 +1062,12 @@ BAUBLE_COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", 
                   "purple", "blue", "brown", "green", "red", "black"]
 
 
+# The game's own dye colours (DyeColor.getTextureDiffuseColor), as SugarPattern.tint uses.
+SUGAR_TINTS = {"white": 0xF9FFFE, "orange": 0xF9801D, "magenta": 0xC74EBD, "light_blue": 0x3AB3DA, "yellow": 0xFED83D, "lime": 0x80C71F, "pink": 0xF38BAA,
+               "gray": 0x474F52, "light_gray": 0x9D9D97, "cyan": 0x169C9C, "purple": 0x8932B8, "blue": 0x3C44AA, "brown": 0x835432, "green": 0x5E7C16,
+               "red": 0xB02E26, "black": 0x1D1D21}
+
+
 # Stars for the top of the tree (owner, 2026-12-24): material -> (item at the five points, name). See ModItems.STARS.
 WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "pale_oak", "mangrove", "cherry", "bamboo", "poplar", "crimson", "warped"]
 STARS = {
@@ -1094,7 +1104,7 @@ def recipe(name, obj):
 
 def unlock(name, r):
     """The recipe book only shows recipes a player has unlocked: having any one ingredient unlocks ours (for dyeing, the item to dye)."""
-    if r["type"] == f"{NS}:speckled_star":
+    if r["type"] in (f"{NS}:speckled_star", f"{NS}:sugar"):
         return  # a recipe worked out in code, which the book can't show
     wanted = [r["target"]] if "target" in r else r.get("ingredients") or list(r.get("key", {}).values()) or [r["ingredient"]]
     wanted = list(dict.fromkeys(wanted))
@@ -1367,22 +1377,22 @@ def tags():
         tag(kind, "c", "stripped_logs", [x(SLOG)])
         tag(kind, "c", "stripped_woods", [x(SWOOD)])
     for kind in ("block", "item"):
-        tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS)])
-        tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB)])
-        tag(kind, "minecraft", "walls", [x(GB_WALL)])
+        tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS), x("ice_brick_stairs")])
+        tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB), x("ice_brick_slab")])
+        tag(kind, "minecraft", "walls", [x(GB_WALL), x("ice_brick_wall")])
         tag(kind, "minecraft", "doors", [x(GB_DOOR)])
         tag(kind, "minecraft", "trapdoors", [x(GB_TRAPDOOR)])
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
-    tag("block", "minecraft", "mineable/axe", [x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
+    tag("block", "minecraft", "mineable/pickaxe", [x("ice_bricks"), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
+    tag("block", "minecraft", "mineable/axe", [x("grand_door"), x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
     tag("block", "minecraft", "bars", [x(BARS)])
     # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
     # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
     tag("block", "minecraft", "blocks_motion_no_leaves", [x(n) for n in list(GB_NAMES) + list(PRESENTS) + [f"giant_{c}" for c in CANDY_CANES] + [
-        POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
+        "ice_bricks", "sugar_block", POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1467,6 +1477,13 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"block.{NS}.{YULE_LOG}"] = "Enchanted Yule Log"
+    for n, name in {"ice_bricks": "Ice Bricks", "ice_brick_stairs": "Ice Brick Stairs", "ice_brick_slab": "Ice Brick Slab", "ice_brick_wall": "Ice Brick Wall"}.items():
+        out[f"block.{NS}.{n}"] = name
+    out[f"block.{NS}.sugar_block"] = "Sugar Block"
+    for c in BAUBLE_COLOURS:
+        out[f"item.{NS}.{c}_sugar"] = c.replace("_", " ").title() + " Sugar"
+    out[f"block.{NS}.grand_door"] = "Grand Door"
+    out[f"message.{NS}.grand_door.no_room"] = "A grand door needs a space %s wide and %s high"
     out[f"block.{NS}.fireplace_portal"] = "Fireplace to Frostheim"
     out[f"commands.{NS}.frostheim.go"] = "Players sent to Frostheim: %s"
     out[f"commands.{NS}.frostheim.go.already"] = "Already in Frostheim"
@@ -1476,6 +1493,9 @@ def lang():
     out[f"commands.{NS}.frostheim.snow.off"] = "The snow is stopping in Frostheim"
     out[f"commands.{NS}.frostheim.snow.snowing"] = "It's snowing in Frostheim, for about %s more min"
     out[f"commands.{NS}.frostheim.snow.clear"] = "It's clear in Frostheim, for about %s more min"
+    out[f"commands.{NS}.frostheim.village"] = "The middle of Santa's village is at %s, %s, %s in Frostheim"
+    out[f"commands.{NS}.frostheim.village.save"] = "Santa's village saved as %s files in %s"
+    out[f"commands.{NS}.frostheim.village.save.failed"] = "Santa's village couldn't be saved: %s"
     out[f"commands.{NS}.frostheim.none"] = "This server has no Frostheim: its data pack may be turned off"
     out[f"dimension.{NS}.frostheim"] = "Frostheim"  # other mods' maps and menus look for this
     out[f"message.{NS}.yule_log.no_hearth"] = "Yule logs need a brick hearth: at least 2 wide and 3 high inside"
@@ -1758,6 +1778,20 @@ def lang():
         "feast": [
             "Set it down on a table and right-click it: cut a piece to eat",
             "Uncut, you can break it to pick it up again",
+        ],
+        "grand_door": [
+            "Click the ground where the hinge goes: it needs 7 wide and 11 high, and 7 behind it to swing",
+            "Click the left side of the block and it runs to the right, or the other way round",
+            "Redstone at the hinge side opens it, away from you, if there's room to swing",
+            "Two on the same redstone open together",
+        ],
+        "sugar_block": [
+            "Craft nine sugar, any colours: the block keeps the pattern",
+            "The front faces you. The back is its mirror image, and the edges are striped",
+        ],
+        "coloured_sugar": [
+            "One dye colours up to eight sugar",
+            "Nine in any pattern make a Sugar Block",
         ],
         "plate": [
             "Right-click it with any food: up to four",
@@ -2121,11 +2155,12 @@ def pole_ground():
 
     def biome(name, rule):
         return when({"type": "minecraft:biome", "biome_is": x(name)}, rule)
+    # A narrow band of a noise draws rings round its hills: for patches, leave the top end open.
     top = seq(biome("ice_fields", seq(when(noise(0.0, 0.05, "packed_ice"), block("packed_ice")),
                                       when(noise(-0.25, 0.25), block("grass_block")), block("snow_block"))),
               biome("candy_forest", block("snow_block")),
               biome("ice_mountains", mc("overworld/biome_surface/frozen_peaks")),
-              biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.2, 0.3), block("coarse_dirt")), when(noise(-0.34, -0.28), block("gravel")),
+              biome("tundra", seq(when(noise(-0.12, 0.0), block("snow_block")), when(noise(0.35, 9.0, "patch"), block("coarse_dirt")),
                                   when(noise(0.45, 0.6), block("moss_block")), when(noise(-0.6, -0.45), block("snow_block")), block("grass_block"))))
     put(f"data/{NS}/worldgen/material_rule/frostheim.json", seq(
         mc("bedrock_floor"), mc("overworld/copper_ore_vein"), mc("overworld/iron_ore_vein"),
@@ -2193,8 +2228,8 @@ def frostheim():
     state = lambda n: {"id": mc(n)}
     crag = lambda rock, streak, lo, hi: {"rock": state(rock), "streak": state(streak), "low": lo, "high": hi}
     for name, kind, how, more in (
-            ("pole_pond", "frozen_pond", rare(3), {"open": 0.0}), ("pole_open_pond", "frozen_pond", count(1), {"open": 0.7}),
-            ("pole_arch", "ice_arch", rare(24), {}), ("pole_ridge", "ice_ridge", rare(7), {}), ("pole_dune", "snow_dune", rare(2), {}),
+            ("pole_pond", "frozen_pond", rare(14), {"open": 0.0}), ("pole_open_pond", "frozen_pond", rare(12), {"open": 0.7}),
+            ("pole_arch", "ice_arch", rare(150), {}), ("pole_ridge", "ice_ridge", rare(7), {}), ("pole_dune", "snow_dune", rare(2), {}),
             ("pole_crag", "crag", rare(3), crag("stone", "andesite", 4, 11)), ("pole_crag_small", "crag", rare(9), crag("andesite", "mossy_cobblestone", 2, 5)),
             ("pole_serac", "crag", rare(5), crag("packed_ice", "blue_ice", 4, 12)), ("pole_fall", "frozen_fall", count(3), {}),
             ("trees_dwarf_spruce", "dwarf_spruce", count(2), {}), ("trees_dwarf_spruce_rare", "dwarf_spruce", rare(2), {})):
@@ -2227,6 +2262,9 @@ def frostheim():
 
     # Tags.
     tag("block", NS, "fireplace_frame", [mc("bricks")])
+    # Kept clear of snow in Santa's village: what tools/build_village.py paves and builds with.
+    tag("block", NS, "village_paving", [x("ice_bricks")] + [mc(n) for n in (
+        "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks")])
     tag("block", "minecraft", "portals", [x("fireplace_portal")])
     tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
     tag("worldgen/biome", "minecraft", "polar_bears_spawn_on_alternate_blocks", [x("ice_fields"), x("frozen_sea")])
@@ -2258,6 +2296,45 @@ def frostheim():
                                                                   for a in "xz" for on in (False, True)}})
     item_def(YULE_LOG, b(YULE_LOG))
     drop_self(YULE_LOG)
+    # Coloured sugar and patterned sugar blocks (owner, 2026-12-30). SugarModel draws the block, placed and held.
+    put(f"assets/{NS}/blockstates/sugar_block.json", {"variants": {"": {"fabric:type": f"{NS}:sugar"}}})
+    put(f"assets/{NS}/models/item/sugar_block.json", {"parent": mc("block/block"), "textures": {"particle": b("sugar")}})
+    put(f"assets/{NS}/items/sugar_block.json", {"model": {"type": "minecraft:special", "base": f"{NS}:item/sugar_block", "model": {"type": f"{NS}:sugar"}}})
+    loot("sugar_block", [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x("sugar_block"), "modifier": {
+        "type": "minecraft:copy_components", "source": "block_entity", "include": [x("sugar_pattern")]}}]}])
+    recipe("sugar", {"type": f"{NS}:sugar"})  # any dyeing and any pattern; the rest are for the recipe book
+    put(f"assets/{NS}/models/item/coloured_sugar.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/coloured_sugar"}})
+    for c, rgb in SUGAR_TINTS.items():
+        put(f"assets/{NS}/items/{c}_sugar.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/coloured_sugar",
+                                                             "tints": [{"type": "minecraft:constant", "value": rgb}]}})
+        shaped(f"{c}_sugar", "misc", "coloured_sugar", ["SSS", "SDS", "SSS"], {"S": mc("sugar"), "D": mc(f"{c}_dye")}, 8)
+    for name, rows in {"sugar_block": ["SSS", "SSS", "SSS"], "sugar_block_wide_stripe": ["SSS", "SSR", "SRR"],
+                       "sugar_block_wide_stripe_swapped": ["RRR", "RRS", "RSS"], "sugar_block_thin_stripe": ["SSR", "SRS", "RSS"]}.items():
+        key = {"S": mc("sugar"), "R": x("red_sugar")}
+        recipe(name, {"type": "minecraft:crafting_shaped", "category": "building", "group": "sugar_block", "pattern": rows,
+                      "key": {k: v for k, v in key.items() if k in "".join(rows)},
+                      "result": {"count": 1, "id": x("sugar_block"), "components": {x("sugar_pattern"): [{"S": "sugar", "R": "red"}[k] for k in "".join(rows)]}}})
+    # Ice bricks (owner, 2026-12-30).
+    simple("ice_bricks", mc("block/cube_all"), {"all": b("ice_bricks")})
+    item_def("ice_bricks", b("ice_bricks"))
+    stairs("ice_brick_stairs", "ice_bricks")
+    slab("ice_brick_slab", "ice_bricks", "ice_bricks")
+    wall("ice_brick_wall", "ice_bricks")
+    for n in ("ice_bricks", "ice_brick_stairs", "ice_brick_wall"):
+        drop_self(n)
+    shaped("ice_bricks", "building", None, ["##", "##"], {"#": mc("packed_ice")}, 4)
+    shaped("ice_brick_stairs", "building", None, ["#  ", "## ", "###"], {"#": x("ice_bricks")}, 4)
+    shaped("ice_brick_slab", "building", None, ["###"], {"#": x("ice_bricks")}, 6)
+    shaped("ice_brick_wall", "building", None, ["###", "###"], {"#": x("ice_bricks")}, 6)
+    for n, count in (("ice_brick_stairs", 1), ("ice_brick_slab", 2), ("ice_brick_wall", 1)):
+        recipe(f"{n}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x("ice_bricks"), "result": {"count": count, "id": x(n)}})
+    # The grand door is drawn by GrandDoorRenderer; its blocks only need something for their crumbs.
+    put(f"assets/{NS}/models/block/grand_door.json", {"textures": {"particle": mc("block/spruce_planks")}})
+    put(f"assets/{NS}/blockstates/grand_door.json", {"variants": {"": {"model": b("grand_door")}}})
+    put(f"assets/{NS}/models/item/grand_door.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/grand_door"}})
+    item_def("grand_door", f"{NS}:item/grand_door")
+    drop_self("grand_door")
+    shaped("grand_door", "redstone", None, ["PIP", "PGP", "PIP"], {"P": "#minecraft:planks", "I": mc("iron_ingot"), "G": mc("gold_ingot")})
     shaped(YULE_LOG, "misc", None, [" B ", "LLL", " P "], {"B": mc("sweet_berries"), "L": f"#{NS}:{W}_logs", "P": mc("blaze_powder")})
     portal = "fireplace_portal"
     put(f"assets/{NS}/models/block/{portal}.json", {"textures": {"particle": b(portal), "portal": b(portal)}, "elements": [

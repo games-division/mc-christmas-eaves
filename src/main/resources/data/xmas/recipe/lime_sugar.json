@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "coloured_sugar",
+  "key": {
+    "S": "minecraft:sugar",
+    "D": "minecraft:lime_dye"
+  },
+  "pattern": [
+    "SSS",
+    "SDS",
+    "SSS"
+  ],
+  "result": {
+    "count": 8,
+    "id": "xmas:lime_sugar"
+  }
+}

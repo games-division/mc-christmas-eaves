@@ -108,26 +108,13 @@
                           "type": "minecraft:condition",
                           "if_true": {
                             "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": 0.2,
-                            "max_threshold": 0.3
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.35,
+                            "max_threshold": 9.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": "minecraft:coarse_dirt"
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:surface",
-                            "min_threshold": -0.34,
-                            "max_threshold": -0.28
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": "minecraft:gravel"
                           }
                         },
                         {

@@ -31,6 +31,7 @@ public class Xmas implements ModInitializer {
 		ModBlockEntities.init();
 		ModItems.init();
 		dev.xmas.star.SpeckledStarRecipe.init();
+		dev.xmas.sugar.SugarRecipe.init();
 		dev.xmas.registry.ModEntities.init();
 		dev.xmas.ornament.Hanging.init();
 		ModContent.init();
@@ -38,6 +39,7 @@ public class Xmas implements ModInitializer {
 		ModWorldgen.init();
 		dev.xmas.witch.WitchHouses.init();
 		dev.xmas.frostheim.Frostheim.init();
+		dev.xmas.village.Village.init();
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();

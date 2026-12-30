@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "sugar_block",
+  "pattern": [
+    "SSS",
+    "SSR",
+    "SRR"
+  ],
+  "key": {
+    "S": "minecraft:sugar",
+    "R": "xmas:red_sugar"
+  },
+  "result": {
+    "count": 1,
+    "id": "xmas:sugar_block",
+    "components": {
+      "xmas:sugar_pattern": [
+        "sugar",
+        "sugar",
+        "sugar",
+        "sugar",
+        "sugar",
+        "red",
+        "sugar",
+        "red",
+        "red"
+      ]
+    }
+  }
+}

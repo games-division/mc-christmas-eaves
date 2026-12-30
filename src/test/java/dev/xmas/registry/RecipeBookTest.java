@@ -26,7 +26,7 @@ class RecipeBookTest {
 		assertTrue(recipes.size() > 200);
 		for (Path file : recipes) {
 			String name = file.getFileName().toString().replace(".json", "");
-			if (name.equals("speckled_star")) {
+			if (name.equals("speckled_star") || name.equals("sugar")) {
 				continue; // worked out in code, so the book can't show it
 			}
 			Path unlock = DATA.resolve("advancement/recipes/" + name + ".json");

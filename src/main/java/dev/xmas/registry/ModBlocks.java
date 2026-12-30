@@ -238,6 +238,28 @@ public final class ModBlocks {
 	public static final Block FIREPLACE_PORTAL = block("fireplace_portal", dev.xmas.frostheim.FireplacePortalBlock::new,
 			Properties.of().noCollision().noOcclusion().strength(-1.0f).sound(SoundType.GLASS).lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
 
+	/** Sugar in any pattern of nine colours (owner, 2026-12-30). 4 states: facing. */
+	public static final Block SUGAR_BLOCK = block("sugar_block", dev.xmas.sugar.SugarBlock::new,
+			Properties.of().mapColor(MapColor.QUARTZ).strength(0.8f).sound(SoundType.BONE_BLOCK));
+	public static final Item SUGAR_BLOCK_ITEM = item("sugar_block", SUGAR_BLOCK, (b, p) -> new BlockItem(b,
+			p.component(dev.xmas.sugar.SugarPattern.TYPE, dev.xmas.sugar.SugarPattern.ALL_PLAIN)));
+
+	/** The village wall (owner, 2026-12-30: like stone bricks). Not slippery, and light doesn't melt them. */
+	public static final Block ICE_BRICKS = witch("ice_bricks", Block::new, iceBricks());
+	public static final Block ICE_BRICK_STAIRS = witch("ice_brick_stairs", p -> new StairBlock(ICE_BRICKS.defaultBlockState(), p) {}, iceBricks());
+	public static final Block ICE_BRICK_SLAB = witch("ice_brick_slab", SlabBlock::new, iceBricks());
+	public static final Block ICE_BRICK_WALL = witch("ice_brick_wall", net.minecraft.world.level.block.WallBlock::new, iceBricks().forceSolidOn());
+
+	private static Properties iceBricks() {
+		return Properties.of().mapColor(MapColor.ICE).strength(1.5f, 6.0f).sound(SoundType.GLASS);
+	}
+
+	/** One tall leaf of a great pair of doors, moved by redstone (owner, 2026-12-30). 4 states: the side it stands against. */
+	public static final Block GRAND_DOOR = block("grand_door", dev.xmas.door.GrandDoorBlock::new,
+			Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(3.0f).sound(SoundType.WOOD).noOcclusion().forceSolidOn()
+					.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never).isViewBlocking((s, g, p, b) -> false));
+	public static final Item GRAND_DOOR_ITEM = item("grand_door", GRAND_DOOR, dev.xmas.door.GrandDoorItem::new);
+
 	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */
 	public static final Block INFLATABLE = block("inflatable", dev.xmas.inflatable.InflatableBlock::new,
 			Properties.of().mapColor(MapColor.WOOL).strength(0.4f).sound(SoundType.WOOL).noOcclusion().dynamicShape().noLootTable().bounceRestitution(0.8f)
