@@ -909,6 +909,11 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
+### 0.32.0-alpha.12: the owner's windows (2026-12-30)
+- **Owner:** changed the workshop's windows and the barn's front in creative, "to give the windows more variation". The changes are in the mod (393 blocks), and are kept apart so more can be built round them.
+- **Fixed:** round towers with a way straight out on to the wall had two blocks missing over the doorway (an arrow slit had been cut there). Nine of the thirteen had it.
+- **Fixed:** the candy canes each side of the barn door were cut off short and hung in the air, and its sign was missing: clearing the way to the street had taken them.
+
 ### 0.32.0-alpha.11: Santa's workshop, the sleigh barn and the ramp (2026-12-30)
 
 - **Owner:** build the workshop, the sleigh barn and its ramp; no houses yet. **Built** as rough versions for the owner to change in creative. The rooms and sizes are in [FROSTHEIM.md](FROSTHEIM.md).

@@ -577,13 +577,13 @@ def barn(g, lamp, window, door, rail, sign, deco):
     for x in range(x0 + 4, x1 - 2, 6):                          # posts and white cross braces on the front
         if not 73 <= x <= 79:
             window(x, x + 1, 3, 6, z1, z1, "smooth_quartz", True)
-    for x in (72, 80): fill(x, 1, z1 + 1, x, 8, z1 + 1, CANE)
+    for x in (75, 80): fill(x, 1, z1 + 1, x, 8, z1 + 1, CANE)     # 75, the doorway and the wall between are the owner's
     deco.room(x0 + 1, x1 - 1, z0 + 1, z1 - 1, 8, MULTI, GARLAND)
     # A big door each way: people from the street, the sleigh on to its ramp.
-    fill(74, 1, z1, 78, 6, z1, AIR); fill(73, 7, z1, 79, 7, z1, BAND)
+    fill(75, 1, z1, 79, 6, z1, AIR); fill(75, 7, z1, 79, 7, z1, BAND)
     fill(x1, 1, mid - 4, x1, 8, mid + 4, AIR); fill(x1, 9, mid - 5, x1, 9, mid + 5, BAND); fill(x1, 1, mid - 5, x1, 9, mid - 5, BAND); fill(x1, 1, mid + 5, x1, 9, mid + 5, BAND)
     for x in (x0, x1): window(x, x, 13, 16, mid - 1, mid + 1)
-    sign(73, 4, z1 + 1, "south", "", "Sleigh Barn")
+    sign(74, 4, z1 + 1, "south", "", "Sleigh Barn")
     # Nine stalls along the back, under a loft for the hay.
     for n in range(10):
         x = x0 + 1 + 3 * n
@@ -624,7 +624,7 @@ def barn(g, lamp, window, door, rail, sign, deco):
     for x in (71, 81): put(x, 1, z1 + 3, FENCE); put(x, 2, z1 + 3, STAND)
     for x in range(72, 81):                                     # out to the street
         for z in range(z1 + 1, -57):
-            if H[x - X0, z - Z0] <= 1: fill(x, 1, z, x, 6, z, AIR); put(x, 0, z, rnd.choice(["stone_bricks"] * 4 + ["cobblestone"] * 3))
+            if H[x - X0, z - Z0] <= 1: fill(x, 1, z, x, 6, z, AIR) if z > z1 + 1 else None; put(x, 0, z, rnd.choice(["stone_bricks"] * 4 + ["cobblestone"] * 3))
 
 
 def air_below(g, x, y, z): return g["B"][x - g["X0"], y - 1 - g["Y0"], z - g["Z0"]] == 0

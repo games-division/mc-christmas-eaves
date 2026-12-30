@@ -104,7 +104,8 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
   - **Lights, garland and icing** are put on by `tools/village_trim.py`. The mod turns them with the village (it can face four ways), and the village's lights stay lit without a controller. `/frostheim village save` keeps them, and any lights the owner adds that are lit when it's saved.
 - **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village).
 - **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
-- **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`, then Claude copies the files into the mod. After the first such save, `build_village.py` must not be run again: it would undo the work. Mobs and item frames aren't saved.
+- **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`. Then Claude runs `tools/village_owner.py` on the saved folder, which compares it with the village as the mod has it and keeps every block the owner changed in `tools/village_owner.json`. `build_village.py` puts those back last, over whatever it makes, so the rest of the village can still be built on. Take a save in before changing the generator. Not kept: mobs, item frames, fallen snow, and changes at the gates (they're saved open if they were left open).
+- **The owner's first changes (2026-12-30, 0.32.0-alpha.12):** red window frames and planted window boxes on the clock tower, dark oak boxes on the gables, icing round the tower and barn windows, and the barn's doorway one block east with canes close beside it.
 - A village that's already in a world doesn't change when the mod does: only a new world, or one where nobody has been near it, gets the new version.
 - Not protected yet: players can break it, and mobs can spawn there.
 

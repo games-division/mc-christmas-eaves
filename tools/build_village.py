@@ -2,8 +2,8 @@
 
     uv run --with numpy --with scipy --with shapely python tools/build_village.py [preview.png]
 
-This makes the rough version. Once the owner has changed the village in the game and it's been saved with
-/frostheim village save, the saved files are the village: running this again would undo that work.
+This makes the rough version, then puts back what the owner has changed by building in the game (village_owner.json). To take in
+a new save from /frostheim village save, run village_owner.py on it before changing anything here.
 
 Map coordinates are the ones in the plan: x east, z south, 0,0 in the middle of the square. y 0 is the top of the ground.
 """
@@ -311,7 +311,10 @@ def tower(cx, cz):
         if off[a, b] <= 1.5 and 0 < wall.project(Point(a + X0 + .5, b + Z0 + .5)) < wall.length: fill(a + X0, TOP + 1, b + Z0, a + X0, TOP + 3, b + Z0, "air")
     for ox, oz in ((1, 0), (-1, 0), (0, 1), (0, -1)):         # arrow slits
         for k in (5, 6):
-            for y in (7, 8, 17, 18): put(cx + ox * k, y, cz + oz * k, "air")
+            for y in (7, 8, 17, 18):
+                # Not over a way out to the walk, where it would be two blocks missing from the top of the doorway.
+                if y > TOP and any(B[cx + ox * q + oz * w - X0, TOP + 3 - Y0, cz + oz * q + ox * w - Z0] == 0 for q in (5, 6) for w in (-1, 0, 1)): continue
+                put(cx + ox * k, y, cz + oz * k, "air")
     fill(cx, 1, cz, cx, 20, cz, ICE)
     for y in range(1, 21): put(cx, y, cz + 1, "ladder[facing=south,waterlogged=false]")
     put(cx, 21, cz, LAMP)
@@ -407,6 +410,12 @@ for x in (LEFT, RIGHT): put(x, -1, GATE, "redstone_torch[lit=false]"); put(x, 0,
 # ---------------------------------------------------------------- the buildings
 import village_trim
 import village_workshop
+
+
+class Flag(int):
+    """Saved as a byte."""
+
+
 village_workshop.build(globals())
 
 # ---------------------------------------------------------------- the ice, not all alike
@@ -442,6 +451,10 @@ for x, name in ((LEFT - 11, "santa"), (LEFT - 8, "mrs_claus"), (RIGHT + 8, "elf"
 for x in (LEFT - 2, RIGHT + 2):
     put(x, 1, GATE + 7, "xmas:polished_ice"); put(x, 2, GATE + 7, "xmas:ice_carving[facing=south]"); put(x, 3, GATE + 7, LAMP)
 
+# ---------------------------------------------------------------- what the owner has built
+import village_owner
+village_owner.apply(globals(), village_trim.Long, lambda v: Flag(v))
+
 # ---------------------------------------------------------------- checks
 village_workshop.check(globals())
 top = HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0
@@ -460,7 +473,6 @@ print("ways in round the wall:", int(ways.sum()), [(int(a) + X0, int(b) + Z0, in
 # ---------------------------------------------------------------- files
 class Bytes(bytes): pass
 class Ints(list): pass
-class Flag(int): pass
 
 
 def tag(v): return 4 if isinstance(v, village_trim.Long) else 1 if isinstance(v, (bool, Flag)) else 3 if isinstance(v, int) else 7 if isinstance(v, Bytes) else 8 if isinstance(v, str) else 9 if isinstance(v, list) else 10
