@@ -909,6 +909,11 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
+### 0.32.0-alpha.13: houses and shops (2026-12-30)
+- **Owner:** "build houses and shops". All 22 shops, 140 homes and five big buildings, every one furnished and open to walk into. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+- **Owner:** "throw in some frosty blue roofs as well, and make the ice skating pond larger". Some roofs are ice brick, and the pond is about three times the size.
+- **Frame rate:** the square ran at 15 frames a second at first, now 71 (the same view, on the owner's Mac). Christmas trees behind you, or under a roof more than 32 blocks off, aren't drawn; the shapes of 128 trees are kept rather than 32; and lights that are always lit are part of the chunk, not drawn each frame (dripping icicles still are). The first two help any world with many trees.
+
 ### 0.32.0-alpha.12: the owner's windows (2026-12-30)
 - **Owner:** changed the workshop's windows and the barn's front in creative, "to give the windows more variation". The changes are in the mod (393 blocks), and are kept apart so more can be built round them.
 - **Fixed:** round towers with a way straight out on to the wall had two blocks missing over the doorway (an arrow slit had been cut there). Nine of the thirteen had it.

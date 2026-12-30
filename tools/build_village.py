@@ -228,8 +228,10 @@ for a in range(N):
         put(x, h, z, rnd.choice(PAVING[s])) if s else put(x, h, z, "snow_block") if not hill[a, b] or built[a, b] else None
         if half[a, b]: put(x, h + 1, z, "stone_brick_slab[type=bottom,waterlogged=false]")
 
-# The skating pond.
-pond = lambda k: affinity.scale(Point(-15, 10).buffer(1), 11 + k, 8 + k)
+# The skating pond, curving round the place kept for the North Pole (0, 0), with room to walk all the way round it.
+oval = lambda x, z, a, b: affinity.scale(Point(x, z).buffer(1), a, b)
+POND = oval(-16, 7, 14, 14).union(oval(0, 18, 15, 9)).difference(Point(0, 0).buffer(9)).buffer(-3).buffer(6).buffer(-3).intersection(SQUARE.buffer(-5))
+pond = lambda k: POND.buffer(k)
 for g, name in ((pond(1.2), "polished_andesite"), (pond(0), None)):
     for a, b in np.argwhere(within(g)): put(a + X0, 0, b + Z0, name or "packed_ice")
 
@@ -418,6 +420,9 @@ class Flag(int):
 
 village_workshop.build(globals())
 
+import village_houses
+village_houses.build(globals())
+
 # ---------------------------------------------------------------- the ice, not all alike
 def cloud(scale, seed):
     r = np.random.default_rng(seed)
@@ -457,6 +462,7 @@ village_owner.apply(globals(), village_trim.Long, lambda v: Flag(v))
 
 # ---------------------------------------------------------------- checks
 village_workshop.check(globals())
+village_houses.check(globals())
 top = HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0
 assert not (B.any(1) & (edge > 0)).any(), "something is built outside the village's edge, where it would be left off"
 seen = np.zeros((N, N), bool); todo = [tuple(q) for q in np.argwhere(edge == 1)]   # can you walk in from outside, except by climbing the mountain?

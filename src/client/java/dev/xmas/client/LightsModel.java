@@ -43,7 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LightsModel implements BlockStateModel {
 	public static final Identifier TYPE = Xmas.id("lights");
 	/** A plain light texture, tinted per box. */
-	private static final Identifier WIRE = Xmas.id("block/light_wire"), ICING = Xmas.id("block/icing");
+	private static final Identifier WIRE = Xmas.id("block/light_wire"), ICING = Xmas.id("block/icing"), BULB = Xmas.id("block/light_bulb");
 
 	/** Referenced from the blockstate file: {"variants": {"": {"fabric:type": "xmas:lights"}}}. */
 	public record Unbaked() implements CustomUnbakedBlockStateModel {
@@ -66,24 +66,28 @@ public final class LightsModel implements BlockStateModel {
 				}
 			}
 			return new LightsModel(baker.materials().get(new Material(WIRE), () -> "xmas:lights"),
-					baker.materials().get(new Material(ICING), () -> "xmas:lights"), ropes);
+					baker.materials().get(new Material(ICING), () -> "xmas:lights"),
+					baker.materials().get(new Material(BULB), () -> "xmas:lights"), ropes);
 		}
 	}
 
-	private final Material.Baked wire, icing;
+	private final Material.Baked wire, icing, bulb;
 
 	private final Map<LightKind, Material.Baked> ropes;
 
-	private LightsModel(Material.Baked wire, Material.Baked icing, Map<LightKind, Material.Baked> ropes) {
+	private LightsModel(Material.Baked wire, Material.Baked icing, Material.Baked bulb, Map<LightKind, Material.Baked> ropes) {
 		this.wire = wire;
 		this.icing = icing;
+		this.bulb = bulb;
 		this.ropes = ropes;
 	}
 
 	@Override
 	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
 			Predicate<Direction> cullTest) {
-		if (!(level.getBlockEntityRenderData(pos) instanceof LightsData d) || d.isEmpty()) {
+		Object data = level.getBlockEntityRenderData(pos);
+		LightsData d = LightsData.of(data);
+		if (d == null || d.isEmpty()) {
 			return;
 		}
 		LightGeometry.Layout layout = LightGeometry.layout(d, pos.getX(), pos.getY(), pos.getZ());
@@ -102,6 +106,14 @@ public final class LightsModel implements BlockStateModel {
 					ice(emitter, b, argb, light);
 				}
 			}
+		}
+		if (data instanceof LightsData.Steady) {
+			for (LightGeometry.Bulb b : layout.bulbs()) {
+				if (b.drop() < 0) {
+					glowing(emitter, b.box());
+				}
+			}
+			return;
 		}
 		if (state.getValue(LightsBlock.LIT)) {
 			return; // the renderer draws the bulbs: glass in the mesh would be drawn over their glow and wash it out
@@ -201,6 +213,34 @@ public final class LightsModel implements BlockStateModel {
 			e.cullFace(null);
 			e.materialBake(icing, MutableQuadView.BAKE_NORMALIZED);
 			e.minLightmap(light); // the back shows past the block's edge, and would take its light from inside the block
+			e.chunkLayer(ChunkSectionLayer.CUTOUT);
+			e.ambientOcclusion(TriState.FALSE);
+			e.emit();
+		}
+	}
+
+	/** A bulb that stays lit: as {@link LightsRenderer} draws one, a little bigger and at full brightness. */
+	private void glowing(QuadEmitter e, LightGeometry.Box b) {
+		float g = LightsRenderer.GROW;
+		float[] lo = {b.x0() - g, b.y0() - g, b.z0() - g}, hi = {b.x1() + g, b.y1() + g, b.z1() + g};
+		int argb = lit(0xFF000000 | b.rgb());
+		for (Direction face : Direction.values()) {
+			int f = face.get3DDataValue(), axis = Edges.axisOfFace(f), up = axis == Edges.Y ? Edges.Z : Edges.Y, across = 3 - axis - up;
+			boolean high = Edges.positive(f), flip = high == (axis != Edges.Z);
+			for (int n = 0; n < 4; n++) {
+				int c = flip ? 3 - n : n;
+				boolean right = c == 1 || c == 2, top = c >= 2;
+				float[] at = new float[3];
+				at[axis] = high ? hi[axis] : lo[axis];
+				at[across] = right ? hi[across] : lo[across];
+				at[up] = top ? hi[up] : lo[up];
+				e.pos(n, at[0], at[1], at[2]).uv(n, right ? 1 : 0, top ? 0 : 1).color(n, argb);
+			}
+			e.nominalFace(face);
+			e.cullFace(null);
+			e.materialBake(bulb, MutableQuadView.BAKE_NORMALIZED);
+			e.minLightmap(LightCoordsUtil.FULL_BRIGHT);
+			e.shadeDirectionOverride(Direction.UP);
 			e.chunkLayer(ChunkSectionLayer.CUTOUT);
 			e.ambientOcclusion(TriState.FALSE);
 			e.emit();

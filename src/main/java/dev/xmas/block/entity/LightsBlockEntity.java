@@ -10,6 +10,7 @@ import dev.xmas.lights.LightGeometry;
 import dev.xmas.lights.LightsData;
 import dev.xmas.registry.ModBlockEntities;
 import dev.xmas.registry.ModBlocks;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -191,6 +192,7 @@ public class LightsBlockEntity extends BlockEntity {
 	/** Save and send to clients (they draw the data). */
 	private void synced() {
 		layout = null;
+		moving = null;
 		stripsAt = Long.MIN_VALUE;
 		setChanged();
 		if (level != null && !level.isClientSide()) {
@@ -210,7 +212,21 @@ public class LightsBlockEntity extends BlockEntity {
 
 	@Override
 	public Object getRenderData() {
-		return data;
+		return steady() ? new LightsData.Steady(data) : data;
+	}
+
+	/** Always lit, and nothing to change them: the bulbs can be part of the chunk, so thousands of them cost nothing each frame. */
+	private boolean steady() {
+		return alwaysLit && controller == null && isLit();
+	}
+
+	private @Nullable List<LightGeometry.Bulb> moving;
+
+	/** The bulbs that have to be drawn every frame: all of them, or only the dripping icicles if the rest are {@link #steady}. */
+	public List<LightGeometry.Bulb> moving() {
+		if (!steady()) return layout().bulbs();
+		if (moving == null) moving = layout().bulbs().stream().filter(b -> b.drop() >= 0).toList();
+		return moving;
 	}
 
 	@Override
@@ -243,7 +259,7 @@ public class LightsBlockEntity extends BlockEntity {
 	@Override
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
-		LightsData before = data;
+		Object before = getRenderData();
 		data = LightsData.read(in.getLongOr("edges", 0L), in.getInt("drapes").orElse(null), in.getIntOr("drape_face", -1),
 				in.getIntOr("drape_kind", 0), in.getIntOr("piece", 0), in.getIntOr("attach", ATTACH_LOWER));
 		Garlands garlands = in.getIntOr("garland_format", 1) < Garlands.FORMAT ? Garlands.fromFormat1(in.getLongOr("trims", 0L))
@@ -254,8 +270,9 @@ public class LightsBlockEntity extends BlockEntity {
 		firstBulb = in.getIntOr("first_bulb", 0);
 		alwaysLit = in.getBooleanOr("always_lit", false);
 		layout = null;
+		moving = null;
 		stripsAt = Long.MIN_VALUE;
-		if (level != null && level.isClientSide() && !before.equals(data)) {
+		if (level != null && level.isClientSide() && !before.equals(getRenderData())) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // re-mesh now
 		}
 	}

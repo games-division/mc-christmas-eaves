@@ -10,6 +10,7 @@ import dev.xmas.block.entity.ChristmasTreeBlockEntity;
 import dev.xmas.ornament.HungItem;
 import dev.xmas.lights.LightKind;
 import dev.xmas.tree.FirTree;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -89,6 +90,25 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 	public int getViewDistance() {
 		return 96;
 	}
+
+	/** Being drawn off screen skips the game's own check for what's hidden, so leave out trees behind you, and ones with a roof over them from afar. */
+	@Override
+	public boolean shouldRender(ChristmasTreeBlockEntity be, Vec3 camera) {
+		Vec3 to = Vec3.atCenterOf(be.getBlockPos()).subtract(camera);
+		double far = to.length();
+		if (far > getViewDistance()) {
+			return false;
+		}
+		if (far > NEAR && to.dot(new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector())) < 0) {
+			return false;
+		}
+		return far <= INDOORS || be.getLevel() == null || be.getLevel().canSeeSky(be.getBlockPos().above(3));
+	}
+
+	/** Always drawn this close, as its branches may be in view though its foot isn't. */
+	private static final double NEAR = 16;
+	/** How far off a tree under a roof can be seen. */
+	private static final double INDOORS = 32;
 
 	/**
 	 * A tapering box from {@code a} to {@code b}: half-width {@code w} across (horizontal) and half-height {@code h},

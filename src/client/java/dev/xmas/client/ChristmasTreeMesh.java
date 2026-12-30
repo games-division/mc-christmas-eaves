@@ -35,7 +35,7 @@ final class ChristmasTreeMesh {
 	private static final Map<Key, ChristmasTreeMesh> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<Key, ChristmasTreeMesh> e) {
-			return size() > 32;
+			return size() > 128; // fewer than are in view would mean making them again every frame
 		}
 	};
 

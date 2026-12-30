@@ -2211,6 +2211,7 @@ def main():
     write_png(os.path.join(block, "tree_pot_bottom.png"), pot_bottom(rng("tree_pot_bottom")))
     write_png(os.path.join(block, "light_wire.png"), light_wire(rng("light_wire")))
     write_png(os.path.join(OUT, "entity", "light_bulb.png"), light_bulb(rng("light_bulb")))
+    write_png(os.path.join(OUT, "block", "light_bulb.png"), light_bulb(rng("light_bulb")))   # the same, for bulbs that never change
     write_png(os.path.join(item, "string_lights.png"), string_lights_icon(rng("string_lights"), MULTI))
     write_png(os.path.join(item, "warm_white_string_lights.png"), string_lights_icon(rng("warm_white"), [WARM]))
     write_png(os.path.join(item, "icicle_lights.png"), icicle_lights_icon(rng("icicle_lights")))

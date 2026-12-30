@@ -61,7 +61,7 @@ A separate world of snow and ice, as rich as the Nether, with Santa's village hi
 - A striped barber's pole at its centre (owner), Santa's workshop, elves, stables.
 - **Proposed:** the village can't be broken or looted, so the first visitors don't spoil it.
 
-### Village layout (second draft, 2026-12-30; the ground, wall and gates are built, no houses yet)
+### Village layout (second draft, 2026-12-30; built, with houses and shops since 0.32.0-alpha.13)
 
 Drawn in the "Santa's village plan" design: map, view up the mountain, gates, shops, decisions.
 
@@ -106,6 +106,13 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
 - **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
 - **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`. Then Claude runs `tools/village_owner.py` on the saved folder, which compares it with the village as the mod has it and keeps every block the owner changed in `tools/village_owner.json`. `build_village.py` puts those back last, over whatever it makes, so the rest of the village can still be built on. Take a save in before changing the generator. Not kept: mobs, item frames, fallen snow, and changes at the gates (they're saved open if they were left open).
 - **The owner's first changes (2026-12-30, 0.32.0-alpha.12):** red window frames and planted window boxes on the clock tower, dark oak boxes on the gables, icing round the tower and barn windows, and the barn's doorway one block east with canes close beside it.
+- **Houses and shops (0.32.0-alpha.13, rough versions for the owner to edit; `tools/village_houses.py`):** 167 buildings: 140 homes, all 22 shops and 5 big ones (Santa's house, post office, feast hall, inn, guildhall).
+  - A plan comes first: each building is placed near where it's wanted, front to a street, then homes fill the rest. Each is then drawn as if it faced south and turned, so shops and rooms are only written once.
+  - Eighteen looks (walls, timbers, roof, shutters, door), four of them with frosty blue ice brick roofs (owner). Ground floor, upper floor and attic space; some upper floors lean out over the street. Every one has stairs, a hearth and a smoking chimney.
+  - Shops have the mod's own things on shelves. The Melting Mug's chimney is a giant mug; Jack in the Box has a railway round its tree; The Humbug Jar and Jack in the Box have giant canes at the door. Big buildings have a belfry, and a pillared porch where there's room.
+  - The generator checks that you can walk in at every door and up every staircase, that every door has a way to the street, and that no floor is dark.
+  - **The skating pond is about three times larger (owner):** it curves round the place kept for the North Pole, with room to walk all round it, and leaves the east of the square for the big tree.
+  - **Not done:** the North Pole and big tree, nobody lives there yet, the way home through the inn's fireplace, and a moving train.
 - A village that's already in a world doesn't change when the mod does: only a new world, or one where nobody has been near it, gets the new version.
 - Not protected yet: players can break it, and mobs can spawn there.
 

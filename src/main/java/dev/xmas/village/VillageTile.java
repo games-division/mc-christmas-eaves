@@ -23,6 +23,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -106,6 +107,8 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 			pos.setY(base + y + up);
 			if (level.getBlockState(pos) == state) continue;
 			level.setBlock(pos, state, QUIETLY);
+			// Only one part of a tree or snowman has a block entity: without this the game looks for one in the others too, and says so in the log.
+			if (state.getBlock() instanceof EntityBlock block && block.newBlockEntity(pos, state) == null) chunk.removeBlockEntity(pos);
 			// The rough version leaves fences to join themselves up, once the chunk is in use.
 			if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock) chunk.markPosForPostProcessing(pos);
 		}

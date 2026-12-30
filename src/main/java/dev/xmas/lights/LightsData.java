@@ -21,6 +21,14 @@ package dev.xmas.lights;
 public record LightsData(long edgeKinds, int drapes, Garlands garlands, Icing icing) {
 	public static final LightsData EMPTY = new LightsData(0L, 0);
 
+	/** What the chunk mesh is given for lights that are always lit and never change: it draws their bulbs too. */
+	public record Steady(LightsData data) {}
+
+	/** The lights in a block entity's render data, or null if it's something else's. */
+	public static @org.jspecify.annotations.Nullable LightsData of(@org.jspecify.annotations.Nullable Object renderData) {
+		return renderData instanceof Steady s ? s.data() : renderData instanceof LightsData d ? d : null;
+	}
+
 	public LightsData(long edgeKinds, int drapes) {
 		this(edgeKinds, drapes, Garlands.NONE, Icing.NONE);
 	}

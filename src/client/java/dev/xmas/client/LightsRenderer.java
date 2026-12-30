@@ -40,7 +40,7 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 	 */
 	private static final RenderType TYPE = RenderTypes.entityTranslucentEmissive(Xmas.id("textures/entity/light_bulb.png"));
 	/** Lit bulbs are drawn a little bigger than unlit ones. */
-	private static final float GROW = 0.15f / 16;
+	static final float GROW = 0.15f / 16;
 	/** Game time wraps here so the float keeps its precision (a jump every ~14 hours of play). */
 	private static final long WRAP = 1_000_000L;
 
@@ -68,7 +68,10 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 			s.bulbs = List.of();
 			return;
 		}
-		s.bulbs = be.layout().bulbs();
+		s.bulbs = be.moving();
+		if (s.bulbs.isEmpty()) {
+			return;
+		}
 		s.firstBulb = be.firstBulb();
 		BlockPos c = be.controller();
 		if (c != null && level.getBlockEntity(c) instanceof LightControllerBlockEntity ctrl) {

@@ -496,8 +496,9 @@ def build(g):
     for n in range(120):
         dark = check(g, quiet=True)[1]
         if not dark: break
-        x, y, z = dark[len(dark) // 2]
-        put(x, y + 1, z, "light[level=9,waterlogged=false]")
+        had = []                                                # a few at a time, well apart
+        for x, y, z in dark[len(dark) // 2:] + dark[:len(dark) // 2]:
+            if all(math.dist((x, y, z), q) > 12 for q in had): had.append((x, y, z)); put(x, y + 1, z, "light[level=9,waterlogged=false]")
 
 
 # ---------------------------------------------------------------- not all alike, as with the ice wall
