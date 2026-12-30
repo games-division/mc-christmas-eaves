@@ -27,10 +27,13 @@ void main() {
     float up = smoothstep(0.0, 0.10, y) * pow(1.0 - y, 1.15);
     float ends = 1.0 - smoothstep(0.55, 1.0, abs(place.x));
     vec3 color = mix(mix(GREEN, TEAL, smoothstep(0.10, 0.50, y)), VIOLET, smoothstep(0.32, 0.72, y));
-    // Slanting stripes, creeping along; they need steadier light than the rays give, and to last further up.
-    vec3 cane = fract(x * 26.0 + y * 1.5 + GameTime * 120.0) < 0.5 ? RED : WHITE;
+    // Candy canes: slanting bands that melt into each other, with green in places. The rays and gaps stay as they are.
+    float band = 0.5 + 0.5 * sin((x * 17.0 + y * 0.9 + GameTime * 80.0) * 6.2831853);
+    vec3 cane = mix(RED, WHITE, smoothstep(0.25, 1.0, band) * 0.85);
+    float leaf = smoothstep(0.35, 0.90, sin(x * 11.0 + ribbon * 2.7 + turn * 9.0));
+    cane = mix(cane, GREEN, leaf * (1.0 - 0.6 * band));
     color = mix(color, cane, ColorModulator.r);
-    rays = mix(rays, 0.65 + 0.25 * rays, ColorModulator.r);
-    up = mix(up, smoothstep(0.0, 0.10, y) * pow(1.0 - y, 0.8), ColorModulator.r);
+    // White and red carry further than violet, so they have to fade sooner.
+    up *= mix(1.0, 1.25 * (1.0 - smoothstep(0.15, 0.95, y)), ColorModulator.r);
     fragColor = vec4(color, up * ends * rays * drift * ColorModulator.a);
 }

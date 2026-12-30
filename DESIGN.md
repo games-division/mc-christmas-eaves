@@ -900,3 +900,7 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 ### 0.32.0-alpha.6: candy cane aurora (2026-12-30)
 
 - **Owner:** over Christmas the aurora sometimes turns candy cane striped. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.7: a softer candy cane aurora (2026-12-30)
+
+- **Owner:** alpha.6 looked too much like strips. The tops fade out more, red blends into white, there's green in places, and the dark gaps of the ordinary aurora are back.
