@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "xmas:red_roof_tile_slab_from_stonecutting"
+      }
+    },
+    "has_red_roof_tiles": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xmas:red_roof_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_red_roof_tiles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "xmas:red_roof_tile_slab_from_stonecutting"
+    ]
+  }
+}

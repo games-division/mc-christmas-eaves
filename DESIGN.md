@@ -909,6 +909,14 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
+### 0.32.0-alpha.11: Santa's workshop, the sleigh barn and the ramp (2026-12-30)
+
+- **Owner:** build the workshop, the sleigh barn and its ramp; no houses yet. **Built** as rough versions for the owner to change in creative. The rooms and sizes are in [FROSTHEIM.md](FROSTHEIM.md).
+- **Owner, on the first version:** too dark and sinister inside, too brick and industrial outside; use colourful trim, the mod's lights and icing, and perhaps red roof tiles. **Restyled** all of it; the pictures the owner shared were for ideas only.
+- **Owner:** more variation in the walls and floors, like the ice wall. **Done** with blocks of nearly the same colour, in patches, and floors laid in boards of four woods.
+- **Added:** Red Roof Tiles, with stairs and slabs (four red terracotta make four; stairs and slabs also at a stonecutter).
+- **Changed:** the mountain is cut back round the barn, so it can be seen from the street.
+
 ### 0.32.0-alpha.10: a roomier village and more ice bricks (2026-12-30)
 
 - **Owner, after walking round it:** some towers were cut off in front; some streets pinch to two wide; some plots are too small to build on, so scale it all out; the walls should run into the mountain; the ice bricks are too uniform; the canes dip where they meet.

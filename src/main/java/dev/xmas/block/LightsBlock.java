@@ -230,7 +230,7 @@ public class LightsBlock extends Block implements EntityBlock {
 			be.link(null, 0);
 			Strand.setLit(level, pos, false);
 			changed = true;
-		} else if (ctrl == null && state.getValue(LIT)) {
+		} else if (ctrl == null && state.getValue(LIT) && !be.alwaysLit()) {
 			Strand.setLit(level, pos, false);
 		}
 		if (changed) {

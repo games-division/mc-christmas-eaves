@@ -79,9 +79,9 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
 - **The owner's reference pictures belong to other people.** They were to explain ideas: never recreate what's in them.
 - Houses sit square to the block grid, so streets wind by stepping the house fronts.
 
-### How it's built (0.32.0-alpha.10; `village/`, `tools/build_village.py`)
+### How it's built (0.32.0-alpha.11; `village/`, `tools/build_village.py`)
 
-- **Built so far:** the mountain (about 115 high), three cliff streets with steps and railings, every street and alley with lamps, the square, the skating pond, the ice wall with a walk along the top, thirteen round towers and two square ones with ladders, and the gates. House plots are bare snow. Not yet: any building, the pole, the big tree, the ramp, elves.
+- **Built so far:** the mountain (about 115 high), three cliff streets with steps and railings, every street and alley with lamps, the square, the skating pond, the ice wall with a walk along the top, thirteen round towers and two square ones with ladders, the gates, Santa's workshop, the sleigh barn and its ramp. House plots are bare snow. Not yet: any house or shop, the pole, the big tree, elves, reindeer in the stalls.
 - **One file for each chunk** (`data/xmas/village/`, 472 files, 190 KB in all). The village is wider than the game's own structures can be, so `ChunkGeneratorMixin` puts it down instead of the usual ponds, spikes and trees. The land for 24 blocks round it is reshaped to meet it.
 - **Where:** chosen once per world, when it first starts with this version, and kept in the world's saved data so it never moves. The flattest dry spot of up to 32, 600 to 1,200 blocks from the middle, in the ice fields if possible, and never where chunks were already made. It faces any of four ways.
 - **Gates:** a button on a stone post on each side opens or shuts both doors. The works are under the ground: the buttons flip a copper bulb, and while it's lit the torches under the hinges are out and the doors stay shut.
@@ -93,6 +93,15 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
   - The walls mix ice bricks with cracked, snowy, chiseled (a snowflake) and polished ice: big blocks at the foot, a band with snowflakes under the walk, snow on the ledges.
   - **Ice carvings (owner, 2026-12-30):** the heads of Santa, Mrs Claus, an elf and a reindeer. Every other snowflake in the bands is one of them, the gate towers have one of each at eye level, and two posts by the road have all four.
   - The gate's canes dip where they meet: two blocks fewer at the top in the middle (owner).
+- **Workshop, barn and ramp (`tools/village_workshop.py`):**
+  - **Look (owner, 2026-12-30: "very dark and sinister inside", "very brick/industrial", more colour, use the mod's lights and icing, perhaps red roof tiles):** cream walls, candy cane corners, green window frames with greenery, red tiled roofs edged with icing, a red and white swirl on the clock tower's spire, and lights, garland and icicles along every edge. Inside: pale wood, red and green boards, lights set into the floors, garland and coloured lights round each room, wreaths and Christmas trees.
+  - **Workshop:** 87 wide and 87 tall to the top of the clock tower's star, its back in the mountain. The clock always shows five to midnight.
+  - **Inside:** the middle hall goes up by wide stairs. Ground: toy hall, wrapping hall, and the present store dug into the rock behind. First: painting and testing. Second: the elves' lounge and Santa's lists. Top: the attic and Santa's office, with a ladder to the clock room. The corner towers have stairs all the way up.
+  - **Barn:** nine named reindeer stalls, a hay loft and a sleigh built from blocks, with a big door on to the ramp.
+  - **Ramp:** ice with a white stripe and a striped kerb, 9 wide, ending 40 up. The end is open, with no rail.
+  - `build_village.py` checks that each main room can be walked to and that no indoor floor is dark enough for monsters. Corners the lamps miss have the game's invisible light blocks.
+  - **Not all alike (owner, 2026-12-30: more variation in the walls and floors, as with the ice wall):** cream walls drift between smooth, cut and plain sandstone with a little bone; red boards between mangrove, stripped mangrove and red terracotta; green ones between dark prismarine, warped planks and green terracotta; the stone at the foot is mixed too. Floors are laid in boards four to seven long of birch, radiata pine, oak and stripped birch, and the tiled floors vary within each colour. Frames, corners, rails and roofs stay plain, so the trim still stands out. It's `mix` in `tools/village_workshop.py`.
+  - **Lights, garland and icing** are put on by `tools/village_trim.py`. The mod turns them with the village (it can face four ways), and the village's lights stay lit without a controller. `/frostheim village save` keeps them, and any lights the owner adds that are lit when it's saved.
 - **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village).
 - **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
 - **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`, then Claude copies the files into the mod. After the first such save, `build_village.py` must not be run again: it would undo the work. Mobs and item frames aren't saved.

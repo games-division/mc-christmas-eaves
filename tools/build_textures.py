@@ -1609,7 +1609,10 @@ def gingerbread(rng, lo=0, hi=16):
     return px
 
 
-def roof_tiles(rng):
+RED_TILE = [(0x7E, 0x14, 0x16), (0xA3, 0x1C, 0x1E), (0xC4, 0x28, 0x28), (0xD9, 0x3C, 0x36)]
+
+
+def roof_tiles(rng, tones=CHOC):
     """Four rows of round-ended chocolate tiles, every other row half a tile along."""
     px = grid()
     for y in range(16):
@@ -1623,7 +1626,7 @@ def roof_tiles(rng):
                 shade = 1
             elif rng.random() < 0.12:
                 shade = 3
-            px[y][x] = CHOC[shade]
+            px[y][x] = tones[shade]
     return px
 
 
@@ -2249,7 +2252,7 @@ def main():
     for woman, sheet, hat in ((False, "snowman", "top_hat"), (True, "snow_woman", "bonnet")):
         write_png(os.path.join(OUT, "entity", sheet + ".png"), snow_person(rng("snow_person"), woman))
         write_png(os.path.join(item, hat + ".png"), hat_icon(woman))
-    for name, draw in {"gingerbread": gingerbread, "gingerbread_roof_tiles": roof_tiles, "icing": icing, "gingerbread_window": ginger_window,
+    for name, draw in {"gingerbread": gingerbread, "gingerbread_roof_tiles": roof_tiles, "red_roof_tiles": lambda r: roof_tiles(r, RED_TILE), "icing": icing, "gingerbread_window": ginger_window,
                        "gingerbread_door_top": lambda r: ginger_door(r, True), "gingerbread_door_bottom": lambda r: ginger_door(r, False),
                        "gingerbread_trapdoor": ginger_trapdoor}.items():
         write_png(os.path.join(block, name + ".png"), draw(rng(name)))

@@ -41,6 +41,28 @@ public class LightsBlockEntity extends BlockEntity {
 		super(ModBlockEntities.LIGHTS, pos, state);
 	}
 
+	/** Stays lit with no controller: the lights Santa's village comes with. */
+	private boolean alwaysLit;
+
+	public boolean alwaysLit() {
+		return alwaysLit;
+	}
+
+	/** Turn everything in the cell, as when the village is put down facing another way. */
+	public void turn(net.minecraft.world.level.block.Rotation rotation) {
+		data = data.turned(f -> rotation.rotate(net.minecraft.core.Direction.from3DDataValue(f)).get3DDataValue());
+		synced();
+	}
+
+	/** A copy to save with the village, turned: what's lit now stays lit there, as its controller may be anywhere. */
+	public LightsBlockEntity forVillage(net.minecraft.world.level.block.Rotation rotation) {
+		LightsBlockEntity copy = new LightsBlockEntity(worldPosition, getBlockState());
+		copy.data = data;
+		copy.alwaysLit = isLit();
+		copy.turn(rotation);
+		return copy;
+	}
+
 	public LightsData data() {
 		return data;
 	}
@@ -213,6 +235,9 @@ public class LightsBlockEntity extends BlockEntity {
 			out.putLong("controller", controller.asLong());
 		}
 		out.putInt("first_bulb", firstBulb);
+		if (alwaysLit) {
+			out.putBoolean("always_lit", true);
+		}
 	}
 
 	@Override
@@ -227,6 +252,7 @@ public class LightsBlockEntity extends BlockEntity {
 				new Icing(in.getLongOr("icing_low", 0L), in.getLongOr("icing_high", 0L)));
 		controller = in.getLong("controller").map(BlockPos::of).orElse(null);
 		firstBulb = in.getIntOr("first_bulb", 0);
+		alwaysLit = in.getBooleanOr("always_lit", false);
 		layout = null;
 		stripsAt = Long.MIN_VALUE;
 		if (level != null && level.isClientSide() && !before.equals(data)) {

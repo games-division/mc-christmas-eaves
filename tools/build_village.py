@@ -145,6 +145,10 @@ for k, (level, line) in enumerate(LEVELS):                    # nothing in front
     front = hill & (gz > at) & ~behind
     beyond = 2 * (np.maximum(0, min(xs) - 6 - gx) + np.maximum(0, gx - max(xs) - 4) + np.maximum(0, ahead - 26))   # and rises again past its ends
     H = np.where(front, np.minimum(H, np.maximum(low, np.rint(level - 1 - ahead * .55 + 1.5 * noise(8, 40 + k))) + beyond).astype(int), H)
+yard_, barn_ = box(55, -70, 114, -54), box(60, -91, 92, -69)     # the sleigh barn: open in front, the rock sloping up from its roof
+H = np.where(hill & (gz > -92), np.minimum(H, np.rint(1.1 * far(yard_) + 1.5 * noise(7, 51) * (far(yard_) > 3))), H)
+H = np.where(hill, np.minimum(H, np.rint(17 + 1.7 * far(barn_) + 3 * noise(8, 52) + 9 * noise(19, 53) * (far(barn_) > 4))), H)
+H = np.maximum(H, 0).astype(int)
 for q in TO_ROCK:                    # a crag where each end of the wall goes in, too steep to climb
     d = far(Point(q[-1])) + 3 * noise(9, 47)
     H = np.where(hill & (d < 24), np.maximum(H, np.rint(25 - 2.2 * np.maximum(0, d - 9))), H).astype(int)
@@ -400,6 +404,11 @@ for x in range(LEFT + 1, RIGHT): dust(x, -2, GATE, 15 - abs(x - (col - 6)), east
 for x in (LEFT, RIGHT): put(x, -1, GATE, "redstone_torch[lit=false]"); put(x, 0, GATE, "stone_bricks"); put(x, -2, GATE, "stone")
 
 
+# ---------------------------------------------------------------- the buildings
+import village_trim
+import village_workshop
+village_workshop.build(globals())
+
 # ---------------------------------------------------------------- the ice, not all alike
 def cloud(scale, seed):
     r = np.random.default_rng(seed)
@@ -407,6 +416,7 @@ def cloud(scale, seed):
     return big_[:N, :HIGH, :N]
 
 
+village_workshop.mix(globals())
 up = np.arange(HIGH)[None, :, None] + Y0
 ice = B == st(ICE)
 patch, grain = cloud(5, 61), np.random.default_rng(62).random((N, HIGH, N), np.float32)
@@ -433,6 +443,7 @@ for x in (LEFT - 2, RIGHT + 2):
     put(x, 1, GATE + 7, "xmas:polished_ice"); put(x, 2, GATE + 7, "xmas:ice_carving[facing=south]"); put(x, 3, GATE + 7, LAMP)
 
 # ---------------------------------------------------------------- checks
+village_workshop.check(globals())
 top = HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0
 assert not (B.any(1) & (edge > 0)).any(), "something is built outside the village's edge, where it would be left off"
 seen = np.zeros((N, N), bool); todo = [tuple(q) for q in np.argwhere(edge == 1)]   # can you walk in from outside, except by climbing the mountain?
@@ -452,13 +463,14 @@ class Ints(list): pass
 class Flag(int): pass
 
 
-def tag(v): return 1 if isinstance(v, (bool, Flag)) else 3 if isinstance(v, int) else 7 if isinstance(v, Bytes) else 8 if isinstance(v, str) else 9 if isinstance(v, list) else 10
+def tag(v): return 4 if isinstance(v, village_trim.Long) else 1 if isinstance(v, (bool, Flag)) else 3 if isinstance(v, int) else 7 if isinstance(v, Bytes) else 8 if isinstance(v, str) else 9 if isinstance(v, list) else 10
 
 
 def pay(v):
     t = tag(v)
     if t == 1: return struct.pack(">b", v)
     if t == 3: return struct.pack(">i", v)
+    if t == 4: return struct.pack(">q", v)
     if t == 7: return struct.pack(">i", len(v)) + v
     if t == 8: s = v.encode(); return struct.pack(">H", len(s)) + s
     if t == 9: return struct.pack(">bi", tag(v[0]) if v else 0, len(v)) + b"".join(map(pay, v))
@@ -496,6 +508,7 @@ def write():
 
 
 def preview(path):
+    import zlib
     from PIL import Image
     col_ = {"snow_block": (244, 248, 250), "stone": (125, 125, 128), "tuff": (100, 104, 98), "calcite": (222, 222, 218), "packed_ice": (150, 185, 240), "blue_ice": (110, 160, 240), "stone_bricks": (128, 122, 118), "cobblestone": (110, 108, 106),
             "andesite": (140, 138, 136), "polished_andesite": (165, 165, 165), "gravel": (135, 128, 124), "xmas:ice_bricks": (125, 180, 225), "xmas:cracked_ice_bricks": (115, 170, 215), "xmas:snowy_ice_bricks": (205, 225, 245), "xmas:polished_ice": (120, 170, 215), "xmas:chiseled_ice_bricks": (150, 190, 225), **{f"xmas:{n}_ice_carving": (150, 190, 225) for n in HEADS}, "xmas:ice_carving": (150, 190, 225), "lantern": (255, 190, 60), "xmas:sugar_block": (200, 50, 50), "spruce_fence": (90, 60, 35)}
@@ -504,7 +517,7 @@ def preview(path):
     for a in range(N):
         for b in range(N):
             n = names[B[a, top[a, b], b]].split("[")[0].replace("minecraft:", "")
-            im[b, a] = (185, 205, 200) if edge[a, b] else col_.get(n, (255, 0, 255))
+            im[b, a] = (185, 205, 200) if edge[a, b] else col_.get(n) or tuple(90 + (zlib.crc32(n.encode()) >> s) % 110 for s in (0, 8, 16))
     t = top.astype(float); shade = np.clip(1 + .07 * (t - np.roll(np.roll(t, 1, 0), 1, 1)), .45, 1.25)
     Image.fromarray(np.clip(im * np.where(edge > 0, 1, shade).T[..., None], 0, 255).astype(np.uint8)).resize((N * 4, N * 4), 0).save(path)
 

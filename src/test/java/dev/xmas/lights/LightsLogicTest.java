@@ -56,6 +56,21 @@ class LightsLogicTest {
 		assertEquals(-1, Edges.nearest(0, 0.5, 0.5, 0.5));
 	}
 
+	/** Santa's village can face four ways: its lights, garland and icing turn with it, and four turns bring them back. */
+	@Test
+	void turnsWithTheBuilding() {
+		java.util.function.IntUnaryOperator quarter = f -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90.rotate(net.minecraft.core.Direction.from3DDataValue(f)).get3DDataValue();
+		LightsData d = LightsData.EMPTY.withEdge(Edges.of(Edges.NORTH, Edges.UP), LightKind.MULTI.id).withTrim(Edges.of(Edges.WEST, Edges.NORTH), LightKind.GOLD_TINSEL.id)
+				.withDrape(Edges.SOUTH, LightKind.ICICLE.id, LightsData.Piece.TOP, LightsData.ATTACH_UPPER).withIcing(Icing.place(Edges.NORTH, Edges.EAST), 14);
+		LightsData once = d.turned(quarter);
+		assertEquals(LightKind.MULTI.id, once.edgeKind(Edges.of(Edges.EAST, Edges.UP)));
+		assertEquals(LightKind.GOLD_TINSEL.id, once.trimKind(Edges.of(Edges.NORTH, Edges.EAST)));
+		assertEquals(LightKind.ICICLE.id, once.drapeKind(Edges.WEST));
+		assertEquals(LightsData.Piece.TOP, once.piece(Edges.WEST));
+		assertEquals(14, once.icing().colour(Icing.place(Edges.EAST, Edges.SOUTH)));
+		assertEquals(d, once.turned(quarter).turned(quarter).turned(quarter));
+	}
+
 	@Test
 	void edgeKindsPackFourBitsEach() {
 		long k = 0;

@@ -4,6 +4,7 @@
 package dev.xmas.village;
 
 import dev.xmas.Xmas;
+import dev.xmas.block.entity.LightsBlockEntity;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import java.io.IOException;
 import java.io.InputStream;
@@ -95,6 +96,7 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 			pos.set(chunk.getPos().getMinBlockX() + in[0], site.y() + tile.y + entry.getIntOr("y", 0), chunk.getPos().getMinBlockZ() + in[1]);
 			BlockEntity be = level.getBlockEntity(pos);
 			if (be != null) be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), entry.getCompoundOrEmpty("nbt")));
+			if (be instanceof LightsBlockEntity lights) lights.turn(site.rotation());
 		}
 	}
 
@@ -166,6 +168,7 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 					if (id > 255) throw new IllegalStateException("More than 256 kinds of block in the chunk at " + minX + ", " + minZ);
 					all[(up * 16 + z) * 16 + x] = (byte) id;
 					BlockEntity be = level.getBlockEntity(pos);
+					if (be instanceof LightsBlockEntity lights) be = lights.forVillage(back(site.turns()));
 					if (be != null) {
 						CompoundTag entry = new CompoundTag();
 						entry.putInt("x", x);

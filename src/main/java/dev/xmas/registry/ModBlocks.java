@@ -256,6 +256,15 @@ public final class ModBlocks {
 	public static final Block CHISELED_ICE_BRICKS = witch("chiseled_ice_bricks", Block::new, iceBricks());
 	public static final Block POLISHED_ICE = witch("polished_ice", Block::new, iceBricks());
 
+	/** Round-ended red tiles, first for Santa's workshop (owner, 2026-12-30). */
+	public static final Block RED_ROOF_TILES = witch("red_roof_tiles", Block::new, redTiles());
+	public static final Block RED_ROOF_TILE_STAIRS = witch("red_roof_tile_stairs", p -> new StairBlock(RED_ROOF_TILES.defaultBlockState(), p) {}, redTiles());
+	public static final Block RED_ROOF_TILE_SLAB = witch("red_roof_tile_slab", SlabBlock::new, redTiles());
+
+	private static Properties redTiles() {
+		return Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5f, 6.0f).sound(SoundType.DEEPSLATE_TILES);
+	}
+
 	/** Heads carved in ice (owner, 2026-12-30): one all round, or all four on one block, which has 4 states: facing. */
 	public static final Block SANTA_ICE_CARVING = witch("santa_ice_carving", Block::new, iceBricks());
 	public static final Block MRS_CLAUS_ICE_CARVING = witch("mrs_claus_ice_carving", Block::new, iceBricks());

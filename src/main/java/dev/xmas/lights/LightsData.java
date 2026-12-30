@@ -186,6 +186,24 @@ public record LightsData(long edgeKinds, int drapes, Garlands garlands, Icing ic
 		return edgeKinds == 0 && drapes == 0 && !hasTrim() && icing.isEmpty();
 	}
 
+	/** The same cell turned with the building it's on: {@code turn} says which way each face goes. */
+	public LightsData turned(java.util.function.IntUnaryOperator turn) {
+		LightsData d = EMPTY;
+		for (int e = 0; e < Edges.COUNT; e++) {
+			int to = Edges.of(turn.applyAsInt(Edges.faceA(e)), turn.applyAsInt(Edges.faceB(e)));
+			d = d.withEdge(to, edgeKind(e)).withTrim(to, trimKind(e));
+		}
+		for (int f = 2; f <= 5; f++) {
+			if (hasDrape(f)) {
+				d = d.withDrape(turn.applyAsInt(f), drapeKind(f), piece(f), attach(f));
+			}
+		}
+		for (int p = 0; p < Icing.PLACES; p++) {
+			d = d.withIcing(Icing.place(turn.applyAsInt(Icing.host(p)), turn.applyAsInt(Icing.side(p))), icing.colour(p));
+		}
+		return d;
+	}
+
 	/** Items this cell gives back when broken: one per lit edge, garlanded edge and hanging strip. */
 	public int itemCount(LightKind kind) {
 		int n = 0;

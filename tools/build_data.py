@@ -893,7 +893,7 @@ def loot_tables():
             "include": [mc("custom_name"), mc("container"), mc("dyed_color"), x("gift_label")]}}]}])
     for n in (GB_BLOCK, GB_STAIRS, GB_WALL, GB_TILES, GB_TILE_STAIRS, GB_WINDOW, GB_TRAPDOOR, GB_HOUSE):
         drop_self(n)
-    for sl in (SLAB, SWOOD_SLAB, GB_SLAB, GB_TILE_SLAB, "ice_brick_slab"):
+    for sl in (SLAB, SWOOD_SLAB, GB_SLAB, GB_TILE_SLAB, "ice_brick_slab", "red_roof_tile_slab"):
         loot(sl, [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": x(sl), "modifier": [
             {"type": "minecraft:set_count", "count": 2,
              "condition": {"type": "minecraft:match_block", "blocks": x(sl), "state": {"type": "double"}}},
@@ -1051,6 +1051,7 @@ def gameplay_loot():
 # Candy canes (owner, 2026-12-07): fruit -> name. Vanilla fruits only.
 # One head all round, or a different one on each side: clockwise from the front.
 ICE_FIGURES = ("santa", "mrs_claus", "reindeer", "elf")
+RED_TILES, RED_TILE_STAIRS, RED_TILE_SLAB = "red_roof_tiles", "red_roof_tile_stairs", "red_roof_tile_slab"
 ICE_CARVINGS = tuple(f"{n}_ice_carving" for n in ICE_FIGURES) + ("ice_carving",)
 ICE_VARIATIONS = ("cracked_ice_bricks", "snowy_ice_bricks", "chiseled_ice_bricks", "polished_ice")
 CANDY_CANES = {
@@ -1381,8 +1382,8 @@ def tags():
         tag(kind, "c", "stripped_logs", [x(SLOG)])
         tag(kind, "c", "stripped_woods", [x(SWOOD)])
     for kind in ("block", "item"):
-        tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS), x("ice_brick_stairs")])
-        tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB), x("ice_brick_slab")])
+        tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS), x("ice_brick_stairs"), x(RED_TILE_STAIRS)])
+        tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB), x("ice_brick_slab"), x(RED_TILE_SLAB)])
         tag(kind, "minecraft", "walls", [x(GB_WALL), x("ice_brick_wall")])
         tag(kind, "minecraft", "doors", [x(GB_DOOR)])
         tag(kind, "minecraft", "trapdoors", [x(GB_TRAPDOOR)])
@@ -1390,13 +1391,13 @@ def tags():
     tag("block", "minecraft", "flower_pots", [x(POTTED)])
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
-    tag("block", "minecraft", "mineable/pickaxe", [x("ice_bricks"), *(x(n) for n in ICE_VARIATIONS + ICE_CARVINGS), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
+    tag("block", "minecraft", "mineable/pickaxe", [x(RED_TILES), x(RED_TILE_STAIRS), x(RED_TILE_SLAB), x("ice_bricks"), *(x(n) for n in ICE_VARIATIONS + ICE_CARVINGS), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
     tag("block", "minecraft", "mineable/axe", [x("grand_door"), x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
     tag("block", "minecraft", "bars", [x(BARS)])
     # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
     # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
     tag("block", "minecraft", "blocks_motion_no_leaves", [x(n) for n in list(GB_NAMES) + list(PRESENTS) + [f"giant_{c}" for c in CANDY_CANES] + [
-        "ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS, "sugar_block", POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
+        RED_TILES, "ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS, "sugar_block", POT, CONTROLLER, LETTERBOX, TOWN_SWITCH, "snowman", OVEN, GUMDROP, NIBBLED, YULE_LOG] + [f"{c}_block" for c in CANDY_CANES]])
     # Presents and stockings: no wither or dragon breaking them either.
     gifts = [x(n) for n in list(PRESENTS) + [STOCKING]]
     tag("block", "minecraft", "wither_immune", gifts)
@@ -1481,7 +1482,7 @@ def lang():
     out[f"{NS}.star.power"] = "On top of a tree: %s within %s blocks"
     out[f"{NS}.star.strikes"] = "Strikes hostile mobs within %s blocks"
     out[f"block.{NS}.{YULE_LOG}"] = "Enchanted Yule Log"
-    for n, name in {"ice_bricks": "Ice Bricks", "ice_brick_stairs": "Ice Brick Stairs", "ice_brick_slab": "Ice Brick Slab", "ice_brick_wall": "Ice Brick Wall",
+    for n, name in {RED_TILES: "Red Roof Tiles", RED_TILE_STAIRS: "Red Roof Tile Stairs", RED_TILE_SLAB: "Red Roof Tile Slab", "ice_bricks": "Ice Bricks", "ice_brick_stairs": "Ice Brick Stairs", "ice_brick_slab": "Ice Brick Slab", "ice_brick_wall": "Ice Brick Wall",
                     "cracked_ice_bricks": "Cracked Ice Bricks", "snowy_ice_bricks": "Snowy Ice Bricks", "chiseled_ice_bricks": "Chiseled Ice Bricks", "polished_ice": "Polished Ice",
                     "santa_ice_carving": "Santa Ice Carving", "mrs_claus_ice_carving": "Mrs Claus Ice Carving", "elf_ice_carving": "Elf Ice Carving",
                     "reindeer_ice_carving": "Reindeer Ice Carving", "ice_carving": "Four-Sided Ice Carving"}.items():
@@ -2270,7 +2271,7 @@ def frostheim():
     # Tags.
     tag("block", NS, "fireplace_frame", [mc("bricks")])
     # Kept clear of snow in Santa's village: what tools/build_village.py paves and builds with.
-    tag("block", NS, "village_paving", [x(n) for n in ("ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
+    tag("block", NS, "village_paving", [x(n) for n in (RED_TILES, "ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
         "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks")])
     tag("block", "minecraft", "portals", [x("fireplace_portal")])
     tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
@@ -2321,6 +2322,18 @@ def frostheim():
         recipe(name, {"type": "minecraft:crafting_shaped", "category": "building", "group": "sugar_block", "pattern": rows,
                       "key": {k: v for k, v in key.items() if k in "".join(rows)},
                       "result": {"count": 1, "id": x("sugar_block"), "components": {x("sugar_pattern"): [{"S": "sugar", "R": "red"}[k] for k in "".join(rows)]}}})
+    # Red roof tiles (owner, 2026-12-30).
+    simple(RED_TILES, mc("block/cube_all"), {"all": b(RED_TILES)})
+    item_def(RED_TILES, b(RED_TILES))
+    stairs(RED_TILE_STAIRS, RED_TILES)
+    slab(RED_TILE_SLAB, RED_TILES, RED_TILES)
+    drop_self(RED_TILES)
+    drop_self(RED_TILE_STAIRS)
+    shaped(RED_TILES, "building", None, ["##", "##"], {"#": mc("red_terracotta")}, 4)
+    shaped(RED_TILE_STAIRS, "building", None, ["#  ", "## ", "###"], {"#": x(RED_TILES)}, 4)
+    shaped(RED_TILE_SLAB, "building", None, ["###"], {"#": x(RED_TILES)}, 6)
+    for n, count in ((RED_TILE_STAIRS, 1), (RED_TILE_SLAB, 2)):
+        recipe(f"{n}_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x(RED_TILES), "result": {"count": count, "id": x(n)}})
     # Ice bricks (owner, 2026-12-30).
     simple("ice_bricks", mc("block/cube_all"), {"all": b("ice_bricks")})
     item_def("ice_bricks", b("ice_bricks"))

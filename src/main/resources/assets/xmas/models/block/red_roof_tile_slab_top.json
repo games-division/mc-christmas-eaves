@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "xmas:block/red_roof_tiles",
+    "side": "xmas:block/red_roof_tiles",
+    "top": "xmas:block/red_roof_tiles"
+  }
+}

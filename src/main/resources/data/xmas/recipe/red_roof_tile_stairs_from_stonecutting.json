@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "xmas:red_roof_tiles",
+  "result": {
+    "count": 1,
+    "id": "xmas:red_roof_tile_stairs"
+  }
+}
