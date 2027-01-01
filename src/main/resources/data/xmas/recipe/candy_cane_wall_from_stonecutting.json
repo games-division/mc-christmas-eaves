@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "xmas:candy_cane_block",
+  "result": {
+    "count": 1,
+    "id": "xmas:candy_cane_wall"
+  }
+}

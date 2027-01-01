@@ -151,6 +151,14 @@ public final class ModItems {
 	public static final Item WITCH_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, WITCH_EGG_KEY,
 			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(WITCH_EGG_KEY).spawnEgg(ModEntities.GINGERBREAD_WITCH))));
 
+	private static final ResourceKey<Item> ELF_EGG_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("elf_spawn_egg"));
+	public static final Item ELF_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, ELF_EGG_KEY,
+			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(ELF_EGG_KEY).spawnEgg(ModEntities.ELF))));
+
+	private static final ResourceKey<Item> REINDEER_EGG_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("reindeer_spawn_egg"));
+	public static final Item REINDEER_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, REINDEER_EGG_KEY,
+			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(REINDEER_EGG_KEY).spawnEgg(ModEntities.REINDEER))));
+
 	private static final ResourceKey<Item> GINGERBREAD_MAP_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("gingerbread_map"));
 	/** Leads to a witch's house, as vanilla's explorer maps do to theirs. Not in the creative tab: one from there would be blank. */
 	public static final Item GINGERBREAD_MAP = Registry.register(BuiltInRegistries.ITEM, GINGERBREAD_MAP_KEY,
@@ -241,6 +249,17 @@ public final class ModItems {
 		for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(c.getName() + "_sugar"));
 			COLOURED_SUGAR.put(c, registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)))));
+		}
+	}
+
+	/** Rope, and rope in every dye colour for a maypole's ribbons (owner, 2027-01-01). */
+	public static final Item ROPE = plain("rope", null);
+	public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> ROPES = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
+
+	static {
+		for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(c.getName() + "_rope"));
+			ROPES.put(c, registerTab(Registry.register(BuiltInRegistries.ITEM, key, new dev.xmas.item.RopeItem(c, new Item.Properties().setId(key)))));
 		}
 	}
 

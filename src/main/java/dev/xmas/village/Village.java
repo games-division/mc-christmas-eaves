@@ -44,20 +44,25 @@ public final class Village {
 	private Village() {}
 
 	/** Tiles each way from the middle one, as in tools/build_village.py. */
-	public static final int TILES = 12;
+	public static final int TILES = 15;
 	/** Proposed: a real journey on foot, in blocks from the middle of the world. */
 	private static final int NEAREST = 600, FURTHEST = 1200;
 	/** Places to look at, and how far apart to test the ground there. */
-	private static final int TRIES = 32, STEP = 32, REACH = 160;
+	private static final int TRIES = 32, STEP = 32, REACH = 192;
 	private static final ResourceKey<Biome> ICE_FIELDS = ResourceKey.create(Registries.BIOME, Xmas.id("ice_fields"));
 	private static final ResourceKey<PlacedFeature> SNOW = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace("freeze_top_layer"));
 	/** Streets and walls, where snow doesn't settle: the elves keep them swept. */
 	private static final TagKey<Block> SWEPT = TagKey.create(Registries.BLOCK, Xmas.id("village_paving"));
 
-	/** Where it is: the chunk its middle tile goes in, the height of its streets, and how it's turned. */
-	public record Site(int x, int z, int y, int turns) {
-		static final Codec<Site> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("x").forGetter(Site::x), Codec.INT.fieldOf("z").forGetter(Site::z),
-				Codec.INT.fieldOf("y").forGetter(Site::y), Codec.intRange(0, 3).fieldOf("turns").forGetter(Site::turns)).apply(i, Site::new));
+	/** What Santa's workshop is built of (owner, 2026-12-31): each new world gets one. As in tools/village_styles.py; the first is in every tile, the others only where they differ. */
+	public static final List<String> LOOKS = List.of("cream", "red", "timber");
+
+	/** Where it is: the chunk its middle tile goes in, the height of its streets, how it's turned, and which look it has. */
+	public record Site(int x, int z, int y, int turns, String look) {
+		static final com.mojang.serialization.MapCodec<Site> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.INT.fieldOf("x").forGetter(Site::x), Codec.INT.fieldOf("z").forGetter(Site::z),
+				Codec.INT.fieldOf("y").forGetter(Site::y), Codec.intRange(0, 3).fieldOf("turns").forGetter(Site::turns),
+				Codec.STRING.optionalFieldOf("look", LOOKS.getFirst()).forGetter(Site::look)).apply(i, Site::new));
+		static final Codec<Site> CODEC = MAP_CODEC.codec();
 
 		public Rotation rotation() {
 			return Rotation.values()[turns];
@@ -77,7 +82,7 @@ public final class Village {
 	}
 
 	/** The corner of the first tile on the plan, as in tools/build_village.py. */
-	private static final int PLAN_X = -200, PLAN_Z = -212;
+	private static final int PLAN_X = -248, PLAN_Z = -260;
 
 	/** A tile's place, turned clockwise about the middle tile. */
 	static int[] turn(int i, int j, int turns) {
@@ -101,18 +106,22 @@ public final class Village {
 
 	/** Kept with the world: once chosen it must never move, even if a later version would choose otherwise. */
 	private static final class Kept extends SavedData {
-		static final SavedDataType<Kept> TYPE = new SavedDataType<>(Xmas.id("village"), Kept::new, Site.CODEC.xmap(Kept::new, k -> k.site), null);
+		static final SavedDataType<Kept> TYPE = new SavedDataType<>(Xmas.id("village"), Kept::new, RecordCodecBuilder.create(i -> i.group(
+				Site.MAP_CODEC.forGetter(k -> k.site), Site.CODEC.listOf().optionalFieldOf("others", List.of()).forGetter(k -> k.others)).apply(i, Kept::new)), null);
 		@Nullable Site site;
+		/** Normally none. The owner's inspection worlds have one of each look, side by side. */
+		List<Site> others = List.of();
 
 		Kept() {}
 
-		Kept(Site site) {
+		Kept(Site site, List<Site> others) {
 			this.site = site;
+			this.others = others;
 		}
 	}
 
 	/** For the worker threads that make chunks, which mustn't touch saved data. */
-	private static final Map<ServerLevel, Site> SITES = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<ServerLevel, List<Site>> SITES = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
 	public static void init() {
 		ServerLevelEvents.LOAD.register((server, level) -> {
@@ -122,10 +131,23 @@ public final class Village {
 	}
 
 	public static @Nullable Site site(ServerLevel level) {
-		return SITES.get(level);
+		List<Site> all = sites(level);
+		return all.isEmpty() ? null : all.getFirst();
 	}
 
-	private static Site choose(ServerLevel level) {
+	static List<Site> sites(ServerLevel level) {
+		return SITES.getOrDefault(level, List.of());
+	}
+
+	/** The village this chunk is part of, or this many chunks from. */
+	static @Nullable Site site(ServerLevel level, int chunkX, int chunkZ, int margin) {
+		for (int near = 0; near <= margin; near++) {
+			for (Site site : sites(level)) if (site.covers(chunkX, chunkZ, near)) return site;
+		}
+		return null;
+	}
+
+	private static List<Site> choose(ServerLevel level) {
 		Kept kept = level.getDataStorage().computeIfAbsent(Kept.TYPE);
 		if (kept.site == null) {
 			long start = System.nanoTime();
@@ -133,13 +155,16 @@ public final class Village {
 			kept.setDirty();
 			Xmas.LOG.info("Found a place for Santa's village in {} ms", (System.nanoTime() - start) / 1_000_000);
 		}
-		return kept.site;
+		List<Site> all = new ArrayList<>(List.of(kept.site));
+		all.addAll(kept.others);
+		return all;
 	}
 
 	/** The flattest of a few places, on dry land in the ice fields if it can be, where nobody has been yet. */
 	private static Site find(ServerLevel level) {
 		RandomSource random = RandomSource.create(level.getSeed() ^ 0x5A17A5L);
 		int turns = random.nextInt(4);
+		String look = LOOKS.get(RandomSource.create(level.getSeed() ^ 0x100C5L).nextInt(LOOKS.size()));
 		Site best = null;
 		double least = Double.MAX_VALUE;
 		for (int i = 0; i < TRIES; i++) {
@@ -168,7 +193,7 @@ public final class Village {
 			if (cost < least && explored(level, at)) cost += 1000;
 			if (cost < least) {
 				least = cost;
-				best = new Site(at.x(), at.z(), middle, turns);
+				best = new Site(at.x(), at.z(), middle, turns, look);
 			}
 		}
 		return best;
@@ -194,9 +219,9 @@ public final class Village {
 	 */
 	public static boolean decorate(WorldGenLevel level, ChunkAccess chunk, ChunkGenerator generator) {
 		if (level.getLevel().dimension() != Frostheim.LEVEL) return false;
-		Site site = site(level.getLevel());
 		ChunkPos pos = chunk.getPos();
-		if (site == null || !site.covers(pos.x(), pos.z(), 1)) return false;
+		Site site = site(level.getLevel(), pos.x(), pos.z(), 1);
+		if (site == null) return false;
 		VillageTile.place(level, chunk, site);
 		PlacedFeature snow = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getValue(SNOW);
 		BlockPos corner = new BlockPos(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ());
@@ -209,10 +234,20 @@ public final class Village {
 		return VillageTile.save(level, site(level), folder);
 	}
 
+	/** Monsters don't turn up by themselves anywhere in the village or just outside its walls. Animals and the villagers to come may. */
+	public static boolean safeFrom(net.minecraft.world.entity.EntityType<?> type, ServerLevel level, BlockPos pos) {
+		if (type.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER || level.dimension() != Frostheim.LEVEL) return false;
+		return site(level, pos.getX() >> 4, pos.getZ() >> 4, 0) != null;
+	}
+
+	/** Is this in the village or just outside its walls? */
+	public static boolean covers(ServerLevel level, BlockPos pos) {
+		return level.dimension() == Frostheim.LEVEL && site(level, pos.getX() >> 4, pos.getZ() >> 4, 0) != null;
+	}
+
 	/** Snow stays off the streets and the tops of the walls. */
 	public static boolean swept(net.minecraft.world.level.LevelReader reader, BlockPos pos) {
 		if (!(reader instanceof net.minecraft.world.level.ServerLevelAccessor in) || in.getLevel().dimension() != Frostheim.LEVEL) return false;
-		Site site = site(in.getLevel());
-		return site != null && site.covers(pos.getX() >> 4, pos.getZ() >> 4, 0) && reader.getBlockState(pos.below()).is(SWEPT);
+		return site(in.getLevel(), pos.getX() >> 4, pos.getZ() >> 4, 0) != null && reader.getBlockState(pos.below()).is(SWEPT);
 	}
 }

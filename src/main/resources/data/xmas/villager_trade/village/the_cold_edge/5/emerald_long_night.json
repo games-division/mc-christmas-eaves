@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 22
+  },
+  "gives": {
+    "id": "minecraft:bow",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "xmas.trade.long_night"
+      },
+      "minecraft:enchantments": {
+        "minecraft:power": 4,
+        "minecraft:punch": 1
+      }
+    }
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.2,
+  "xp": 30
+}

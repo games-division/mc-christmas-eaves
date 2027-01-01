@@ -89,6 +89,8 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
   - Everything is spread out by about a third (1.35), so it's about 270 wide inside the walls, not 200. Main streets are 6 to 9 wide and alleys 5; every street joins the others by ways at least 4 wide.
   - Every plot has a clear circle at least 10 across, and most have 20 or more. Corners and slivers narrower than 9 are paved.
   - The walls run on into the mountain at both ends (owner). On the west the wall goes round the lowest cliff street first. Outside the walls the rock starts with a sheer face, so nobody can walk round the end.
+  - **The mountain (owner, 2026-12-31; 0.32.0-alpha.16):** about 50 blocks deeper at the back. Its rock is worn in layers, so there are ledges and hollows and not flat cut faces, and behind the cliff streets it goes up in slopes.
+  - **It can't be climbed from outside (owner):** a band of cliff runs right round the back, at least 3 high, wandering in and out and between low and high, with fallen rock below it. `build_village.py` checks it by trying every step, drop and jump from outside, and must find no way past the band or into the village.
   - The towers stood out past the village's edge and were cut off there. The edge now goes round them, and `build_village.py` stops if anything is built outside it.
   - The walls mix ice bricks with cracked, snowy, chiseled (a snowflake) and polished ice: big blocks at the foot, a band with snowflakes under the walk, snow on the ledges.
   - **Ice carvings (owner, 2026-12-30):** the heads of Santa, Mrs Claus, an elf and a reindeer. Every other snowflake in the bands is one of them, the gate towers have one of each at eye level, and two posts by the road have all four.
@@ -96,25 +98,53 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
 - **Workshop, barn and ramp (`tools/village_workshop.py`):**
   - **Look (owner, 2026-12-30: "very dark and sinister inside", "very brick/industrial", more colour, use the mod's lights and icing, perhaps red roof tiles):** cream walls, candy cane corners, green window frames with greenery, red tiled roofs edged with icing, a red and white swirl on the clock tower's spire, and lights, garland and icicles along every edge. Inside: pale wood, red and green boards, lights set into the floors, garland and coloured lights round each room, wreaths and Christmas trees.
   - **Workshop:** 87 wide and 87 tall to the top of the clock tower's star, its back in the mountain. The clock always shows five to midnight.
-  - **Inside:** the middle hall goes up by wide stairs. Ground: toy hall, wrapping hall, and the present store dug into the rock behind. First: painting and testing. Second: the elves' lounge and Santa's lists. Top: the attic and Santa's office, with a ladder to the clock room. The corner towers have stairs all the way up.
+  - **Inside (reworked for 0.32.0-alpha.15, owner):** the middle hall goes up by wide stairs. Ground: toy hall and wrapping hall. First: painting, testing and a bandstand. Second: the elves' lounge, Santa's lists and a model of the village. Top: a dressing-up room and an old toy museum each side of Santa's office. The corner towers' stairs turn on a landing at the front, so none ends in a wall, and each tower room has a use.
+  - **Factory hall (owner: barn-like, wooden beams, balconies round the edges):** 61 wide, 67 deep (half as long again since alpha.16, owner) and about 50 high, in the mountain behind the workshop (`tools/village_factory.py`). Timber trusses, galleries at each of the workshop's floors, a tree in the middle, machines and a belt each side, a stained glass tree at the far end. Off it: toy hospital, coal cellar, sweet kitchen, sack room, train room, music room, and the present store behind.
+  - **Depth outside (owner, 2026-12-31: "needs more depth, to look grand"):** two gabled wings come forward from the corner towers round a courtyard (letter room and reading room; cocoa canteen and craft room). A balcony on striped pillars stands over the doors. The rock is cut back so the hall's steep red roof and two candy-striped stacks show behind.
+  - **Santa's office (owner: grander):** opens on to a landing that looks down over the hall, through a pair of arched doors. Its walls are the painted ones that used to stand in the attic. The clock room above is Santa's flight room, with a globe and a walk round it.
+  - No crosses on the spires (owner: no particular religion). They end in a light. Lamps hang; none stand on the floor (owner).
+  - The generator's rooms are checked for gaps to the outside.
   - **Barn:** nine named reindeer stalls, a hay loft and a sleigh built from blocks, with a big door on to the ramp.
   - **Ramp:** ice with a white stripe and a striped kerb, 9 wide, ending 40 up. The end is open, with no rail.
   - `build_village.py` checks that each main room can be walked to and that no indoor floor is dark enough for monsters. Corners the lamps miss have the game's invisible light blocks.
   - **Not all alike (owner, 2026-12-30: more variation in the walls and floors, as with the ice wall):** cream walls drift between smooth, cut and plain sandstone with a little bone; red boards between mangrove, stripped mangrove and red terracotta; green ones between dark prismarine, warped planks and green terracotta; the stone at the foot is mixed too. Floors are laid in boards four to seven long of birch, radiata pine, oak and stripped birch, and the tiled floors vary within each colour. Frames, corners, rails and roofs stay plain, so the trim still stands out. It's `mix` in `tools/village_workshop.py`.
   - **Lights, garland and icing** are put on by `tools/village_trim.py`. The mod turns them with the village (it can face four ways), and the village's lights stay lit without a controller. `/frostheim village save` keeps them, and any lights the owner adds that are lit when it's saved.
-- **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village).
+- **Three looks (owner, 2026-12-31; `tools/village_styles.py`):** each new world gets one at random: cream walls with a red roof, red walls with a white wooden roof, or timber walls with a red roof. Only the workshop differs. The look is kept with the world, `/frostheim village` names it, and villages from before alpha.16 stay cream.
+- **Ridges (owner):** the ribs down the hall's roof are red nether brick on the red roofs and dark prismarine on the white one, so no roof is one plain sheet.
+- **Corners (`tools/village_finish.py`):** the generator gives stairs their corner shapes by the game's own rule, and puts a post in every corner of the candy cane railings (owner found gaps in both). It checks every room for chinks of daylight.
+- **Snow on steps (owner, 2026-12-31):** snow settles on stairs, on both halves of the step (`xmas:stair_snow`). It does so wherever it snows, in any world and on any mod's stairs, one layer deep. A bright light melts it. Christmas lights don't melt it; lanterns and fires do.
+- **Stairs (owner, 2026-12-31; alpha.17):** a candy cane banister down every open side of every flight indoors; bars only on level floors.
+- **Snow** doesn't settle on the streets or walls (`xmas:village_paving`, only inside the village). It does settle on the roofs.
 - **Commands (ops):** `/frostheim village` says where it is, `go` takes you to the gates, `save` writes the village as it stands to the folder `xmas_village`.
 - **To change it (owner builds in creative):** `/frostheim village go`, build, `/frostheim village save`. Then Claude runs `tools/village_owner.py` on the saved folder, which compares it with the village as the mod has it and keeps every block the owner changed in `tools/village_owner.json`. `build_village.py` puts those back last, over whatever it makes, so the rest of the village can still be built on. Take a save in before changing the generator. Not kept: mobs, item frames, fallen snow, and changes at the gates (they're saved open if they were left open).
 - **The owner's first changes (2026-12-30, 0.32.0-alpha.12):** red window frames and planted window boxes on the clock tower, dark oak boxes on the gables, icing round the tower and barn windows, and the barn's doorway one block east with canes close beside it.
-- **Houses and shops (0.32.0-alpha.13, rough versions for the owner to edit; `tools/village_houses.py`):** 167 buildings: 140 homes, all 22 shops and 5 big ones (Santa's house, post office, feast hall, inn, guildhall).
+- **Houses and shops (since 0.32.0-alpha.13, rough versions for the owner to edit; `tools/village_houses.py`):** 165 buildings: 138 homes, all 22 shops and 5 big ones (Santa's house, post office, feast hall, inn, guildhall).
   - A plan comes first: each building is placed near where it's wanted, front to a street, then homes fill the rest. Each is then drawn as if it faced south and turned, so shops and rooms are only written once.
   - Eighteen looks (walls, timbers, roof, shutters, door), four of them with frosty blue ice brick roofs (owner). Ground floor, upper floor and attic space; some upper floors lean out over the street. Every one has stairs, a hearth and a smoking chimney.
-  - Shops have the mod's own things on shelves. The Melting Mug's chimney is a giant mug; Jack in the Box has a railway round its tree; The Humbug Jar and Jack in the Box have giant canes at the door. Big buildings have a belfry, and a pillared porch where there's room.
-  - The generator checks that you can walk in at every door and up every staircase, that every door has a way to the street, and that no floor is dark.
+  - Shops have the mod's own things on shelves. The Melting Mug's chimney is a giant mug; Jack in the Box has a railway round its tree; The Humbug Jar and Jack in the Box have giant canes at the door.
+  - **Special buildings (0.32.0-alpha.14; owner: "not that special… more varied designs… an extra floor or two"; `tools/village_grand.py`):** each has its own design, and the belfries are gone.
+    - Santa's house: three floors, two gabled wings with a balcony between them, a chimney at each end, candy cane corners.
+    - Post office: four floors, a steep-sided green roof with a landing deck on top, and a giant airmail letter on the front.
+    - Feast hall: one very tall steep roof with crossed candy canes, and a hall open to the rafters with a gallery round it.
+    - The Sleeping Reindeer: four floors, a corner turret with a pointed roof, a balcony, and each floor another colour.
+    - Guildhall: three stepped gables side by side, each its own colour and height, with roofs as tall behind them and a top floor under the middle one (alpha.17).
+  - **Heights vary (owner):** some shops and homes have a third floor.
+  - **Upstairs (owner: "boring and empty"; `tools/village_rooms.py`):** every upper floor has a use (bedroom, nursery, study, sewing or music room, store, workroom, keeper's flat) and furniture to suit: four-poster and bunk beds, wardrobes, desks, baths, toys and train sets, rugs, with beams, garland and lanterns overhead.
+  - **Chimneys (owner)** have no flames at the top. The hearths are ovens, and their smoke comes out of a brick wall on top of the chimney.
+  - **Flower boxes (owner)** are made the way the owner made the clock tower's: soil held in by trapdoors, with flowers. Only trapdoors with no holes in them (spruce, dark oak, birch, pale oak, gingerbread), or the soil shows through (owner).
+  - **Outdoors (owner: gardens, planters, signposts, street furniture; `tools/village_street.py`):** fenced gardens, planters, glasshouses, wells, fire pits, swings, snow forts, sleds, ice carvings, market stalls, benches (some looking over the pond), café tables, beams with garland across alleys, and signposts whose boards point to the nearest places.
+  - The generator checks that you can walk in at every door and up every staircase, that every door has a way to the street, that no floor is dark, and that nothing stands where the big gates swing.
   - **The skating pond is about three times larger (owner):** it curves round the place kept for the North Pole, with room to walk all round it, and leaves the east of the square for the big tree.
-  - **Not done:** the North Pole and big tree, nobody lives there yet, the way home through the inn's fireplace, and a moving train.
+  - **New layout (owner, 2026-12-31; 0.32.0-alpha.15):** the walls flare outwards going north, and the square runs right up to the workshop's doors, with the sleigh barn in view on one side and Santa's house on the other. Houses can only be turned by quarters, so Santa's faces the square from the side. 156 buildings.
+  - **More variation (owner's edits, made into rules):** signposts on fence posts; chimneys in fourteen kinds of brick, tile and stone, some with a collar or a second flue; some door eaves broader with turned corners; a few balconies over the street; red and yellow leaves among the green. Santa's candy cane chimneys have candy cane walls on top.
+  - A window is both its panes or none, and its shutters go with it, so none stand beside bare wall (owner found some). The generator checks that.
+  - **The square is built (0.32.0-alpha.21):** pole, big tree, market, bandstand, carousel, snow globe, snow forts; busiest from 1 December to 6 January. The pond is a block below the street, with a low wall and five ways on (alpha.22).
+  - **Not done:** the way home through the inn's fireplace, and a moving train.
 - A village that's already in a world doesn't change when the mod does: only a new world, or one where nobody has been near it, gets the new version.
-- Not protected yet: players can break it, and mobs can spawn there.
+- **Who lives here (owner, 2026-12-31; alpha.18; `tools/village_folk.py`):** Santa, Mrs Claus and 84 elves, with homes, jobs and a daily round. The numbers, names, jobs and what they say are proposals. They can be hurt like any mob; Santa and Mrs Claus have the Ender Dragon's health. Hurt one and the whole village turns on you, elves' eyes glowing red (owner; alpha.19). Santa is out from dark on Christmas Eve until Boxing Day. Throw a snowball at one and there's a snowball fight (owner; alpha.20). Shopkeepers, stallholders, Santa and Mrs Claus trade for emeralds (owner, 2027-01-01; alpha.27), and there are now 197 villagers, as the crowd was thinned.
+- **Santa's lists, the maypole and pastimes (owner, 2027-01-01; alpha.26):** the Naughty and Nice Lists stand in Santa's office. The maypole is between the North Pole and the market, nine high, on a round floor of red and white rings, with eight dancers (`Dance.java`). Grooms feed the reindeer, and shoppers and visitors go skating. The rules and what's proposed are in [DESIGN.md](DESIGN.md).
+- **No monsters (owner, 2026-12-31):** hostile mobs never turn up by themselves in the village or just outside its walls, however dark a corner is. Commands and spawn eggs still work, animals can appear, and Santa and the elves won't be affected.
+- Not protected yet: players can break it.
 
 ### Clues to find it
 1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night. The lights themselves are in 0.32.0-alpha.5; they don't point anywhere until there's a village. Some shader packs may hide them.
@@ -146,7 +176,7 @@ If the bases repeat, there needs to be a reason to meet the same character twice
 |---|---|---|
 | Polar bear | Already in the game | Just add to the biomes |
 | Snow fox | Already in the game (white fox) | Just add to the biomes |
-| Reindeer | New | Tame and ride; the best way across the snow |
+| Reindeer | New (built, alpha.23) | Tame and ride; the best way across the snow. Santa's nine are in the barn; what Rudolph eats changes the colour of his nose (owner) |
 | Penguin | New | Waddles, slides on its belly, follows fish |
 | Seal | New | Shares a base model with the sea lion |
 | Sea lion | New | Playful; swims with you |
@@ -229,6 +259,9 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
   - No pairing in the code. Two doors on one line of redstone open together; that's the gates' mechanism. Dust right under a door doesn't power it, just as with an iron door. To hide it all under the floor: a redstone torch two blocks below each hinge, with the line running into the blocks the torches stand on. The torches turn the signal round, so put one more torch at the lever's end.
   - If something is in its way it stays as it is and tries again every second. Breaking any block of it takes the whole door and drops one.
   - 4 states: the side the leaf stands against. The rest is in the block entity, and the foot of the hinge draws the whole leaf.
+- **Arched doors (owner, 2026-12-31: a pair of half arches, smaller than the gates; 0.32.0-alpha.15).** One leaf is 3 wide and 6 high with a quarter-round top. Opens by hand or by redstone. Two put facing each other, with one block between them, join: they meet in the middle and open together. Same code as the grand door (`GrandDoorBlock.Leaf`).
+- **Candy cane wall (0.32.0-alpha.15):** a wall block to match candy cane blocks, so smoke gets out of a candy cane chimney.
+- **Smoke:** the oven's chimney can be any of the game's bricks, tiles and cut stones, gingerbread, candy cane, ice bricks or red roof tiles (`xmas:chimney_bricks`).
 - **Coloured sugar and sugar blocks (owner, 2026-12-30; 0.32.0-alpha.9; `sugar/`).** The way to get slanted stripes from ordinary blocks, and later a base for pulled-sugar lollies that keep their pattern.
   - One dye colours up to eight sugar. Nine sugar, any colours, make one sugar block with that pattern. Both are one code recipe (`SugarRecipe`); each colour and a few striped blocks are in the recipe book too.
   - The pattern runs right through: the front faces whoever places it, the back is the mirror image, the other faces are striped. So one block, turned round, makes stripes that lean the other way.
@@ -253,3 +286,9 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
 Answered 2026-12-30: fireplace; no golden ticket; open all year with December changes; building allowed; no named snowman; Jack Frost a trickster; Yule log lights the fireplace; Christmas jumpers keep you safe from winter piglins.
 
 1. Santa's sack: one per player each year, or something else? (Not needed until stage 5.)
+
+## Other looks for the workshop (owner, 2026-12-31)
+
+The same building in other materials, tried out for the owner to look at: **red** (painted red, snow on the roof, green trim) and **timber**
+(boards in a dark frame, red roof, green trim). `tools/village_styles.py` changes only what faces the open air, so each look differs in
+about 34 of the 495 tiles. Neither is in the mod yet. The owner may want each new world to get one of the looks at random later.

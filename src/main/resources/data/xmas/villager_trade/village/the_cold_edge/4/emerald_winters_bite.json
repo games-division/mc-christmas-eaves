@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 26
+  },
+  "gives": {
+    "id": "minecraft:diamond_sword",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "xmas.trade.winters_bite"
+      },
+      "minecraft:enchantments": {
+        "minecraft:sharpness": 3,
+        "minecraft:looting": 2
+      }
+    }
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.2,
+  "xp": 15
+}

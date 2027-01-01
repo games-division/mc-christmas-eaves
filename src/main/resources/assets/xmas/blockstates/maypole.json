@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "up=true": {
+      "model": "xmas:block/maypole_top"
+    },
+    "up=false": {
+      "model": "xmas:block/maypole"
+    }
+  }
+}

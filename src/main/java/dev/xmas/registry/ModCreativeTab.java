@@ -78,6 +78,7 @@ public final class ModCreativeTab {
 	private static List<EntityType<?>> mobs(FeatureFlagSet enabled) {
 		return BuiltInRegistries.ENTITY_TYPE.stream()
 				.filter(t -> t == EntityTypes.ILLUSIONER || SpawnEggItem.byId(t).isPresent())
+				.filter(t -> t != ModEntities.REINDEER) // Santa's is in there already
 				.filter(t -> t.requiredFeatures().isSubsetOf(enabled) && !t.builtInRegistryHolder().is(InflatableItem.NOT_INFLATABLE))
 				.sorted(Comparator.comparing((EntityType<?> t) -> t.getDescription().getString())).<EntityType<?>>map(t -> t).toList();
 	}

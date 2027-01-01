@@ -25,7 +25,7 @@ class VillageTest {
 	@Test
 	void turnsWithoutTearing() {
 		for (int turns = 0; turns < 4; turns++) {
-			Village.Site site = new Village.Site(40, -25, 70, turns);
+			Village.Site site = new Village.Site(40, -25, 70, turns, "cream");
 			for (int x = -40; x < 40; x += 3) {
 				for (int z = -40; z < 40; z++) {
 					BlockPos here = site.onPlan(x, 0, z);
@@ -41,10 +41,11 @@ class VillageTest {
 	/** Every file can be read, every block in it exists, and the gates' two doors are whole. */
 	@Test
 	void everyTileLoads() {
+		for (String look : Village.LOOKS) {
 		int tiles = 0, doors = 0;
 		for (int i = -Village.TILES; i <= Village.TILES; i++) {
 			for (int j = -Village.TILES; j <= Village.TILES; j++) {
-				VillageTile tile = VillageTile.load(i, j);
+				VillageTile tile = VillageTile.load(i, j, look);
 				if (tile == null) continue;
 				tiles++;
 				assertEquals(256, tile.edge().length);
@@ -54,6 +55,33 @@ class VillageTest {
 			}
 		}
 		assertTrue(tiles > 200, "tiles: " + tiles);
-		assertEquals(2 * dev.xmas.door.GrandDoorBlock.PARTS.size(), doors);
+		assertEquals(2 * dev.xmas.door.GrandDoorBlock.GRAND.parts().size(), doors, look);
+		}
+	}
+
+	/** The other looks are there, and are only the workshop: the town is the same in all of them. */
+	@Test
+	void looksDiffer() {
+		for (String look : Village.LOOKS.subList(1, Village.LOOKS.size())) {
+			int other = 0;
+			for (int i = -Village.TILES; i <= Village.TILES; i++) {
+				for (int j = -Village.TILES; j <= Village.TILES; j++) {
+					VillageTile plain = VillageTile.load(i, j, "cream"), tile = VillageTile.load(i, j, look);
+					assertEquals(plain == null, tile == null);
+					if (plain == null || java.util.Arrays.equals(plain.blocks(), tile.blocks()) && java.util.Arrays.equals(plain.palette(), tile.palette())) continue;
+					other++;
+					assertTrue(Math.abs(i) <= 4 && j < 0, look + " differs at " + i + ", " + j);
+				}
+			}
+			assertTrue(other > 10, look + ": " + other);
+		}
+	}
+
+	/** A village from before there were looks keeps the one it was built with. */
+	@Test
+	void oldVillagesStayCream() {
+		com.google.gson.JsonObject old = new com.google.gson.JsonObject();
+		for (String k : new String[] {"x", "z", "y", "turns"}) old.addProperty(k, 1);
+		assertEquals("cream", Village.Site.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, old).getOrThrow().look());
 	}
 }

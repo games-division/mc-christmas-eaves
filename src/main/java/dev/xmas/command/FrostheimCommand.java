@@ -114,7 +114,7 @@ public final class FrostheimCommand {
 		Village.Site site = level == null ? null : Village.site(level);
 		if (site == null) return none(ctx);
 		BlockPos at = site.onPlan(0, 1, 0);
-		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.frostheim.village", at.getX(), at.getY(), at.getZ()), false);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.xmas.frostheim.village", at.getX(), at.getY(), at.getZ(), Component.translatable("commands.xmas.frostheim.village.look." + site.look())), false);
 		return 1;
 	}
 

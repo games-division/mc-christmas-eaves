@@ -21,7 +21,7 @@ public class GrandDoorBlockEntity extends BlockEntity {
 	public static final int SWING = 30;
 
 	private int out, up;
-	private boolean right, open;
+	private boolean right, open, joined, powered;
 	/** On the client: when it started to swing (game time). */
 	private long moved = Long.MIN_VALUE / 2;
 	private boolean known;
@@ -30,11 +30,12 @@ public class GrandDoorBlockEntity extends BlockEntity {
 		super(ModBlockEntities.GRAND_DOOR, pos, state);
 	}
 
-	void set(int out, int up, boolean right, boolean open) {
+	void set(int out, int up, boolean right, boolean open, boolean joined) {
 		this.out = out;
 		this.up = up;
 		this.right = right;
 		this.open = open;
+		this.joined = joined;
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 	}
@@ -58,6 +59,21 @@ public class GrandDoorBlockEntity extends BlockEntity {
 		return open;
 	}
 
+	/** Does it meet another leaf in the middle of the block between them? */
+	public boolean joined() {
+		return joined;
+	}
+
+	/** Had it power when that last changed? Only kept at the foot of the hinge, for doors a hand can move. */
+	boolean powered() {
+		return powered;
+	}
+
+	void power(boolean on) {
+		powered = on;
+		setChanged();
+	}
+
 	/** How far open it looks: 0 shut, 1 open. */
 	public float swing(float partialTick) {
 		float t = level == null ? 1 : Math.clamp((level.getGameTime() - moved + partialTick) / SWING, 0F, 1F);
@@ -68,7 +84,7 @@ public class GrandDoorBlockEntity extends BlockEntity {
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
-		if (level != null) GrandDoorBlock.gone(level, pos, state, this);
+		if (level != null && state.getBlock() instanceof GrandDoorBlock door) door.gone(level, pos, state, this);
 	}
 
 	@Override
@@ -78,6 +94,8 @@ public class GrandDoorBlockEntity extends BlockEntity {
 		out.putInt("up", up);
 		out.putBoolean("right", right);
 		out.putBoolean("open", open);
+		if (joined) out.putBoolean("joined", true);
+		if (powered) out.putBoolean("powered", true);
 	}
 
 	@Override
@@ -86,6 +104,8 @@ public class GrandDoorBlockEntity extends BlockEntity {
 		out = in.getIntOr("out", 0);
 		up = in.getIntOr("up", 0);
 		right = in.getBooleanOr("right", false);
+		joined = in.getBooleanOr("joined", false);
+		powered = in.getBooleanOr("powered", false);
 		boolean now = in.getBooleanOr("open", false);
 		if (known && now != open && level != null) moved = level.getGameTime();
 		known = true;

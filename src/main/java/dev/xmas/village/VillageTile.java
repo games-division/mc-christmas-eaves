@@ -34,7 +34,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One chunk of the village, as it faces on the plan: data/xmas/village/{x}_{z}.nbt, made by tools/build_village.py or saved
+ * One chunk of the village, as it faces on the plan: data/xmas/village/{x}_{z}.nbt, or village_red and so on where another look differs, made by tools/build_village.py or saved
  * from the game. {@code edge} is 0 where the village itself stands; elsewhere it's how far away that is, and the land is
  * reshaped to meet it.
  */
@@ -49,8 +49,13 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 		return i + "_" + j + ".nbt";
 	}
 
-	static @Nullable VillageTile load(int i, int j) {
-		try (InputStream in = Village.class.getResourceAsStream("/data/xmas/village/" + file(i, j))) {
+	private static @Nullable InputStream open(int i, int j, String look) {
+		InputStream own = look.equals(Village.LOOKS.getFirst()) ? null : Village.class.getResourceAsStream("/data/xmas/village_" + look + "/" + file(i, j));
+		return own != null ? own : Village.class.getResourceAsStream("/data/xmas/village/" + file(i, j));
+	}
+
+	static @Nullable VillageTile load(int i, int j, String look) {
+		try (InputStream in = open(i, j, look)) {
 			if (in == null) return null;
 			CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
 			ListTag names = tag.getListOrEmpty("palette");
@@ -72,7 +77,7 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 
 	static void place(WorldGenLevel level, ChunkAccess chunk, Village.Site site) {
 		int[] at = Village.turn(chunk.getPos().x() - site.x(), chunk.getPos().z() - site.z(), -site.turns());
-		VillageTile tile = load(at[0], at[1]);
+		VillageTile tile = load(at[0], at[1], site.look());
 		if (tile == null) return;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		BlockState[] turned = new BlockState[tile.palette.length];
@@ -136,7 +141,7 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 		int files = 0;
 		for (int i = -Village.TILES; i <= Village.TILES; i++) {
 			for (int j = -Village.TILES; j <= Village.TILES; j++) {
-				VillageTile was = load(i, j);
+				VillageTile was = load(i, j, site.look());
 				if (was == null) continue;
 				int[] at = Village.turn(i, j, site.turns());
 				NbtIo.writeCompressed(was.now(level, site, site.x() + at[0] << 4, site.z() + at[1] << 4), folder.resolve(file(i, j)));

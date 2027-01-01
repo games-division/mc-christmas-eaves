@@ -862,6 +862,88 @@ def grand_door_item():
     return px
 
 
+ARCH = 62, 34                       # where the curve starts, and how high it rises: as in GrandDoorRenderer
+
+
+def arch_top(x, wide): return ARCH[0] + round(ARCH[1] * math.sqrt(max(0, 1 - ((wide - (x // 2 * 2 + 1)) / wide) ** 2)))
+
+
+def arched_door(rng):
+    """Two leaves side by side on a 128 x 128 sheet, 48 and 56 wide and 96 high: the second is for a pair that meets half way across a block.
+    Green boards in a candy-striped rim, gold hinges that curl, and half of a round window, which is whole when the pair is shut.
+    Under them, from 96 down, the frame that fills the corner over the curve."""
+    sheet = [[CLEAR] * 128 for _ in range(128)]
+    boards = [(0x14, 0x3A, 0x28), (0x1C, 0x50, 0x36), (0x25, 0x63, 0x43), (0x31, 0x76, 0x52)]
+    gold = [(0x7A, 0x55, 0x1C), (0xB8, 0x86, 0x2C), (0xE2, 0xB4, 0x4C), (0xF7, 0xDA, 0x88)]
+    red, white = [(0x9C, 0x1C, 0x22), (0xC4, 0x2B, 0x30)], [(0xD8, 0xD2, 0xCC), (0xF6, 0xF2, 0xEC)]
+    glass = [(0xE8, 0xA8, 0x3C), (0xF6, 0xC6, 0x5C), (0xFF, 0xDF, 0x8C), (0xFF, 0xF0, 0xBE)]
+    wood = [(0x38, 0x1C, 0x14), (0x52, 0x2A, 0x1C), (0x6A, 0x38, 0x25), (0x80, 0x47, 0x30)]
+    for left, wide in ((0, 48), (64, 56)):
+        tone = [rng.choice([0, 0, 1]) for _ in range(8)]
+        inside = lambda x, y: x < wide and y < arch_top(x, wide)          # y up from the ground; the free edge has no rim, the other leaf goes on
+        for y in range(96):
+            for x in range(wide):
+                if not inside(x, y): continue
+                k = 0 if x % 8 == 0 else 1 + tone[x // 8] + (x % 8 == 1) - (rng.random() < .15)
+                c = boards[max(0, min(3, k))]
+                rim = min([x, y if y > 1 else 9] + [math.hypot(x - i, y - arch_top(i, wide)) for i in range(max(0, x - 5), min(wide, x + 6))])
+                if rim < 4: c = (red if (x + y) // 5 % 2 else white)[rim >= 1]
+                elif rim < 5: c = gold[1]
+                sheet[95 - y][left + x] = c
+        def dot(x, y, c):
+            if 0 <= x < wide and inside(x, y): sheet[95 - y][left + x] = c
+        # Half of a round window: an amber star in it, with gold bars.
+        cy, r = 62, 17
+        for y in range(cy - r - 2, cy + r + 3):
+            for x in range(wide - r - 2, wide):
+                dx, dy = wide - .5 - x, y - cy + .5
+                d = math.hypot(dx, dy)
+                if d > r + 1.5: continue
+                a = math.degrees(math.atan2(dx, dy)) % 60
+                star = d < 6.5 + 8 * (1 - abs(a - 30) / 30) ** 1.4 if d else True
+                bar = d > 3 and d * math.sin(math.radians(min(a, 60 - a))) < .8
+                dot(x, y, gold[2 if d > r + .5 else 1] if d > r - .8 else gold[3] if d < 3 else gold[2] if bar else glass[3 if star else (1 if (x + y) % 5 else 0)])
+        # Hinges that branch and curl.
+        for foot in (14, 40):
+            for x in range(0, wide - 18):
+                for w in range(3): dot(x, foot + w, gold[(0, 1, 3)[w]])
+            for s in (-1, 1):
+                for t in range(0, 300, 6):
+                    q = math.radians(t); m = 5.5 - t / 90
+                    dot(round(wide - 23 + m * math.sin(q) + 1), round(foot + 1 + s * (5.5 - m * math.cos(q))), gold[2])
+                    dot(round(14 + (m - 1) * math.sin(q)), round(foot + 1 + s * (4.5 - (m - 1) * math.cos(q))), gold[1])
+            for x in (6, 20): dot(x, foot + 1, gold[3])
+        for t in range(0, 360, 8):                               # and a ring to pull
+            dot(round(wide - 8 + 4 * math.cos(math.radians(t))), round(30 + 4 * math.sin(math.radians(t))), gold[2 if t < 180 else 1])
+        for x in range(-1, 2):
+            for y in range(3): dot(wide - 8 + x, 33 + y, gold[y + 1])
+        for y in range(128):
+            for x in range(4): sheet[y][left + wide + x] = boards[1 if x in (0, 3) else 2] if y < 96 else wood[1 if x in (0, 3) else 2]
+        for y in range(32):                                      # the frame, row 0 at the top
+            for x in range(wide):
+                up = 95 - y
+                if up < arch_top(x, wide): sheet[96 + y][left + x] = wood[1]; continue
+                near = min(math.hypot(x - i, up + 1 - arch_top(i, wide)) for i in range(max(0, x - 5), min(wide, x + 6)))
+                k = 1 + ((x + y * 3) % 7 != 0) + (rng.random() < .2)
+                sheet[96 + y][left + x] = gold[2] if 1.2 < near < 2.4 else wood[0] if near <= 1.2 or y == 0 else wood[min(3, k)]
+    return sheet
+
+
+def arched_door_item():
+    """One leaf of it, small."""
+    px = grid()
+    green, dark, gold, amber = (0x25, 0x63, 0x43), (0x14, 0x3A, 0x28), (0xE2, 0xB4, 0x4C), (0xFF, 0xDF, 0x8C)
+    red, white = (0xC4, 0x2B, 0x30), (0xF6, 0xF2, 0xEC)
+    tops = {4: 5, 5: 3, 6: 2, 7: 2, 8: 1, 9: 1, 10: 1, 11: 1}
+    for x, t in tops.items():
+        for y in range(t, 15):
+            rim = x == 4 or y == t or x in (5,) and y <= 4
+            px[y][x] = (red if (x + y) // 2 % 2 else white) if rim else dark if x % 3 == 2 else green
+    for x, y in ((11, 4), (10, 5), (11, 5), (9, 6), (10, 6), (11, 6), (10, 7), (11, 7), (11, 8)): px[y][x] = amber
+    for x, y in ((10, 4), (9, 5), (8, 6), (9, 7), (10, 8), (5, 12), (6, 12), (7, 12), (8, 12), (10, 11)): px[y][x] = gold
+    return px
+
+
 def sugar_grain(rng):
     """Pressed sugar: near white with a fine sparkle, tinted by the block."""
     return [[(v, v, v) for v in (rng.choice([0xEC, 0xF4, 0xF8, 0xFB, 0xFF, 0xFF]) for _ in range(16))] for _ in range(16)]
@@ -1544,6 +1626,52 @@ def letterbox(rng, front):
     return px
 
 
+def maypole_stripes(rng):
+    """Painted stripes that wind up the pole: they meet at every corner and from block to block (maypole() in build_data.py)."""
+    red, white, green = ((0xC8, 0x1E, 0x2A), (0xB4, 0x18, 0x24)), ((0xF6, 0xF2, 0xEA), (0xE8, 0xE2, 0xD8)), ((0x2E, 0x8B, 0x46), (0x26, 0x78, 0x3C))
+    order = [red, red, red, white, white, green, white, white]
+    return [[order[(x + y) % 8][rng.random() < 0.3] for x in range(16)] for y in range(16)]
+
+
+def maypole_crown(rng):
+    """Greenery thick with flowers."""
+    px = [[rng.choice([(0x1F, 0x5A, 0x2C), (0x2A, 0x70, 0x38), (0x35, 0x84, 0x44), (0x24, 0x64, 0x31)]) for _x in range(16)] for _y in range(16)]
+    for n, (x, y) in enumerate(((1, 4), (5, 5), (9, 3), (13, 5), (3, 1), (7, 9), (12, 11), (2, 11), (14, 14), (10, 14), (5, 13))):
+        for i, k in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+            px[(y + k) % 16][(x + i) % 16] = (0xFF, 0xD9, 0x4A) if (i, k) == (0, 0) else ((0xE2, 0x2B, 0x3A), (0xFB, 0xFB, 0xFB), (0xF2, 0x7F, 0xB2), (0x5B, 0x8F, 0xF0))[n % 4]
+    return px
+
+
+def rope_coil(rng, tones):
+    """A coil of rope tied round its middle."""
+    px = grid()
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot((x - 7.5) / 1.0, (y - 7.5) / 1.12)
+            if 3.0 <= r <= 6.6:
+                turn = math.atan2(y - 7.5, x - 7.5) * 4 + r * 1.6
+                px[y][x] = tones[0] if r > 6.0 or r < 3.5 else tones[2 if math.sin(turn) > 0.1 else 1]
+    for y in range(5, 12):                                    # the tie
+        for x in (11, 12, 13):
+            if px[y][x] != CLEAR and 6 <= y <= 9: px[y][x] = tones[3 if y % 2 else 1]
+    for x, y in ((13, 11), (14, 12), (14, 13)): px[y][x] = tones[1]
+    return px
+
+
+def list_pages(rng):
+    """Two parchments side by side, a red heading and a green one, with names under them."""
+    px = [[(0x3A, 0x22, 0x12)] * 16 for _ in range(16)]
+    for y in range(1, 12):
+        for x in range(1, 15):
+            px[y][x] = rng.choice([(0xF6, 0xE8, 0xC6), (0xF2, 0xE1, 0xBA), (0xFA, 0xEE, 0xD2)])
+        px[y][7], px[y][8] = (0xC9, 0xB0, 0x82), (0xD8, 0xC2, 0x96)
+    for x0, c in ((2, (0xB8, 0x1C, 0x24)), (9, (0x1F, 0x80, 0x3A))):
+        for x in range(x0, x0 + 5): px[2][x] = c
+        for n, y in enumerate((4, 6, 8, 10)):
+            for x in range(x0, x0 + (4, 3, 5, 2)[n]): px[y][x] = (0x6B, 0x4E, 0x34)
+    return px
+
+
 def letterbox_trim(rng):
     """The base and cap: candy-cane stripes above (rows 0-7), dark iron below."""
     return [[(CANE_RED[2] if ((x + y) // 2) % 2 else CANE_WHITE[1]) if y < 8 else
@@ -1996,6 +2124,234 @@ def witch_skin(rng):
     return sheet
 
 
+# ---------------------------------------------------------------- the people of Santa's village (boxes as in TownspersonModel)
+FOLK_SKIN = [((0xD8, 0xA0, 0x80), (0xF0, 0xC4, 0xA4), (0xE8, 0x9C, 0x90)), ((0xC0, 0x88, 0x60), (0xDC, 0xA8, 0x7C), (0xD4, 0x84, 0x6C)), ((0x8A, 0x58, 0x3A), (0xA8, 0x70, 0x4C), (0xB0, 0x60, 0x4C)), ((0x5C, 0x3A, 0x28), (0x78, 0x4E, 0x36), (0x8E, 0x4A, 0x3C))]
+FOLK_HAIR = [((0x6A, 0x3C, 0x1C), (0x88, 0x52, 0x28)), ((0xC8, 0x9A, 0x3C), (0xE6, 0xBE, 0x5C)), ((0xA8, 0x44, 0x1C), (0xCC, 0x60, 0x2A)), ((0x2A, 0x20, 0x1E), (0x40, 0x32, 0x2E)), ((0xC4, 0xC4, 0xCA), (0xE8, 0xE8, 0xEC))]
+WOOL_WHITE = ((0xDC, 0xE0, 0xE6), (0xF6, 0xF8, 0xFA))
+# (dark, main, light) of the tunic, then the trim and the two colours of the tights
+FOLK_CLOTHES = [((0x8E, 0x14, 0x1C), (0xC4, 0x24, 0x2C), (0xDC, 0x3E, 0x42), "white", "green"), ((0x14, 0x5C, 0x2C), (0x22, 0x84, 0x40), (0x38, 0xA0, 0x54), "gold", "red"), ((0x1C, 0x48, 0x8C), (0x2C, 0x68, 0xBC), (0x48, 0x88, 0xD8), "white", "blue"),
+                ((0x58, 0x24, 0x7C), (0x7C, 0x38, 0xA8), (0x9A, 0x54, 0xC4), "gold", "purple"), ((0x0E, 0x64, 0x68), (0x18, 0x8C, 0x90), (0x30, 0xAC, 0xAE), "white", "red"), ((0xB8, 0x58, 0x10), (0xE0, 0x7C, 0x20), (0xF2, 0x9A, 0x40), "white", "green"),
+                ((0xB4, 0x3C, 0x70), (0xDC, 0x5C, 0x90), (0xF0, 0x80, 0xAC), "white", "purple"), ((0xB0, 0x84, 0x14), (0xDC, 0xAC, 0x28), (0xF0, 0xC8, 0x50), "green", "red"), ((0x8E, 0x14, 0x1C), (0xC4, 0x24, 0x2C), (0xDC, 0x3E, 0x42), "white", "red"), ((0x14, 0x5C, 0x2C), (0x22, 0x84, 0x40), (0x38, 0xA0, 0x54), "white", "green")]
+FOLK_TRIM = {"white": WOOL_WHITE, "gold": ((0xD0, 0x9C, 0x1C), (0xF8, 0xD0, 0x48)), "green": ((0x18, 0x64, 0x30), (0x2C, 0x90, 0x48))}
+TIGHTS = {"green": (0x2C, 0x90, 0x48), "red": (0xC8, 0x28, 0x2E), "blue": (0x3C, 0x78, 0xCC), "purple": (0x84, 0x40, 0xB0)}
+BLACK, BUCKLE = ((0x1C, 0x1A, 0x20), (0x30, 0x2C, 0x34)), (0xF8, 0xD0, 0x48)
+
+
+def folk_sheet():
+    """A 128 x 64 sheet and a way to paint a box on it, face by face: paint(face, x, y, face width, face height)."""
+    sheet = [[CLEAR] * 128 for _ in range(64)]
+
+    def cube(u, v, w, h, d, paint):
+        for face, x0, y0, fw, fh in (("top", u + d, v, w, d), ("bottom", u + d + w, v, w, d), ("right", u, v + d, d, h), ("front", u + d, v + d, w, h), ("left", u + d + w, v + d, d, h), ("back", u + d + w + d, v + d, w, h)):
+            for y in range(fh):
+                for x in range(fw):
+                    c = paint(face, x, y, fw, fh)
+                    if c is not None: sheet[y0 + y][x0 + x] = c
+    return sheet, cube
+
+
+def folk_face(rng, skin, hair, eyes, white=False):
+    """An eight wide head: a fringe, big eyes and rosy cheeks. Rows from the bottom, so it fits a head seven or eight high."""
+    dark, light, blush = skin
+    lock = lambda x: hair[(x + rng.choice([0, 0, 1])) % 2]
+
+    def paint(face, x, y, w, h):
+        up = h - 1 - y
+        if face == "bottom": return dark
+        if face in ("top", "back"): return lock(x)
+        if face in ("left", "right"):
+            near = x if face == "left" else w - 1 - x             # from the face
+            return lock(x) if up >= 5 or near > 2 and up > 0 else light
+        if up >= 6 or up == 5 and x in (0, 1, 6, 7) or x in (0, 7) and up > 3: return lock(x)
+        if up in (3, 4) and x in (1, 2, 5, 6):
+            if x in (1, 6) and not (up == 4 and white): return (0xFA, 0xFA, 0xF6)
+            return eyes if up == 3 else mix(eyes, (0, 0, 0), .45)
+        if up == 2 and x in (1, 6): return blush
+        if up == 2 and x in (3, 4): return mix(light, dark, .45)
+        if up == 1 and x in (3, 4): return (0xA8, 0x3C, 0x3C)
+        return light if up else mix(light, dark, .5)
+    return paint
+
+
+def elf_face(rng, skin, hair):
+    sheet, cube = folk_sheet()
+    lock = lambda f, x, y, w, h: hair[(x + rng.choice([0, 0, 1])) % 2]
+    cube(0, 0, 8, 7, 7, folk_face(rng, skin, hair, rng.choice([(0x2C, 0x7C, 0x3C), (0x2C, 0x5C, 0xA4), (0x6A, 0x42, 0x20)])))
+    cube(0, 14, 3, 2, 1, lambda f, x, y, w, h: skin[2] if f == "front" and x == 1 and y == 1 else skin[1])
+    sheet[15][1] = CLEAR                                          # a point at the end of the ear
+    cube(0, 32, 8, 7, 2, lock); cube(20, 32, 2, 5, 2, lambda f, x, y, w, h: (0xD4, 0x24, 0x2A) if y == 0 and f not in ("top", "bottom") else lock(f, x, y, w, h))
+    cube(28, 32, 6, 5, 1, lambda f, x, y, w, h: None if y == h - 1 and x in (0, w - 1) and f in ("front", "back") else (0xA8, 0x3C, 0x3C) if f == "front" and y == 0 and x in (2, 3) else lock(f, x, y, w, h))
+    cube(48, 20, 3, 7, 3, lambda f, x, y, w, h: skin[1] if f == "bottom" or f != "top" and y == h - 1 else None)
+    return sheet
+
+
+def elf_clothes(rng, n):
+    (dark, main, light, trim, tights) = FOLK_CLOTHES[n]
+    trim, tights = FOLK_TRIM[trim], TIGHTS[tights]
+    sheet, cube = folk_sheet()
+    cloth = lambda: rng.choice([main, main, main, main, light, mix(main, dark, .5)])
+    edge = lambda x: trim[1 if (x + rng.choice([0, 0, 1])) % 3 else 0]
+    apron = {8: ((0xE4, 0xE0, 0xD8), (0xFA, 0xF8, 0xF2)), 9: ((0x6E, 0x46, 0x26), (0x8E, 0x60, 0x38))}.get(n)
+
+    def tunic(f, x, y, w, h):
+        if f in ("top", "bottom"): return dark
+        if y == h - 2: return BUCKLE if f == "front" and x in (2, 4) or f == "front" and False else BLACK[1] if not (f == "front" and x == 3) else BLACK[0]
+        if apron and f == "front" and 1 <= x <= 5 and y >= 1: return apron[0] if x in (1, 5) or y == 1 else apron[1]
+        if f == "front" and y == 0 or f == "front" and y == 1 and x in (2, 3, 4): return edge(x)
+        if f == "front" and x == 3 and y in (2, 4): return BUCKLE
+        return cloth()
+
+    def skirt(f, x, y, w, h):
+        if apron and f == "front" and 1 <= x <= 6: return apron[0] if y == h - 1 or x in (1, 6) else apron[1]
+        if f in ("top", "bottom"): return dark
+        return edge(x) if y == h - 1 or y == h - 2 and x % 2 else cloth()
+    cube(0, 20, 7, 7, 4, tunic); cube(22, 20, 8, 3, 5, skirt)
+    cube(48, 20, 3, 7, 3, lambda f, x, y, w, h: None if f == "bottom" or f != "top" and y == h - 1 else edge(x) if f != "top" and y == h - 2 else cloth())
+    cube(60, 20, 3, 5, 3, lambda f, x, y, w, h: tights if y % 2 == 0 else WOOL_WHITE[1])
+    cube(72, 20, 3, 2, 5, lambda f, x, y, w, h: (0x4A, 0x2C, 0x18) if y == h - 1 and f not in ("top", "bottom") else cloth()); cube(88, 20, 1, 2, 1, lambda f, x, y, w, h: BUCKLE if y == 0 else main)
+    cube(30, 0, 9, 2, 8, lambda f, x, y, w, h: edge(x) if f != "bottom" else dark)
+    cube(64, 0, 7, 3, 6, lambda f, x, y, w, h: cloth()); cube(90, 0, 4, 4, 4, lambda f, x, y, w, h: cloth()); cube(106, 0, 2, 2, 2, lambda f, x, y, w, h: BUCKLE if y else (0xFF, 0xE8, 0x90))
+    return sheet
+
+
+def santa_skin(rng):
+    sheet, cube = folk_sheet()
+    dark, main, light = (0x96, 0x12, 0x1A), (0xC6, 0x20, 0x28), (0xDC, 0x38, 0x3C)
+    fur = lambda *a: WOOL_WHITE[rng.choice([0, 1, 1, 1])]
+    red = lambda: rng.choice([main, main, main, main, light, mix(main, dark, .5)])
+    skin = FOLK_SKIN[0]
+    cube(0, 0, 8, 8, 8, folk_face(rng, skin, WOOL_WHITE, (0x30, 0x68, 0xB0), True))
+    for x in (1, 2, 5, 6): sheet[8 + 2][8 + x] = WOOL_WHITE[0]    # bushy eyebrows
+    cube(32, 0, 10, 2, 10, fur); cube(72, 0, 8, 4, 8, lambda *a: red()); cube(104, 0, 5, 4, 5, lambda *a: red()); cube(104, 9, 3, 3, 3, fur)
+
+    def coat(f, x, y, w, h):
+        if f in ("top", "bottom"): return dark
+        if f == "front" and x in (4, 5): return fur()
+        return fur() if y == 0 else red()
+
+    def belly(f, x, y, w, h):
+        if f in ("top", "bottom"): return main
+        if y in (5, 6): return BUCKLE if f == "front" and 3 <= x <= 6 and not (y == 6 and x in (4, 5) and False) else BLACK[(x + y) % 2]
+        return fur() if f == "front" and x in (4, 5) else red()
+    cube(0, 16, 10, 12, 6, lambda f, x, y, w, h: BLACK[(x + y) % 2] if y in (8, 9) and f not in ("top", "bottom") else coat(f, x, y, w, h)); cube(32, 16, 10, 8, 3, belly)
+    cube(58, 16, 12, 4, 9, lambda f, x, y, w, h: dark if f in ("top", "bottom") else fur() if y >= 2 or f == "front" and x in (5, 6) else red())
+    cube(100, 16, 4, 12, 4, lambda f, x, y, w, h: BLACK[1] if f == "bottom" or f != "top" and y >= 10 else fur() if f != "top" and y >= 8 else red())
+    cube(0, 36, 4, 10, 4, lambda f, x, y, w, h: BLACK[0] if f == "bottom" or y >= 9 else BLACK[1] if y >= 5 else fur() if y == 4 else red())
+    beard = lambda f, x, y, w, h: WOOL_WHITE[(x + y // 2 + rng.choice([0, 0, 1])) % 2]
+    cube(16, 36, 8, 6, 2, beard); cube(50, 36, 6, 3, 2, beard); cube(36, 36, 6, 2, 1, lambda f, x, y, w, h: None if f in ("front", "back") and y == 0 and x in (0, 5) else WOOL_WHITE[1])
+    cube(66, 36, 2, 2, 2, lambda f, x, y, w, h: skin[2])
+    return sheet
+
+
+def mrs_claus_skin(rng):
+    sheet, cube = folk_sheet()
+    dark, main, light = (0x96, 0x12, 0x1A), (0xC6, 0x20, 0x28), (0xDC, 0x38, 0x3C)
+    red = lambda: rng.choice([main, main, main, main, light, mix(main, dark, .5)])
+    white = lambda: WOOL_WHITE[rng.choice([0, 1, 1, 1])]
+    apron = lambda x, w: (0xE4, 0xE0, 0xD8) if x in (0, w) else (0xFA, 0xF8, 0xF2)
+    skin = FOLK_SKIN[0]
+    cube(0, 0, 8, 8, 8, folk_face(rng, skin, WOOL_WHITE, (0x3C, 0x7C, 0x50)))
+    gold = (0xD0, 0x9C, 0x1C)                                     # little round glasses
+    for x, y in ((0, 3), (3, 3), (4, 3), (7, 3), (1, 5), (6, 5), (3, 4), (4, 4)): sheet[8 + y][8 + x] = gold
+    cube(32, 0, 4, 4, 3, lambda f, x, y, w, h: WOOL_WHITE[(x + y) % 2])
+    cube(46, 0, 9, 3, 9, lambda f, x, y, w, h: skin[0] if f == "bottom" else (0xC6, 0x20, 0x28) if f != "top" and y == 1 else white())
+
+    def dress(f, x, y, w, h):
+        if f in ("top", "bottom"): return dark
+        if f == "front" and y == 0 or f == "front" and y == 1 and 2 <= x <= 5: return white()
+        if f == "front" and y == 2 and x in (3, 4): return (0x2C, 0x90, 0x48)          # a holly brooch
+        if f == "front" and 1 <= x <= 6 and y >= 4: return apron(x - 1, 5)
+        return white() if y == h - 1 else red()
+    cube(0, 16, 8, 10, 5, dress)
+    cube(26, 16, 10, 5, 8, lambda f, x, y, w, h: dark if f in ("top", "bottom") else apron(x - 1, 7) if f == "front" and 1 <= x <= 8 else red())
+
+    def hem(f, x, y, w, h):
+        if f in ("top", "bottom"): return dark
+        if f == "front" and 2 <= x <= 9 and y <= 3: return (0xC6, 0x20, 0x28) if y == 2 and x % 2 else apron(x - 2, 7) if y < 3 else (0xE4, 0xE0, 0xD8)
+        return white() if y >= h - 2 else red()
+    cube(62, 16, 12, 6, 10, hem)
+    cube(106, 16, 3, 11, 3, lambda f, x, y, w, h: skin[1] if f == "bottom" or f != "top" and y >= 9 else white() if f != "top" and y == 8 else red())
+    cube(0, 36, 3, 4, 4, lambda f, x, y, w, h: BLACK[1] if y >= 1 else WOOL_WHITE[1])
+    return sheet
+
+
+COATS = [((0x4A, 0x30, 0x1E), (0x7C, 0x54, 0x34), (0x8E, 0x64, 0x40), (0xD8, 0xC4, 0xA4)), ((0x2C, 0x20, 0x1A), (0x50, 0x3A, 0x2C), (0x60, 0x48, 0x38), (0xB4, 0x9C, 0x80)),
+         ((0x54, 0x50, 0x4C), (0x8E, 0x88, 0x80), (0xA0, 0x9A, 0x92), (0xE2, 0xDE, 0xD6)), ((0xB8, 0xB0, 0xA4), (0xE4, 0xDE, 0xD4), (0xF0, 0xEC, 0xE4), (0xFC, 0xFA, 0xF6))]
+ANTLER = ((0x8E, 0x70, 0x4C), (0xB4, 0x94, 0x6A), (0xCE, 0xB0, 0x86))
+
+
+def reindeer_coat(rng, coat):
+    """One of COATS: legs and hooves darker, the ruff, muzzle, belly and rump pale, and Santa's harness (as in ReindeerModel)."""
+    dark, main, light, pale = coat
+    sheet, cube = folk_sheet()
+    fur = lambda: rng.choice([main, main, main, light, mix(main, dark, .35)])
+    white = lambda: rng.choice([pale, pale, mix(pale, main, .2), mix(pale, main, .35)])
+    horn = lambda *a: rng.choice(ANTLER)
+
+    def body(f, x, y, w, h):
+        if f == "bottom": return white()
+        if f == "back": return white() if 2 <= x <= 6 and y >= 1 else fur()           # the rump
+        if f == "top": return mix(fur(), dark, .3) if x in (4,) else fur()
+        if y >= h - 1 or y == h - 2 and rng.random() < .6: return white()
+        near = x if f == "right" else w - 1 - x                       # from the back
+        return mix(fur(), pale, .35) if y in (5, 6) and 4 < near < 15 and rng.random() < .5 else fur()
+    cube(0, 0, 9, 9, 20, body)
+    cube(58, 0, 4, 12, 7, lambda f, x, y, w, h: mix(fur(), pale, min(1, max(0, (y - 2) / 8))) if f not in ("top", "bottom") else fur())
+    cube(80, 0, 5, 9, 3, lambda f, x, y, w, h: None if f in ("front", "left", "right") and y == h - 1 and x % 2 else white())
+
+    def head(f, x, y, w, h):
+        if f in ("left", "right"):
+            near = x if f == "left" else w - 1 - x                     # from the face
+            if y == 1 and near in (1, 2): return (0x14, 0x0E, 0x0C) if near == 1 else (0x30, 0x20, 0x16)
+            if y == 0 and near == 1: return mix(main, pale, .6)
+            if y == 2 and near in (1, 2): return mix(main, pale, .5)
+        return fur()
+    cube(96, 0, 6, 5, 7, head)
+
+    def muzzle(f, x, y, w, h):
+        if f == "front": return (0x1E, 0x16, 0x14) if y in (0, 1) and x in (0, 1, 2, 3) and not (y == 1 and x in (0, 3)) else mix(dark, (0, 0, 0), .3) if y == 3 else white()
+        if f == "bottom": return white()
+        near = x if f == "left" else w - 1 - x
+        if f in ("left", "right"): return mix(dark, (0, 0, 0), .2) if y == 3 and near < 3 else white() if near < 3 or y >= 3 else mix(fur(), pale, .4)
+        return fur() if y > 2 else mix(fur(), dark, .4)
+    cube(58, 19, 4, 5, 5, muzzle)
+    cube(80, 15, 3, 2, 1, lambda f, x, y, w, h: mix(pale, (0xD8, 0x98, 0x90), .5) if f == "front" and x == 1 else fur())
+    cube(80, 19, 3, 4, 2, lambda f, x, y, w, h: fur() if f == "front" or f == "top" else white())
+    cube(58, 29, 3, 13, 3, lambda f, x, y, w, h: (0x1C, 0x14, 0x12) if f == "bottom" or f != "top" and y >= h - 2 else white() if f != "top" and y == h - 3 else mix(fur(), dark, min(.8, y / 12)))
+    for y in range(14, 34):
+        for x in range(100, 116): sheet[y][x] = horn()
+    red = lambda: rng.choice([(0xC6, 0x20, 0x28), (0xC6, 0x20, 0x28), (0xDC, 0x38, 0x3C), (0xB0, 0x1A, 0x22)])
+    gold = lambda f, x, y, w, h: (0xFF, 0xE8, 0x90) if y == 0 and x == 0 else (0x8A, 0x62, 0x10) if y == 1 and x == 1 and f in ("front", "left", "right") else (0xF0, 0xC0, 0x40)
+    cube(0, 29, 6, 2, 10, lambda *a: red())
+    cube(0, 40, 10, 10, 2, lambda f, x, y, w, h: red())
+    cube(30, 29, 2, 2, 2, gold); cube(38, 29, 2, 2, 2, gold)
+    return sheet
+
+
+def reindeer_nose():
+    """White: the game colours it. A shine at the top and a little shade below."""
+    out = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(6):
+        for x in range(12): out[y][x] = (0xFF,) * 3 if y < 4 else (0xE8,) * 3 if y == 4 else (0xCC,) * 3
+    return out
+
+
+def nose_glow(n=32):
+    """White, fading to nothing at the edge: the game colours it."""
+    far = lambda x, y: min(1, math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2))
+    return [[(0xFF, 0xFF, 0xFF, round(190 * (1 - far(x, y)) ** 1.8)) for x in range(n)] for y in range(n)]
+
+
+def reindeer_egg_icon():
+    ink = {"b": ANTLER[1], "B": COATS[0][1], "L": COATS[0][3], "D": COATS[0][0], "K": (0x14, 0x0E, 0x0C), "R": (0xF0, 0x28, 0x20), "r": (0xFF, 0x8A, 0x80)}
+    rows = ["", "..b.b.....b.b...", "..bb.b...b.bb...", "...bbb...bbb....", ".....bbBbb......", "....BBBBBBB.....", "..DBBBBBBBBBD...", "...BKBBBBBKB....", "...BBBBBBBBB....", "....BLLLLLB.....", "....LLrRRLL.....", "....LLRRRLL.....", ".....LLLLL......", "......LLL.......", "", ""]
+    return [[ink.get(c, CLEAR) for c in row.ljust(16, ".")] for row in rows]
+
+
+def elf_egg_icon():
+    return witch_art(["", ".......YY.......", "......RRR.......", ".....RRRRR......", "....RRRRRRR.....", "...WWWWWWWWW....", "..SWWWWWWWWWS...", ".SSSSSSSSSSSSS..", "..SSGSSSSGSSS...", "...SSSSSSSSS....", "...SSSRRSSSS....", "....SSSSSSS.....", ".....SSSSS......", "", "", ""])
+
+
 WITCH_INK = {**GINGER_INK, "P": PLUM[2], "p": PLUM[1], "Y": (0xFF, 0xD8, 0x4A), "R": (0xD4, 0x24, 0x2A), "S": WITCH_SKIN[2], "s": WITCH_SKIN[0], "M": (0xE4, 0xD2, 0xAC),
              "m": (0xC8, 0xB0, 0x86), "n": (0x8E, 0x74, 0x4E), "G": (0x3C, 0x8C, 0x3C)}
 
@@ -2268,6 +2624,20 @@ def main():
                        **{f"gumdrop_{c}": (lambda r, rgb=rgb: gumdrop(r, rgb)) for c, rgb in GUMDROPS.items()}}.items():
         write_png(os.path.join(block, name + ".png"), draw(rng(name)))
     write_png(os.path.join(OUT, "entity", "gingerbread_witch.png"), witch_skin(rng("gingerbread_witch")))
+    for h, hair in enumerate(FOLK_HAIR):
+        for k, skin in enumerate(FOLK_SKIN): write_png(os.path.join(OUT, "entity", "elf", f"face_{k}_{h}.png"), elf_face(rng(f"elf_face_{k}_{h}"), skin, hair))
+    eyes, _ = folk_sheet()                                       # an elf's when the village has turned on you
+    for y, dim in ((9, 0), (10, 40)):
+        for x, c in ((8, (0x90, 0, 0)), (9, (0xFF, 0x30, 0x20)), (12, (0xFF, 0x30, 0x20)), (13, (0x90, 0, 0))): eyes[y][x] = tuple(max(v - dim, 0) for v in c)
+    write_png(os.path.join(OUT, "entity", "elf", "angry_eyes.png"), eyes)
+    for n in range(len(FOLK_CLOTHES)): write_png(os.path.join(OUT, "entity", "elf", f"clothes_{n}.png"), elf_clothes(rng(f"elf_clothes_{n}"), n))
+    write_png(os.path.join(OUT, "entity", "santa.png"), santa_skin(rng("santa_skin")))
+    write_png(os.path.join(OUT, "entity", "mrs_claus.png"), mrs_claus_skin(rng("mrs_claus_skin")))
+    write_png(os.path.join(item, "elf_spawn_egg.png"), elf_egg_icon())
+    for n, coat in enumerate(COATS): write_png(os.path.join(OUT, "entity", "reindeer", f"coat_{n}.png"), reindeer_coat(rng(f"reindeer_{n}"), coat))
+    write_png(os.path.join(OUT, "entity", "reindeer", "nose.png"), reindeer_nose())
+    write_png(os.path.join(OUT, "entity", "reindeer", "glow.png"), nose_glow())
+    write_png(os.path.join(item, "reindeer_spawn_egg.png"), reindeer_egg_icon())
     write_png(os.path.join(item, "witch_hat.png"), witch_hat_icon())
     write_png(os.path.join(item, "gingerbread_map.png"), ginger_map_icon())
     write_png(os.path.join(item, "gingerbread_witch_spawn_egg.png"), witch_egg_icon())
@@ -2316,8 +2686,15 @@ def main():
         write_png(os.path.join(block, f"{draw.__name__}.png"), draw(rng("ice_bricks" if "ed_ice_b" in draw.__name__ or "snowy" in draw.__name__ else draw.__name__)))
     write_png(os.path.join(OUT, "entity", "grand_door.png"), grand_door(rng("grand_door")))
     write_png(os.path.join(item, "grand_door.png"), grand_door_item())
+    write_png(os.path.join(OUT, "entity", "arched_door.png"), arched_door(rng("arched_door")))
+    write_png(os.path.join(item, "arched_door.png"), arched_door_item())
     write_png(os.path.join(block, "sugar.png"), sugar_grain(rng("sugar")))
     write_png(os.path.join(item, "coloured_sugar.png"), sugar_heap(rng("coloured_sugar")))
+    write_png(os.path.join(item, "rope.png"), rope_coil(rng("rope"), [(0x5E, 0x42, 0x24), (0x9A, 0x74, 0x42), (0xC2, 0x9A, 0x60), (0xD8, 0xB4, 0x7C)]))
+    write_png(os.path.join(item, "coloured_rope.png"), rope_coil(rng("rope"), [(0x86, 0x86, 0x86), (0xC4, 0xC4, 0xC4), (0xEE, 0xEE, 0xEE), (0xFF, 0xFF, 0xFF)]))
+    write_png(os.path.join(block, "maypole.png"), maypole_stripes(rng("maypole")))
+    write_png(os.path.join(block, "maypole_crown.png"), maypole_crown(rng("maypole_crown")))
+    write_png(os.path.join(block, "naughty_nice_list.png"), list_pages(rng("naughty_nice_list")))
     write_png(os.path.join(block, "fireplace_portal.png"), fireplace_portal())
     with open(os.path.join(block, "fireplace_portal.png.mcmeta"), "w") as f:
         f.write('{\n  "animation": {\n    "frametime": 2\n  }\n}\n')

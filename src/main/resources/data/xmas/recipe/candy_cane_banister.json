@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "xmas:candy_cane",
+    "B": "xmas:candy_cane_bars"
+  },
+  "pattern": [
+    "  C",
+    " CB",
+    "CBB"
+  ],
+  "result": {
+    "count": 8,
+    "id": "xmas:candy_cane_banister"
+  }
+}

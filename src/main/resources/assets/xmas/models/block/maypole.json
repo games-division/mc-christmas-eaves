@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "xmas:block/maypole",
+    "pole": "xmas:block/maypole",
+    "crown": "xmas:block/maypole_crown",
+    "gold": "minecraft:block/gold_block"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            12,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            10,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            8,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#pole",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#pole"
+        }
+      }
+    }
+  ]
+}

@@ -20,9 +20,9 @@ class GrandDoorTest {
 	/** The owner's layout (2026-12-30): nine rows of 7, then 5, then 3. */
 	@Test
 	void theTopStepsIn() {
-		assertEquals(9 * 7 + 5 + 3, GrandDoorBlock.PARTS.stream().distinct().count());
-		assertEquals(5, GrandDoorBlock.PARTS.stream().filter(p -> p.up() == 9).count());
-		assertEquals(3, GrandDoorBlock.PARTS.stream().filter(p -> p.up() == 10).count());
+		assertEquals(9 * 7 + 5 + 3, GrandDoorBlock.GRAND.parts().stream().distinct().count());
+		assertEquals(5, GrandDoorBlock.GRAND.parts().stream().filter(p -> p.up() == 9).count());
+		assertEquals(3, GrandDoorBlock.GRAND.parts().stream().filter(p -> p.up() == 10).count());
 	}
 
 	/** A block only keeps the side the leaf is against, so the way it swings has to come back out of that, open or shut. */

@@ -17,6 +17,7 @@ public class XmasClient implements ClientModInitializer {
 		CustomUnbakedBlockStateModel.register(LightsModel.TYPE, LightsModel.Unbaked.CODEC);
 		CustomUnbakedBlockStateModel.register(StockingModel.TYPE, StockingModel.Unbaked.CODEC);
 		CustomUnbakedBlockStateModel.register(SugarModel.TYPE, SugarModel.Unbaked.CODEC);
+		CustomUnbakedBlockStateModel.register(StairSnowModel.TYPE, StairSnowModel.Unbaked.CODEC);
 		SugarModel.AsItem.register();
 		BlockEntityRendererRegistry.register(ModBlockEntities.LIGHTS, ctx -> new LightsRenderer());
 		BlockEntityRendererRegistry.register(ModBlockEntities.CHRISTMAS_TREE, ctx -> new ChristmasTreeRenderer());
@@ -28,10 +29,14 @@ public class XmasClient implements ClientModInitializer {
 		GiftClient.register();
 		SantaFlightClient.register();
 		TownSwitchScreen.register();
+		NaughtyNiceScreen.register();
+		BlockEntityRendererRegistry.register(ModBlockEntities.MAYPOLE, ctx -> new MaypoleRenderer());
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(SnowPersonModel.LAYER, SnowPersonModel::create);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.GINGERBREAD_WITCH, GingerbreadWitchRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.ICING_BLOB, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.SNOW_PERSON, SnowPersonRenderer::new);
+		TownspersonRenderer.register();
+		ReindeerRenderer.register();
 		BlockEntityRendererRegistry.register(ModBlockEntities.SNOWMAN, SnowPersonRenderer.Still::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.INFLATABLE, ctx -> new InflatableRenderer());
 		BlockEntityRendererRegistry.register(ModBlockEntities.GRAND_DOOR, ctx -> new GrandDoorRenderer());

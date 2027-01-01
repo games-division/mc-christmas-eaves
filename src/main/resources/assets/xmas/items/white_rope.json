@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "xmas:item/coloured_rope",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16383998
+      }
+    ]
+  }
+}

@@ -6,6 +6,15 @@
         "spawns_by_category": {
           "creature": [
             {
+              "type": "xmas:reindeer",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
               "type": "minecraft:polar_bear",
               "weight": 6,
               "count": {

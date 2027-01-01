@@ -59,7 +59,29 @@ public final class ModEntities {
 			EntityType.Builder.<dev.xmas.witch.IcingBlob>of(dev.xmas.witch.IcingBlob::new, MobCategory.MISC)
 					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(ICING_BLOB_KEY));
 
+	private static EntityType<dev.xmas.village.Townsperson> townsperson(String name, float wide, float high, float eyes) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id(name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<dev.xmas.village.Townsperson>of(dev.xmas.village.Townsperson::new, MobCategory.MISC)
+				.noLootTable().sized(wide, high).eyeHeight(eyes).clientTrackingRange(8).build(key));
+	}
+
+	/** The people of Santa's village. */
+	public static final EntityType<dev.xmas.village.Townsperson> ELF = townsperson("elf", 0.5F, 1.25F, 1.0F);
+	public static final EntityType<dev.xmas.village.Townsperson> SANTA = townsperson("santa", 0.6F, 1.95F, 1.65F);
+	public static final EntityType<dev.xmas.village.Townsperson> MRS_CLAUS = townsperson("mrs_claus", 0.6F, 1.85F, 1.6F);
+
+	private static final ResourceKey<EntityType<?>> REINDEER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Xmas.id("reindeer"));
+	public static final EntityType<dev.xmas.reindeer.Reindeer> REINDEER = Registry.register(BuiltInRegistries.ENTITY_TYPE, REINDEER_KEY,
+			EntityType.Builder.<dev.xmas.reindeer.Reindeer>of(dev.xmas.reindeer.Reindeer::new, MobCategory.CREATURE)
+					.sized(1.4F, 1.9F).eyeHeight(1.75F).passengerAttachments(1.66F).clientTrackingRange(10).build(REINDEER_KEY));
+
 	public static void init() {
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(REINDEER, dev.xmas.reindeer.Reindeer.createBaseHorseAttributes());
+		net.minecraft.world.entity.SpawnPlacements.register(REINDEER, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, dev.xmas.reindeer.Reindeer::canSpawn);
+		for (EntityType<dev.xmas.village.Townsperson> type : java.util.List.of(ELF, SANTA, MRS_CLAUS)) {
+			net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(type, dev.xmas.village.Townsperson.createAttributes(type));
+		}
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(GINGERBREAD_WITCH,
 				net.minecraft.world.entity.monster.Witch.createAttributes());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SNOW_PERSON,

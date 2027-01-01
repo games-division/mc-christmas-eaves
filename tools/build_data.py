@@ -1347,6 +1347,14 @@ def tag(kind, ns, name, values):
 
 def tags():
     tag("entity_type", NS, "not_inflatable", [mc("ender_dragon")])  # its renderer needs its flight history
+    for t_ in ("can_equip_saddle", "powder_snow_walkable_mobs", "freeze_immune_entity_types"):
+        tag("entity_type", "minecraft", t_, [x("reindeer")])
+    tag("item", NS, "reindeer_food", ["#minecraft:horse_food", mc("sweet_berries"), mc("moss_block"), mc("moss_carpet"), mc("glow_lichen")])
+    snowy = [mc(n) for n in ("snow", "snow_block", "powder_snow", "ice", "packed_ice", "blue_ice")] + [x("polished_ice"), x("ice_bricks")]
+    tag("block", NS, "reindeer_quick_on", snowy)
+    tag("block", NS, "reindeer_spawnable_on", [mc(n) for n in ("grass_block", "snow_block", "snow", "dirt", "coarse_dirt", "podzol", "moss_block")])
+    for colour, foods in NOSES.items():
+        tag("item", NS, f"rudolph_nose/{colour}", foods)
     warm = [x(HAT)] + [x(f"{d}_jumper") for d in JUMPERS]
     tag("item", "minecraft", "freeze_immune_wearables", warm)  # as leather: no freezing in powder snow
     tag("item", "minecraft", "cauldron_can_remove_dye", warm)
@@ -1384,7 +1392,7 @@ def tags():
     for kind in ("block", "item"):
         tag(kind, "minecraft", "stairs", [x(GB_STAIRS), x(GB_TILE_STAIRS), x("ice_brick_stairs"), x(RED_TILE_STAIRS)])
         tag(kind, "minecraft", "slabs", [x(GB_SLAB), x(GB_TILE_SLAB), x("ice_brick_slab"), x(RED_TILE_SLAB)])
-        tag(kind, "minecraft", "walls", [x(GB_WALL), x("ice_brick_wall")])
+        tag(kind, "minecraft", "walls", [x(GB_WALL), x("ice_brick_wall"), x("candy_cane_wall")])
         tag(kind, "minecraft", "doors", [x(GB_DOOR)])
         tag(kind, "minecraft", "trapdoors", [x(GB_TRAPDOOR)])
     tag("block", "minecraft", "overworld_natural_logs", [x(LOG), x(ROOT_LOG)])
@@ -1392,7 +1400,7 @@ def tags():
     # Blocks items can be hung on (owner, 2026-12-07: any radiata needles).
     tag("block", NS, "ornament_hosts", [x(NEEDLES)])
     tag("block", "minecraft", "mineable/pickaxe", [x(RED_TILES), x(RED_TILE_STAIRS), x(RED_TILE_SLAB), x("ice_bricks"), *(x(n) for n in ICE_VARIATIONS + ICE_CARVINGS), x("ice_brick_stairs"), x("ice_brick_slab"), x(POT), x(LETTERBOX), x(TOWN_SWITCH), x(BARS)])
-    tag("block", "minecraft", "mineable/axe", [x("grand_door"), x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
+    tag("block", "minecraft", "mineable/axe", [x("grand_door"), x("arched_door"), x("maypole"), x(CONTROLLER), x(NIBBLED), x(OVEN), x(YULE_LOG)] + [x(n) for n in GB_NAMES])
     tag("block", "minecraft", "bars", [x(BARS)])
     # What stops rain and snow (and counts as the top of the ground) is a list, not a matter of shape. Our other solid
     # blocks get there through the wood tags, stairs, slabs, walls, doors and so on.
@@ -1488,10 +1496,19 @@ def lang():
                     "reindeer_ice_carving": "Reindeer Ice Carving", "ice_carving": "Four-Sided Ice Carving"}.items():
         out[f"block.{NS}.{n}"] = name
     out[f"block.{NS}.sugar_block"] = "Sugar Block"
+    out[f"block.{NS}.stair_snow"] = "Snow"
     for c in BAUBLE_COLOURS:
         out[f"item.{NS}.{c}_sugar"] = c.replace("_", " ").title() + " Sugar"
+        out[f"item.{NS}.{c}_rope"] = c.replace("_", " ").title() + " Rope"
+    out.update({f"item.{NS}.rope": "Rope", f"block.{NS}.maypole": "Maypole", f"block.{NS}.naughty_nice_list": "Naughty and Nice Lists"})
+    for k, v in {"naughty": "Naughty List", "nice": "Nice List", "nobody": "Nobody", "name": "A player's name", "add_naughty": "Naughty!", "add_nice": "Nice", "left": "Comes off in %s days. Click to cross it off now", "left.one": "Comes off within a day. Click to cross it off now",
+                 "elsewhere": "Santa's lists only mean something in his village", "full": "There's no more room on that list", "caught": "Santa caught you at his lists! You're on the Naughty List, and he's after you!",
+                 "now_nice": "Somebody's put you on Santa's Nice List!", "now_naughty": "Somebody's put you on Santa's Naughty List!", "seen": "You're on the Naughty List, and the elves know it!"}.items(): out[f"{NS}.lists.{k}"] = v
+    for i, v in enumerate(("You're on the Nice List! This is for you.", "Here! Santa said I could give you this.", "For you! No peeking. Oh, go on then."), 1): out[f"{NS}.folk.gift.{i}"] = v
     out[f"block.{NS}.grand_door"] = "Grand Door"
-    out[f"message.{NS}.grand_door.no_room"] = "A grand door needs a space %s wide and %s high"
+    out[f"block.{NS}.arched_door"] = "Arched Door"
+    out[f"block.{NS}.candy_cane_wall"] = "Candy Cane Wall"
+    out[f"message.{NS}.grand_door.no_room"] = "%s: needs a space %s wide and %s high"
     out[f"block.{NS}.fireplace_portal"] = "Fireplace to Frostheim"
     out[f"commands.{NS}.frostheim.go"] = "Players sent to Frostheim: %s"
     out[f"commands.{NS}.frostheim.go.already"] = "Already in Frostheim"
@@ -1501,7 +1518,9 @@ def lang():
     out[f"commands.{NS}.frostheim.snow.off"] = "The snow is stopping in Frostheim"
     out[f"commands.{NS}.frostheim.snow.snowing"] = "It's snowing in Frostheim, for about %s more min"
     out[f"commands.{NS}.frostheim.snow.clear"] = "It's clear in Frostheim, for about %s more min"
-    out[f"commands.{NS}.frostheim.village"] = "The middle of Santa's village is at %s, %s, %s in Frostheim"
+    out[f"commands.{NS}.frostheim.village"] = "The middle of Santa's village is at %s, %s, %s in Frostheim. The workshop: %s"
+    for look, words in (("cream", "cream walls and a red roof"), ("red", "red walls and a white roof"), ("timber", "timber walls and a red roof")):
+        out[f"commands.{NS}.frostheim.village.look.{look}"] = words
     out[f"commands.{NS}.frostheim.village.save"] = "Santa's village saved as %s files in %s"
     out[f"commands.{NS}.frostheim.village.save.failed"] = "Santa's village couldn't be saved: %s"
     out[f"commands.{NS}.frostheim.none"] = "This server has no Frostheim: its data pack may be turned off"
@@ -1659,7 +1678,15 @@ def lang():
     out[f"item.{NS}.{HAT}"] = "Santa Hat"
     for design, (_wool, _colour, name, _motif) in JUMPERS.items():
         out[f"item.{NS}.{design}_jumper"] = name
-    out.update({f"block.{NS}.{BARS}": "Candy Cane Bars", f"block.{NS}.{OVEN}": "Witch's Oven", f"block.{NS}.{CRUMBS}": "Gingerbread Crumbs",
+    out.update({f"entity.{NS}.elf": "Elf", f"entity.{NS}.santa": "Santa", f"entity.{NS}.mrs_claus": "Mrs Claus", f"item.{NS}.{ELF_EGG}": "Elf Spawn Egg",
+                f"entity.{NS}.reindeer": "Reindeer", f"item.{NS}.{REINDEER_EGG}": "Reindeer Spawn Egg",
+                f"{NS}.folk.says": "%s: %s", f"{NS}.folk.asleep": "Zzz…", f"{NS}.folk.busy": "One at a time! You're next.",
+                **__import__("village_trades").lang(), f"{NS}.folk.ouch": "Oi! That's no way to get on the Nice List.",
+                f"{NS}.folk.snow.santa": "Ho ho ho! Right in the beard!", f"{NS}.folk.snow.mrs_claus": "I heard that, dear. Hold still.",
+                f"{NS}.folk.turned": "The whole village has turned on you!", f"{NS}.folk.angry.1": "Naughty List. For good.", f"{NS}.folk.angry.2": "You'll get worse than coal.", f"{NS}.folk.angry.3": "Get out of our village!"})
+    for job, lines in FOLK_LINES.items():
+        for n, line in enumerate(lines): out[f"{NS}.folk.{job}.{n + 1}"] = line
+    out.update({f"block.{NS}.{BARS}": "Candy Cane Bars", f"block.{NS}.{BANISTER}": "Candy Cane Banister", f"block.{NS}.{OVEN}": "Witch's Oven", f"block.{NS}.{CRUMBS}": "Gingerbread Crumbs",
                 f"block.{NS}.{GUMDROP}": "Gumdrop", f"block.{NS}.{NIBBLED}": "Nibbled Gingerbread", f"item.{NS}.{WITCH_HAT}": "Witch's Hat",
                 f"item.{NS}.{GB_MAP}": "Gingerbread Map", f"item.{NS}.{WITCH_EGG}": "Gingerbread Witch Spawn Egg",
                 f"entity.{NS}.gingerbread_witch": "Gingerbread Witch", f"entity.{NS}.icing_blob": "Icing",
@@ -1793,6 +1820,11 @@ def lang():
             "Redstone at the hinge side opens it, away from you, if there's room to swing",
             "Two on the same redstone open together",
         ],
+        "arched_door": [
+            "Click the ground where the hinge goes: it needs 3 wide and 6 high, and 3 behind it to swing",
+            "Two facing each other make a round-topped pair, touching or with one block between them",
+            "Use it to open or shut both, or give it redstone at the hinge side",
+        ],
         "sugar_block": [
             "Craft nine sugar, any colours: the block keeps the pattern",
             "The front faces you. The back is its mirror image, and the edges are striped",
@@ -1831,6 +1863,15 @@ def lang():
             "Join controllers with glowstone dust, anywhere on the server",
             "They all light up together after a countdown",
         ],
+        "maypole": [
+            "Stack them as high as you like",
+            "Right-click with coloured rope: tie on a ribbon, up to 8. One more replaces the oldest",
+            "Sneak + right-click (empty hand): take the newest off",
+            "In Santa's village, the elves dance round theirs with whatever ribbons it has",
+        ],
+        "rope": [
+            "Use on a maypole: tie it on as a ribbon",
+        ],
         "north_pole_letterbox": [
             "Right-click with a Christmas List: post it to Santa",
             "Empty hand: check whether he has your list",
@@ -1863,9 +1904,114 @@ def lang():
     put(f"assets/{NS}/lang/en_us.json", out)
 
 
+def maypole():
+    """The maypole, its ropes, and Santa's lists (owner, 2027-01-01)."""
+    stripes = {f: {"uv": [o, 0, o + 6, 16], "texture": "#pole"} for f, o in (("north", 0), ("west", 6), ("south", 4), ("east", 2))}    # so that they run on round the corners
+    pole = lambda top: {"from": [5, 0, 5], "to": [11, top, 11], "faces": {**{f: {**v, "uv": [v["uv"][0], 16 - top, v["uv"][2], 16]} for f, v in stripes.items()}, "down": {"uv": [5, 5, 11, 11], "texture": "#pole", "cullface": "down"}, "up": {"uv": [5, 5, 11, 11], "texture": "#pole"}}}
+    tex = {"particle": b("maypole"), "pole": b("maypole"), "crown": b("maypole_crown"), "gold": mc("block/gold_block")}
+    put(f"assets/{NS}/models/block/maypole.json", {"parent": mc("block/block"), "textures": tex, "elements": [pole(16)]})
+    put(f"assets/{NS}/models/block/maypole_top.json", {"parent": mc("block/block"), "textures": tex, "elements": [pole(13), cuboid([6, 13, 6], [10, 16, 10], "#gold")] + [
+        cuboid(p, q, "#crown") for p, q in (([2, 9, 2], [14, 13, 5]), ([2, 9, 11], [14, 13, 14]), ([2, 9, 5], [5, 13, 11]), ([11, 9, 5], [14, 13, 11]))]})
+    put(f"assets/{NS}/blockstates/maypole.json", {"variants": {"up=true": {"model": b("maypole_top")}, "up=false": {"model": b("maypole")}}})
+    item_def("maypole", b("maypole_top"))
+    drop_self("maypole")
+    shaped("maypole", "misc", None, ["RLW"], {"R": mc("red_dye"), "L": "#minecraft:logs", "W": mc("white_dye")}, 3)
+    for n in ("rope", "coloured_rope"):
+        put(f"assets/{NS}/models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{n}"}})
+    item_def("rope", f"{NS}:item/rope")
+    shaped("rope", "misc", None, ["S", "S", "S"], {"S": mc("string")})
+    for c, rgb in SUGAR_TINTS.items():
+        put(f"assets/{NS}/items/{c}_rope.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/coloured_rope", "tints": [{"type": "minecraft:constant", "value": rgb}]}})
+        recipe(f"{c}_rope", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "coloured_rope", "ingredients": [x("rope"), mc(f"{c}_dye")], "result": {"id": x(f"{c}_rope")}})
+    wood = lambda t, uv=(0, 0, 16, 16): {"uv": list(uv), "texture": t}
+    sides = ("north", "south", "east", "west")
+    put(f"assets/{NS}/models/block/naughty_nice_list.json", {"parent": mc("block/block"), "textures": {
+        "particle": mc("block/dark_oak_planks"), "base": mc("block/dark_oak_planks"), "post": mc("block/mangrove_planks"), "gold": mc("block/gold_block"), "top": b("naughty_nice_list")}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 2, 16], "faces": {**{f: wood("#base", (0, 6, 16, 8)) for f in sides}, "up": wood("#base"), "down": {**wood("#base"), "cullface": "down"}}},
+        cuboid([4, 2, 4], [12, 13, 12], "#post", " ".join(sides)), cuboid([3.5, 2, 3.5], [12.5, 3, 12.5], "#gold", "north south east west up"),
+        {"from": [0.0125, 12, 3], "to": [15.9875, 15, 16], "rotation": {"angle": -22.5, "axis": "x", "origin": [8, 8, 8]}, "faces": {**{f: wood("#base", (0, 0, 16, 3)) for f in sides}, "down": wood("#base", (0, 0, 16, 13)), "up": {**wood("#top", (0, 0, 16, 13)), "rotation": 180}}}]})
+    put(f"assets/{NS}/blockstates/naughty_nice_list.json", {"variants": {f"facing={d}": {"model": b("naughty_nice_list"), **({"y": y} if y else {})} for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    item_def("naughty_nice_list", b("naughty_nice_list"))
+    put(f"data/{NS}/loot_table/nice_gift.json", {"type": "minecraft:gift", "random_sequence": x("nice_gift"), "pools": [
+        {"rolls": 2, "entries": [ours("candy_cane", 4, 2, 5), ours("gingerbread_man", 3, 1, 3), ours("fruit_mince_pie", 3, 1, 3), item("cookie", 3, 3, 8), ours("marshmallow", 2, 2, 4)]},
+        {"rolls": 1, "entries": [*(ours(f"{c}_bauble", 1, 1, 3) for c in ("red", "green", "yellow", "white")), *(ours(f"{c}_rope", 1, 1, 2) for c in ("red", "green", "yellow", "white")), item("snowball", 3, 4, 16)]},
+        {"rolls": 1, "entries": [item("emerald", 5, 1, 3), item("gold_ingot", 4, 1, 3), item("iron_ingot", 4, 2, 5), item("experience_bottle", 3, 1, 4), item("diamond", 1)]}]})
+
+
 # ---------------------------------------------------------------- the witch's house (0.26.0; the houses themselves: build_houses.py)
 
+BANISTER = "candy_cane_banister"
 BARS, OVEN, CRUMBS, GUMDROP, NIBBLED = "candy_cane_bars", "witch_oven", "gingerbread_crumbs", "gumdrop", "nibbled_gingerbread"
+ELF_EGG, REINDEER_EGG = "elf_spawn_egg", "reindeer_spawn_egg"
+# What each food does to Rudolph's nose (owner: different foods and flowers, different colours). Any other gets a colour of its own (Nose.java).
+NOSES = {
+    "red": [mc("apple"), mc("beetroot"), mc("beetroot_soup"), mc("sweet_berries"), mc("poppy"), mc("red_tulip"), mc("rose_bush")],
+    "orange": [mc("carrot"), mc("pumpkin_pie"), x("ham_slice"), mc("orange_tulip")],
+    "yellow": [mc("potato"), mc("baked_potato"), mc("bread"), mc("wheat"), mc("hay_block"), mc("glow_berries"), x("glow_candy_cane"), mc("dandelion"), mc("sunflower"), mc("wildflowers")],
+    "gold": [mc("golden_carrot"), mc("golden_apple"), mc("enchanted_golden_apple"), mc("golden_dandelion")],
+    "green": [mc("dried_kelp"), mc("poisonous_potato"), mc("rotten_flesh"), mc("moss_block"), mc("moss_carpet"), mc("glow_lichen"), x("sour_apple_candy_cane")],
+    "blue": [mc("cod"), mc("cooked_cod"), mc("tropical_fish"), mc("cornflower")],
+    "purple": [mc("chorus_fruit"), mc("spider_eye"), x("chorus_candy_cane"), x("fruit_mince_pie"), mc("chorus_flower")],
+    "pink": [mc("melon_slice"), mc("salmon"), mc("cooked_salmon"), x("watermelon_candy_cane"), mc("pink_tulip"), mc("peony"), mc("pink_petals"), mc("cherry_leaves"), mc("spore_blossom"), mc("cactus_flower")],
+    "white": [mc("sugar"), mc("mushroom_stew"), x("marshmallow"), x("pavlova_slice"), mc("white_tulip"), mc("lily_of_the_valley")],
+    "brown": [mc("cookie"), x("gingerbread_man"), x("gingerbread_woman"), x("chocolate_cake_slice"), x("turkey_leg"), x("turkey_slice")],
+    "candy": [x("candy_cane")],
+    "rainbow": [mc("suspicious_stew"), mc("cake"), x("fruit_cake_slice")],
+    # Only flowers do these.
+    "sky": [mc("blue_orchid")],
+    "magenta": [mc("allium"), mc("lilac"), mc("flowering_azalea"), mc("flowering_azalea_leaves")],
+    "cyan": [mc("pitcher_plant")],
+    "lime": [mc("mangrove_propagule")],
+    "silver": [mc("azure_bluet"), mc("oxeye_daisy"), mc("closed_eyeblossom")],
+    "black": [mc("wither_rose")],
+    "ember": [mc("torchflower"), mc("open_eyeblossom")],
+}
+# What the people of Santa's village say when you talk to them, by job: two each, and six anyone might say.
+FOLK_LINES = {
+    "any": ["Merry Christmas! Yes, we say it all year.", "Mind the ice by the pond. I didn't, once.", "Have you tried the cocoa? Have you tried a second cocoa?", "The carol singers are out by the pond at sunset.", "Lost? Everything ends up at the square sooner or later.", "Wear a jumper out there. The cold bites, and so do some of the locals."],
+    "santa": ["Ho ho ho! You've come a long way. Warm your boots by the fire.", "I've checked the list twice. You're on the good side of it. Just."],
+    "mrs_claus": ["You look half frozen, dear. There's something in the oven.", "He says he's only tasting them. Eleven, so far."],
+    "toymaker": ["Two hundred trains today. One of them goes sideways.", "If it squeaks it's finished. If it rattles, it isn't."],
+    "wrapper": ["The trick is to hold the ribbon with your third hand.", "Never ask me to wrap a bicycle."],
+    "painter": ["Red, then green, then red. I dream in red and green.", "Wet paint! No, that one too."],
+    "tester": ["Somebody has to play with them. I don't make the rules.", "Bounced it four hundred times. Still bounces."],
+    "librarian": ["Every letter ever sent is up here somewhere. Shh.", "Overdue books come back in stockings, mostly."],
+    "tailor": ["Teddy bears, mostly. It's all in the ears.", "Stand still a moment, you've a thread loose."],
+    "clerk": ["Another one asking for a horse. There's always one asking for a horse.", "We answer every letter, you know. My hand is killing me."],
+    "cook": ["Taste this. Too much nutmeg? No such thing.", "Forty for lunch, and they all want seconds."],
+    "stallholder": ["Roll up! Well, walk up. No running, it's icy.", "Two for the price of three. Wait. Other way round."],
+    "porter": ["Mind your backs! Mind your fronts!", "This one's ticking. I'm told that's normal."],
+    "decorator": ["It needs more lights. It always needs more lights.", "Left a bit. No, the tree. Move the tree."],
+    "shopper": ["Only popped out for one thing. That was this morning.", "Don't look in the bag. It might be for you."],
+    "visitor": ["We come in every week. Every day, in December.", "Have you seen the size of that tree?"],
+    "musician": ["Drums are the worst to tune. Nobody can tell when you've done it.", "Listen. That's a proper jingle, that is."],
+    "doctor": ["This bear will make a full recovery.", "One arm, two buttons and a bit of a cuddle. Good as new."],
+    "packer": ["Heavy ones at the bottom. You'd think it was obvious.", "They all fit in one sack. Don't ask me how."],
+    "miner": ["Coal's for the naughty ones. And the boiler.", "Fewer lumps every year. I like to think it's my speeches."],
+    "groom": ["Rudolph will eat anything, even the flowers. You can tell what he had by his nose.", "Polished the runners this morning. Have a look at that shine."],
+    "sweeper": ["It snows, I shovel. It snows. I shovel.", "You'd be amazed what falls off a sleigh."],
+    "postie": ["Parcel for next door. It's always for next door.", "Neither snow nor more snow."],
+    "gatekeeper": ["Evening. Nice or naughty? Only joking. We know already.", "Nothing nasty gets past these walls."],
+    "gardener": ["Tulips, in the snow! The trick is to sing to them.", "Red leaves, yellow leaves. I like a bit of colour."],
+    "apprentice": ["Watch this! No, wait. Watch this!", "I'm only falling over on purpose."],
+    "dancer": ["Over, under, over, under. Don't talk to me, I'll lose count.", "The ribbons plait themselves. We just run round after them."],
+    "singer": ["Mi mi mi. Can't talk, saving my voice.", "Fa la la la la. It's harder than it sounds."],
+    "confectioner": ["Every stripe is pulled by hand.", "One for the jar, one for me."],
+    "cocoa_maker": ["Marshmallow on top? That wasn't really a question.", "Stir it clockwise. Anticlockwise makes it sulk."],
+    "glassblower": ["Look, don't touch. All right, touch one.", "It's all puff and patience."],
+    "knitter": ["Knit one, purl one, drop one, say a word I shan't repeat.", "The itchier it is, the more it was made with love."],
+    "candlemaker": ["Mind the wicks.", "Light one of these in your window and somebody will find you."],
+    "star_maker": ["This one's for the top of a tree. They all are.", "Gold's easy. It's the twinkle that takes all day."],
+    "baker": ["Fresh out! Mind, they're hot.", "The gingerbread men keep trying to leave."],
+    "potter": ["Every mug holds exactly one more marshmallow than it should.", "Plate for the cookies, mug for the cocoa. Santa's particular."],
+    "florist": ["Holly, ivy, and a bow the size of your head.", "Hang it on the door and the door cheers up."],
+    "clockmaker": ["It's nearly Christmas. It's always nearly Christmas.", "Tick, tock. In that order."],
+    "bellfounder": ["Give it a ring. Go on.", "Every sleigh bell in the world started here."],
+    "balloonist": ["Stand back, it's nearly full.", "If it hisses, run."],
+    "armourer": ["Not everything out there is made of snow and sugar.", "We don't put these ones in stockings."],
+    "shopkeeper": ["Everything on the shelf was made on this street.", "Take your time. Have a rummage."],
+    "innkeeper": ["There's a bed made up and a fire lit.", "Wipe your boots, find a chair."],
+}
 WITCH_HAT, GB_MAP, WITCH_EGG = "witch_hat", "gingerbread_map", "gingerbread_witch_spawn_egg"
 GUMDROP_COLOURS = ("red", "green", "yellow", "purple")
 
@@ -1890,6 +2036,18 @@ def witch_house_assets():
         {"when": {d: "true"}, "apply": variant(w(part), 0, y)} for d, part, y in (("north", "side", 0), ("east", "side", 90), ("south", "side_alt", 0), ("west", "side_alt", 90))]})
     put(f"assets/{NS}/models/item/{BARS}.json", {"parent": mc("item/generated"), "textures": {"layer0": b(BARS)}})
     item_def(BARS, f"{NS}:item/{BARS}")
+    # The banister, going up to the north: two balusters and a rail on the slope, on the left or the right (BanisterBlock).
+    cane = b("giant_candy_cane")
+    for side, x0 in (("left", .5), ("right", 13)):
+        part = lambda frm, to, uv, **more: {"from": frm, "to": to, "faces": {f: {"texture": "#cane", "uv": uv.get(f, uv["all"])} for f in ("north", "south", "east", "west", "up", "down") if f not in more.pop("skip", ())}, **more}
+        rail = part([x0, 4.4, -3.31], [x0 + 2.5, 6.9, 19.31], {"all": [0, 0, 16, 2.5], "up": [0, 0, 2.5, 16], "down": [0, 0, 2.5, 16], "north": [0, 0, 2.5, 2.5], "south": [0, 0, 2.5, 2.5]},
+                    rotation={"origin": [8, 5.65, 8], "axis": "x", "angle": 45})
+        posts = [part([x0 + .5, y0, z - .75], [x0 + 2, y1, z + .75], {"all": [n * 4, 16 - (y1 - y0), n * 4 + 1.5, 16], "up": [0, 0, 1.5, 1.5], "down": [0, 0, 1.5, 1.5]}) for n, (z, y0, y1) in enumerate(((12, -8, 1.65), (4, 0, 9.65)))]
+        put(f"assets/{NS}/models/block/{BANISTER}_{side}.json", {"parent": mc("block/block"), "ambientocclusion": False, "textures": {"cane": cane, "particle": cane}, "elements": [rail, *posts]})
+    put(f"assets/{NS}/blockstates/{BANISTER}.json", {"multipart": [{"when": {"facing": f, "side": f"{side}|both"}, "apply": variant(b(f"{BANISTER}_{side}"), 0, y)} for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)) for side in ("left", "right")]})
+    put(f"assets/{NS}/models/item/{BANISTER}.json", {"parent": b(f"{BANISTER}_left"), "display": {"gui": {"rotation": [0, 90, 0], "translation": [0, 2.4, 0], "scale": [.85, .85, .85]},
+        "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [.3, .3, .3]}, "fixed": {"rotation": [0, 90, 0], "translation": [0, 1, 0], "scale": [.6, .6, .6]}}})
+    item_def(BANISTER, f"{NS}:item/{BANISTER}")
     # The oven, drawn facing south: a mouth with a fire in it below, and a domed hood above. The boxes match WitchOvenBlock's shape.
     t = {"particle": b(OVEN), "brick": b(OVEN), "icing": b("icing"), "embers": mc("block/magma"), "fire": mc("block/campfire_fire"), "red": mc("block/red_concrete"),
          "black": mc("block/coal_block")}
@@ -1949,7 +2107,7 @@ def witch_house_assets():
     for i in range(6):  # drips
         hat += [cuboid([-3 + 4 * i, 12.6 + i % 2 * 0.8, -3.95], [-1.4 + 4 * i, 14, -2.65], "#icing"), cuboid([-3 + 4 * i, 12.6 + (i + 1) % 2 * 0.8, 18.65], [-1.4 + 4 * i, 14, 19.95], "#icing")]
     put(f"assets/{NS}/models/item/{WITCH_HAT}_worn.json", {"textures": {"particle": b(GB), "felt": b(GB), "icing": b("icing"), "band": b("giant_candy_cane"), "buckle": mc("block/yellow_concrete")}, "elements": hat})
-    for name in (WITCH_HAT, GB_MAP, WITCH_EGG):
+    for name in (WITCH_HAT, GB_MAP, WITCH_EGG, ELF_EGG, REINDEER_EGG):
         put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
         item_def(name, f"{NS}:item/{name}")
     put(f"assets/{NS}/items/{WITCH_HAT}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
@@ -2001,16 +2159,20 @@ def witch_house_data():
         {"rolls": 1, "entries": [nothing(1), ours("gingerbread_jumper", 1)]},
         {"rolls": 2, "entries": [item("emerald", 3, 2, 6), item("diamond", 1, 1, 2), item("experience_bottle", 2, 3, 6)]}], "gift")
     more = {"type": "minecraft:enchanted_count_increase", "count": few(0, 1), "enchantment": "minecraft:looting"}
+    table("entities/reindeer", [{"rolls": 1, "entries": [item("leather", 1, 0, 2, more)]}], "entity")
     table("entities/gingerbread_witch", [
         {"rolls": 1, "entries": [ours(GB, 1, 1, 3, more)]}, {"rolls": 1, "entries": [ours("white_icing", 1, 0, 4, more), ours("pink_icing", 1, 0, 4, more), ours("red_icing", 1, 0, 4, more)]},
         {"rolls": 1, "entries": [nothing(1), item("sugar", 1, 1, 3, more), item("glowstone_dust", 1, 1, 2, more)]}], "entity")
     for n in (BARS, GUMDROP, CRUMBS):
         drop_self(n)
+    loot(BANISTER, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(BANISTER), "modifier": {"type": "minecraft:set_count", "count": 2,
+        "condition": {"type": "minecraft:match_block", "blocks": x(BANISTER), "state": {"side": "both"}}}}]}])
     loot(OVEN, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(OVEN),
         "condition": {"type": "minecraft:match_block", "blocks": x(OVEN), "state": {"half": "lower"}}}]}])
     loot(NIBBLED, [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x(CRUMBS)}]}])
     # Proposed recipes. The hat and the oven's owner have to be found.
     shaped(BARS, "building", None, ["CCC", "CCC"], {"C": x("candy_cane")}, 16)
+    shaped(BANISTER, "building", None, ["  C", " CB", "CBB"], {"C": x("candy_cane"), "B": x(BARS)}, 8)
     shaped(OVEN, "misc", None, ["III", "GFG", "GGG"], {"I": x("white_icing"), "G": x(GB_BLOCK), "F": mc("furnace")})
     recipe(CRUMBS, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [x(GB)], "result": {"count": 4, "id": x(CRUMBS)}})
     recipe(GUMDROP, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [mc("sugar"), mc("sugar"), mc("sweet_berries")], "result": {"count": 4, "id": x(GUMDROP)}})
@@ -2052,15 +2214,15 @@ ORES = [mc(n) for n in ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower
 # Every biome lists shared features in the same order: the game refuses to load a world where two disagree.
 POLE_BIOMES = {
     "ice_fields": {"surface": [x("pole_pond"), x("pole_arch"), x("pole_ridge"), x("pole_dune"), mc("ice_spike"), mc("ice_patch")], "plants": [x("pole_ice_boulder"), x("pole_snow_drift"), mc("patch_berry_rare"), x("trees_pole_spruce")],
-                   "animals": [("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
+                   "animals": [(x("reindeer"), 2, 2, 4), ("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
     "tundra": {"surface": [x("pole_open_pond"), x("pole_crag_small")],
                "plants": [x("pole_boulder"), x("trees_dwarf_spruce"), x("pole_fallen_spruce"), mc("patch_red_shrub"), mc("patch_grass_taiga_2"), x("pole_lichen"),
                           x("pole_heath"), x("pole_poppies"), mc("patch_berry_common")], "snow": False,
-               "animals": [("fox", 8, 2, 4), ("rabbit", 10, 2, 3), ("polar_bear", 1, 1, 2)], "grass": "#9a8f55"},
+               "animals": [(x("reindeer"), 20, 3, 6), ("fox", 6, 2, 4), ("rabbit", 8, 2, 3), ("polar_bear", 1, 1, 2)], "herds": 0.14, "grass": "#9a8f55"},
     "candy_forest": {"surface": [], "plants": [x("trees_candy_cane"), x("trees_gingerbread"), x("pole_gumdrops")], "animals": [("rabbit", 6, 2, 3)],
                      "sky": "#f2b8d8", "fog": "#ffe3f0", "water": "#6b3a1e"},
     "snowy_pine_forest": {"surface": [], "plants": [x("trees_pole_radiata"), mc("trees_taiga"), mc("patch_berry_common")],
-                          "animals": [("fox", 8, 2, 4), ("rabbit", 6, 2, 3)]},
+                          "animals": [(x("reindeer"), 9, 2, 4), ("fox", 8, 2, 4), ("rabbit", 6, 2, 3)], "herds": 0.08},
     "frozen_sea": {"icebergs": [mc("iceberg_packed"), mc("iceberg_blue")], "surface": [mc("blue_ice")], "plants": [], "modifier": "frozen",
                    "animals": [("polar_bear", 2, 1, 2)], "water": "#3938c9"},
     "ice_mountains": {"surface": [x("pole_crag"), x("pole_serac"), x("pole_fall"), x("pole_dune")], "plants": [x("trees_dwarf_spruce_rare")], "animals": [("goat", 5, 1, 3)]},
@@ -2069,7 +2231,7 @@ POLE_BIOMES = {
 
 def pole_biome(name, b_):
     def spawns(kinds):
-        return [{"type": mc(kind), "weight": w, "count": lo if lo == hi else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}}
+        return [{"type": kind if ":" in kind else mc(kind), "weight": w, "count": lo if lo == hi else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}}
                 for kind, w, lo, hi in kinds]
     # No creepers or endermen (proposed). The ice skeleton will take the stray's place.
     mobs = {"creature": spawns(b_["animals"]), "monster": spawns([("stray", 80, 2, 4), ("skeleton", 30, 1, 3), ("zombie", 30, 1, 3), ("spider", 30, 1, 3)]),
@@ -2270,9 +2432,15 @@ def frostheim():
 
     # Tags.
     tag("block", NS, "fireplace_frame", [mc("bricks")])
+    tag("block", NS, "chimney_bricks", ["#minecraft:stone_bricks"] + [mc(k) for k in (
+        "bricks mud_bricks nether_bricks cracked_nether_bricks chiseled_nether_bricks red_nether_bricks cinnabar_bricks sulfur_bricks end_stone_bricks quartz_bricks prismarine_bricks resin_bricks chiseled_resin_bricks "
+        "deepslate_bricks cracked_deepslate_bricks deepslate_tiles cracked_deepslate_tiles chiseled_deepslate cobbled_deepslate polished_deepslate polished_blackstone_bricks cracked_polished_blackstone_bricks "
+        "chiseled_polished_blackstone polished_blackstone blackstone tuff_bricks chiseled_tuff_bricks polished_tuff cobblestone mossy_cobblestone granite polished_granite diorite polished_diorite andesite "
+        "polished_andesite sandstone cut_sandstone smooth_sandstone chiseled_sandstone red_sandstone cut_red_sandstone smooth_red_sandstone chiseled_red_sandstone").split()]
+        + [x(k) for k in ("gingerbread_block", "candy_cane_block", "ice_bricks", *ICE_VARIATIONS, RED_TILES)])
     # Kept clear of snow in Santa's village: what tools/build_village.py paves and builds with.
-    tag("block", NS, "village_paving", [x(n) for n in (RED_TILES, "ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
-        "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks")])
+    tag("block", NS, "village_paving", [x(n) for n in ("ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
+        "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks", "bricks", "quartz_bricks", "quartz_block")])
     tag("block", "minecraft", "portals", [x("fireplace_portal")])
     tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
     tag("worldgen/biome", "minecraft", "polar_bears_spawn_on_alternate_blocks", [x("ice_fields"), x("frozen_sea")])
@@ -2305,11 +2473,16 @@ def frostheim():
     item_def(YULE_LOG, b(YULE_LOG))
     drop_self(YULE_LOG)
     # Coloured sugar and patterned sugar blocks (owner, 2026-12-30). SugarModel draws the block, placed and held.
+    # Snow on stairs (StairSnowModel): no item, and a shovel gets a snowball from it, as from the game's.
+    put(f"assets/{NS}/blockstates/stair_snow.json", {"variants": {"": {"fabric:type": f"{NS}:stair_snow"}}})
+    tag("block", "minecraft", "mineable/shovel", [x("stair_snow")])
+    loot("stair_snow", [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:snowball"}]}])
     put(f"assets/{NS}/blockstates/sugar_block.json", {"variants": {"": {"fabric:type": f"{NS}:sugar"}}})
     put(f"assets/{NS}/models/item/sugar_block.json", {"parent": mc("block/block"), "textures": {"particle": b("sugar")}})
     put(f"assets/{NS}/items/sugar_block.json", {"model": {"type": "minecraft:special", "base": f"{NS}:item/sugar_block", "model": {"type": f"{NS}:sugar"}}})
     loot("sugar_block", [{"rolls": 1, "condition": SURVIVES, "entries": [{"type": "minecraft:item", "name": x("sugar_block"), "modifier": {
         "type": "minecraft:copy_components", "source": "block_entity", "include": [x("sugar_pattern")]}}]}])
+    maypole()
     recipe("sugar", {"type": f"{NS}:sugar"})  # any dyeing and any pattern; the rest are for the recipe book
     put(f"assets/{NS}/models/item/coloured_sugar.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/coloured_sugar"}})
     for c, rgb in SUGAR_TINTS.items():
@@ -2322,6 +2495,11 @@ def frostheim():
         recipe(name, {"type": "minecraft:crafting_shaped", "category": "building", "group": "sugar_block", "pattern": rows,
                       "key": {k: v for k, v in key.items() if k in "".join(rows)},
                       "result": {"count": 1, "id": x("sugar_block"), "components": {x("sugar_pattern"): [{"S": "sugar", "R": "red"}[k] for k in "".join(rows)]}}})
+    # For the tops of striped chimneys (owner, 2026-12-31).
+    wall("candy_cane_wall", "giant_candy_cane")
+    drop_self("candy_cane_wall")
+    shaped("candy_cane_wall", "building", None, ["###", "###"], {"#": x("candy_cane_block")}, 6)
+    recipe("candy_cane_wall_from_stonecutting", {"type": "minecraft:stonecutting", "ingredient": x("candy_cane_block"), "result": {"count": 1, "id": x("candy_cane_wall")}})
     # Red roof tiles (owner, 2026-12-30).
     simple(RED_TILES, mc("block/cube_all"), {"all": b(RED_TILES)})
     item_def(RED_TILES, b(RED_TILES))
@@ -2376,6 +2554,12 @@ def frostheim():
     item_def("grand_door", f"{NS}:item/grand_door")
     drop_self("grand_door")
     shaped("grand_door", "redstone", None, ["PIP", "PGP", "PIP"], {"P": "#minecraft:planks", "I": mc("iron_ingot"), "G": mc("gold_ingot")})
+    put(f"assets/{NS}/models/block/arched_door.json", {"textures": {"particle": mc("block/dark_oak_planks")}})
+    put(f"assets/{NS}/blockstates/arched_door.json", {"variants": {"": {"model": b("arched_door")}}})
+    put(f"assets/{NS}/models/item/arched_door.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/arched_door"}})
+    item_def("arched_door", f"{NS}:item/arched_door")
+    drop_self("arched_door")
+    shaped("arched_door", "redstone", None, ["PG", "PP", "PP"], {"P": "#minecraft:planks", "G": mc("gold_ingot")})
     shaped(YULE_LOG, "misc", None, [" B ", "LLL", " P "], {"B": mc("sweet_berries"), "L": f"#{NS}:{W}_logs", "P": mc("blaze_powder")})
     portal = "fireplace_portal"
     put(f"assets/{NS}/models/block/{portal}.json", {"textures": {"particle": b(portal), "portal": b(portal)}, "elements": [
@@ -2388,6 +2572,10 @@ if __name__ == "__main__":
     witch_house_assets()
     witch_house_data()
     frostheim()
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import village_trades
+    village_trades.write(put)
     loot_tables()
     gameplay_loot()
     recipes()

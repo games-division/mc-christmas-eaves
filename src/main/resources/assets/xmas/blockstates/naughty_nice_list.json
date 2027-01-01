@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xmas:block/naughty_nice_list"
+    },
+    "facing=east": {
+      "model": "xmas:block/naughty_nice_list",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xmas:block/naughty_nice_list",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xmas:block/naughty_nice_list",
+      "y": 270
+    }
+  }
+}

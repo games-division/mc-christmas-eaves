@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "#minecraft:planks",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "PG",
+    "PP",
+    "PP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmas:arched_door"
+  }
+}

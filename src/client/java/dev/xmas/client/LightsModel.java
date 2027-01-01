@@ -90,9 +90,11 @@ public final class LightsModel implements BlockStateModel {
 		if (d == null || d.isEmpty()) {
 			return;
 		}
+		int walls = 0; // which sides have a block against them, so that nobody sees what faces that way
+		for (Direction side : Direction.values()) if (level.getBlockState(pos.relative(side)).isSolidRender()) walls |= 1 << side.get3DDataValue();
 		LightGeometry.Layout layout = LightGeometry.layout(d, pos.getX(), pos.getY(), pos.getZ());
 		for (LightGeometry.Box b : layout.wire()) {
-			box(emitter, b, 0xFF000000 | b.rgb(), ChunkSectionLayer.CUTOUT);
+			box(emitter, b, 0xFF000000 | b.rgb(), ChunkSectionLayer.CUTOUT, walls);
 		}
 		for (LightGeometry.Rope r : layout.ropes()) {
 			rope(emitter, r);
@@ -110,7 +112,7 @@ public final class LightsModel implements BlockStateModel {
 		if (data instanceof LightsData.Steady) {
 			for (LightGeometry.Bulb b : layout.bulbs()) {
 				if (b.drop() < 0) {
-					glowing(emitter, b.box());
+					glowing(emitter, b.box(), walls);
 				}
 			}
 			return;
@@ -119,7 +121,7 @@ public final class LightsModel implements BlockStateModel {
 			return; // the renderer draws the bulbs: glass in the mesh would be drawn over their glow and wash it out
 		}
 		for (LightGeometry.Bulb b : layout.bulbs()) {
-			box(emitter, b.box(), glass(b.box().rgb()), ChunkSectionLayer.TRANSLUCENT);
+			box(emitter, b.box(), glass(b.box().rgb()), ChunkSectionLayer.TRANSLUCENT, walls);
 		}
 	}
 
@@ -156,13 +158,13 @@ public final class LightsModel implements BlockStateModel {
 		int axis = Edges.axis(r.edge());
 		// The two directions across it. Upright "across" (not square to the line) keeps one block's swag meeting the next.
 		int across = axis == Edges.X ? Edges.Z : Edges.X, up = axis == Edges.Y ? Edges.Z : Edges.Y;
-		int steps = LightGeometry.sags(r.edge()) ? 8 : 4;
+		int steps = LightGeometry.sags(r.edge()) ? 4 : 1; // as many as it takes to look curved: there may be thousands in view
 		Material.Baked sprite = ropes.get(r.kind());
 		for (int plane = 0; plane < 3; plane++) {
 			double a = Math.PI * plane / 3;
 			float dx = (float) Math.cos(a) * ROPE_HALF, dy = (float) Math.sin(a) * ROPE_HALF;
 			int shade = plane == 0 ? 0xFFD0D0D0 : plane == 1 ? 0xFFFFFFFF : 0xFFE8E8E8;
-			float slide = plane * 0.25f; // so the strips' patterns don't line up
+			boolean mirrored = plane == 1; // so the strips' patterns don't line up
 			for (int i = 0; i < steps; i++) {
 				float t0 = (float) i / steps, t1 = (float) (i + 1) / steps;
 				float[][] c = new float[4][];
@@ -172,7 +174,7 @@ public final class LightsModel implements BlockStateModel {
 					c[n][across] += side * dx;
 					c[n][up] += side * dy;
 				}
-				float v0 = plane == 1 ? 0.5f : 0, u0 = (t0 + slide) % 1, u1 = u0 + t1 - t0;
+				float v0 = plane == 1 ? 0.5f : 0, u0 = mirrored ? 1 - t0 : t0, u1 = mirrored ? 1 - t1 : t1;
 				for (boolean back : new boolean[] {false, true}) {
 					for (int n = 0; n < 4; n++) {
 						int k = back ? 3 - n : n;
@@ -220,12 +222,13 @@ public final class LightsModel implements BlockStateModel {
 	}
 
 	/** A bulb that stays lit: as {@link LightsRenderer} draws one, a little bigger and at full brightness. */
-	private void glowing(QuadEmitter e, LightGeometry.Box b) {
+	private void glowing(QuadEmitter e, LightGeometry.Box b, int walls) {
 		float g = LightsRenderer.GROW;
 		float[] lo = {b.x0() - g, b.y0() - g, b.z0() - g}, hi = {b.x1() + g, b.y1() + g, b.z1() + g};
 		int argb = lit(0xFF000000 | b.rgb());
 		for (Direction face : Direction.values()) {
 			int f = face.get3DDataValue(), axis = Edges.axisOfFace(f), up = axis == Edges.Y ? Edges.Z : Edges.Y, across = 3 - axis - up;
+			if ((walls >> f & 1) == 1) continue;
 			boolean high = Edges.positive(f), flip = high == (axis != Edges.Z);
 			for (int n = 0; n < 4; n++) {
 				int c = flip ? 3 - n : n;
@@ -247,14 +250,14 @@ public final class LightsModel implements BlockStateModel {
 		}
 	}
 
-	private void box(QuadEmitter e, LightGeometry.Box b, int argb, ChunkSectionLayer layer) {
+	private void box(QuadEmitter e, LightGeometry.Box b, int argb, ChunkSectionLayer layer, int walls) {
 		float x0 = b.x0(), y0 = b.y0(), z0 = b.z0(), x1 = b.x1(), y1 = b.y1(), z1 = b.z1();
-		quad(e, Direction.DOWN, argb, layer, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
-		quad(e, Direction.UP, argb, layer, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-		quad(e, Direction.NORTH, argb, layer, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
-		quad(e, Direction.SOUTH, argb, layer, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
-		quad(e, Direction.WEST, argb, layer, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
-		quad(e, Direction.EAST, argb, layer, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+		if ((walls >> 0 & 1) == 0) quad(e, Direction.DOWN, argb, layer, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+		if ((walls >> 1 & 1) == 0) quad(e, Direction.UP, argb, layer, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+		if ((walls >> 2 & 1) == 0) quad(e, Direction.NORTH, argb, layer, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+		if ((walls >> 3 & 1) == 0) quad(e, Direction.SOUTH, argb, layer, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+		if ((walls >> 4 & 1) == 0) quad(e, Direction.WEST, argb, layer, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+		if ((walls >> 5 & 1) == 0) quad(e, Direction.EAST, argb, layer, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
 	}
 
 	private void quad(QuadEmitter e, Direction face, int argb, ChunkSectionLayer layer, float ax, float ay, float az, float bx, float by, float bz,

@@ -228,18 +228,23 @@ class WitchHouseTest {
 			}
 		};
 		BlockPos oven = new BlockPos(0, 1, 0);
-		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock));
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)));
 		for (int y = 2; y < 6; y++) {
 			world.put(new BlockPos(0, y, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
-			assertEquals(new BlockPos(0, y, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock));
+			assertEquals(new BlockPos(0, y, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)));
 		}
 		world.put(new BlockPos(0, 6, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "blocked off");
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)), "blocked off");
 		world.put(new BlockPos(0, 7, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
-		assertEquals(new BlockPos(0, 7, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "through the roof");
+		assertEquals(new BlockPos(0, 7, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)), "through the roof");
 		world.put(new BlockPos(0, 7, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 		world.put(new BlockPos(0, 8, 0), ModBlocks.GINGERBREAD_WALL.defaultBlockState());
-		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock), "two blocks thick");
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)), "two blocks thick");
+		world.put(new BlockPos(0, 6, 0), net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState());
+		world.put(new BlockPos(0, 7, 0), net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState());
+		assertEquals(new BlockPos(0, 8, 0), WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)), "brick, with a wall on top");
+		world.put(new BlockPos(0, 8, 0), net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState());
+		assertNull(WitchOvenBlock.chimneyTop(level, oven, b -> b.getBlock() instanceof net.minecraft.world.level.block.WallBlock, b -> b.is(net.minecraft.world.level.block.Blocks.BRICKS)), "brick at the top lets nothing out");
 	}
 
 	private static final int NEAREST = 16, FURTHEST = 24;

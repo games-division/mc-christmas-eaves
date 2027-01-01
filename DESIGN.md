@@ -787,7 +787,7 @@ Owner: gingerbread houses in the wild with a witch, a chest of Christmas things 
 
 - **Clear of villages:** the owner found a house on top of a village house. The structure set now has an exclusion zone of 6 chunks round villages (as pillager outposts have), with spacing 30 instead of 32 to stay as rare.
 - **A trail from the village** (owner: "leave a trail of breadcrumbs from the nearest village (if it's within a certain range) to the witch's house"): if there's a village up to about 11 chunks away, the house's door faces it and crumbs wind from its streets to the door (`VillageTrailPiece`). A structure can't build more than 8 chunks out, which is what sets the range. Where the village is gets worked out as the game does it, so it doesn't matter which is generated first. Crumbs can lie on village paths.
-- **Chimney (easter egg, owner):** walls of any kind stacked on a witch's oven are its chimney, and the top one smokes, unless something solid is on top of it. It passes through a roof or floor one block thick if there's more wall on the other side (0.26.2, owner). The oven has an empty block entity so that the smoke is steady and seen from far away. Not mentioned in the README or hints.
+- **Chimney (easter egg, owner):** walls of any kind stacked on a witch's oven are its chimney, and the top one smokes, unless something solid is on top of it. It passes through a roof or floor one block thick if there's more wall on the other side (0.26.2, owner). The oven has an empty block entity so that the smoke is steady and seen from far away. Not mentioned in the README or hints. Since 0.32.0 it can be brick for as far as you like (`#xmas:chimney_bricks`), but only a wall lets the smoke out at the top.
 - **Oven in survival:** whoever put the dough in stood where the witch wanted to be, and she got stuck behind them. She now elbows them aside, and goes right up to the oven.
 
 ### 0.26.3: always a village (2026-12-25)
@@ -908,6 +908,101 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 ### 0.32.0-alpha.8: thinner scenery (2026-12-30)
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+
+### 0.32.0-alpha.27: trading for emeralds, and a lighter village (2027-01-01)
+- **Owner:** trade with the elves, shopkeepers above all, and with Santa and Mrs Claus, in emeralds; no new currency. **Built** with the game's own trading screen and trade files: 22 shops, the market stalls, Santa and Mrs Claus each have their own stock, five levels of it (361 trades, `tools/village_trades.py`). Right-click to trade, sneak and right-click for a chat.
+  - **Proposed:** what each sells and for how much; they stock up every half day, as villagers do; a shop's level belongs to the shop, in that village, and is shared by all players. One customer at a time. Nobody trades while the village is angry.
+  - Tested: nothing can be bought in one shop and sold for more in another.
+- **Owner:** the game was chugging; find out why, and perhaps thin out the mobs. Measured with the elves, ropes and decorations taken away one at a time: the elves and ropes hardly changed the frame rate. Most of the work was garlands (40% of all the village's pieces) and snow on stairs (13%).
+  - Garlands take 38% fewer pieces, snow on stairs 63% fewer, and what's in view is down by a fifth. Steady lights aren't looked at every frame. Chimneys more than 32 blocks away smoke less.
+  - 197 villagers, from 274: 45 visitors, from 110, and 28 shoppers, from 40. They're there within 72 blocks of a player, from 112, as an elf can't be seen past about 50. Half as many were drawn in the square.
+- **Owner:** the maypole's ropes should be ordinary ropes, tinted. They're drawn just as the game draws a lead, in the dye's colour.
+
+### 0.32.0-alpha.26: Santa's lists, a maypole, and more for the elves to do (2027-01-01)
+- **Owner:** a Naughty and Nice List in Santa's office that players can add names to. Elves attack anyone on the Naughty List and give presents to anyone on the Nice List. If Santa catches a player changing them, he chases them away and their name goes on the Naughty List. Names can come off after a time.
+  - **Built** as one block with both lists on it (4 states: facing), two of them in the office. It can't be broken in survival or used outside the village. Click a name to cross it off. Each village keeps its own lists.
+  - **Proposed:** Naughty lasts 3 days and Nice 7; 50 names on each list; a present at most every half day (10 minutes); only elves attack over the Naughty List, not Santa or Mrs Claus.
+  - **Proposed:** Santa catches you if he's within 16 blocks, can see you and is facing you, or is within 4 blocks. What you were writing isn't written. He gives up when you leave the village, die, or 2 minutes pass. Players in creative aren't caught or attacked.
+- **Owner:** a maypole in the square with elves dancing round it, and coloured rope (rope and dye) for its ribbons. **Built:** maypole blocks stack to any height (2 states: top or not), and the top one keeps up to 8 ribbons. Eight elves dance in and out past each other, on and off all day, to Here We Go Round the Mulberry Bush.
+  - **Proposed recipes:** three string make a rope; red dye, any log and white dye make three maypole blocks.
+- **Owner:** elves sometimes feed Santa's reindeer wheat, and reindeer can breed. Three grooms go round the nine stalls. **Proposed:** wheat breeds tame reindeer at full health, as well as the golden carrots and apples horses take. Santa's nine don't breed.
+- **Owner:** elves sometimes go skating. About one visitor in seven goes in the afternoon, and one shopper in five in the evening, as well as the apprentices.
+- **Fixed:** the apprentices no longer glide through the streets on their way to the ice.
+
+### 0.32.0-alpha.25: finding reindeer (2026-12-31)
+- **Owner:** "How easy should it be to find wild herds of Reindeer in the Tundra? I can't see any in the forest I've found." Counted in 6,400 chunks of new land: one herd to 81 chunks of tundra, 73 of pine forest, 57 of ice fields, so the tundra was no better than anywhere else.
+- **Proposed, and built:** the tundra is reindeer country, with a herd about every 100 blocks (one to 36 chunks); the pine forest has as many herds, but about half the size (one to 35); the ice fields have few (one to 107). Same land, counted again.
+- Herds come with new land; land already explored only gets the odd few.
+
+### 0.32.0-alpha.24: flowers for Rudolph (2026-12-31)
+- **Owner:** "we should be able to feed rudolf flowers as well so his nose can turn more colours." **Built:** he eats every flower, each about its own colour. Seven looks come only from flowers: sky blue (blue orchid), magenta (allium, lilac, flowering azalea), cyan (pitcher plant), lime (mangrove propagule), silver (azure bluet, oxeye daisy, closed eyeblossom), black (wither rose) and ember, which flickers like a fire (torchflower, open eyeblossom). Flowers from other mods get a colour from their name.
+
+### 0.32.0-alpha.23: reindeer, and Rudolph's nose (2026-12-31)
+- **Owner:** "I want players to be able to feed Rudolph different foods which will cause his nose to change colour for a while." **Built:** right-click him with any food (not drinks), from any mod. Twelve looks, each with an item tag `xmas:rudolph_nose/<colour>`: red, orange, yellow, gold (it glitters), green, blue, purple, pink, white, brown, candy (red and white by turns) and rainbow. Food in no tag gets a colour from its name, always the same one and never red. An apple or anything else in the red tag puts it back.
+- **Proposed:** it lasts five minutes from the last thing he ate; the list of foods is ours (`NOSES` in `tools/build_data.py`). Food is used up; a stew leaves its bowl.
+- **Owner:** "Make the reindeer on the larger side." They're a little bigger than a horse.
+- **Santa's nine** stand in their named stalls, put there and taken away like the villagers (`Stable`), so none can be lost, ridden or led off. Killed, they're back at dawn. They're away with the sleigh when Santa is. **Proposed:** hurting one turns the village on you, as hurting an elf does.
+- **Wild herds** in the tundra, the pine forest and, fewer, the ice fields; four coats; calves without antlers. Tamed, saddled, ridden and bred as horses are (`Reindeer` extends the game's horse), and they eat berries, moss and lichen too. **Proposed:** 30% quicker over snow and ice; they don't sink into powder snow or freeze.
+- Sounds are the camel's grunts for now.
+- **Not yet:** the sleigh leaving from the ramp on Christmas Eve.
+
+### 0.32.0-alpha.22: a wall round the skating pond (2026-12-31)
+
+- **The skating pond has an edge and sits a block below the street (owner).** A low ice brick wall with candy cane posts, and five ways on to the ice, each three wide, down a step between two taller posts with lanterns: from the market, the west, the gates, the east and the North Pole. The skaters go in and out by them. Benches stand back from the wall.
+- Village blocks changed, so it needs a new world.
+
+### 0.32.0-alpha.21: a busy village with a middle (2026-12-31)
+
+- **Three times the people (owner: "not very bustling").** 215 all year and 265 from 1 December to 6 January, up from 86. New: twelve stallholders, ten porters carrying presents between the workshop, the barn and the market, decorators, a band, 40 shoppers who live there, and visitors (60, or 110 at Christmas) who walk in at the gates in the morning and leave at dusk.
+- **The village centre (owner: "rather bare"; `tools/village_square.py`):** the North Pole (a barber's pole), a tree 47 high with presents under it, a market of twelve chalets along both sides of the way to the workshop, a bandstand, a carousel people sit on (it doesn't turn), a snow globe, a fire with café tables, two wooden soldiers, and two snow forts for snowball fights.
+- **A bench stood in the sleigh barn's doorway (owner):** street furniture now stays out of buildings, and off the barn's way out.
+- Village blocks changed, so a village that's already there stays as it was: it needs a new world.
+
+### 0.32.0-alpha.20: snowball fights (2026-12-31)
+
+- **Throw a snowball at an elf (owner: "a starting point")** and they throw back, with every elf within 14 blocks who isn't asleep or minding a shop. They pelt each other as well as you. It goes on for 20 seconds after your last throw, then everyone goes back to what they were doing.
+- **Santa** joins in if he's outside or you hit him, and never misses if you stand still. **Mrs Claus** throws one perfect shot and goes back to her baking.
+- **No harm in it:** no damage and no grudge, and their snowballs don't break pots. Hurt someone in the middle of it and the village turns on you as before.
+- **The apprentices** have one of their own every other afternoon, in place of skating.
+- Right click with a snowball in hand always throws; it used to talk to whoever was close.
+
+### 0.32.0-alpha.19: hurt one and you've hurt them all (2026-12-31)
+
+- **Everyone can be hurt (owner: consistent with Minecraft).** Elves have 20 health; Santa and Mrs Claus 200, as the Ender Dragon has (owner). Replaces alpha.18's "can't be hurt".
+- **The village turns on you (owner).** Hurt anyone and every elf's eyes glow red; all within 48 blocks come after you, opening doors as they go, with whatever they're holding. `Grudges` keeps it with the world, for each village and player. It ends when you die, or a day (20 minutes) after your last blow. They don't follow far beyond the walls.
+- A snowball that does no harm doesn't count. In Creative and on Peaceful nobody fights back, as with other mobs.
+- Anyone killed is back at the next dawn. They drop nothing.
+- Elves from a spawn egg outside a village fight back too, with any others from eggs nearby.
+
+### 0.32.0-alpha.18: Santa, Mrs Claus and the elves move in (2026-12-31)
+
+- **86 people** in each village: Santa, Mrs Claus and 84 elves, each with a name, a bed, a job, somewhere to eat and somewhere to spend the evening. `tools/village_folk.py` works all of it out from the finished blocks, with every way they walk (`data/xmas/village_folk.nbt`), so nothing has to look for a path while you play: about 3 ms a tick with all 86 walking about.
+- **Not saved with the world.** `Townsfolk` puts whoever belongs near a player where the time of day has them, and takes them away once nobody's within 144 blocks. None can be lost, doubled or stuck for good.
+- **Their day:** up at dawn, work, lunch at noon, work (the apprentices go skating), carols by the pond at sunset, bed. A few work at night. They open doors and shut them again. One that makes no headway for five seconds is put at its next corner.
+- **They can't be hurt** (they grumble), pushed out of chairs, leashed or put in boats. Right click for a word; they wave when you come near.
+- **Santa's away** from 6 pm on 24 December until the 26th, by the computer's own date.
+- Elf spawn egg: elves from it only wander, are saved as usual, and can be hit in Creative to be rid of them.
+- **Not yet:** trades, reindeer, a busier December.
+
+### 0.32.0-alpha.17: snow that stays, banisters, a real Guildhall roof and piers for the ramp (2026-12-31)
+
+- **Owner:** snow on steps pops itself off bit by bit. **Fixed:** it was melting. Snow settled when the village was made, before there was any light, and then Christmas lights along the eaves counted as bright enough to melt it, dropping a snowball each time: every bare step in the owner's save was within three blocks of a light. Christmas lights are now cold; lanterns, torches and fires still melt it, it doesn't settle by them in the first place, and it leaves nothing behind.
+- **Owner:** some stairs have railings and some don't, and the ones there don't look good. **Added:** the Candy Cane Banister (`xmas:candy_cane_banister`, 12 states: facing and side), a sloping rail that stands on the stairs themselves. Right-click either edge of a step; a second goes on the other edge. Eight from three candy canes and three candy cane bars. Every open side of every flight indoors has one (`village_finish.banisters`), 777 steps in all; bars are only for level floors now.
+- **Owner:** one of the big buildings has a top that's just a facade. **Built out:** the Guildhall's three roofs are as steep and tall as their gables, with a furnished top floor under the middle one and stairs up to it from the archive.
+- **Owner:** the ramp's pillars are too thin for its height. **Built up:** 14 piers three blocks square, with a stone foot, candy-striped corners, white bands with lights, arches under the deck and cross-braces between each pair. One odd post was taken out.
+- **Owner's own changes taken in:** brackets on the factory's posts, a stand for a machine's lamp, tinsel and a new rug upstairs in Santa's house, and the Melting Mug's chimney.
+
+### 0.32.0-alpha.16: three looks, snow on steps, a deeper hall and a mountain nobody can climb (2026-12-31)
+- **Owner, after comparing three workshops:** keep all three and give each new world one at random; white wood for the white roof, and snow that settles on steps; ridges in another colour; the factory hall half as long again; the mountain bigger, rougher and not climbable from behind. New block: snow on stairs (no item). Details are in [FROSTHEIM.md](FROSTHEIM.md).
+- **Fixed:** gaps at the corners of candy cane railings, holes where roofs meet, chinks in the glasshouses, and braces that hung in the air under the sleigh ramp.
+
+### 0.32.0-alpha.15: factory hall, a square open to the workshop, arched doors (2026-12-31)
+- **Owner, after building in it:** a barn-like factory hall behind the workshop, a grander office, stairs that don't end in a wall, the square opened up to the workshop, walls flared outwards, no crosses, no monsters, more variation. New blocks: Arched Door, Candy Cane Wall. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+- **Fixed:** the generator's empty mugs were invisible blocks, so every mug and plate it puts out now has something in it.
+
+### 0.32.0-alpha.14: special buildings, upstairs rooms and street scenery (2026-12-30)
+- **Owner, after walking round:** the upstairs rooms were empty, the flower boxes were only bushes, there was little scenery, and the special buildings all had the same steeple. **Redone:** five different special buildings of up to four floors, some three-floor shops and homes, furnished upper floors, proper flower boxes, and gardens, stalls, benches and signposts. Details are in [FROSTHEIM.md](FROSTHEIM.md).
+- **Fixed:** some dormers rose above their own roof's ridge, which left a gap to the sky.
 
 ### 0.32.0-alpha.13: houses and shops (2026-12-30)
 - **Owner:** "build houses and shops". All 22 shops, 140 homes and five big buildings, every one furnished and open to walk into. Details are in [FROSTHEIM.md](FROSTHEIM.md).

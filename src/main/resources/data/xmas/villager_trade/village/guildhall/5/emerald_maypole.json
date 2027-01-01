@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 4
+  },
+  "gives": {
+    "id": "xmas:maypole",
+    "count": 3
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.05,
+  "xp": 30
+}

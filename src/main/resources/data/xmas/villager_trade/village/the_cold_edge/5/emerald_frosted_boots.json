@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 24
+  },
+  "gives": {
+    "id": "minecraft:diamond_boots",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "xmas.trade.frosted_boots"
+      },
+      "minecraft:enchantments": {
+        "minecraft:frost_walker": 2,
+        "minecraft:protection": 2
+      }
+    }
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.2,
+  "xp": 30
+}

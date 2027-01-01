@@ -40,6 +40,7 @@ public class Xmas implements ModInitializer {
 		dev.xmas.witch.WitchHouses.init();
 		dev.xmas.frostheim.Frostheim.init();
 		dev.xmas.village.Village.init();
+		dev.xmas.village.Townsfolk.init();
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();

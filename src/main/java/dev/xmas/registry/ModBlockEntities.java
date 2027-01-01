@@ -57,12 +57,17 @@ public final class ModBlockEntities {
 	/** Each block of a grand door; the foot of the hinge draws it. */
 	public static final BlockEntityType<dev.xmas.door.GrandDoorBlockEntity> GRAND_DOOR = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("grand_door"),
-			new BlockEntityType<>(dev.xmas.door.GrandDoorBlockEntity::new, Set.of(ModBlocks.GRAND_DOOR)));
+			new BlockEntityType<>(dev.xmas.door.GrandDoorBlockEntity::new, Set.of(ModBlocks.GRAND_DOOR, ModBlocks.ARCHED_DOOR)));
 
 	/** The pattern of a sugar block. */
 	public static final BlockEntityType<dev.xmas.sugar.SugarBlockEntity> SUGAR = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("sugar_block"),
 			new BlockEntityType<>(dev.xmas.sugar.SugarBlockEntity::new, Set.of(ModBlocks.SUGAR_BLOCK)));
+
+	/** The ribbons on a maypole. */
+	public static final BlockEntityType<dev.xmas.maypole.MaypoleBlockEntity> MAYPOLE = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, Xmas.id("maypole"),
+			new BlockEntityType<>(dev.xmas.maypole.MaypoleBlockEntity::new, Set.of(ModBlocks.MAYPOLE)));
 
 	public static void init() {}
 }

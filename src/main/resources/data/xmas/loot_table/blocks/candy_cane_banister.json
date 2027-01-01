@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:candy_cane_banister",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2,
+            "condition": {
+              "type": "minecraft:match_block",
+              "blocks": "xmas:candy_cane_banister",
+              "state": {
+                "side": "both"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "xmas:blocks/candy_cane_banister"
+}

@@ -21,15 +21,19 @@ public class GrandDoorItem extends BlockItem {
 		super(block, props);
 	}
 
+	private GrandDoorBlock door() {
+		return (GrandDoorBlock) getBlock();
+	}
+
 	/** Which way it would run from here: true is to the right, null is no room either way. */
-	private static @Nullable Boolean right(BlockPlaceContext ctx) {
+	private @Nullable Boolean right(BlockPlaceContext ctx) {
 		Direction away = ctx.getHorizontalDirection();
 		Direction r = away.getClockWise();
 		BlockPos pos = ctx.getClickedPos();
 		double along = (ctx.getClickLocation().x - pos.getX() - 0.5) * r.getStepX() + (ctx.getClickLocation().z - pos.getZ() - 0.5) * r.getStepZ();
 		boolean first = along <= 0;
 		for (boolean way : new boolean[] {first, !first}) {
-			if (GrandDoorBlock.fits(ctx.getLevel(), pos, GrandDoorBlock.across(away, way))) return way;
+			if (door().fits(ctx.getLevel(), pos, GrandDoorBlock.across(away, way))) return way;
 		}
 		return null;
 	}
@@ -40,7 +44,7 @@ public class GrandDoorItem extends BlockItem {
 		Player player = ctx.getPlayer();
 		if (right == null) {
 			if (player != null && !ctx.getLevel().isClientSide()) {
-				player.sendOverlayMessage(Component.translatable("message.xmas.grand_door.no_room", GrandDoorBlock.WIDE, GrandDoorBlock.HIGH));
+				player.sendOverlayMessage(Component.translatable("message.xmas.grand_door.no_room", getBlock().getName(), door().leaf().wide(), door().leaf().high()));
 			}
 			return null;
 		}
@@ -57,12 +61,12 @@ public class GrandDoorItem extends BlockItem {
 		Player player = ctx.getPlayer();
 		if (player != null) { // it may reach into someone else's land, shut or open
 			Direction across = GrandDoorBlock.across(away, right);
-			for (BlockPos end : new BlockPos[] {hinge.relative(across, GrandDoorBlock.WIDE - 1), hinge.relative(away, GrandDoorBlock.WIDE - 1)}) {
+			for (BlockPos end : new BlockPos[] {hinge.relative(across, door().leaf().wide() - 1), hinge.relative(away, door().leaf().wide() - 1)}) {
 				if (!Claims.mayBuild(player, level, end)) return false;
 			}
 		}
 		if (!super.placeBlock(ctx, state)) return false;
-		if (!level.isClientSide()) GrandDoorBlock.build(level, hinge, away, right);
+		if (!level.isClientSide()) door().build(level, hinge, away, right);
 		return true;
 	}
 }

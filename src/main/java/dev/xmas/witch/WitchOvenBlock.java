@@ -4,16 +4,19 @@
 package dev.xmas.witch;
 
 import dev.xmas.Claims;
+import dev.xmas.Xmas;
 import dev.xmas.registry.ModBlocks;
 import dev.xmas.registry.ModItems;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -58,6 +61,8 @@ public class WitchOvenBlock extends Block implements EntityBlock {
 	/** How long dough takes to bake: also about how long the witch looks in for. */
 	public static final int BAKES = 200;
 	private static final int SMELLS = 16;
+	/** Bricks a chimney can be built of, below the wall at its top. */
+	private static final TagKey<Block> CHIMNEY = TagKey.create(Registries.BLOCK, Xmas.id("chimney_bricks"));
 	/** The mouth is a hollow in the front of the lower half, up to this many pixels deep. */
 	private static final VoxelShape[] LOWER = new VoxelShape[4];
 
@@ -169,17 +174,22 @@ public class WitchOvenBlock extends Block implements EntityBlock {
 
 	/**
 	 * The top of the chimney: the last of the walls standing on the oven, or null if there are none or it's blocked off. It goes
-	 * through a floor or a roof one block thick, if there's more wall on the other side.
+	 * through a floor or a roof one block thick, if there's more chimney on the other side. It can be brick for as far as you like,
+	 * but only a wall lets the smoke out at the top.
 	 */
-	static @Nullable BlockPos chimneyTop(BlockGetter level, BlockPos upperHalf, Predicate<BlockState> wall) {
+	static @Nullable BlockPos chimneyTop(BlockGetter level, BlockPos upperHalf, Predicate<BlockState> wall, Predicate<BlockState> brick) {
 		BlockPos at = upperHalf.above(), top = null;
 		while (true) {
-			if (wall.test(level.getBlockState(at))) {
+			BlockState state = level.getBlockState(at), next = level.getBlockState(at.above());
+			if (wall.test(state)) {
 				top = at;
 				at = at.above();
-			} else if (level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+			} else if (brick.test(state)) {
+				top = null;
+				at = at.above();
+			} else if (state.getCollisionShape(level, at).isEmpty()) {
 				return top;
-			} else if (wall.test(level.getBlockState(at.above()))) {
+			} else if (wall.test(next) || brick.test(next)) {
 				at = at.above();
 			} else {
 				return null;
@@ -199,10 +209,12 @@ public class WitchOvenBlock extends Block implements EntityBlock {
 	}
 
 	private static void smoke(Level level, BlockPos upperHalf) {
-		if (level.getRandom().nextFloat() >= 0.11F) {
+		// Thinner from far away, where it can't be told: a whole village of chimneys is thousands of puffs.
+		boolean near = level.hasNearbyAlivePlayer(upperHalf.getX(), upperHalf.getY(), upperHalf.getZ(), 32);
+		if (level.getRandom().nextFloat() >= (near ? 0.11F : 0.04F)) {
 			return;
 		}
-		BlockPos top = chimneyTop(level, upperHalf, s -> s.is(BlockTags.WALLS));
+		BlockPos top = chimneyTop(level, upperHalf, s -> s.is(BlockTags.WALLS), s -> s.is(CHIMNEY));
 		if (top != null) {
 			for (int i = level.getRandom().nextInt(2) + 1; i > 0; i--) {
 				level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, top.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 0.3,

@@ -7,16 +7,17 @@ a new save from /frostheim village save, run village_owner.py on it before chang
 
 Map coordinates are the ones in the plan: x east, z south, 0,0 in the middle of the square. y 0 is the top of the ground.
 """
-import gzip, math, os, random, struct, sys
+import gzip, io, math, os, random, struct, sys
 import numpy as np
 from scipy import ndimage
 from shapely import affinity, contains_xy, distance, points
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-OUT = os.path.join(os.path.dirname(__file__), "../src/main/resources/data/xmas/village")
-TILES, N = 12, 25 * 16             # tiles each way from the middle one; blocks across
-X0, Z0 = -200, -212                # the corner of the first tile, on the plan
+OUT = os.environ.get("VILLAGE_OUT") or os.path.join(os.path.dirname(__file__), "../src/main/resources/data/xmas")
+TILES, N = 15, 31 * 16             # tiles each way from the middle one; blocks across. As in Village.java
+X0, Z0 = -248, -260                # the corner of the first tile, on the plan
+PAD = 48                           # it was 25 tiles: what's scattered by chance is still drawn at that size, so the town stays as it is
 Y0, HIGH = -8, 136                 # the lowest layer kept, and how many
 K = float(os.environ.get("VILLAGE_K", 1.35))   # how much bigger than the first plan, whose numbers these are; road widths and buildings are in blocks
 BLEND = 24                         # how far the land round it is reshaped to meet it: as in Village.java
@@ -32,8 +33,20 @@ def st(name):
     return PALETTE.setdefault(name, len(PALETTE))
 
 
+class Flag(int):
+    """Saved as a byte."""
+
+
+def filled(name, n):
+    """What's in a mug or on a plate: an empty mug can't be seen (the owner found one on Santa's desk)."""
+    mug = name.endswith("mug")
+    good = ["xmas:hot_chocolate", "xmas:santa_hot_chocolate", "xmas:reindeer_hot_chocolate", "xmas:snowman_hot_chocolate"] if mug else ["minecraft:cookie", "xmas:gingerbread_man", "xmas:fruit_mince_pie", "xmas:candy_cane", "xmas:gingerbread_woman", "minecraft:cookie", "minecraft:carrot"]
+    return {"id": "xmas:treats", "Items": [{"Slot": Flag(k), "id": good[(n + k * (1 + n % 3)) % len(good)], "count": 1} for k in range(1 if mug else 2 + n % 3)], "turn": n * 5 % 16}
+
+
 def put(x, y, z, name, nbt=None):
     p = (x - X0, y - Y0, z - Z0)
+    if nbt is None and name in ("xmas:set_down_mug", "xmas:plate"): nbt = filled(name, x * 7 + z * 3 + y)
     B[p] = st(name)
     ENTITIES.pop(p, None)
     if nbt is not None:
@@ -51,13 +64,21 @@ far = lambda g: distance(g, PTS)
 
 
 def noise(scale, seed, octaves=3):
-    r, out, amp = np.random.default_rng(seed), np.zeros((N, N)), 1.0
+    M = N - 2 * PAD
+    r, out, amp = np.random.default_rng(seed), np.zeros((M, M)), 1.0
     for o in range(octaves):
-        n = int(N * 2 ** o / scale) + 4
+        n = int(M * 2 ** o / scale) + 4
         big = ndimage.zoom(r.uniform(-1, 1, (n, n)), scale / 2 ** o, order=3)
-        out += amp * big[:N, :N]
+        out += amp * big[:M, :M]
         amp /= 2
-    return out / 1.75
+    return np.pad(out / 1.75, PAD, "reflect")
+
+
+def cloud(scale, seed):
+    """The same in three dimensions, between -1 and 1."""
+    r, M = np.random.default_rng(seed), N - 2 * PAD
+    big_ = ndimage.zoom(r.uniform(-1, 1, (M // scale + 3, HIGH // scale + 3, M // scale + 3)).astype(np.float32), scale, order=1)
+    return np.pad(big_[:M, :HIGH, :M], ((PAD, PAD), (0, 0), (PAD, PAD)), "reflect")
 
 
 # ---------------------------------------------------------------- the plan
@@ -75,27 +96,31 @@ def curve(pts, w):
     return LineString(o).buffer(w / 2) if w else LineString(o)
 
 
-WALL = [(math.cos(math.radians(a)) * 101 * (1 + .035 * math.sin(a / 19)), 12 + math.sin(math.radians(a)) * 88 * (1 + .03 * math.cos(a / 13))) for a in range(-14, 197, 4)]
+WALL = [(math.cos(math.radians(a)) * 101 * (1 + .035 * math.sin(a / 19)), 12 + math.sin(math.radians(a)) * 88 * (1 + .03 * math.cos(a / 13))) for a in range(12, 170, 4)]
+# North of there it opens out towards the mountain (owner, 2026-12-31), a little uneven.
+WALL = [(117.5, -36), (112.5, -20), (108.5, -3), (104, 14)] + WALL + [(-103.5, 14), (-107, -3), (-109.5, -20), (-113.5, -36)]
 # Where the wall goes on into the rock: on the right straight in, on the left round the lowest cliff street first.
-TO_ROCK = [(101, -26), (103, -42), (103, -56), (101, -68)], [(-102, -26), (-110, -42), (-117, -56), (-120, -70), (-119, -83), (-113, -93)]
-FOOT = [(-107, -36), (-88, -44), (-70, -40), (-52, -50), (-36, -56), (36, -56), (50, -46), (70, -42), (88, -46), (102.5, -36)]
+TO_ROCK = [(120, -46), (121.5, -57), (120, -68)], [(-117, -48), (-119, -60), (-120, -72), (-119, -83), (-113, -93)]
+FOOT = [(-113.5, -36), (-98, -46), (-84, -45), (-70, -43), (-54, -52), (-36, -56), (40, -56), (52, -52.5), (72, -52), (90, -51), (104, -45), (117.5, -36)]
 WALL, FOOT, TO_ROCK = big(WALL), big(FOOT), [big(q) for q in TO_ROCK]
 core = LineString(WALL)             # round the town
 wall = LineString(TO_ROCK[0][::-1] + WALL + TO_ROCK[1])
 inside = Polygon(WALL + FOOT).buffer(0)
-MAIN = [([(4, 100), (12, 84), (-4, 68), (9, 50), (0, 26)], 9), ([(0, -18), (-9, -32), (5, -44), (0, -60)], 9),
-        ([(-24, 6), (-42, 16), (-58, 6), (-76, 16), (-92, 4)], 7), ([(24, 4), (42, -6), (60, 6), (78, -2), (93, 8)], 7),
+MAIN = [([(4, 100), (12, 84), (-4, 68), (9, 50), (0, 26)], 9), 
+        ([(-24, 6), (-42, 16), (-58, 6), (-76, 16), (-90, 5), (-100, 7)], 7), ([(24, 4), (42, -6), (60, 6), (78, -2), (92, 7), (99, 5)], 7),
         ([(-76, 16), (-66, 36), (-72, 54), (-50, 62), (-32, 60), (-16, 74), (-3, 69)], 6), ([(4, 60), (26, 68), (40, 58), (56, 64), (68, 44), (60, 24), (60, 6)], 6),
-        ([(22, -12), (36, -26), (54, -30), (58, -46)], 7)]
+        ([(22, -12), (37, -20), (54, -26), (70, -36), (82, -46)], 7)]
 MAIN = [(big(l), w) for l, w in MAIN]
 ALLEYS = [[(-42, 16), (-40, 32), (-24, 38), (-34, 48), (-32, 60)], [(-24, 38), (-10, 46), (7, 53)], [(52, 1), (50, 16), (29, 31), (40, 42), (40, 58)], [(29, 31), (16, 38), (6, 46)],
-          [(60, 24), (50, 16)], [(-58, 6), (-52, -12), (-64, -26), (-52, -46)], [(-21, -12), (-36, -24), (-50, -30), (-62, -24)], [(-36, -24), (-22, -34), (-8, -34)],
-          [(36, -26), (22, -36), (4, -42)], [(60, 6), (68, -14), (56, -30)], [(-76, 16), (-82, -10), (-64, -26)], [(78, -2), (84, -22), (66, -14)], [(-66, 36), (-52, 38), (-40, 32)],
-          [(68, 44), (82, 30), (78, -2)], [(-50, 62), (-44, 78), (-20, 86), (-16, 74)], [(26, 68), (30, 84), (12, 84)], [(-72, 54), (-86, 34), (-76, 16)]]
+          [(60, 24), (50, 16)], [(-58, 6), (-52, -12), (-64, -26), (-58, -44)], [(-24, -14), (-38, -22), (-50, -27), (-64, -26)],
+          [(54, -26), (50, -36), (44, -44)], [(60, 6), (68, -14), (56, -30)], [(-76, 16), (-82, -10), (-64, -26)], [(78, -2), (84, -22), (66, -14)], [(-66, 36), (-52, 38), (-40, 32)],
+          [(68, 44), (82, 30), (78, -2)], [(-50, 62), (-44, 78), (-20, 86), (-16, 74)], [(26, 68), (30, 84), (12, 84)], [(-72, 54), (-86, 34), (-76, 16)],
+          [(-82, -10), (-94, -8), (-103, -14)], [(-64, -26), (-80, -30), (-92, -26), (-107, -30)], [(-80, -30), (-86, -40)], [(-94, -8), (-92, -26)],
+          [(84, -22), (96, -14), (105, -12)], [(70, -36), (84, -34), (98, -36), (111, -32)], [(96, -14), (98, -36)], [(98, -36), (100, -44)]]
 ALLEYS = [big(l) for l in ALLEYS]
 ALLEY = 2.5                         # half as wide as an alley
-SQUARE = Polygon([(-27, -4), (-20, -17), (-4, -20), (14, -18), (25, -9), (28, 6), (21, 21), (6, 27), (-14, 25), (-27, 17)]).buffer(6).buffer(-3)
-SQUARE = affinity.scale(SQUARE, 1.12, 1.12, origin=(0, 3))      # this grows less, so the plots round it grow more
+# Open all the way up to the workshop, and wider the nearer it gets, so you see all of it, the barn and Santa's house (owner, 2026-12-31). In blocks.
+SQUARE = Polygon([(-45, -78), (-45, -40), (-37, -27), (-39, -6), (-32, 17), (-15, 29), (6, 32), (24, 25), (33, 7), (34, -13), (37, -27), (55, -43), (69, -55), (95, -61), (95, -70), (54, -72), (54, -78)]).buffer(6).buffer(-6).buffer(-3).buffer(3)
 for l in [l for l, w in MAIN] + ALLEYS:                         # so the streets have to reach further to meet it
     for end, at in ((0, 0), (-1, len(l))):
         if SQUARE.distance(Point(l[end])) < 14: l.insert(at, (l[end][0] * .62, l[end][1] * .62))
@@ -111,7 +136,7 @@ RIGHT, BACK = LEFT + 13, GATE - 5
 
 # ---------------------------------------------------------------- the lie of the land
 city = within(inside) | (far(core) <= 4)
-MOUNTAIN = Polygon(FOOT + big([(110, -36), (111, -70), (104, -98), (82, -120), (34, -130), (-36, -130), (-90, -124), (-122, -108), (-127, -80), (-124, -56), (-114, -38)])).buffer(0)
+MOUNTAIN = Polygon(FOOT + big([(125, -37), (131, -62), (129, -92), (117, -120), (92, -143), (46, -160), (-4, -164), (-48, -159), (-98, -143), (-126, -118), (-133, -84), (-126, -56), (-114, -38)])).buffer(0)
 hill = within(MOUNTAIN) & ~city
 rise = np.clip(far(inside) / (34 * K), 0, 1)
 fall = np.clip((far(MOUNTAIN.exterior) + 13 * noise(34, 11) - 6) / 42, 0, 1)   # an uneven foot, not the outline's straight sides
@@ -121,16 +146,19 @@ bump = lambda x, z, r, h: h * np.exp(-((gx - x * K) ** 2 + (gz - z * K) ** 2) / 
 wx, wz = noise(40, 5) * 9, noise(40, 6) * 9
 warp = lambda a: ndimage.map_coordinates(a, [np.arange(N)[:, None] + wx, np.arange(N)[None, :] + wz], order=1, mode="nearest")
 ridges = warp(1 - 2 * np.abs(noise(46, 7, 4)))
-H = 1.15 * envelope * (40 + bump(2, -96, 20, 40) + bump(-34, -104, 17, 24) + bump(46, -98, 18, 28) + bump(76, -84, 16, 10) + 17 * ridges) + 2.2 * noise(9, 8) * np.minimum(1, envelope * 3)
+H = 1.15 * envelope * (38 + bump(3, -131, 21, 44) + bump(-40, -126, 17, 30) + bump(47, -122, 18, 30) + bump(76, -84, 16, 10) + bump(-84, -112, 13, 16) + bump(90, -110, 14, 18) + 19 * ridges) + 2.2 * noise(9, 8) * np.minimum(1, envelope * 3)
 # Ledges and cliffs, not a smooth slope: more in some places than others.
 lift = 7 * noise(26, 41)
 step_, part = np.divmod(np.maximum(H, 0) + lift + 10, 11)
 ledge = 11 * (step_ + np.clip((part / 11 - .42) / .3, 0, 1)) - lift - 10
 rocky = np.clip(.75 + 1.1 * noise(38, 43), .3, .95) * np.clip(H / 14, 0, 1)
 H = H * (1 - rocky) + ledge * rocky + 1.6 * noise(5, 44, 1) * np.clip(H / 20, 0, 1)
-# Outside the wall the rock starts with a sheer face, so nobody strolls round the end of it.
+# Round the back runs a band of cliff nobody can climb (owner, 2026-12-31): it wanders in and out and up and down, now low, now high.
 behind = hill & ~within(Polygon(wall.coords).buffer(0))
-H = H + np.where(behind & (H > 2), 16 * np.clip(1 - (H - 20) / 40, 0, 1), 0)
+arc = far(MOUNTAIN.exterior.difference(Polygon(wall.coords).buffer(3)))
+within_ = arc - np.clip(12 + 9 * noise(37, 61) + 4 * noise(11, 62), 3, 26)      # above 0: past the band
+kept = hill & (within_ > 0)
+H = H + np.where(kept, np.clip(7 + 9 * noise(19, 63), 3, 15) * np.clip(1 - within_ / 38, 0, 1), 0)
 H = np.where(hill, np.maximum(H, 0), 0)
 H = np.rint(ndimage.gaussian_filter(H, 0.7) * hill).astype(int)
 
@@ -145,13 +173,22 @@ for k, (level, line) in enumerate(LEVELS):                    # nothing in front
     front = hill & (gz > at) & ~behind
     beyond = 2 * (np.maximum(0, min(xs) - 6 - gx) + np.maximum(0, gx - max(xs) - 4) + np.maximum(0, ahead - 26))   # and rises again past its ends
     H = np.where(front, np.minimum(H, np.maximum(low, np.rint(level - 1 - ahead * .55 + 1.5 * noise(8, 40 + k))) + beyond).astype(int), H)
+# Behind the cliff streets the rock goes up in steps, with room to see it, and not straight up from the back of the houses (owner, 2026-12-31).
+for level, line in LEVELS:
+    d = far(curve([(x, z - 3) for x, z in line], 0)) - 11
+    H = np.where(hill & ~(gz > -40 * K), np.minimum(H, np.rint(level + 5 + 1.75 * np.maximum(0, d) + 6 * noise(10, 64) + 5 * noise(23, 65))), H)
 yard_, barn_ = box(55, -70, 114, -54), box(60, -91, 92, -69)     # the sleigh barn: open in front, the rock sloping up from its roof
 H = np.where(hill & (gz > -92), np.minimum(H, np.rint(1.1 * far(yard_) + 1.5 * noise(7, 51) * (far(yard_) > 3))), H)
 H = np.where(hill, np.minimum(H, np.rint(17 + 1.7 * far(barn_) + 3 * noise(8, 52) + 9 * noise(19, 53) * (far(barn_) > 4))), H)
+# Over the factory and the present store behind the workshop there's always rock (village_factory.py).
+import village_factory
+cover = village_factory.cover(gx, gz, far, box) + 3 * noise(13, 55) + 2 * noise(5, 56, 1)
+H = np.where(hill & (gz < -103), np.maximum(H, np.minimum(cover, 3.2 * far(MOUNTAIN.exterior))), H)
+H = np.where(hill & (gz < -79), np.minimum(H, village_factory.cutting(gx, gz) + (3 * noise(6, 57) + 7 * noise(15, 58)) * (np.abs(gx) > 36)), H)
 H = np.maximum(H, 0).astype(int)
 for q in TO_ROCK:                    # a crag where each end of the wall goes in, too steep to climb
     d = far(Point(q[-1])) + 3 * noise(9, 47)
-    H = np.where(hill & (d < 24), np.maximum(H, np.rint(25 - 2.2 * np.maximum(0, d - 9))), H).astype(int)
+    H = np.where(kept & (d < 26), np.maximum(H, np.rint(24 + 7 * noise(8, 48) - 1.9 * np.maximum(0, d - 6))), H).astype(int)
 for level, line in LEVELS:
     plots = far(curve([(x, z - 6) for x, z in line], 0)) <= 7.4
     path = far(curve(line, 0)) <= 2.6
@@ -168,6 +205,17 @@ for low, high, line in STEPS:
     street[on] = 5
     built |= on
 H[city & ~built] = 0
+# Below it lies fallen rock, sloping up from nothing, so the mountain doesn't start as a wall on flat ground.
+scree = np.rint(np.clip(.75 * (arc - 1.5) + 4 * noise(7, 68) + 3 * noise(3, 69), 0, 11)).astype(int)
+H = np.where(hill & ~kept & ~built & (street == 0), np.minimum(H, scree), H)
+# Make sure of the band: wherever you could stand below it, it's at least 3 higher. Next to the ice wall the rock outside stays well below the walk.
+H = np.where(hill & ~kept & (far(wall) <= 7), np.minimum(H, 8), H)
+ground_ = np.where(hill & ~kept, H, np.where(kept | city | built, -99, 0))
+need = ndimage.maximum_filter(ground_, 3) + 3 + np.rint(np.clip(2.5 + 7 * noise(8, 66) + 3 * noise(3, 70), 0, 10)).astype(int)
+brink = kept & ndimage.binary_dilation(ground_ > -99, np.ones((3, 3)), border_value=0) & ~built
+H = np.where(brink, np.maximum(H, need), H)
+near_ = kept & ~built & (street == 0) & ndimage.binary_dilation(ground_ > -99, np.ones((9, 9)))     # nor with a running jump, and thick enough not to look like a fence
+H = np.where(near_, np.maximum(H, ndimage.maximum_filter(ground_, 9) + 3 + np.rint(2 + 6 * noise(6, 67)).astype(int).clip(0, 8)), H)
 
 for (line, w) in MAIN: street[(far(curve(line, 0)) <= w / 2) & city & ~built] = 1
 for line in ALLEYS: street[(far(curve(line, 0)) <= ALLEY) & city & (street == 0) & ~built] = 2
@@ -221,12 +269,41 @@ for a in range(N):
         elif hill[a, b]:
             for y in range(max(Y0, lowest[a, b] - 2), h + 1):
                 v = (y + 5 * band[a, b] + 1.5 * rough[a, b]) % 19
-                put(x, y, z, "tuff" if v < 4 else "calcite" if v < 5.2 else "packed_ice" if rough[a, b] > .52 else "stone")
+                put(x, y, z, "tuff" if v < 4 else "calcite" if v < 5.2 else "andesite" if 11 < v < 12.6 else "stone")
             if near[a, b] <= 3 or near[a, b] <= 5 and rough[a, b] > -.05:
                 for y in range(max(Y0, lowest[a, b] if near[a, b] <= 3 else h - 1), h + 1): put(x, y, z, "snow_block")
         s = street[a, b]
         put(x, h, z, rnd.choice(PAVING[s])) if s else put(x, h, z, "snow_block") if not hill[a, b] or built[a, b] else None
         if half[a, b]: put(x, h + 1, z, "stone_brick_slab[type=bottom,waterlogged=false]")
+
+# ---------------------------------------------------------------- the rock, worn
+# Layers wear back by different amounts, so a cliff has ledges, hollows and overhangs, and never a flat cut face (owner, 2026-12-31).
+rock = hill & ~built & (street == 0)
+high = np.arange(HIGH)[None, :, None] + Y0
+layer = np.floor((high + 5 * band[:, None, :] + 2.5 * rough[:, None, :]) / 4.3).astype(int)
+worn = np.random.default_rng(71).uniform(-.9, 2.5, 64)[layer % 64] + 2.3 * cloud(9, 72) + 1.0 * cloud(4, 73)
+worn = np.clip(np.rint(worn), 0, 4).astype(np.int8)
+foot = ndimage.maximum_filter(np.where(ground_ > -99, ground_, 0), 11)      # in the band nobody can climb, only above anyone's reach
+worn[(ndimage.binary_dilation(brink, iterations=5) & ~(hill & ~kept))[:, None, :] & (high <= (foot + 3 + np.clip(3 + 7 * noise(6, 77), 0, 9))[:, None, :]) | ~hill[:, None, :]] = 0
+worn[village_factory.hidden(gx, gz, high)] = 0
+drop_ = np.zeros(B.shape, bool)
+for r in range(1, 5): drop_ |= (worn == r) & (high > ndimage.minimum_filter(H, 2 * r + 1)[:, None, :])
+drop_ &= rock[:, None, :] & (high > 0)
+was_ = B > 0
+B[drop_] = 0
+loose, _ = ndimage.label(B > 0)                               # nothing left hanging in the air
+count = np.bincount(loose.ravel()); count[0] = 1 << 30
+drop_ |= (count[loose] < 400) & rock[:, None, :]
+B[drop_] = 0
+veins = np.broadcast_to(rock[:, None, :], B.shape) & (B == st("stone")) & (high > 2)
+ice3 = cloud(6, 74)
+B[veins & (ice3 > .5)] = st("packed_ice")
+B[veins & (cloud(4, 75) > .52)] = st("cobblestone")
+bare = (B > 0) & ~np.concatenate([B[:, 1:, :] > 0, np.zeros((N, 1, N), bool)], 1) & rock[:, None, :]
+fresh = bare & np.concatenate([was_[:, 1:, :], np.zeros((N, 1, N), bool)], 1) & (cloud(5, 76) > -.35)           # snow on the new ledges
+B[fresh] = st("snow_block")
+H = np.where(rock, HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0, H)
+print("rock worn away:", int((drop_ & was_).sum()), "| ledges:", int(fresh.sum()), "| the band round the back is", int((H - np.maximum(ndimage.maximum_filter(ground_, 3), 0))[brink].min()), "to", int((H - np.maximum(ndimage.maximum_filter(ground_, 3), 0))[brink].max()), "high")
 
 # The skating pond, curving round the place kept for the North Pole (0, 0), with room to walk all the way round it.
 oval = lambda x, z, a, b: affinity.scale(Point(x, z).buffer(1), a, b)
@@ -268,10 +345,18 @@ for line, w, gap in [(l, w, 12) for l, w in MAIN] + [(l, 2 * ALLEY, 17) for l in
         if city[x - X0, z - Z0] and not built[x - X0, z - Z0] and not yard[x - X0, z - Z0] and wall.distance(Point(x, z)) > 9 and all(math.dist((x, z), o) > 8 for o in posts) and street[x - X0, z - Z0] != 3:
             posts.append((x, z)); lamp(x, z)
         side, t = -side, t + gap
-for k in range(12):
-    p = SQUARE.exterior.interpolate(k / 12, normalized=True)
-    x, z = math.floor(p.x * .95), math.floor((p.y - 3) * .95 + 3)
-    if all(math.dist((x, z), o) > 6 for o in posts): posts.append((x, z)); lamp(x, z)
+walk_ = SQUARE.buffer(-2.5).exterior
+for k in range(round(walk_.length / 13)):
+    p = walk_.interpolate(k * 13)
+    x, z = math.floor(p.x), math.floor(p.y)
+    if z > -64 and all(math.dist((x, z), o) > 6 for o in posts): posts.append((x, z)); lamp(x, z)
+# The way up to the workshop's doors: a white path edged in red brick, with a pair of striped lamp posts every so often.
+for z in range(-75, -14):
+    for x in range(-4, 5): put(x, 0, z, "bricks" if abs(x) == 4 else rnd.choice(["quartz_bricks", "quartz_bricks", "quartz_block"]))
+for z in range(-60, -20, 9):
+    for x in (-8, 8):
+        for y in (1, 2, 3): put(x, y, z, "xmas:candy_cane_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]")
+        put(x, 4, z, LAMP); posts.append((x, z))
 
 # ---------------------------------------------------------------- the ice wall
 ICE = "xmas:ice_bricks"
@@ -414,22 +499,13 @@ import village_trim
 import village_workshop
 
 
-class Flag(int):
-    """Saved as a byte."""
-
-
 village_workshop.build(globals())
 
 import village_houses
 village_houses.build(globals())
+village_workshop.piers(globals())
 
 # ---------------------------------------------------------------- the ice, not all alike
-def cloud(scale, seed):
-    r = np.random.default_rng(seed)
-    big_ = ndimage.zoom(r.uniform(-1, 1, (N // scale + 3, HIGH // scale + 3, N // scale + 3)).astype(np.float32), scale, order=1)
-    return big_[:N, :HIGH, :N]
-
-
 village_workshop.mix(globals())
 up = np.arange(HIGH)[None, :, None] + Y0
 ice = B == st(ICE)
@@ -460,21 +536,11 @@ for x in (LEFT - 2, RIGHT + 2):
 import village_owner
 village_owner.apply(globals(), village_trim.Long, lambda v: Flag(v))
 
-# ---------------------------------------------------------------- checks
-village_workshop.check(globals())
-village_houses.check(globals())
-top = HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0
-assert not (B.any(1) & (edge > 0)).any(), "something is built outside the village's edge, where it would be left off"
-seen = np.zeros((N, N), bool); todo = [tuple(q) for q in np.argwhere(edge == 1)]   # can you walk in from outside, except by climbing the mountain?
-for q in todo: seen[q] = True
-high = np.where(edge > 0, 0, top)
-while todo:
-    a, b = todo.pop()
-    for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
-        if 0 <= c < N and 0 <= d < N and not seen[c, d] and edge[c, d] < BLEND and high[c, d] <= min(high[a, b] + 1, 30): seen[c, d] = True; todo.append((c, d))
-ways = seen & ((street > 0) & (street != 6) | house) & (gz < GATE - 2)
-print("ways in round the wall:", int(ways.sum()), [(int(a) + X0, int(b) + Z0, int(high[a, b])) for a, b in np.argwhere(ways)[:6]])
+import village_finish
+village_finish.tidy(globals())
 
+import village_folk
+folk = village_folk.plan(globals())
 
 # ---------------------------------------------------------------- files
 class Bytes(bytes): pass
@@ -502,14 +568,15 @@ def state(s):
     return out
 
 
-def write():
-    os.makedirs(OUT, exist_ok=True)
+def write(folder, plain=None):
+    """Every tile; for another look, only those that aren't the same as the plain design's."""
+    os.makedirs(folder, exist_ok=True)
     names = list(PALETTE); total = 0
     for i in range(TILES * 2 + 1):
         for j in range(TILES * 2 + 1):
             e = edge[i * 16:i * 16 + 16, j * 16:j * 16 + 16]
-            path = os.path.join(OUT, f"{i - TILES}_{j - TILES}.nbt")
-            if e.min() > BLEND:
+            path = os.path.join(folder, f"{i - TILES}_{j - TILES}.nbt")
+            if e.min() > BLEND or plain is not None and (B[i * 16:i * 16 + 16, :, j * 16:j * 16 + 16] == plain[i * 16:i * 16 + 16, :, j * 16:j * 16 + 16]).all():
                 if os.path.exists(path): os.remove(path)
                 continue
             part = B[i * 16:i * 16 + 16, :, j * 16:j * 16 + 16].transpose(1, 2, 0)     # y, z, x
@@ -540,5 +607,38 @@ def preview(path):
     Image.fromarray(np.clip(im * np.where(edge > 0, 1, shade).T[..., None], 0, 255).astype(np.uint8)).resize((N * 4, N * 4), 0).save(path)
 
 
-write()
-if len(sys.argv) > 1: preview(sys.argv[1])
+# ---------------------------------------------------------------- the three looks, each checked and written by a process of its own
+import village_styles
+plain, bad = B.copy(), 0
+os.makedirs(OUT, exist_ok=True)
+open(os.path.join(OUT, "village_folk.nbt"), "wb").write(gzip.compress(b"\x0a\0\0" + pay(village_folk.nbt(folk)), mtime=0))
+children = []
+for style in ("", *village_styles.LOOKS):
+    sys.stdout.flush()
+    child = os.fork()
+    if child: children.append(child); continue
+    log = io.StringIO(); sys.stdout, told = log, sys.stdout
+    code = 1
+    try:
+        print("----", style or "cream")
+        village_styles.dress(globals(), style)
+        village_workshop.check(globals())
+        village_houses.check(globals())
+        village_finish.check(globals())
+        village_folk.check(globals(), folk.w.S)
+        top = HIGH - 1 - np.argmax(B[:, ::-1, :] > 0, 1) + Y0
+        assert not (B.any(1) & (edge > 0)).any(), "something is built outside the village's edge, where it would be left off"
+        write(os.path.join(OUT, "village" + (style and "_" + style)), plain if style else None)
+        if os.environ.get("VILLAGE_DUMP"):
+            import pickle
+            pickle.dump(dict(B=B, P=list(PALETTE), H=H, edge=edge, kept=kept, seen=CLIMB[0], come=CLIMB[1], X0=X0, Y0=Y0, Z0=Z0), open(os.environ["VILLAGE_DUMP"] + (style or "cream") + ".pkl", "wb"))
+        if len(sys.argv) > 1 and not style: preview(sys.argv[1])
+        code = 0
+    except BaseException:
+        import traceback
+        print(traceback.format_exc())
+    sys.stdout = told
+    os.write(1, log.getvalue().encode())
+    os._exit(code)
+for child in children: bad += os.waitpid(child, 0)[1] != 0
+sys.exit(f"{bad} of the looks failed" if bad else 0)

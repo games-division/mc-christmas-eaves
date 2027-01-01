@@ -157,6 +157,9 @@ public final class ModBlocks {
 	/** Bars of the witch's cage: they join up as iron bars do. */
 	public static final Block CANDY_CANE_BARS = witch("candy_cane_bars", p -> new net.minecraft.world.level.block.IronBarsBlock(p) {},
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.BONE_BLOCK).noOcclusion());
+	/** A sloping handrail that stands on stairs (owner, 2026-12-31). 12 states: facing and side. */
+	public static final Block CANDY_CANE_BANISTER = witch("candy_cane_banister", dev.xmas.block.BanisterBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).forceSolidOff().strength(2.0f, 6.0f).sound(SoundType.BONE_BLOCK).noOcclusion().pushReaction(PushReaction.POPPED));
 	/** Has a fire in it for good. 8 states: facing and half. */
 	public static final Block WITCH_OVEN = witch("witch_oven", dev.xmas.witch.WitchOvenBlock::new,
 			gingerbread().strength(2.0f, 6.0f).noOcclusion().lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE));
@@ -201,6 +204,16 @@ public final class ModBlocks {
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
 	public static final Item TOWN_LIGHT_SWITCH_ITEM = item("town_light_switch", TOWN_LIGHT_SWITCH);
 
+	/** Santa's Naughty and Nice Lists, for his office: nobody can carry them off. 4 states: facing. */
+	public static final Block SANTAS_LIST = block("naughty_nice_list", dev.xmas.village.SantasListBlock::new,
+			Properties.of().mapColor(MapColor.WOOD).strength(-1, 3_600_000).noLootTable().sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
+	public static final Item SANTAS_LIST_ITEM = item("naughty_nice_list", SANTAS_LIST);
+
+	/** A maypole, as many high as you like. 2 states: top. */
+	public static final Block MAYPOLE = block("maypole", dev.xmas.maypole.MaypoleBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(1.5f, 3.0f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
+	public static final Item MAYPOLE_ITEM = item("maypole", MAYPOLE);
+
 	/** The North Pole letterbox: post Christmas lists in it. 4 states: facing. */
 	public static final Block LETTERBOX = block("north_pole_letterbox", dev.xmas.block.LetterboxBlock::new,
 			Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion());
@@ -225,6 +238,10 @@ public final class ModBlocks {
 	public static final List<Block> CANDY_CANE_BLOCKS = List.of(caneBlock("candy_cane", MapColor.COLOR_RED, 0),
 			caneBlock("glow_candy_cane", MapColor.COLOR_ORANGE, 12), caneBlock("chorus_candy_cane", MapColor.COLOR_PURPLE, 0),
 			caneBlock("watermelon_candy_cane", MapColor.COLOR_PINK, 0), caneBlock("sour_apple_candy_cane", MapColor.COLOR_LIGHT_GREEN, 0));
+
+	/** 324 states, as every wall has. */
+	public static final Block CANDY_CANE_WALL = witch("candy_cane_wall", net.minecraft.world.level.block.WallBlock::new,
+			Properties.of().mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.BONE_BLOCK).forceSolidOn());
 
 	private static Block caneBlock(String cane, MapColor colour, int light) {
 		return witch(cane + "_block", RotatedPillarBlock::new, Properties.of().mapColor(colour).strength(0.8f).sound(SoundType.BONE_BLOCK).lightLevel(s -> light));
@@ -265,6 +282,12 @@ public final class ModBlocks {
 		return Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5f, 6.0f).sound(SoundType.DEEPSLATE_TILES);
 	}
 
+	/** Snow lying on stairs (owner, 2026-12-31). 1 state, no item: the stairs under it say how it lies. */
+	public static final Block STAIR_SNOW = block("stair_snow", dev.xmas.snow.StairSnowBlock::new,
+			Properties.of().mapColor(MapColor.SNOW).replaceable().forceSolidOff().randomTicks().strength(0.1f).requiresCorrectToolForDrops().sound(SoundType.SNOW)
+					.noOcclusion().dynamicShape().pushReaction(PushReaction.POPPED).isSuffocating(Blocks2::never).isRedstoneConductor(Blocks2::never)
+					.isViewBlocking((s, g, p, b) -> false));
+
 	/** Heads carved in ice (owner, 2026-12-30): one all round, or all four on one block, which has 4 states: facing. */
 	public static final Block SANTA_ICE_CARVING = witch("santa_ice_carving", Block::new, iceBricks());
 	public static final Block MRS_CLAUS_ICE_CARVING = witch("mrs_claus_ice_carving", Block::new, iceBricks());
@@ -277,10 +300,17 @@ public final class ModBlocks {
 	}
 
 	/** One tall leaf of a great pair of doors, moved by redstone (owner, 2026-12-30). 4 states: the side it stands against. */
-	public static final Block GRAND_DOOR = block("grand_door", dev.xmas.door.GrandDoorBlock::new,
-			Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(3.0f).sound(SoundType.WOOD).noOcclusion().forceSolidOn()
-					.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never).isViewBlocking((s, g, p, b) -> false));
+	public static final Block GRAND_DOOR = block("grand_door", p -> new dev.xmas.door.GrandDoorBlock(dev.xmas.door.GrandDoorBlock.GRAND, p), tallDoor());
 	public static final Item GRAND_DOOR_ITEM = item("grand_door", GRAND_DOOR, dev.xmas.door.GrandDoorItem::new);
+
+	/** A smaller leaf with half of a round top, opened by hand or redstone (owner, 2026-12-31). 4 states, as above. */
+	public static final Block ARCHED_DOOR = block("arched_door", p -> new dev.xmas.door.GrandDoorBlock(dev.xmas.door.GrandDoorBlock.ARCHED, p), tallDoor());
+	public static final Item ARCHED_DOOR_ITEM = item("arched_door", ARCHED_DOOR, dev.xmas.door.GrandDoorItem::new);
+
+	private static Properties tallDoor() {
+		return Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(3.0f).sound(SoundType.WOOD).noOcclusion().forceSolidOn()
+				.pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor(Blocks2::never).isSuffocating(Blocks2::never).isViewBlocking((s, g, p, b) -> false);
+	}
 
 	/** An inflatable lawn ornament. 2 states: lit; the shape is in the block entity. */
 	public static final Block INFLATABLE = block("inflatable", dev.xmas.inflatable.InflatableBlock::new,

@@ -6,6 +6,15 @@
         "spawns_by_category": {
           "creature": [
             {
+              "type": "xmas:reindeer",
+              "weight": 9,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
               "type": "minecraft:fox",
               "weight": 8,
               "count": {
@@ -84,7 +93,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.08,
     "minecraft:visual/sky_color": "#8fb4ff"
   },
   "carvers": [

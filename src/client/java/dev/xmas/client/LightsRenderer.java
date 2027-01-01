@@ -150,6 +150,12 @@ public final class LightsRenderer implements BlockEntityRenderer<LightsBlockEnti
 		});
 	}
 
+	/** Only those with something changing: there may be thousands that stay as they are, which are part of the chunk. */
+	@Override
+	public boolean shouldRender(LightsBlockEntity be, Vec3 camera) {
+		return be.isLit() && !be.moving().isEmpty() && BlockEntityRenderer.super.shouldRender(be, camera);
+	}
+
 	@Override
 	public int getViewDistance() {
 		return 96;

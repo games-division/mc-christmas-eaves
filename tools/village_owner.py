@@ -1,10 +1,13 @@
 """What the owner has changed in Santa's village by building in the game, kept apart so build_village.py can be run again without undoing it.
 
-    python3 -I tools/village_owner.py <saved folder>     (the one /frostheim village save names)
+    python3 -I tools/village_owner.py <saved folder>     [red|timber]     (the one /frostheim village save names)
 
 compares a save with the village as the mod has it now, and adds what's different to village_owner.json. Run it before anything
-else is changed, against the same village the owner was given. Left out: fallen snow, how panes and fences join up, and the gates,
-which are saved open if they were left open.
+else is changed, against the same village the owner was given. Left out: fallen snow, grass that died under something, how panes and
+fences join up, how far leaves are from a log, doors of candy cane, which are saved open if they were left open, and anything holding a player's name.
+
+Each one also remembers what stood there before. If build_village.py has since put something else there, the design has moved on
+and the change is left out: what the owner did in the town becomes a rule in the generator instead, since buildings move about.
 """
 import gzip
 import json
@@ -56,19 +59,28 @@ def cells(folder, file):
     return blocks, things
 
 
-def merge(folder):
+def merge(folder, look=""):
+    """look: red or timber, if that's the one the owner built in. What stands in the town is the same in all three."""
     kept = json.load(open(FILE)) if os.path.exists(FILE) else {}
     before = len(kept)
     changed = 0
     for file in sorted(os.listdir(TILES)):
-        (mine, mine_), (new, new_) = cells(TILES, file), cells(folder, file)
+        own = TILES + (look and "_" + look)                       # only the tiles that differ from the cream one's
+        (mine, mine_), (new, new_) = cells(own if os.path.exists(os.path.join(own, file)) else TILES, file), cells(folder, file)
         for p in mine.keys() | new.keys():
             a, b = mine.get(p, "minecraft:air"), new.get(p, "minecraft:air")
-            if GATES(p[0], p[2]) or b.startswith("minecraft:snow["): continue
-            same = a == b or a.split("[")[0] == b.split("[")[0] and a.split("[")[0].endswith(JOINS)
+            if GATES(p[0], p[2]) or b.startswith("minecraft:snow[") or b == "xmas:stair_snow": continue
+            if any(k in a + b for k in ("xmas:arched_door", "xmas:grand_door")): continue    # left open
+            if a.split("[")[0] == b.split("[")[0] and "_leaves[" in a: continue
+            same = a == b or a.split("[")[0] == b.split("[")[0] and a.split("[")[0].endswith(JOINS) or a.startswith("minecraft:grass_block") and b == "minecraft:dirt"
+            if any(k in new_.get(p, {}) for k in ("label", "owner")): print("left out, it may name a player:", p, b.split("[")[0]); continue
+            if a.split("[")[0] == b.split("[")[0] and a.split("[")[0] in ("xmas:set_down_mug", "xmas:plate") and mine_.get(p, {}).get("Items") != new_[p].get("Items"): same = False
             # The mod's lights are all the owner can have altered without changing the block; other things only gain default values.
+            if b.startswith("xmas:lights[lit=false") and p in new_ and (plain(new_[p].get("edges", 0)) or plain(new_[p].get("drapes", 0))):   # the village's own are always lit
+                b = "xmas:lights[lit=true]"; new_[p]["always_lit"] = {"byte": 1}
             if same and not (b.startswith("xmas:lights") and any(plain(mine_[p].get(k, 0)) != plain(new_[p].get(k, 0)) for k in ("edges", "drapes", "garland_low", "garland_high", "icing_low", "icing_high"))): continue
-            kept[" ".join(map(str, p))] = [b, new_[p]] if p in new_ else [b]; changed += 1
+            k = " ".join(map(str, p))
+            kept[k] = [b, new_.get(p), kept[k][2] if k in kept else a]; changed += 1
     keys = sorted(kept, key=lambda k: [int(v) for v in k.split()][::-1])
     with open(FILE, "w") as f: f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(kept[k])}" for k in keys) + "\n}\n")
     print(changed, "blocks the owner changed;", before, "kept before,", len(kept), "now")
@@ -83,8 +95,21 @@ def apply(g, long, flag):
         if isinstance(v, dict): return long(v["long"]) if v.keys() == {"long"} else flag(v["byte"]) if v.keys() == {"byte"} else {k: nbt(w) for k, w in v.items()}
         return [nbt(w) for w in v] if isinstance(v, list) else v
     kept = json.load(open(FILE)) if os.path.exists(FILE) else {}
-    for k, v in kept.items(): g["put"](*map(int, k.split()), v[0], nbt(v[1]) if len(v) > 1 else None)
-    print("the owner's own blocks:", len(kept))
+    names, done, gone = list(g["PALETTE"]), 0, []
+    for k, (block, extra, was) in kept.items():
+        x, y, z = map(int, k.split())
+        now = names[g["B"][x - g["X0"], y - g["Y0"], z - g["Z0"]]].split("[")[0]
+        if tone(now) != tone(was.split("[")[0]): gone.append((x, y, z, was, now)); continue
+        g["put"](x, y, z, block, nbt(extra) if extra else None); done += 1
+    print("the owner's own blocks:", done, "| the design has changed under:", len(gone), gone[:4])
 
 
-if __name__ == "__main__": merge(sys.argv[1])
+def tone(name):
+    """Walls and floors are mixed from nearly the same colours (village_workshop.mix): any of a mix counts as the same."""
+    import village_workshop as w
+    for n, mix in enumerate((w.CREAM, w.REDS, w.GREENS, w.BOARDS, w.WHITES, w.STONES)):
+        if name.split(":")[-1] in {k.split("[")[0].split(":")[-1] for k, _ in mix}: return n
+    return name
+
+
+if __name__ == "__main__": merge(*sys.argv[1:])

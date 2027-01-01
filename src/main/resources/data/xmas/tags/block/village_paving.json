@@ -1,6 +1,5 @@
 {
   "values": [
-    "xmas:red_roof_tiles",
     "xmas:ice_bricks",
     "xmas:cracked_ice_bricks",
     "xmas:snowy_ice_bricks",
@@ -19,6 +18,9 @@
     "minecraft:andesite",
     "minecraft:polished_andesite",
     "minecraft:gravel",
-    "minecraft:spruce_planks"
+    "minecraft:spruce_planks",
+    "minecraft:bricks",
+    "minecraft:quartz_bricks",
+    "minecraft:quartz_block"
   ]
 }

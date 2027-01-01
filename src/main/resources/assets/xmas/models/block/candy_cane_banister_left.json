@@ -1,0 +1,223 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "cane": "xmas:block/giant_candy_cane",
+    "particle": "xmas:block/giant_candy_cane"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        4.4,
+        -3.31
+      ],
+      "to": [
+        3.0,
+        6.9,
+        19.31
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            16,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            16,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            2.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            2.5,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          5.65,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        1.0,
+        -8,
+        11.25
+      ],
+      "to": [
+        2.5,
+        1.65,
+        12.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            6.35,
+            1.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            6.35,
+            1.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            6.35,
+            1.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            6.35,
+            1.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        0,
+        3.25
+      ],
+      "to": [
+        2.5,
+        9.65,
+        4.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cane",
+          "uv": [
+            4,
+            6.35,
+            5.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cane",
+          "uv": [
+            4,
+            6.35,
+            5.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cane",
+          "uv": [
+            4,
+            6.35,
+            5.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cane",
+          "uv": [
+            4,
+            6.35,
+            5.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#cane",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    }
+  ]
+}

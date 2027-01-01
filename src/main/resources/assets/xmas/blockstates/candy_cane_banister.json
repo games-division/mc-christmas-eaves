@@ -1,0 +1,82 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "side": "left|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "side": "right|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "side": "left|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "side": "right|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "side": "left|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "side": "right|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "side": "left|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "side": "right|both"
+      },
+      "apply": {
+        "model": "xmas:block/candy_cane_banister_right",
+        "y": 270
+      }
+    }
+  ]
+}

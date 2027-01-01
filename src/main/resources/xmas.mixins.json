@@ -7,7 +7,10 @@
     "BiomeMixin",
     "ChunkGeneratorMixin",
     "RedstoneWireBlockMixin",
+    "ServerLevelStairSnowMixin",
     "ServerLevelWeatherMixin",
+    "SnowAndFreezeFeatureMixin",
+    "SpawnPlacementsMixin",
     "WeatherCommandMixin"
   ],
   "injectors": {

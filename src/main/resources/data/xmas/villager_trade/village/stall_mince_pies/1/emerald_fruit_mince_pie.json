@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "xmas:fruit_mince_pie",
+    "count": 2
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.05,
+  "xp": 1
+}
