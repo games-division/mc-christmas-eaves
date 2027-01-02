@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 12
+  },
+  "gives": {
+    "id": "xmas:north_pole_compass"
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.2,
+  "xp": 1
+}

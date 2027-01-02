@@ -155,6 +155,31 @@ public final class ModItems {
 	public static final Item ELF_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, ELF_EGG_KEY,
 			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(ELF_EGG_KEY).spawnEgg(ModEntities.ELF))));
 
+	private static final ResourceKey<Item> GIANT_EGG_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("frost_giant_spawn_egg"));
+	public static final Item GIANT_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, GIANT_EGG_KEY,
+			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(GIANT_EGG_KEY).spawnEgg(ModEntities.FROST_GIANT))));
+	private static Item egg(String name, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name + "_spawn_egg"));
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(key).spawnEgg(type))));
+	}
+
+	public static final Item FREEZE_EGG = egg("freeze", ModEntities.FREEZE), WINTER_PIGLIN_EGG = egg("winter_piglin", ModEntities.WINTER_PIGLIN),
+			WINTER_ZOMBIE_PIGLIN_EGG = egg("winter_zombie_piglin", ModEntities.WINTER_ZOMBIE_PIGLIN), ICE_SKELETON_EGG = egg("ice_skeleton", ModEntities.ICE_SKELETON),
+			GINGERBREAD_MAN_EGG = egg("gingerbread_man", ModEntities.GINGERBREAD_MAN),
+			PENGUIN_EGG = egg("penguin", ModEntities.PENGUIN), SEAL_EGG = egg("seal", ModEntities.SEAL), SEA_LION_EGG = egg("sea_lion", ModEntities.SEA_LION), WALRUS_EGG = egg("walrus", ModEntities.WALRUS),
+			SNOW_LEOPARD_EGG = egg("snow_leopard", ModEntities.SNOW_LEOPARD), SNOW_TIGER_EGG = egg("snow_tiger", ModEntities.SNOW_TIGER), YETI_EGG = egg("yeti", ModEntities.YETI);
+
+	private static Item frost(String name, java.util.function.Function<Item.Properties, Item> make) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, make.apply(new Item.Properties().setId(key))));
+	}
+
+	/** What a Freeze leaves behind, and what's made of it: the blaze rod, blaze powder and fire charge of the cold (proposed). */
+	private static final ResourceKey<Item> CRYSTAL_BOW_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("crystal_bow"));
+	public static final Item CRYSTAL_BOW = registerTab(Registry.register(BuiltInRegistries.ITEM, CRYSTAL_BOW_KEY, new dev.xmas.frost.CrystalBow(new Item.Properties().setId(CRYSTAL_BOW_KEY)
+			.durability(dev.xmas.frost.CrystalBow.DURABILITY).enchantable(dev.xmas.frost.CrystalBow.ENCHANTABLE).rarity(net.minecraft.world.item.Rarity.RARE))));
+	public static final Item FREEZE_ROD = frost("freeze_rod", Item::new), FROST_POWDER = frost("frost_powder", Item::new), FROST_CHARGE = frost("frost_charge", dev.xmas.frost.FrostChargeItem::new);
+
 	private static final ResourceKey<Item> REINDEER_EGG_KEY = ResourceKey.create(Registries.ITEM, Xmas.id("reindeer_spawn_egg"));
 	public static final Item REINDEER_EGG = registerTab(Registry.register(BuiltInRegistries.ITEM, REINDEER_EGG_KEY,
 			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(REINDEER_EGG_KEY).spawnEgg(ModEntities.REINDEER))));
@@ -206,6 +231,14 @@ public final class ModItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id(name));
 		Item.Properties props = new Item.Properties().setId(key);
 		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, new Item(food == null ? props : props.food(food))));
+	}
+
+	/** From the elves in the small villages (owner: earned, not crafted). */
+	public static final Item NORTH_POLE_COMPASS = compass();
+
+	private static Item compass() {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Xmas.id("north_pole_compass"));
+		return registerTab(Registry.register(BuiltInRegistries.ITEM, key, new dev.xmas.item.NorthPoleCompassItem(new Item.Properties().setId(key).stacksTo(1))));
 	}
 
 	/** Icing in each dye colour, piped along the edges of blocks ({@link dev.xmas.lights.Icing}). */

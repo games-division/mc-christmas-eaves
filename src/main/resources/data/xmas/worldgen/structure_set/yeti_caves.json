@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7150931,
+    "spacing": 16,
+    "separation": 7
+  },
+  "structures": [
+    {
+      "structure": "xmas:yeti_cave",
+      "weight": 1
+    }
+  ]
+}

@@ -3,6 +3,10 @@
   "package": "dev.xmas.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractClientPlayerMixin",
+    "AbstractSkeletonRendererMixin",
+    "FirstPersonHandsMixin",
+    "LivingEntityRendererMixin",
     "SkyRendererMixin",
     "SpecialModelRenderersAccessor"
   ],

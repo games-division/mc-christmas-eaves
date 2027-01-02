@@ -21,7 +21,10 @@ void main() {
             + 2.5 * sin(x * 23.0 + n + turn * 34.0);
     float foot = 34.0 + 5.0 * sin(x * 3.0 + n * 1.7 + turn * 8.0);
     float height = 38.0 + 11.0 * sin(x * 5.0 - n * 2.3 + turn * 11.0);
-    vec3 at = vec3(x * 170.0, foot + Position.y * height, (n - 1.5) * 58.0 + sway);
+    // They stream towards +x, where Santa's village is: wide apart behind you, drawn together and lower ahead.
+    float ahead = smoothstep(-0.6, 1.0, x);
+    float narrow = mix(1.35, 0.22, ahead);
+    vec3 at = vec3(x * 190.0 + 60.0, (foot + Position.y * height) * mix(1.0, 0.72, ahead), ((n - 1.5) * 58.0 + sway) * narrow);
     gl_Position = ProjMat * ModelViewMat * vec4(at, 1.0);
     place = Position.xy;
     ribbon = n;

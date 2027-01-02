@@ -989,6 +989,26 @@ def fireplace_portal():
     return frames
 
 
+def pole_compass(turn):
+    """The North Pole compass: a candy-striped rim round a snowy dial, and a red needle with an icy tail. turn: 0 to 1, clockwise from straight up."""
+    px = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    red, white, rim, snow, shade = (0xC8, 0x1E, 0x28, 255), (0xF4, 0xF4, 0xF8, 255), (0x5C, 0x0C, 0x14, 255), (0xDC, 0xEA, 0xF6, 255), (0xB4, 0xCC, 0xE4, 255)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, (y - 7.5) * 1.08
+            far = math.hypot(dx, dy)
+            if far > 7.6: continue
+            if far > 6.7: px[y][x] = rim
+            elif far > 5.1: px[y][x] = red if int((math.atan2(dy, dx) / (2 * math.pi) + 1) * 12) % 2 else white
+            else: px[y][x] = shade if far > 4.3 or dy > 3 else snow
+    a = 2 * math.pi * turn
+    for k in range(-16, 21):
+        r = k / 4.6
+        x, y = round(7.5 + math.sin(a) * r), round(7.5 - math.cos(a) * r)
+        px[y][x] = (0x3A, 0x74, 0xC8, 255) if k < -1 else (0xD0, 0x14, 0x20, 255) if k > 1 else (0x40, 0x10, 0x18, 255)
+    return px
+
+
 def switch_post(rng):
     """Candy stripes, red and white, for the town light switch's post."""
     red, white = [(0xB4, 0x14, 0x1C), (0xD0, 0x20, 0x28)], [(0xE4, 0xE4, 0xEA), (0xF8, 0xF8, 0xFC)]
@@ -2342,9 +2362,561 @@ def nose_glow(n=32):
     return [[(0xFF, 0xFF, 0xFF, round(190 * (1 - far(x, y)) ** 1.8)) for x in range(n)] for y in range(n)]
 
 
+# ---------------------------------------------------------------- Frost Giants (FROSTHEIM.md): boxes laid out as in FrostGiantModel.java
+
+GIANT_SKIN = [(0x56, 0x70, 0x86), (0x66, 0x82, 0x98), (0x76, 0x94, 0xA9), (0x8A, 0xA8, 0xBA)]
+GIANT_HAIR = [[(0xB8, 0xCC, 0xD8), (0xD4, 0xE4, 0xEC), (0xEE, 0xF7, 0xFB)], [(0x3A, 0x4A, 0x58), (0x4E, 0x60, 0x70), (0x66, 0x7A, 0x8A)], [(0x8A, 0x6E, 0x58), (0xA4, 0x88, 0x70), (0xC2, 0xA8, 0x90)]]
+GIANT_FUR = [[(0x4A, 0x36, 0x28), (0x60, 0x48, 0x36), (0x78, 0x5C, 0x46)], [(0x8E, 0x92, 0x96), (0xB0, 0xB4, 0xB8), (0xD2, 0xD6, 0xDA)], [(0x2E, 0x30, 0x38), (0x40, 0x44, 0x4E), (0x56, 0x5C, 0x68)]]
+GIANT_HIDE = [[(0x5C, 0x40, 0x2C), (0x70, 0x50, 0x38)], [(0x3C, 0x4C, 0x5E), (0x4A, 0x5C, 0x70)], [(0x6A, 0x3A, 0x30), (0x80, 0x48, 0x3A)]]
+ICE = [(0x7C, 0xB4, 0xE0), (0x9C, 0xCC, 0xEE), (0xC4, 0xE4, 0xF8), (0xEC, 0xF8, 0xFF)]
+IVORY = [(0xB8, 0xA8, 0x88), (0xDC, 0xD0, 0xB4), (0xF2, 0xEA, 0xD8)]
+
+
+def giant_skin(rng, look):
+    sheet = [[CLEAR] * 256 for _ in range(256)]
+    hair, fur, hide = GIANT_HAIR[look], GIANT_FUR[look], GIANT_HIDE[look]
+
+    def cube(u, v, w, h, d, paint):
+        for face, x0, y0, fw, fh in (("top", u + d, v, w, d), ("bottom", u + d + w, v, w, d), ("right", u, v + d, d, h), ("front", u + d, v + d, w, h), ("left", u + d + w, v + d, d, h), ("back", u + d + w + d, v + d, w, h)):
+            for y in range(fh):
+                for x in range(fw):
+                    c = paint(face, x, y, fw, fh)
+                    if c is not None: sheet[y0 + y][x0 + x] = c
+
+    def skin(f, x, y, w, h):
+        n = rng.choice([1, 1, 2, 2, 2])
+        if f == "bottom": n = 0
+        elif f == "top": n = 3 if rng.random() < .3 else 2
+        elif y > h - 3: n = max(0, n - 1)
+        if rng.random() < .02: return ICE[2]                       # frost
+        return GIANT_SKIN[n]
+    strand = lambda set_: lambda f, x, y, w, h: set_[(x * 5 + y // 3 + rng.choice([0, 0, 1])) % 3]
+    shaggy = lambda f, x, y, w, h: None if f not in ("top", "bottom") and y == h - 1 and (x * 7 + 3) % 5 < 2 else fur[(x * 3 + y // 2 + rng.choice([0, 0, 1])) % 3]
+    ice = lambda f, x, y, w, h: ICE[3] if f == "top" or x == 0 and f == "front" else ICE[(x + y // 3 + rng.choice([0, 0, 1])) % 3]
+    leather = lambda: hide[rng.choice([0, 1, 1])]
+
+    def face(f, x, y, w, h):
+        if f in ("top", "back"): return hair[(x * 5 + y // 3) % 3]
+        if f in ("left", "right"):
+            near = x if f == "left" else w - 1 - x
+            return hair[(x * 5 + y // 3) % 3] if near > 7 or y < 3 else skin(f, x, y, w, h)
+        if f == "front":
+            if y < 2: return hair[x % 3]
+            if y in (5, 6) and x in (2, 3, 4, 9, 10, 11): return (0x1C, 0x28, 0x34) if y == 5 or x in (2, 11) else (0xD8, 0xF4, 0xFF)
+            if y == 11 and 4 <= x <= 9: return (0x32, 0x3E, 0x4C)
+            if y in (8, 9) and x in (1, 2, 11, 12): return GIANT_SKIN[1]
+        return skin(f, x, y, w, h)
+
+    def chest(f, x, y, w, h):
+        if f == "front":
+            strap = x - y                                           # a strap from the shoulder, over a bare chest
+            if 4 <= strap <= 7: return hide[0] if strap in (4, 7) else hide[1]
+            if x < 4 or x > w - 5: return shaggy("top", x, y, w, h)
+            if y in (9, 10) and 6 <= x <= 25 and x not in (15, 16): return GIANT_SKIN[1 if y == 9 else 0]
+            if x in (15, 16) and y > 3: return GIANT_SKIN[1]
+            if 11 <= x <= 20 and y < 9 and (x * 3 + y * 5) % 7 == 0: return hair[1]
+            return skin(f, x, y, w, h)
+        return shaggy("top", x, y, w, h)
+
+    def belly(f, x, y, w, h):
+        if f in ("top", "bottom"): return fur[0]
+        if y >= h - 4:
+            if f == "front" and 11 <= x <= 16: return IVORY[2 if y in (h - 3, h - 2) and 12 <= x <= 15 else 1]
+            return hide[0] if y in (h - 4, h - 1) else IVORY[1] if x % 6 == 2 and y == h - 3 else hide[1]
+        if f == "front" and 5 < x < w - 6: return GIANT_SKIN[0] if y == 6 and x in (13, 14) else skin(f, x, 0, w, h)
+        return shaggy("top", x, y, w, h)
+
+    def arm(f, x, y, w, h):
+        if f == "bottom": return GIANT_SKIN[0]
+        if f != "top" and h - 15 <= y < h - 6: return hide[0] if y in (h - 15, h - 7) or (x + y) % 5 == 0 else leather()    # bracers
+        if f == "front" and y >= h - 4 and x % 3 == 2: return GIANT_SKIN[0]                                              # fingers
+        if f != "top" and 12 <= y <= 13 and look != 1: return (0x3E, 0x58, 0x78) if (x + y) % 3 else GIANT_SKIN[1]     # a band painted on
+        return skin(f, x, y, w, h)
+    cube(0, 0, 14, 14, 14, face); cube(60, 0, 15, 16, 4, strand(hair)); cube(140, 0, 15, 3, 3, strand([hair[0], hair[0], hair[1]])); cube(140, 8, 4, 5, 3, skin)
+    cube(100, 0, 14, 11, 4, lambda f, x, y, w, h: None if f not in ("top", "bottom") and y >= h - 2 and (x * 5) % 4 < 2 else (0x32, 0x3E, 0x4C) if f == "front" and y == 1 and 5 <= x <= 8 else strand(hair)(f, x, y, w, h))
+    cube(160, 8, 2, 8, 2, lambda f, x, y, w, h: ICE[3 - min(2, y // 3)] if f not in ("top", "bottom") else ICE[1]); cube(190, 8, 3, 8, 3, ice)
+    cube(170, 8, 4, 16, 4, lambda f, x, y, w, h: IVORY[1] if f not in ("top", "bottom") and y in (11, 12) else hair[(x + y) % 4 // 2 + rng.choice([0, 1]) * (y % 3 == 0)])
+    cube(0, 30, 32, 20, 18, chest); cube(104, 30, 28, 14, 16, belly); cube(0, 70, 30, 11, 18, shaggy)
+    cube(196, 30, 11, 34, 11, arm); cube(104, 62, 16, 9, 15, shaggy)
+    cube(0, 100, 10, 24, 11, lambda f, x, y, w, h: leather()); cube(44, 100, 12, 11, 14, lambda f, x, y, w, h: hide[0] if f == "bottom" or f != "top" and y >= h - 2 else hide[1] if f != "top" and y > 3 and (x + y) % 6 == 0 else fur[(x * 3 + y // 2 + rng.choice([0, 1])) % 3])
+    bark = [(0x3A, 0x2A, 0x1E), (0x4C, 0x38, 0x28), (0x60, 0x48, 0x34)]
+    cube(100, 100, 4, 30, 4, lambda f, x, y, w, h: hide[1] if 2 <= y <= 9 and y % 2 else bark[(x + y // 5) % 3]); cube(120, 100, 12, 16, 12, lambda f, x, y, w, h: (0x50, 0x56, 0x5E) if f not in ("top", "bottom") and y in (3, 4, 11, 12) else bark[(x * 5 + y // 4) % 3])
+    cube(170, 100, 14, 14, 14, ice)
+    return sheet
+
+
+def giant_eyes():
+    """Lit up red while they're angry."""
+    sheet = [[CLEAR] * 256 for _ in range(256)]
+    for x in (2, 3, 4, 9, 10, 11): sheet[14 + 6][14 + x] = (0xFF, 0x50, 0x30) if x in (3, 4, 9, 10) else (0xB0, 0x18, 0x10)
+    return sheet
+
+
+# ---------------------------------------------------------------- the cold ones: Freeze, winter piglins, ice skeletons (FROSTHEIM.md)
+
+def cubes(sheet):
+    """Paints a box as the game unfolds it: paint(face, x, y, width, height) gives a colour, or None to leave it."""
+    def cube(u, v, w, h, d, paint):
+        for face, x0, y0, fw, fh in (("top", u + d, v, w, d), ("bottom", u + d + w, v, w, d), ("right", u, v + d, d, h), ("front", u + d, v + d, w, h), ("left", u + d + w, v + d, d, h), ("back", u + d + w + d, v + d, w, h)):
+            for y in range(fh):
+                for x in range(fw):
+                    c = paint(face, x, y, fw, fh)
+                    if c is not None: sheet[y0 + y][x0 + x] = c
+    return cube
+
+
+FROST = [(0x4E, 0x8C, 0xC8), (0x74, 0xB0, 0xE2), (0xA0, 0xD2, 0xF4), (0xD2, 0xEF, 0xFF), (0xF8, 0xFD, 0xFF)]
+DEEP_ICE = (0x1E, 0x3E, 0x74)
+
+
+def freeze_skin(rng):
+    sheet = [[CLEAR] * 64 for _ in range(64)]
+    cube = cubes(sheet)
+
+    def head(f, x, y, w, h):
+        if f == "top": return FROST[4 if (x + y * 3) % 5 else 3]
+        if f == "bottom": return FROST[0]
+        drip = 2 + (x * 5 + len(f)) % 3                             # frost running down from the top
+        if y < drip: return FROST[4 if y < drip - 1 else 3]
+        if f == "front":
+            if y == 3 and x in (1, 6): return DEEP_ICE               # brows that slant in
+            if y == 4 and x in (1, 2, 5, 6): return DEEP_ICE
+            if y == 6 and 2 <= x <= 5: return DEEP_ICE if x in (2, 5) else FROST[0]
+            if y == 7 and x in (3, 4): return DEEP_ICE
+        return FROST[1 + ((x * 3 + y * 2 + rng.choice([0, 0, 1])) % 5 == 0) + (rng.random() < .25)]
+
+    def shard(clear):
+        def paint(f, x, y, w, h):
+            n = 4 if x == 0 and f in ("front", "left") else 3 if f == "top" else 1 + (x + y // 2 + rng.choice([0, 0, 1])) % 3
+            return (*FROST[n], clear if n < 4 else 250)
+        return paint
+    cube(0, 0, 8, 8, 8, head); cube(0, 16, 3, 8, 3, shard(225)); cube(12, 16, 2, 4, 2, shard(210)); cube(20, 16, 2, 4, 2, shard(235)); cube(28, 16, 1, 3, 1, shard(235))
+    cube(32, 0, 4, 6, 4, shard(235)); cube(48, 0, 3, 6, 3, shard(225)); cube(0, 28, 2, 6, 2, shard(210))
+    return sheet
+
+
+def freeze_eyes():
+    sheet = [[CLEAR] * 64 for _ in range(64)]
+    for x in (1, 2, 5, 6): sheet[8 + 4][8 + x] = (0x9C, 0xF4, 0xFF) if x in (2, 5) else (0x3C, 0xA8, 0xF0)
+    return sheet
+
+
+PIG_FUR = [(0x8E, 0x96, 0xA0), (0xB4, 0xBC, 0xC4), (0xD6, 0xDC, 0xE2), (0xEE, 0xF2, 0xF5)]
+PIG_SNOUT = [(0x8C, 0x76, 0x80), (0xB0, 0x98, 0xA0), (0xCC, 0xB6, 0xBC)]
+PIG_COATS = {"guard": [(0x2A, 0x38, 0x50), (0x38, 0x4A, 0x68), (0x48, 0x5E, 0x82)], "captain": [(0x4A, 0x1C, 0x2A), (0x66, 0x26, 0x38), (0x82, 0x34, 0x48)], "dead": [(0x36, 0x3E, 0x46), (0x48, 0x52, 0x5C), (0x5A, 0x66, 0x72)]}
+PIG_STEEL = [(0x6E, 0x7A, 0x86), (0x9A, 0xA8, 0xB4), (0xC8, 0xD4, 0xDC)]
+
+
+def piglin_skin(rng, kind):
+    """White and grey fur, frost on the tusks, and a dark coat with a fur collar. The dead one's worn to the bone, and iced over where it's hurt."""
+    sheet = [[CLEAR] * 64 for _ in range(64)]
+    cube = cubes(sheet)
+    coat, dead, captain = PIG_COATS[kind], kind == "dead", kind == "captain"
+    trim = [(0xC8, 0x9A, 0x2C), (0xF0, 0xCC, 0x58)] if captain else PIG_STEEL[1:]
+    hurt = {(rng.randrange(64), rng.randrange(64)) for _ in range(40)} if dead else set()
+    flesh = [(0x5E, 0x8C, 0x9C), (0x7C, 0xB0, 0xBE)]
+
+    def fur(f, x, y, w, h):
+        patch = (x * 3 + y * 5 + len(f) * 7) % 23 < 6                  # grey patches
+        n = (1 if patch else 2) + rng.choice([0, 0, 0, 1]) - (f == "bottom")
+        if dead:
+            r = rng.random()
+            if r < .10: return ICE[rng.choice([1, 2, 3])]
+            if r < .26 or patch and r < .5: return flesh[rng.choice([0, 1])]
+            n = max(0, n - 1)
+        return PIG_FUR[n]
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            if y == 3 and x in (1, 2, 7, 8): return (0x1A, 0x24, 0x38) if x in (1, 8) else (0x6C, 0xD2, 0xF6)
+            if y == 2 and x in (1, 2, 7, 8): return PIG_FUR[0]
+            if dead and x >= 7 and y in (4, 5): return ICE[3] if x == 8 else ICE[1]
+            if y >= 6 and x in (1, 8): return PIG_FUR[1]
+        if f == "top" and 4 <= x <= 5: return PIG_FUR[3] if rng.random() < .7 else PIG_FUR[1]                # a crest
+        return fur(f, x, y, w, h)
+
+    def snout(f, x, y, w, h):
+        if f == "front" and y == 1 and x in (0, 3): return (0x4A, 0x38, 0x42)
+        if f == "front" and y == 3: return PIG_SNOUT[0]
+        return PIG_SNOUT[2 if y == 0 or f == "top" else 1]
+    tusk = lambda f, x, y, w, h: FROST[4] if y == 0 or f == "top" else FROST[2]
+    ear = lambda f, x, y, w, h: PIG_SNOUT[1] if f in ("left", "right") and 1 <= x <= 2 and 1 <= y <= 3 and w == 4 else fur(f, x, y, w, h)
+
+    def body(f, x, y, w, h):
+        if f in ("top",) or y < 2: return PIG_FUR[2 + (x * 5 + y * 3 + rng.choice([0, 1])) % 2]                # the collar
+        if y == 8: return trim[1] if f == "front" and x in (3, 4) else (0x3A, 0x2A, 0x20)
+        if f == "front" and x in (3, 4) and y < 8: return trim[0 if y % 2 else 1] if x == 3 and y in (3, 5) else coat[0]
+        if captain and f == "front" and y == 3 and x not in (3, 4): return trim[1]
+        if y == h - 1: return PIG_FUR[1 + (x + y) % 2]
+        if dead and rng.random() < .14: return fur(f, x, y, w, h)
+        return coat[1 + ((x * 3 + y) % 7 == 0) - (rng.random() < .15)]
+
+    def arm(f, x, y, w, h):
+        if f == "top" or f != "bottom" and y < 5:
+            if f != "top" and y == 4: return PIG_FUR[2 + x % 2]
+            if captain and (f == "top" or y < 2): return trim[(x + y) % 2]
+            return coat[1 + (rng.random() < .2)]
+        if f != "bottom" and y in (8, 9): return PIG_STEEL[1 if y == 8 else 0] if not dead or rng.random() < .6 else fur(f, x, y, w, h)
+        if f == "bottom" or y == h - 1: return PIG_SNOUT[0]
+        return fur(f, x, y, w, h)
+
+    def leg(f, x, y, w, h):
+        if f == "bottom" or y >= h - 2 and f != "top": return (0x3A, 0x36, 0x3C) if y >= h - 1 or f == "bottom" else (0x52, 0x4E, 0x56)   # hooves
+        if f == "top" or y < 4: return coat[0 if y == 3 else 1]
+        return fur(f, x, y, w, h)
+    cube(0, 0, 10, 8, 8, head); cube(31, 1, 4, 4, 1, snout); cube(2, 4, 1, 2, 1, tusk); cube(2, 0, 1, 2, 1, tusk); cube(51, 6, 1, 5, 4, ear); cube(39, 6, 1, 5, 4, ear)
+    cube(16, 16, 8, 12, 4, body); cube(40, 16, 4, 12, 4, arm); cube(32, 48, 4, 12, 4, arm); cube(0, 16, 4, 12, 4, leg); cube(16, 48, 4, 12, 4, leg)
+    return sheet
+
+
+def ice_skeleton_skin(rng):
+    sheet = [[CLEAR] * 64 for _ in range(32)]
+    cube = cubes(sheet)
+    clear = lambda n: (*FROST[n], (150, 165, 185, 210, 235)[n])
+
+    def bone(f, x, y, w, h):
+        return clear(4 if x == 0 and f == "front" else 1 + (x + y // 3 + rng.choice([0, 0, 1])) % 3)
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            if y in (3, 4) and x in (1, 2, 5, 6): return (*DEEP_ICE, 255)
+            if y == 5 and x in (3, 4): return (*DEEP_ICE, 220)
+            if y == 6 and 1 <= x <= 6: return (*DEEP_ICE, 230) if x % 2 else clear(4)
+        if f == "top" or y == 0: return clear(4 if rng.random() < .6 else 3)
+        return clear(2 if rng.random() < .6 else 3 if rng.random() < .6 else 1)
+
+    def ribs(f, x, y, w, h):
+        if f in ("top", "bottom"): return clear(2)
+        if f in ("front", "back"):
+            if x in (3, 4): return clear(4 if x == 3 else 2)
+            if y < 8 and y % 2 == 0: return clear(3 if x % 3 else 2)
+            if y >= 10: return clear(2)
+            return None
+        return clear(2) if y < 8 and y % 2 == 0 or y >= 10 else None
+    cube(0, 0, 8, 8, 8, head); cube(16, 16, 8, 12, 4, ribs); cube(40, 16, 2, 12, 2, bone); cube(0, 16, 2, 12, 2, bone)
+    return sheet
+
+
+def ice_skeleton_eyes():
+    sheet = [[CLEAR] * 64 for _ in range(32)]
+    for x in (2, 5): sheet[8 + 4][8 + x] = (0x70, 0xE8, 0xFF)
+    return sheet
+
+
+# ---- the animals of the frozen sea, as PenguinModel.java and PinnipedModel.java unfold them
+
+def sea_coat(rng, back, belly, spots=None, often=0.0):
+    """Darker above and lighter below, each colour a little uneven. back and belly run dark to light."""
+    def paint(f, x, y, w, h):
+        if f == "top": low = 0
+        elif f == "bottom": low = 1
+        else: low = (y + .5) / h
+        edge = low + rng.uniform(-.1, .1)
+        pick = belly if edge > .68 else back
+        if spots and edge <= .8 and rng.random() < often: return spots
+        return pick[min(len(pick) - 1, int(rng.random() ** 1.3 * len(pick)))]
+    return paint
+
+
+def penguin_skin(rng, young):
+    black = [(0x1C, 0x20, 0x2C), (0x26, 0x2C, 0x3A), (0x32, 0x3A, 0x4A)] if not young else [(0x8A, 0x8E, 0x98), (0x9A, 0x9E, 0xA8), (0x7A, 0x7E, 0x88)]
+    white = [(0xF2, 0xF4, 0xF6), (0xE4, 0xE8, 0xEC), (0xFC, 0xFC, 0xFC)] if not young else [(0xC8, 0xCC, 0xD4), (0xBA, 0xBE, 0xC8), (0xD4, 0xD8, 0xDE)]
+    gold, orange = (0xF6, 0xC0, 0x3A), (0xF0, 0x8A, 0x24)
+    sheet = [[CLEAR] * 64 for _ in range(32)]; cube = cubes(sheet); any_ = lambda c: c[rng.randrange(3)]
+
+    def body(f, x, y, w, h):
+        if f == "front" and 1 <= x <= w - 2 and y < h - (x in (1, w - 2)): return gold if y == 0 and not young else any_(white)
+        return any_(white) if f == "bottom" else any_(black)
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            if y == 2 and x in (1, w - 2): return (0x0A, 0x0A, 0x10) if young else (0xF4, 0xF4, 0xF4)
+            if young and 1 <= y <= 3: return any_(white)
+            if y == h - 1 and 1 <= x <= w - 2: return gold if not young else any_(white)
+        if f in ("left", "right") and not young and y in (2, 3) and 2 <= x <= 3: return gold if y == 2 else orange
+        return any_(black)
+    cube(0, 0, 8, 9, 6, body); cube(28, 0, 6, 5, 6, head); cube(52, 0, 2, 1, 3, lambda f, *a: (0x30, 0x30, 0x38) if f == "top" else orange if not young else (0x44, 0x44, 0x4C))
+    cube(0, 15, 1, 7, 4, lambda f, x, y, w, h: any_(white) if f == "right" and 0 < x < w - 1 and y < h - 1 else any_(black)); cube(10, 15, 3, 1, 5, lambda f, x, y, w, h: (0x3A, 0x34, 0x36) if (x + y) % 3 else (0x50, 0x48, 0x48)); cube(26, 15, 4, 1, 3, lambda *a: any_(black))
+    return sheet
+
+
+PINNIPEDS = {  # back, belly, spots and how often
+    "seal": ([(0x8E, 0x98, 0xA6), (0x9E, 0xA8, 0xB4), (0x7E, 0x88, 0x98)], [(0xD2, 0xD8, 0xDE), (0xC4, 0xCC, 0xD4)], (0x4C, 0x54, 0x62), .13),
+    "seal_young": ([(0xF6, 0xF6, 0xF2), (0xEA, 0xEC, 0xEA), (0xFE, 0xFE, 0xFC)], [(0xFE, 0xFE, 0xFC), (0xF0, 0xF2, 0xF0)], None, 0),
+    "sea_lion": ([(0x6A, 0x44, 0x2A), (0x78, 0x50, 0x32), (0x5C, 0x3A, 0x24)], [(0xA6, 0x7C, 0x52), (0x96, 0x6E, 0x48)], None, 0),
+    "sea_lion_young": ([(0x42, 0x2E, 0x22), (0x4E, 0x38, 0x2A), (0x38, 0x26, 0x1C)], [(0x6A, 0x4E, 0x3A), (0x5E, 0x44, 0x32)], None, 0),
+    "walrus": ([(0xA0, 0x6C, 0x52), (0xAE, 0x7A, 0x5E), (0x90, 0x5E, 0x46)], [(0xC4, 0x94, 0x78), (0xB6, 0x86, 0x6A)], (0x82, 0x54, 0x40), .07),
+    "walrus_young": ([(0x6E, 0x4E, 0x40), (0x7C, 0x5A, 0x4A), (0x62, 0x44, 0x38)], [(0x94, 0x70, 0x5C), (0x86, 0x64, 0x52)], None, 0)}
+
+
+def pinniped_skin(rng, name):
+    back, belly, spots, often = PINNIPEDS[name]
+    walrus, young = name.startswith("walrus"), name.endswith("young")
+    coat = sea_coat(rng, back, belly, spots, often); dark = tuple(int(c * .55) for c in back[-1]); eye, shine, nose = (0x12, 0x10, 0x14), (0xF4, 0xF4, 0xF4), (0x24, 0x20, 0x26)
+    sheet = [[CLEAR] * (128 if walrus else 64) for _ in range(64)]; cube = cubes(sheet)
+
+    def head(f, x, y, w, h):
+        ey, near, far = (3, 1, w - 2) if walrus else (2, 0, w - 1)
+        if f == "front" and y in (ey, ey + 1) and x in (near, far) and (not walrus or y == ey): return shine if y == ey and not walrus else eye
+        if f in ("left", "right") and y in (ey, ey + 1) and (x == (0 if f == "left" else w - 1)) and not walrus: return eye
+        return coat(f, x, y, w, max(h, 9))
+
+    def snout(f, x, y, w, h):
+        if f == "front" and y == 0 and w // 2 - 1 <= x <= w // 2 - (w % 2 == 0): return nose
+        if f == "front" and y == 1 and (x in (w // 2 - 1, w // 2) if w % 2 == 0 else x == w // 2): return dark
+        if walrus and f in ("front", "left", "right") and (x + y) % 2 and y > 0: return (0xE8, 0xDA, 0xC2)       # whiskers
+        if f == "front" and y == h - 1: return belly[0]
+        return belly[rng.randrange(2)]
+
+    def flipper(f, x, y, w, h):
+        if f in ("top", "bottom") and (x == w - 1 or (w < 5 and y == 0)): return dark if (x + y) % 2 else back[-1]
+        return back[rng.randrange(3)] if rng.random() < .5 else tuple(int(c * .8) for c in back[0])
+    if walrus:
+        cube(0, 0, 16, 14, 18, lambda f, x, y, w, h: tuple(int(c * .86) for c in back[0]) if f in ("left", "right") and (x * 5 + y * 2) % 17 == 0 or f == "front" and y == 4 else coat(f, x, y, w, h))   # folds
+        cube(0, 32, 12, 10, 10, coat); cube(44, 32, 4, 1, 7, flipper); cube(68, 0, 10, 9, 8, head); cube(68, 17, 9, 5, 3, snout); cube(44, 40, 9, 2, 6, flipper)
+        cube(92, 17, 1, 6, 1, lambda f, x, y, w, h: None if young and y > 1 and f not in ("top", "bottom") or young and f == "bottom" else (0xF6, 0xEE, 0xDA) if y < 4 else (0xE4, 0xD6, 0xB6))
+    else:
+        cube(0, 0, 9, 7, 12, coat); cube(0, 19, 7, 6, 8, coat); cube(0, 33, 3, 1, 6, flipper); cube(30, 19, 6, 6, 7, head); cube(18, 33, 4, 3, 2, snout)
+        cube(30, 33, 1, 1, 2, lambda *a: dark); cube(0, 42, 5, 8, 5, coat); cube(36, 36, 6, 1, 4, flipper)
+    return sheet
+
+
+def snow_cat_skin(rng, tiger):
+    """SnowCatModel's: smoky rosettes for the leopard, stripes for the tiger."""
+    base = [(0xE8, 0xE6, 0xE0), (0xDC, 0xDA, 0xD4), (0xF2, 0xF1, 0xEC)] if not tiger else [(0xF4, 0xF2, 0xEC), (0xE8, 0xE4, 0xDC), (0xFC, 0xFB, 0xF8)]
+    white, mark, pale = (0xFC, 0xFC, 0xFA), (0x7C, 0x78, 0x78) if not tiger else (0x2E, 0x2C, 0x30), (0xB4, 0xB0, 0xA8)
+    eye, nose = (0x8E, 0xC0, 0xB0) if not tiger else (0x5A, 0xA8, 0xE0), (0xD0, 0x8C, 0x88)
+    sheet = [[CLEAR] * 64 for _ in range(48)]; cube = cubes(sheet); any_ = lambda: base[rng.randrange(3)]
+
+    def coat(f, x, y, w, h):
+        if f == "bottom": return white
+        if f in ("left", "right") and y >= h - 2 and w > 4: return white
+        if tiger:
+            if f == "top": return mark if y % 3 == 0 and (x < w // 2 - 1 or x > w // 2) and (x + y) % 7 else any_()
+            if f in ("left", "right"): return mark if (x + (y // 3)) % 3 == 0 and y < h - 2 - (x * 5) % 3 else any_()
+            return any_()
+        # Rings with paler fur inside them.
+        cx, cy = (x + (y // 3) % 2 * 2) % 4, y % 3
+        ring = (cx, cy) in ((0, 0), (1, 0), (2, 1), (0, 2)) and (x * 7 + y * 3) % 5
+        return (mark if (x + y) % 2 else (0x94, 0x90, 0x8E)) if ring else (0xCC, 0xC8, 0xC0) if (cx, cy) == (1, 1) else any_()
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            if y == 2 and x in (1, 5): return eye
+            if y == 2 and x in (0, 6) or y == 1 and x in (1, 5): return mark
+            if y == 0: return mark if x in ((1, 3, 5) if tiger else (2, 4)) else any_()
+            return white if y >= 3 else any_()
+        if f == "top": return mark if ((y % 2 == 0 and x != 3 and (x + y) % 3) if tiger else (x * 3 + y * 5) % 7 == 0) else any_()
+        if f in ("left", "right") and tiger: return mark if y % 2 and (x + y) % 4 else white if y > 3 else any_()
+        return white if f == "bottom" or y > 3 else mark if (x * 3 + y * 5) % 7 == 0 else any_()
+
+    def muzzle(f, x, y, w, h):
+        if y == 0 and x in (1, 2) and f == "front" or f == "top" and y == h - 1 and x in (1, 2): return nose
+        if f == "front" and y == 1 and x in (1, 2): return pale
+        return mark if f in ("left", "right") and y == 1 and x == 1 else white
+
+    def tail(f, x, y, w, h):
+        n = x if f in ("left", "right") else y if f in ("top", "bottom") else 0
+        return mark if n % 3 == 0 and f != "bottom" else any_()
+    leg = lambda f, x, y, w, h: white if f == "bottom" else mark if (y % 3 == 1 and x != 1 if tiger else (x * 2 + y * 3) % 7 == 0) and y < h - 2 else any_()
+    cube(0, 0, 8, 9, 8, coat); cube(0, 17, 7, 7, 9, coat); cube(32, 0, 7, 6, 6, head); cube(32, 12, 4, 3, 3, muzzle); cube(46, 12, 2, 2, 1, lambda f, x, y, w, h: pale if f == "front" else mark)
+    cube(32, 18, 2, 2, 8, tail); cube(32, 28, 3, 3, 7, lambda f, x, y, w, h: mark if f == ("back" if not tiger else "front") else tail(f, x, y, w, h))
+    cube(0, 33, 3, 10, 3, leg); cube(12, 33, 4, 2, 4, lambda f, x, y, w, h: pale if f == "front" and y == 1 and x in (1, 2) else white)
+    return sheet
+
+
+def yeti_skin(rng, asleep):
+    """YetiModel's: shaggy white over blue-grey skin."""
+    fur = [(0xC4, 0xD2, 0xDE), (0xDA, 0xE4, 0xEC), (0xEC, 0xF2, 0xF6), (0xFA, 0xFC, 0xFD)]; skin = [(0x6C, 0x86, 0xA4), (0x7C, 0x98, 0xB4), (0x5C, 0x74, 0x92)]; dark, eye, claw = (0x26, 0x30, 0x44), (0xFF, 0xC8, 0x3C), (0x3A, 0x42, 0x52)
+    sheet = [[CLEAR] * 128 for _ in range(128)]; cube = cubes(sheet); hide = lambda: skin[rng.randrange(3)]; seed = {}
+
+    def shag(f, x, y, w, h):
+        """Long locks: each column its own lengths, light at the root and blue-grey at the tip."""
+        if f == "bottom": return fur[0]
+        if f == "top": return fur[2 + (rng.random() < .5)]
+        long_, start = seed.setdefault((f, x, w, h), (rng.randrange(4, 7), rng.randrange(6)))
+        t = ((y + start) % long_) / long_
+        return fur[3 if t < .3 else 2 if t < .6 else 1 if t < .85 else 0]
+
+    def belly(f, x, y, w, h):
+        return shag(f, x, y, w, h) if f != "front" or not (4 <= x < w - 4 and 1 <= y < h - 2) or (x + y * 2) % 5 == 0 and x in (4, w - 5) else hide()
+
+    def head(f, x, y, w, h):
+        if f == "front" and y >= 3 - (x in (0, w - 1)) and 1 <= x <= w - 2:
+            if y == 4 and x in (2, 3, 8, 9): return dark if asleep else eye if x in (3, 8) else (0xFF, 0xF0, 0xC0)
+            if y == 3 and x in (2, 3, 8, 9): return dark
+            if y == 6 and x in (5, 6): return dark
+            if y == 9: return (0xF6, 0xF2, 0xE4) if x % 2 else dark
+            return hide()
+        return shag(f, x, y, w, h)
+
+    def jaw(f, x, y, w, h):
+        if f == "top": return (0x8A, 0x3C, 0x48) if y > 1 else (0xF6, 0xF2, 0xE4) if x % 2 else dark
+        if f == "front": return hide() if y < 2 else shag(f, x, y, w, h)
+        return shag(f, x, y, w, h)
+
+    def fore(f, x, y, w, h): return shag(f, x, y, w, h)
+    hand = lambda f, x, y, w, h: claw if f != "top" and y >= h - 2 and f != "bottom" and x % 2 == 0 else hide()
+    cube(0, 0, 24, 16, 15, shag); cube(0, 31, 20, 11, 13, belly); cube(0, 55, 18, 8, 9, shag); cube(78, 0, 12, 10, 11, head); cube(66, 31, 13, 3, 3, shag); cube(66, 37, 10, 4, 8, jaw); cube(98, 31, 1, 2, 1, lambda *a: (0xFA, 0xF6, 0xE8))
+    cube(0, 72, 8, 16, 9, shag); cube(34, 72, 9, 15, 10, fore); cube(72, 72, 8, 5, 8, hand); cube(0, 100, 9, 13, 9, shag); cube(36, 100, 9, 3, 5, lambda f, x, y, w, h: claw if f == "front" and x % 2 == 0 and y else hide())
+    cube(72, 100, 12, 12, 12, lambda *a: fur[1 + rng.randrange(3)])
+    return sheet
+
+
+def wild_egg_icons():
+    """Their faces."""
+    out = {}
+    cat = ["", "..mm........mm..", ".mpbm......mbpm.", ".mpbbbmbbmbbbpm.", "..bbmbbmmbbmbb..", "..bmbbbbbbbbmb..", "..bbbbbbbbbbbb..", "..bmeebbbbeemb..", "..bbembbbbmebb..", "..mbbbwnnwbbbm..", "...bbwwnnwwbb...", "...mwwwddwwwm...", "....wwdwwdww....", ".....wwwwww.....", "", ""]
+    for name, ink in (("snow_leopard", {"b": (0xE2, 0xE0, 0xDA), "m": (0x5A, 0x5A, 0x62), "e": (0x7E, 0xC0, 0xAC), "p": (0xB4, 0xB0, 0xA8)}), ("snow_tiger", {"b": (0xF4, 0xF2, 0xEC), "m": (0x2E, 0x2C, 0x30), "e": (0x4A, 0xA0, 0xE0), "p": (0xD0, 0xA0, 0x9C)})):
+        rows = cat if name == "snow_leopard" else [r.replace("bbmbbmmbbmbb", "mmbbmmmmbbmm").replace("bmbbbbbbbbmb", "bmmbbmmbbmmb").replace("bbembbbbmebb", "mmembbbbmemm") for r in cat]
+        ink = {**ink, "w": (0xFC, 0xFC, 0xFA), "n": (0xD0, 0x8C, 0x88), "d": (0x8A, 0x84, 0x80)}
+        out[name] = [[ink.get(c, CLEAR) for c in row.ljust(16, ".")[:16]] for row in rows]
+    rows = ["....ffFffFff....", "...fFfffffFfff..", "..ffffFffffFff..", ".fFfffffffffffF.", ".ffsdddssdddsff.", ".fFsseesseessff.", ".ffssessssesSff.", ".fFsssSddSsssff.", ".ffSssssssssSFf.", ".fFfdtdtdtdtfff.", "..ffdrrrrrrdff..", "..fFdtdrrdtdfF..", "..fffsssssssff..", "...fFffffFfff...", "....ffFfffFf....", "......f.ff......"]
+    ink = {"f": (0xEC, 0xF2, 0xF6), "F": (0xC4, 0xD2, 0xDE), "s": (0x7C, 0x98, 0xB4), "S": (0x5C, 0x74, 0x92), "d": (0x26, 0x30, 0x44), "e": (0xFF, 0xC8, 0x3C), "t": (0xFA, 0xF6, 0xE8), "r": (0x8A, 0x3C, 0x48)}
+    out["yeti"] = [[ink.get(c, CLEAR) for c in row] for row in rows]
+    return out
+
+
+def sea_egg_icons():
+    """Each one's face."""
+    out = {}
+    for name, rows, ink in (
+        ("penguin", ["", ".....kkkkkk.....", "....kkkkkkkk....", "...kkkkkkkkkk...", "...kWekkkkWek...", "...kkkkookkkk...", "...gkkooookkg...", "...ggkkookkgg...", "...kggWWWWggk...", "..kkWWWWWWWWkk..", "..kkWWWWWWWWkk..", "..kkWWWWWWWWkk..", "..k.kWWWWWWk.k..", "....kkWWWWkk....", "....ooo..ooo....", ""],
+         {"k": (0x26, 0x2C, 0x3A), "W": (0xF2, 0xF4, 0xF6), "e": (0x0A, 0x0A, 0x10), "o": (0xF0, 0x8A, 0x24), "g": (0xF6, 0xC0, 0x3A)}),
+        ("seal", ["", "", "....bbBbbb......", "...bBbbbbBbb....", "..bbbbbBbbbbb...", "..bbeebbbeebb...", "..bBeWbbbeWbB...", "..bbeebbbeebb...", "..blllnnnlllb...", "..bllllnllllb...", "...lwlldllwl....", "....lllllll.....", "...bbllllbbb....", "..bbBbbbbbBbb...", "", ""],
+         {"b": (0x9E, 0xA8, 0xB4), "B": (0x5C, 0x64, 0x72), "e": (0x12, 0x10, 0x14), "W": (0xF4, 0xF4, 0xF4), "l": (0xD2, 0xD8, 0xDE), "n": (0x24, 0x20, 0x26), "d": (0x6A, 0x70, 0x7A), "w": (0x8A, 0x90, 0x9A)}),
+        ("sea_lion", ["", "....bbbbbb......", "...bbbbbbbb.....", "..Bbbbbbbbbb....", ".BBbbbeebbbbb...", "..bbbbeWbbbllnn.", "..bbbbbbbblllln.", "..bbbbbbbbllddl.", "..Bbbbbbblllll..", "..BBbbbbbbll....", "...Bbbbbbb......", "...Bbbbbbb......", "..BBbbbbbbb.....", "..BBbbbbbbbb....", ".BBBbbbbbbbb....", ""],
+         {"b": (0x78, 0x50, 0x32), "B": (0x5C, 0x3A, 0x24), "e": (0x12, 0x10, 0x14), "W": (0xF4, 0xF4, 0xF4), "l": (0xA6, 0x7C, 0x52), "n": (0x24, 0x20, 0x26), "d": (0x42, 0x2E, 0x22)}),
+        ("walrus", ["", "....bbbbbbbb....", "...bbbbbbbbbb...", "..bbbbbbbbbbbb..", "..bbebbbbbbebb..", "..bbbbbbbbbbbb..", "..bblllnnlllbb..", "..blwlwllwlwlb..", "..bwlwlwwlwlwb..", "..bllwlddlwllb..", "...bTTllllTTb...", "..bbTTbbbbTTbb..", "..bbTtbbbbTtbb..", "...bTtbbbbTtb...", "....t......t....", ""],
+         {"b": (0xA0, 0x6C, 0x52), "e": (0x12, 0x10, 0x14), "l": (0xC4, 0x94, 0x78), "n": (0x24, 0x20, 0x26), "w": (0xE8, 0xDA, 0xC2), "d": (0x6A, 0x40, 0x30), "T": (0xF6, 0xEE, 0xDA), "t": (0xE0, 0xD0, 0xAE)})):
+        out[name] = [[ink.get(c, CLEAR) for c in row.ljust(16, ".")[:16]] for row in rows]
+    return out
+
+
+# Gingerbread men, 64 x 64, as GingerbreadManModel.java unfolds it. Each was iced by somebody: (icing, buttons, a cheek or bow, in a skirt).
+GINGER_MEN = [(PIPED, [(0xD4, 0x24, 0x2A), (0x4E, 0xA6, 0x3A)], (0xD4, 0x24, 0x2A), False), ((0xF4, 0x8A, 0xB4), [(0xF4, 0xD2, 0x3C), (0xF4, 0x8A, 0xB4)], (0xF4, 0x8A, 0xB4), True),
+              ((0x8E, 0xE0, 0x6A), [(0xFA, 0xF6, 0xF0), (0xD4, 0x24, 0x2A)], (0x4E, 0xA6, 0x3A), False), ((0x8C, 0xCC, 0xF4), [(0x8A, 0x4A, 0xC8), (0xF4, 0xD2, 0x3C)], (0x4A, 0x8A, 0xD8), True)]
+
+
+def ginger_man_skin(rng, n, awake):
+    icing, buttons, trim, skirt = GINGER_MEN[n]
+    shade = tuple(int(c * .84) for c in icing)
+    sheet = [[CLEAR] * 64 for _ in range(64)]
+    cube = cubes(sheet)
+    dark = (0x3A, 0x1C, 0x0E)
+
+    def bread(f, x, y, w, h):
+        if f in ("left", "right", "top", "bottom"): return GINGER[1 if rng.random() < .75 else 0]           # baked darker round the edge
+        edge = x in (0, w - 1) or y in (0, h - 1)
+        return GINGER[1 if edge and rng.random() < .5 else 2 if rng.random() < .45 else 3 if rng.random() < .85 else 4 if rng.random() < .6 else 1]
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            if awake:                                                # a scowl, and a mouth like a jack-o'-lantern's
+                if (x, y) in ((1, 2), (2, 3), (5, 3), (6, 2)): return icing
+                if (x, y) in ((1, 4), (2, 4), (5, 4), (6, 4)): return (0xE8, 0x1C, 0x14) if x in (2, 5) else dark
+                if y == 7 and 1 <= x <= 6: return dark if x % 2 else icing
+                if y == 6 and x in (2, 3, 4, 5) or y == 8 and x in (1, 6): return dark
+            else:
+                if (x, y) in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)): return dark if (x, y) not in ((2, 3), (6, 3)) else PIPED
+                if (x, y) in ((1, 6), (6, 6), (2, 7), (3, 8), (4, 8), (5, 7)): return icing if y > 6 else trim
+            if y == 0 or y == 1 and x in (0, 2, 4, 5, 7): return icing if (x + y) % 3 else shade        # a curl of icing for hair
+        if f == "back" and y == 1: return icing if x % 2 else shade
+        return bread(f, x, y, w, h)
+
+    def sides(f, x, y, w, h):
+        return bread(f, x, y, w, h)
+
+    def body(f, x, y, w, h):
+        if f == "front":
+            if y == 0 and 2 <= x <= 7: return trim if x not in (4, 5) else icing
+            if y == 1 and x in (2, 3, 6, 7): return trim
+        if skirt and f != "top" and f != "bottom":
+            if y == h - 1: return icing if x % 2 else shade
+            if y == h - 2 and x % 2 == 0 or y == h - 5 and x % 3 == 0 and f in ("front", "back"): return icing
+        elif f in ("front", "back") and y == h - 2: return icing if x % 3 else shade
+        return bread(f, x, y, w, h)
+
+    def limb(f, x, y, w, h):
+        if f in ("front", "back") and y == h - 3 + x % 2 or f in ("left", "right") and y == h - 3: return icing          # a wavy cuff
+        return bread(f, x, y, w, h)
+    cube(0, 0, 8, 10, 4, head); cube(24, 0, 12, 6, 4, sides); cube(0, 14, 10, 12, 4, body); cube(28, 14, 4, 11, 4, limb); cube(44, 14, 5, 10, 4, limb)
+    for i, c in enumerate(buttons):
+        cube(i * 8, 32, 2, 2, 1, lambda f, x, y, w, h, c=c: tuple(min(255, v + 40) for v in c) if (x, y) == (0, 0) and f == "front" else c if f == "front" else tuple(int(v * .8) for v in c))
+    return sheet
+
+
+def ginger_man_egg():
+    return ginger_art(["", ".....bbbbbb.....", "....bWeWeWdb....", "...bdddddddcb...", "...bWWddddWWb...", "...bdKWddWKdb...", "...bdKRddRKdb...", "...bcddddddcb...", "...bddKKKKddb...", "...bdKWKWKWdb...",
+                       "...bdWKWKWKdb...", "....bddddddb....", ".....bbbbbb.....", "", "", ""])
+
+
+def frost_icons():
+    ink = {"a": DEEP_ICE, **{str(i): c for i, c in enumerate(FROST)}, "f": PIG_FUR[0], "F": PIG_FUR[2], "W": PIG_FUR[3], "s": PIG_SNOUT[0], "S": PIG_SNOUT[1], "c": PIG_COATS["guard"][1], "C": PIG_COATS["guard"][0],
+           "d": PIG_COATS["dead"][0], "D": PIG_COATS["dead"][1], "g": (0x5E, 0x8C, 0x9C), "G": (0x7C, 0xB0, 0xBE), "k": (0x1A, 0x24, 0x38), "e": (0x6C, 0xD2, 0xF6)}
+    pictures = {
+        "freeze_rod": ["", ".............44.", "............4230", "...........42310", "..........42310.", ".........42310..", "........42310...", ".......42310....", "......42310.....", ".....42310......", "....42310.......", "...42310........", "..42310.........", ".42310..........", ".3210...........", "..00............"],
+        "frost_powder": ["", "", "", "........4.......", ".....4..........", "..........4.....", ".......34.......", "......4323......", ".4...343234..4..", ".....323432.....", "...2343234231...", "..234323432321..", "..123432343210..", "...0123210110...", "", ""],
+        "ice_shard": ["", "", "...........44...", ".........4432...", "........44321...", ".......44321....", "......443321....", ".....4433210....", ".....433210.....", "....4332210.....", "....432210......", "...4322 10......".replace(" ", ""), "...32210........", "...2110.........", "...10..........."],
+        "frost_charge": ["", "......0110......", "....01234310....", "...0234443210...", "..013443223210..", "..124432112320..", ".0244321a123210.", ".13432a11a12310.", ".12321a11a12310.", ".0123211a123210.", "..012321123210..", "..001232232100..", "...0012222100...", "....00111100....", "......0000......", ""],
+        "freeze_spawn_egg": ["....4...4...4...", "....4.4.4.4.4...", "....343343343...", "...34444444443..", "...34343443433..", "...2aa22222aa2..", "...1ea12221ae1..", "...122222222 1..".replace(" ", "2"), "...1122aaa2211..", ".4..11222 211..4".replace(" ", "2"), ".3....1221....3.", ".2..4..32..4..2.", "....3..21..3....", "....2..2...2....", ".......1........", ""],
+        "winter_piglin_spawn_egg": ["", "...fFWWWWWFf....", "..fFWWFWWFWFf...", "..FWWWWWWWWWF...", "fFFffFWWWFffFFf.", "FsFkeWWWWWekFsF.", "FsFWWWSSSWWWFsF.", "fsFWWSSSSSWWFsf.", ".fFWWSkSkSWWFf..", "..F4WSSSSSW4F...", "..F3WsssssW3F...", "..fFWWWWWWWFf...", "..WFWFWFWFWFW...", "..CccccccccccC..".replace("ccccccccccC", "cccccccccC."), "...CcccccccC....", ""],
+        "winter_zombie_piglin_spawn_egg": ["", "...fFFgFFFFf....", "..fFFFFFgGFFf...", "..FFgFFFFFFFF...", "fFFffFFFFffFFf..", "FsFkeFFF43ekFsF.", "FsFFgFSSS43FFsF.", "fsgGFSSSSS3FFsf.", ".fFGFSkSkSFFFf..", "..F4FSSSSSF4F...", "..g3FsssssF3F...", "..fgFFgGFFFFf...", "..FfFf4FfFfFf...", "..dDDDD3DDDDd...", "...dDDDDDDDd....", ""],
+        "ice_skeleton_spawn_egg": ["", "...344444443....", "..34444444443...", "..32343443232...", "..2aaa232aaa2...", "..2aea222aea2...", "..23332a23332...", "...222aaa222....", "...2a4a4a4a2....", "....3232323.....", ".......3........", "...33234323 3...".replace(" ", "3"), ".......2........", "....3323323.....", ".......2........", ""]}
+    return {name: [[ink.get(c, CLEAR) for c in row.ljust(16, ".")[:16]] for row in rows] for name, rows in pictures.items()}
+
+
+def crystal_bow_icons():
+    """At rest and in three stages of being drawn: slim limbs of cut ice with a shard or two, a dark grip with a gem, and an ordinary arrow.
+
+    Each picture is the top limb; the other is the same one turned over the diagonal.
+    """
+    limbs = {
+        "": [".......4........", "........3..1111.", "........13143325", "......111432aaaa", "....1b1432aa....", ".....4ba........", "......a........."],
+        "_pulling_0": ["", "........4.......", ".........3.1111.", "........13143325", "......1143 2aaaa".replace(" ", ""), "......b432a.....", "......ca........"],
+        "_pulling_1": ["", "........4.......", ".........3..111.", "........13114325", "......1143322aa.", "......b432aaa...", "......ca........"],
+        "_pulling_2": ["", "........4.......", ".........3......", "......1113111115", "......b43433322a", "......cbaaaaaaa.", "......a........."],
+    }
+    ends = {"": (13, 4, None), "_pulling_0": (14, 5, 10), "_pulling_1": (14, 5, 11), "_pulling_2": (14, 5, 12)}
+    ink = {"a": (0x1B, 0x3A, 0x6E), "b": (0x2C, 0x5C, 0x9C), "c": (0x14, 0x26, 0x4C), "1": (0x5C, 0x9C, 0xD4), "2": (0x8C, 0xC4, 0xEC), "3": (0xBC, 0xE4, 0xFA), "4": (0xF8, 0xFD, 0xFF), "5": (0xE4, 0xF6, 0xFF)}
+    out = {}
+
+    def line(px, a, b, c):
+        n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+        for i in range(n + 1): px[int(a[1] + (b[1] - a[1]) * i / n + 0.5)][int(a[0] + (b[0] - a[0]) * i / n + 0.5)] = c
+    for n, rows in limbs.items():
+        px = [[CLEAR] * 16 for _ in range(16)]; ex, ey, nock = ends[n]; string = (0xA8, 0xD8, 0xF0)
+        if nock is None: line(px, (ex, ey), (ey, ex), string)
+        else:
+            line(px, (ex, ey), (nock, nock), string)
+            for y in range(16):
+                for x in range(y + 1, 16):
+                    if px[y][x] != CLEAR: px[x][y] = px[y][x]
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c in ink and x >= y: px[y][x] = px[x][y] = ink[c]
+        if nock is not None:
+            tip = nock - 9
+            for i in range(2, 9):
+                px[tip + i][tip + i] = (0x89, 0x67, 0x27)
+                px[tip + i][tip + i - 1] = (0x49, 0x36, 0x15)
+            px[tip][tip] = (0xFF, 0xFF, 0xFF); px[tip + 1][tip + 1] = (0xD8, 0xD8, 0xD8)
+            px[tip + 1][tip] = px[tip][tip + 1] = (0xB1, 0xB1, 0xB1); px[tip + 2][tip + 1] = (0x49, 0x36, 0x15)
+            for x, y in ((nock - 1, nock - 2), (nock - 2, nock - 1)): px[y][x] = (0xE8, 0xE8, 0xE8)
+            px[nock][nock] = string
+        out["crystal_bow" + n] = px
+    return out
+
+
 def reindeer_egg_icon():
     ink = {"b": ANTLER[1], "B": COATS[0][1], "L": COATS[0][3], "D": COATS[0][0], "K": (0x14, 0x0E, 0x0C), "R": (0xF0, 0x28, 0x20), "r": (0xFF, 0x8A, 0x80)}
     rows = ["", "..b.b.....b.b...", "..bb.b...b.bb...", "...bbb...bbb....", ".....bbBbb......", "....BBBBBBB.....", "..DBBBBBBBBBD...", "...BKBBBBBKB....", "...BBBBBBBBB....", "....BLLLLLB.....", "....LLrRRLL.....", "....LLRRRLL.....", ".....LLLLL......", "......LLL.......", "", ""]
+    return [[ink.get(c, CLEAR) for c in row.ljust(16, ".")] for row in rows]
+
+
+def giant_egg_icon():
+    ink = {"s": GIANT_SKIN[1], "S": GIANT_SKIN[3], "h": GIANT_HAIR[0][1], "H": GIANT_HAIR[0][2], "K": (0x1C, 0x28, 0x34), "i": ICE[1], "I": ICE[3], "f": GIANT_FUR[0][1], "F": GIANT_FUR[0][0]}
+    rows = ["", "....hHHHHHh.....", "...hHHHHHHHh....", "...hSSSSSSSh....", "...HhhhShhhH....", "...SKKSSSKKS....", "...SSSSsSSSS....", "...SShHHHhSS....", "..fHHHHHHHHHf...", ".ffHHhKKKhHHff..", "fFfhHHHHHHHhfFf.", "fff.HhHHHhH.fff.", ".....IhHhI......", ".....i.I.i......", ".......i........", ""]
     return [[ink.get(c, CLEAR) for c in row.ljust(16, ".")] for row in rows]
 
 
@@ -2638,6 +3210,27 @@ def main():
     write_png(os.path.join(OUT, "entity", "reindeer", "nose.png"), reindeer_nose())
     write_png(os.path.join(OUT, "entity", "reindeer", "glow.png"), nose_glow())
     write_png(os.path.join(item, "reindeer_spawn_egg.png"), reindeer_egg_icon())
+    giant = os.path.join(OUT, "entity", "frost_giant"); os.makedirs(giant, exist_ok=True)
+    for n in range(3): write_png(os.path.join(giant, f"giant_{n}.png"), giant_skin(rng(f"frost_giant_{n}"), n))
+    write_png(os.path.join(giant, "angry_eyes.png"), giant_eyes()); write_png(os.path.join(item, "frost_giant_spawn_egg.png"), giant_egg_icon())
+    frost = os.path.join(OUT, "entity", "frost")
+    write_png(os.path.join(frost, "freeze.png"), freeze_skin(rng("freeze"))); write_png(os.path.join(frost, "freeze_eyes.png"), freeze_eyes())
+    for kind, name in (("guard", "winter_piglin"), ("captain", "winter_piglin_captain"), ("dead", "winter_zombie_piglin")): write_png(os.path.join(frost, name + ".png"), piglin_skin(rng(name), kind))
+    write_png(os.path.join(frost, "ice_skeleton.png"), ice_skeleton_skin(rng("ice_skeleton"))); write_png(os.path.join(frost, "ice_skeleton_eyes.png"), ice_skeleton_eyes())
+    flake = ["..................", "........2.........", "......2.3.2.......", ".......232........", "...2....3....2....", "..23..2.3.2..32...", "...23..232..32....", "....232.3.232.....", "..2..233332.2.....".replace("2.....", "2..2.."), ".233333343333332..",
+             "..2..233332..2....", "....232.3.232.....", "...23..232..32....", "..23..2.3.2..32...", "...2....3....2....", ".......232........", "......2.3.2.......", "........2........."]
+    write_png(os.path.join(OUT, "mob_effect", "frozen.png"), [[{"2": FROST[2], "3": FROST[3], "4": FROST[4]}.get(c, CLEAR) for c in row[:18].ljust(18, ".")] for row in flake])
+    sea = os.path.join(OUT, "entity", "sea")
+    for young in (False, True): write_png(os.path.join(sea, "penguin_young.png" if young else "penguin.png"), penguin_skin(rng("penguin"), young))
+    for name in PINNIPEDS: write_png(os.path.join(sea, name + ".png"), pinniped_skin(rng(name), name))
+    for n, tiger in (("snow_leopard", False), ("snow_tiger", True)): write_png(os.path.join(OUT, "entity", n + ".png"), snow_cat_skin(rng(n), tiger))
+    for n, asleep in (("yeti", False), ("yeti_asleep", True)): write_png(os.path.join(OUT, "entity", n + ".png"), yeti_skin(rng("yeti"), asleep))
+    for name, px in crystal_bow_icons().items(): write_png(os.path.join(item, name + ".png"), px)
+    for name, px in {**sea_egg_icons(), **wild_egg_icons()}.items(): write_png(os.path.join(item, name + "_spawn_egg.png"), px)
+    for n in range(len(GINGER_MEN)):
+        for awake in (False, True): write_png(os.path.join(OUT, "entity", "gingerbread_man", f"{'awake' if awake else 'asleep'}_{n}.png"), ginger_man_skin(rng(f"gingerbread_man_{n}"), n, awake))
+    write_png(os.path.join(item, "gingerbread_man_spawn_egg.png"), ginger_man_egg())
+    for name, px in frost_icons().items(): write_png(os.path.join(item, name + ".png"), px)
     write_png(os.path.join(item, "witch_hat.png"), witch_hat_icon())
     write_png(os.path.join(item, "gingerbread_map.png"), ginger_map_icon())
     write_png(os.path.join(item, "gingerbread_witch_spawn_egg.png"), witch_egg_icon())
@@ -2698,6 +3291,7 @@ def main():
     write_png(os.path.join(block, "fireplace_portal.png"), fireplace_portal())
     with open(os.path.join(block, "fireplace_portal.png.mcmeta"), "w") as f:
         f.write('{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+    for n in range(32): write_png(os.path.join(item, f"north_pole_compass_{n:02}.png"), pole_compass(n / 32))
     write_png(os.path.join(OUT, "entity", "felt.png"), felt(rng("felt")))
     write_png(os.path.join(OUT, "entity", "glow.png"), [[(0xFF, 0xFF, 0xFF)] * 16 for _y in range(16)])
     write_png(os.path.join(OUT, "entity", "ornament_thread.png"), ornament_thread(rng("ornament_thread")))

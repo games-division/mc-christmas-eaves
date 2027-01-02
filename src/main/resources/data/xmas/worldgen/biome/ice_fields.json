@@ -15,6 +15,24 @@
               }
             },
             {
+              "type": "xmas:penguin",
+              "weight": 4,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 6
+              }
+            },
+            {
+              "type": "xmas:seal",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
               "type": "minecraft:polar_bear",
               "weight": 6,
               "count": {
@@ -44,7 +62,25 @@
           ],
           "monster": [
             {
-              "type": "minecraft:stray",
+              "type": "xmas:winter_piglin",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "xmas:winter_zombie_piglin",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "xmas:ice_skeleton",
               "weight": 80,
               "count": {
                 "type": "minecraft:uniform",

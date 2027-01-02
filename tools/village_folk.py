@@ -85,7 +85,7 @@ class Ways:
         cost[ice[under]] += ICE
         ground = np.zeros_like(stand); a, b = np.indices(g["H"].shape); ground[a, np.clip(g["H"] + 1 - g["Y0"], 0, B.shape[1] - 1), b] = True
         a, b = np.indices(g["H"].shape); ring = np.hypot(a + g["X0"] - village_square.MAYPOLE[0], b + g["Z0"] - village_square.MAYPOLE[1]) < village_square.RING + .8
-        cost += ring[:, None, :] * DANCING                              # nobody walks through the dancers if they can go round
+        if "HEART" not in g: cost += ring[:, None, :] * DANCING                              # nobody walks through the dancers if they can go round
         cost[~big[lab] & ~ground] += TABLE                      # the ground itself may be in steps, up the cliffs
         self.cost, self.roofed, self.street = cost, roofed, street
         self.num = np.full(B.shape, -1, np.int32); self.at = np.argwhere(stand); self.num[stand] = np.arange(len(self.at))
@@ -125,7 +125,7 @@ class Ways:
         n = len(self.at)
         self.graph = sparse.csr_matrix((np.concatenate(w), (np.concatenate(rows), np.concatenate(cols))), (n, n))
         _, part = csgraph.connected_components(self.graph, directed=False)
-        self.main = part == part[self.n(0, 1, -72)]
+        self.main = part == part[self.n(*g.get("HEART", (0, 1, -72)))]       # somewhere everybody can get to
         self.found = {}
 
     def n(self, x, y, z):
@@ -535,7 +535,7 @@ def plan(g):
     for f in t.folk:
         for p in f["places"]: does[p["do"]] = does.get(p["do"], 0) + 1
     sells = {f["trades"] for f in t.folk if "trades" in f}
-    assert sells == set(village_trades.SHOPS), sells ^ set(village_trades.SHOPS)      # somebody for every shop's stock, and stock for everybody
+    assert sells == village_trades.village(), sells ^ village_trades.village()      # somebody for every shop's stock, and stock for everybody
     print("villagers:", len(t.folk), "| places:", sum(len(f["places"]) for f in t.folk), "| ways:", len(ways) // 2, "| longest:", round(max(far)), "| can't get there:", lost[:4], len(lost))
     print("what they do:", dict(sorted(does.items(), key=lambda q: -q[1])))
     return t

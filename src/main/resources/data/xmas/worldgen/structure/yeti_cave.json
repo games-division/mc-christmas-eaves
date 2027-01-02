@@ -1,0 +1,6 @@
+{
+  "type": "xmas:yeti_cave",
+  "biomes": "xmas:ice_mountains",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

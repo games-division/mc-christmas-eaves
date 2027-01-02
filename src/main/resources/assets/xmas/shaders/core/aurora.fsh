@@ -22,10 +22,10 @@ void main() {
     // In steps, like everything else in the game.
     float x = floor(place.x * 160.0) / 160.0;
     float y = (floor(place.y * 24.0) + 0.5) / 24.0;
-    float rays = 0.55 + 0.25 * sin(x * 61.0 + ribbon * 5.0 + turn * 90.0) + 0.20 * sin(x * 137.0 - ribbon * 3.0 - turn * 140.0);
+    float rays = 0.55 + 0.25 * sin(x * 61.0 + ribbon * 5.0 - turn * 90.0) + 0.20 * sin(x * 137.0 - ribbon * 3.0 - turn * 140.0); // running towards the village
     float drift = 0.55 + 0.45 * sin(x * 6.0 + ribbon * 1.9 - turn * 17.0);
     float up = smoothstep(0.0, 0.10, y) * pow(1.0 - y, 1.15);
-    float ends = 1.0 - smoothstep(0.55, 1.0, abs(place.x));
+    float ends = (1.0 - smoothstep(0.80, 1.0, place.x)) * smoothstep(-1.0, -0.45, place.x) * mix(0.75, 1.25, smoothstep(-0.4, 0.8, place.x));
     vec3 color = mix(mix(GREEN, TEAL, smoothstep(0.10, 0.50, y)), VIOLET, smoothstep(0.32, 0.72, y));
     // Candy canes: slanting bands that melt into each other, with green in places. The rays and gaps stay as they are.
     float band = 0.5 + 0.5 * sin((x * 17.0 + y * 0.9 + GameTime * 80.0) * 6.2831853);

@@ -15,6 +15,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.xmas.Xmas;
 import dev.xmas.frostheim.CandyNights;
 import dev.xmas.frostheim.Frostheim;
+import dev.xmas.frostheim.VillageWay;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,7 +27,7 @@ import org.joml.Vector4f;
 
 /**
  * Northern lights over Frostheim, every night (owner, 2026-12-30). It nearly always snows there, so unlike the stars they show
- * through it. Some nights over Christmas they're candy cane striped ({@link CandyNights}). The ribbons are one still mesh; the shader makes them wave.
+ * through it. Some nights over Christmas they're candy cane striped ({@link CandyNights}). They stream towards Santa's village ({@link VillageWay}). The ribbons are one still mesh; the shader makes them wave.
  */
 public final class Aurora {
 	private static final int RIBBONS = 4;
@@ -52,16 +53,28 @@ public final class Aurora {
 	private static final float FADE = 100;
 	private static boolean candy;
 	private static float stripes;
+	/** Which way they stream, in radians round from east towards south, and which way they should: to Santa's village. */
+	private static float way, toWay;
+	private static boolean known;
 
 	private Aurora() {}
 
 	/** Before the game makes its pipelines. */
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(CandyNights.Payload.TYPE, (payload, ctx) -> candy = payload.candy());
-		ClientTickEvents.END_LEVEL_TICK.register(level -> stripes = Mth.approach(stripes, candy ? 1 : 0, 1f / FADE));
+		ClientPlayNetworking.registerGlobalReceiver(VillageWay.Payload.TYPE, (payload, ctx) -> {
+			toWay = payload.bearing();
+			if (!known) way = toWay;
+			known = true;
+		});
+		ClientTickEvents.END_LEVEL_TICK.register(level -> {
+			stripes = Mth.approach(stripes, candy ? 1 : 0, 1f / FADE);
+			way += (float) Math.IEEEremainder(toWay - way, Math.PI * 2) * 0.02f;
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			candy = false;
 			stripes = 0;
+			known = false;
 		});
 	}
 
@@ -81,7 +94,7 @@ public final class Aurora {
 		int indices = RIBBONS * PIECES * 6;
 		var quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		var indexBuffer = quads.getBuffer(indices);
-		var transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(stripes, 0, 0, strength));
+		var transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy().rotateY(-way), new Vector4f(stripes, 0, 0, strength));
 		pass.pushDebugGroup(() -> "Aurora");
 		pass.setPipeline(pipeline);
 		RenderSystem.bindDefaultUniforms(pass);

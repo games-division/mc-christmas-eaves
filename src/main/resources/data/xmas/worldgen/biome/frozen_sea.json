@@ -13,11 +13,47 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "xmas:penguin",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 6
+              }
+            },
+            {
+              "type": "xmas:seal",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 5
+              }
+            },
+            {
+              "type": "xmas:sea_lion",
+              "weight": 5,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "xmas:walrus",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
             }
           ],
           "monster": [
             {
-              "type": "minecraft:stray",
+              "type": "xmas:ice_skeleton",
               "weight": 80,
               "count": {
                 "type": "minecraft:uniform",
@@ -106,7 +142,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
     "minecraft:visual/sky_color": "#8fb4ff"
   },
   "carvers": [

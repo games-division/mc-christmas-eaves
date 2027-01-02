@@ -17,7 +17,16 @@
           ],
           "monster": [
             {
-              "type": "minecraft:stray",
+              "type": "xmas:gingerbread_man",
+              "weight": 200,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "xmas:ice_skeleton",
               "weight": 80,
               "count": {
                 "type": "minecraft:uniform",

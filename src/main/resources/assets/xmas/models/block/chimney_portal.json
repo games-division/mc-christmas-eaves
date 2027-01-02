@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "particle": "xmas:block/fireplace_portal",
+    "portal": "xmas:block/fireplace_portal"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#portal"
+        }
+      }
+    }
+  ]
+}

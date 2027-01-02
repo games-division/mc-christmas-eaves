@@ -1,0 +1,21 @@
+{
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:fence_gates",
+    "#minecraft:buttons",
+    "#minecraft:beds",
+    "xmas:grand_door",
+    "xmas:arched_door",
+    "xmas:north_pole_letterbox",
+    "xmas:naughty_nice_list",
+    "minecraft:crafting_table",
+    "minecraft:stonecutter",
+    "minecraft:loom",
+    "minecraft:cartography_table",
+    "minecraft:smithing_table",
+    "minecraft:grindstone",
+    "minecraft:enchanting_table",
+    "minecraft:ender_chest",
+    "minecraft:bell"
+  ]
+}

@@ -673,6 +673,11 @@ class House(Rooms):
 
     def inn(self):
         w, d = self.w, self.d
+        # The way home (owner: a one-way fireplace in the inn): a hearth in the right-hand wall with the magic fire already lit. See FireplaceTravel.
+        for v in (3, 4, 5, 6): self.fill(w - 2, 1, v, w - 2, 4, v, "bricks")
+        self.fill(w - 2, 0, 4, w - 2, 0, 5, "bricks"); self.fill(w - 2, 1, 4, w - 2, 3, 5, "xmas:fireplace_portal[axis=z]")
+        self.sign(w - 3, 4, 4, "west", ("The way", "home"))
+        self.keep |= {(u, v) for u in (w - 3, w - 4) for v in (3, 4, 5, 6)}
         for n, u in enumerate(range(4, w - 4)): self.spot(u, 1, d - 4, log(self.look.post, "x")); self.spot(u, 2, d - 4, "xmas:set_down_mug") if n % 2 else None
         self.goods = x_("santa_mug", "reindeer_mug", "tree_mug", "hot_chocolate", "snowman_mug", "mug")
         for u in range(3, w - 2):

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#minecraft:freeze_immune_entity_types",
+    "minecraft:ender_dragon",
+    "minecraft:warden",
+    "minecraft:elder_guardian"
+  ]
+}

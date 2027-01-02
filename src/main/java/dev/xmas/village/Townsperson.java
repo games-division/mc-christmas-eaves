@@ -84,6 +84,7 @@ public class Townsperson extends PathfinderMob implements Merchant {
 	private static final float THROW = 1.4F;
 	/** How many things each job has to say, and anybody has. */
 	static final int LINES = 2, SMALL_TALK = 6, CROSS_WORDS = 3;
+	static final int WAY_LINES = 4;
 	/** Deck the Halls, as note block pitches (0 is F sharp), a beat each; -1 holds the note before. */
 	private static final int[] CAROL = {13, -1, -1, 11, 9, -1, 8, -1, 6, -1, 8, -1, 9, -1, 6, -1, 8, 9, 11, 8, 9, -1, -1, 8, 6, -1, 5, -1, 6, -1, -1, -1};
 	private static final int BEAT = 5;
@@ -630,6 +631,7 @@ public class Townsperson extends PathfinderMob implements Merchant {
 				else trade(player);
 				return InteractionResult.SUCCESS;
 			}
+			if (site != null && site.hamlet() && random.nextInt(4) > 0 && way(player)) return InteractionResult.SUCCESS;
 			String job = resident == null ? kind() : resident.job();
 			boolean trade = !job.equals("elf") && random.nextInt(3) > 0;
 			say(player, trade ? "xmas.folk." + job + "." + (1 + random.nextInt(LINES)) : "xmas.folk.any." + (1 + random.nextInt(SMALL_TALK)));
@@ -637,6 +639,25 @@ public class Townsperson extends PathfinderMob implements Merchant {
 			face(player);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** In the small villages they know roughly where Santa's is, and turn that way to point. */
+	private boolean way(Player player) {
+		double to = Village.bearing((ServerLevel) level(), getX(), getZ(), 1);
+		if (Double.isNaN(to)) return false;
+		int compass = Math.floorMod((int) Math.round(to / (Math.PI / 4)), 8);
+		BlockPos pole = Village.site((ServerLevel) level()).onPlan(0, 0, 0);
+		double far = Math.sqrt(pole.atY(0).distSqr(blockPosition().atY(0)));
+		player.sendOverlayMessage(Component.translatable("xmas.folk.says", getName(), Component.translatable("xmas.folk.way." + (1 + random.nextInt(WAY_LINES)),
+				Component.translatable("xmas.folk.compass." + compass), Component.translatable("xmas.folk.far." + (far < 500 ? "near" : far < 1200 ? "some" : far < 3000 ? "long" : "very_long")))));
+		voice(SoundEvents.VILLAGER_YES);
+		if (!noPhysics) {
+			pause = 60;
+			getLookControl().setLookAt(getX() + Math.cos(to) * 20, getEyeY(), getZ() + Math.sin(to) * 20, 90, 30);
+			setYRot((float) (to * Mth.RAD_TO_DEG) - 90);
+			wave();
+		}
+		return true;
 	}
 
 	private void face(Player player) {
@@ -663,7 +684,7 @@ public class Townsperson extends PathfinderMob implements Merchant {
 	/** Theirs, or their shop's: it's kept with the village, as they aren't. */
 	private Trades.Stock stock() {
 		ServerLevel level = (ServerLevel) level();
-		return Trades.of(level).stock(level, Village.sites(level).indexOf(site), resident.trades(), this);
+		return Trades.of(level).stock(level, Village.number(level, site), resident.trades(), this);
 	}
 
 	private void stopTrading() {

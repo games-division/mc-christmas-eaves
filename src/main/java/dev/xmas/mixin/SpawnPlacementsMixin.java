@@ -20,6 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class SpawnPlacementsMixin {
 	@Inject(method = "checkSpawnRules", at = @At("HEAD"), cancellable = true)
 	private static void xmas$noMonstersInTheVillage(EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random, CallbackInfoReturnable<Boolean> cir) {
-		if (Village.safeFrom(type, level.getLevel(), pos)) cir.setReturnValue(false);
+		if (Village.safeFrom(type, reason, level.getLevel(), pos)) cir.setReturnValue(false);
 	}
 }

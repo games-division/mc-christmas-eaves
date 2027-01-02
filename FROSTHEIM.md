@@ -31,7 +31,7 @@ A separate world of snow and ice, as rich as the Nether, with Santa's village hi
 | Candy forest | Owner | See below. Rare |
 | Snowy pine forest | Proposed | Our radiata pines, deep snow. Snow leopards and tigers |
 | Frozen sea | Proposed | Ice floes and icebergs. Penguins, seals, sea lions, walruses |
-| Ice mountains | Proposed | Yeti caves, frozen forts, Jack Frost's palaces |
+| Ice mountains | Proposed | Yeti caves, frozen castles, Jack Frost's palaces |
 
 - These are our own biomes, only in this world, so they can't clash with other mods' biomes in the Overworld.
 - **Proposed:** Santa's village always stands in the ice fields, which narrows the search.
@@ -45,14 +45,15 @@ A separate world of snow and ice, as rich as the Nether, with Santa's village hi
 - Trees regrow from saplings (proposed), so the forest isn't stripped bare.
 - The Gingerbread Witch's house could stand here too (proposed).
 
-### Hostile gingerbread men (owner)
+### Hostile gingerbread men (owner; built in alpha.30)
 
-- Full size, as tall as a player. They live in the candy forest.
-- **Proposed:** they stand still among the trees like decorations, and wake when you come close or break a tree. At night they're all awake.
-- **Proposed:** they crumble as they're hurt: an arm goes, then a leg, and they keep hopping after you.
-- **Proposed:** water makes them soggy and slow, and a splash of milk stops them.
-- They drop gingerbread, gumdrops and icing.
-- Christmas jumpers don't calm them. That's only for piglins.
+- **Owner:** hostile, in the candy forest.
+- **Proposed, and built, from here on.** As tall as a player, flat biscuit, four ways of being iced. 24 health, 5 damage a blow.
+- **By day** they stand still among the trees, smiling, like decorations. They wake when you come within 5 blocks (2 if you sneak), when one is hit, or when someone breaks a candy cane, gingerbread or gumdrop block within 16. Left alone for 20 seconds they doze off again. **At night** they're all awake.
+- **They crumble:** at two thirds of their health an arm goes, and they hit less hard; at one third a leg goes, and they hop after you.
+- **Water** makes them soggy, at half speed for 10 seconds. **A bucket of milk** stops one, and any others within 3 blocks, for a minute.
+- They drop gingerbread, gumdrops and icing. Christmas jumpers don't calm them. That's only for piglins.
+- Monsters in the caves take up all the room by day, so the forest stands a few round each player itself, out of sight: up to 8 within 64 blocks.
 
 ## Santa's village
 
@@ -139,17 +140,18 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
   - **More variation (owner's edits, made into rules):** signposts on fence posts; chimneys in fourteen kinds of brick, tile and stone, some with a collar or a second flue; some door eaves broader with turned corners; a few balconies over the street; red and yellow leaves among the green. Santa's candy cane chimneys have candy cane walls on top.
   - A window is both its panes or none, and its shutters go with it, so none stand beside bare wall (owner found some). The generator checks that.
   - **The square is built (0.32.0-alpha.21):** pole, big tree, market, bandstand, carousel, snow globe, snow forts; busiest from 1 December to 6 January. The pond is a block below the street, with a low wall and five ways on (alpha.22).
-  - **Not done:** the way home through the inn's fireplace, and a moving train.
+  - **The way home (owner; alpha.28):** a lit fireplace in the inn, one way only, with a sign over it. It takes you to your bed, or to the Overworld's spawn if you haven't one there (proposed). Only players, not mobs or things.
+  - **Not done:** a moving train.
 - A village that's already in a world doesn't change when the mod does: only a new world, or one where nobody has been near it, gets the new version.
 - **Who lives here (owner, 2026-12-31; alpha.18; `tools/village_folk.py`):** Santa, Mrs Claus and 84 elves, with homes, jobs and a daily round. The numbers, names, jobs and what they say are proposals. They can be hurt like any mob; Santa and Mrs Claus have the Ender Dragon's health. Hurt one and the whole village turns on you, elves' eyes glowing red (owner; alpha.19). Santa is out from dark on Christmas Eve until Boxing Day. Throw a snowball at one and there's a snowball fight (owner; alpha.20). Shopkeepers, stallholders, Santa and Mrs Claus trade for emeralds (owner, 2027-01-01; alpha.27), and there are now 197 villagers, as the crowd was thinned.
 - **Santa's lists, the maypole and pastimes (owner, 2027-01-01; alpha.26):** the Naughty and Nice Lists stand in Santa's office. The maypole is between the North Pole and the market, nine high, on a round floor of red and white rings, with eight dancers (`Dance.java`). Grooms feed the reindeer, and shoppers and visitors go skating. The rules and what's proposed are in [DESIGN.md](DESIGN.md).
 - **No monsters (owner, 2026-12-31):** hostile mobs never turn up by themselves in the village or just outside its walls, however dark a corner is. Commands and spawn eggs still work, animals can appear, and Santa and the elves won't be affected.
-- Not protected yet: players can break it.
+- **Protected (owner: players can build and mine in Frostheim, except in Santa's village; alpha.28; `VillageGuard`):** nothing inside the walls, or in the mountain, can be broken, built on or taken, by hand or by explosions, fire, pistons, or water and lava from outside. **Proposed:** doors, gates, buttons, beds, workbenches, the letterbox and the lists can be used (`#xmas:village_usable`); chests, barrels, shelves and plates can't; fallen snow can be dug; creative players can change anything. It works in villages that are already there.
 
 ### Clues to find it
-1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night. The lights themselves are in 0.32.0-alpha.5; they don't point anywhere until there's a village. Some shader packs may hide them.
-2. **Elf villages** (owner): an elf will point you roughly the right way.
-3. **North Pole compass** (owner). **Proposed:** earned from elf trades or loot, not crafted. If everyone starts with one, there's no search.
+1. **Aurora** at night, its ribbons streaming towards the village (owner). Free to everyone, but only at night. Built in alpha.28: wide apart behind you, drawn together and brighter over where the village is. Within 250 blocks of it they stay as they were. Some shader packs may hide them.
+2. **Elf villages** (owner): an elf will point you roughly the right way. Built in alpha.28 (`Hamlets.java`, `tools/build_hamlet.py`): three designs (Snowdrop, Icicle End, Mittenfold), nine buildings each round a green with a tree, a fire and a well, and 11 elves with homes, jobs and days of their own. Three chats in four, an elf turns, waves and says which of eight directions, and roughly how far. **Proposed:** about one for every four squares of 544 blocks, in flat parts of the ice fields, tundra and snowy pine forest; ordinary places, so not protected, though hurting an elf turns the village on you. Only in land nobody has been to yet.
+3. **North Pole compass** (owner). Built in alpha.28. **Proposed:** sold by the pathfinder in each elf village for 12 emeralds, not crafted. If everyone starts with one, there's no search. It spins outside Frostheim.
 
 ## Bases
 
@@ -158,10 +160,47 @@ Drawn in the "Santa's village plan" design: map, view up the mountain, gates, sh
 | Santa | Village and workshop | One (owner) |
 | Elves | Small villages | Repeat (owner) |
 | Jack Frost | Ice palace of frosted glass | Repeat (owner) |
-| Winter piglins | Frozen fort | Repeat (proposed) |
+| Winter piglins and Freezes | Frozen castle (owner, 2027-01-01; was a fort; built, alpha.30) | Repeat (proposed) |
+| Frost Giants | Giant village in the snowy pine forest (owner; built, alpha.29) | Repeat |
 | Yeti | Cave with a hoard | Repeat (proposed) |
 
 If the bases repeat, there needs to be a reason to meet the same character twice. **Proposed:** Jack Frost turns up at whichever palace you visit.
+
+### Frost Giants and their villages (owner's idea, 2027-01-01; built in alpha.29)
+
+- **Owner:** Frost Giants, from Norse mythology, with villages in the ice forests. Taken to mean our snowy pine forest, 17% of the land.
+- **Owner:** gruff until provoked. They ignore you until you steal or hit one.
+- **Proposed, and built, from here on.** 7 blocks tall, four times a player. Blue-grey skin, beards or plaits hung with icicles, furs, a club. Our own look, not the films' or games'.
+- **Village** (`tools/build_giants.py`, two designs, each facing any of four ways): three log longhalls round a great fire, five giants, about 90 across, one way in between two tusks. The chief's hall is the largest and has a throne. Outside: a rack of hides, a heap of ice boulders, a woodpile, a sledge. No temples or gods.
+- **Everything is giant-sized:** doors 9 high, tables you can walk under, mugs as big as you are. Chests are up on the shelves, reached by stacked barrels or off the table. 16 chests and barrels a village; the build checks each can be reached by someone who jumps one block.
+- **Stealing** is opening a chest or barrel, or breaking a block the village was built with, while a giant can see you: within 28 blocks (7 if you sneak), in front of them, nothing in the way. Snow, earth and stone don't count, nor does anything players put there. Players in creative are left alone.
+- **Angry:** the whole village, for a day or until you die (as the elves are). They chase you up to 72 blocks from their fire and walk through leaves, unless `mob_griefing` is off. 120 health; 14 damage a blow, with a wind-up you can see; ice boulders from 7 to 32 blocks (9 damage and slowness, no harm to buildings). Fire does three times the damage.
+- **Their day:** they wander by day and sit round the fire from dusk to dawn, so night is the time to sneak into the halls behind them.
+- **Dead giants stay dead.** They don't come back, so a village can be emptied.
+- **Where:** `Hamlets.GIANTS`, one place looked for in each square of 640 blocks, clear of Santa's and elf villages. The clearing is levelled. In one seed 13 of 81 squares had one. Only in land made from now on.
+- `/frostheim village giants` goes to the nearest.
+- **Later, if wanted:** beat one at a riddle, or bring a feast dish, and they'll swap with you.
+
+### Frozen castles (owner's idea, 2027-01-01; built in alpha.30)
+
+- **Owner:** ice castles with Freezes and winter piglins; I was to find a place. **Proposed, and built, from here on.**
+- **Place:** up the sides of the ice mountains. Few places there are level, so the castle climbs in three steps of 10 blocks: a walled court behind the gatehouse, the great hall, then the keep. `Hamlets.CASTLES` looks for a slope that climbs much as the castle does, turns it to suit, and blends the land to the right height on every side. One place looked for in each square of 768 blocks; in one seed 28 of 121 squares had one. Only in land made from now on.
+- **Look** (`tools/build_castle.py`, two designs): ice bricks, packed and blue ice, slate roofs under snow, soul fire, light from inside the ice, banners (no crosses). One has a square keep with corner turrets and open towers; the other is round, with spires on everything. Jack Frost's palaces stay separate: frosted glass, delicate, his own.
+- **Who's there:** 23 winter piglins and 3 Freezes, each with a post they keep within 7 blocks of. Two captains: one on the throne, one at the top of the keep. They don't come back once beaten. Freezes do: the keep's cold room has a spawner. No other monsters turn up inside.
+- **Reward:** chests and barrels of stores, a chest by the throne, and one good chest at the top of the keep with a strongly enchanted piece of diamond gear. The build checks each can be reached on foot.
+- **Christmas jumper:** gets you past the piglins, until you open their chests or hit one in front of the others. It does nothing for the Freezes.
+- `/frostheim village castle` goes to the nearest, outside its gate.
+
+### The cold ones (owner's ideas; built in alpha.30)
+
+| Who | What the owner said | Proposed, and built |
+|---|---|---|
+| **Freeze** | The blaze's cold twin, and nothing like the Breeze | A frosted head with a crown of icicles, two rings of ice shards turning opposite ways. Draws its shards in, then throws three frost bolts: 5 damage, colder, slower for 3 seconds. Fire hurts it twice as much. 24 health. Drops freeze rods. |
+| **Winter piglin** | White and grey fur, frost on the tusks; attacks on sight; any Christmas jumper keeps you safe, a Santa hat alone doesn't | Guards with iron swords or axes, bowmen with crossbows, captains (60 health, diamond axe). Hand one a diamond while wearing a jumper and it gives you something back. Small hunting parties in the ice fields and mountains after dark. |
+| **Winter zombie piglin** | Frozen, with ice in its wounds | Wanders in groups and leaves you alone until you hit one, then they all come. Its hits chill. Ice fields, mountains and tundra. |
+| **Ice skeleton** | Blue-white, a little see-through; its arrows slow you and now and then freeze you | Has the stray's place everywhere in Frostheim. Three hits within 6 seconds freeze you to the spot for 3 seconds (five hits in warm clothes). Tap jump to break out, about four taps; a friend hitting the ice frees you, and so does fire. Then it can't happen again for 10 seconds. |
+
+- **New items:** freeze rod, frost powder (2 from a rod) and frost charge (gunpowder, frost powder and a snowball make 3). Throw a charge, or put it in a dispenser: it hurts and chills, puts out fire and freezes water over for a few seconds.
 
 ## Characters
 
@@ -169,6 +208,10 @@ If the bases repeat, there needs to be a reason to meet the same character twice
 - **Snowmen:** no named snowman for now (owner); use the snow people we already have. Don't use "Frosty the Snowman": the song is in copyright (US: until about 2046) and the name has a trademark registration.
 - **Elves** (owner): villagers of this world, with their own jobs and trades.
 - **Yeti / Abominable Snowman** (owner): the big one. **Proposed:** he has stolen Santa's sack.
+  - **Built in alpha.32, details proposed:** asleep in a cave in the ice mountains, with three chests of loot. Walking within 9 blocks wakes it, or within about 2 if you creep. Each time you open one of its chests there's a one in three chance the lid wakes it.
+  - 150 health, hits for 11, and throws snow at anyone who keeps away. It follows you up to 44 blocks from its bed, then goes home to sleep.
+  - After it's killed, another moves in 21 game days later, with its empty chests filled again. It waits until nobody's within 32 blocks.
+  - `/frostheim village yeti` goes to the nearest cave. Caves only appear in land that hasn't been made yet. Santa's sack isn't in there: how many there are is still to be decided.
 
 ## Animals
 
@@ -177,14 +220,18 @@ If the bases repeat, there needs to be a reason to meet the same character twice
 | Polar bear | Already in the game | Just add to the biomes |
 | Snow fox | Already in the game (white fox) | Just add to the biomes |
 | Reindeer | New (built, alpha.23) | Tame and ride; the best way across the snow. Santa's nine are in the barn; what Rudolph eats changes the colour of his nose (owner) |
-| Penguin | New | Waddles, slides on its belly, follows fish |
-| Seal | New | Shares a base model with the sea lion |
-| Sea lion | New | Playful; swims with you |
-| Walrus | New | Slow, heavy, fights back if bothered |
-| Snow leopard | New | The owner's "white leopard". Shy, pounces on prey |
-| Snow tiger | New | White fur, dangerous. Shares a base model with the leopard |
+| Penguin | New (built, alpha.31) | Waddles, follows fish; now and then goes down on its belly and slides, always when it's hurt |
+| Seal | New (built, alpha.31) | Lies on the ice and slips into the sea if you walk up. Creep, or bring fish, and it stays. White pups |
+| Sea lion | New (built, alpha.31) | Playful: swims rings round you, and you swim faster for it, as with a dolphin |
+| Walrus | New (built, alpha.31) | 40 health, slow. Hit one and the grown-ups near by turn on you until you're 14 blocks away; 7 damage |
+| Snow leopard | New (built, alpha.32) | The owner's "white leopard". Keeps 12 blocks away unless you creep or carry raw meat. Creeps up on rabbits and chickens, then pounces |
+| Snow tiger | New (built, alpha.32) | White fur, dangerous: attacks anyone within 14 blocks (5 if you creep) and gives up at 26. Hunts rabbits, goats and wild reindeer |
 
 Penguins live at the other pole in real life. That's fine here.
+
+**The big cats (proposed details, built in alpha.32).** They eat about once a game day, and leave tamed, named and leashed animals alone, and everything in the villages. Both breed on raw meat.
+
+**The four of the sea (owner's animals; proposed, and built in alpha.31, from here on).** They spend a while in the water and a while on the ice, never drown, and live by the frozen sea and on the coasts of the ice fields. All breed on any fish. They drop cod, salmon, leather, feathers (penguin) and bones (walrus). Their voices are the game's own sounds, pitched to suit, until we find better.
 
 ## Hostile mobs
 
@@ -194,6 +241,13 @@ Penguins live at the other pole in real life. That's fine here.
   - **Proposed for freezing:** only after three hits close together; about three seconds; tapping jump, or a friend hitting the ice, breaks it sooner; then a few seconds when it can't happen again. Otherwise a group could hold you until you die.
   - The ice is an effect, not real blocks, so it can't damage builds or claims.
   - Warm clothes (Santa hat, jumper) and hot chocolate help (proposed).
+
+- **Crystal bow** (owner, built in alpha.33). Some ice skeletons carry one, and it's a rare drop. It can't be crafted, and only another crystal bow repairs it, in an anvil. It takes every bow enchantment, as readily as gold, and outlasts netherite. Anything it shoots may be frozen in ice.
+  - **Proposed:** 8% of ice skeletons carry one and 20% of those drop it, so about one in 60 (Looting helps). 2,500 uses (netherite has 2,031), enchantability 22 (the same as gold tools).
+  - **Proposed:** one hit in four freezes: mobs for 5 seconds, players for 3 (tapping jump breaks out, and warm clothes halve the chance). Nobody it has frozen can be frozen again for 5 seconds after that.
+  - A frozen mob does nothing at all. Cold-dwelling mobs, the wither, the ender dragon, the warden and the elder guardian can't be frozen. Fire thaws it.
+  - **Creepers** (owner, alpha.34) can still go off in the ice. The blast is smaller (85% of its usual strength, proposed), and ice shards fly out in every direction. **Proposed:** 20 shards, or 36 from a charged creeper; each does 3 damage and slows whoever it hits. The fuse lights when its target is within 3 blocks and goes out beyond 7, as usual. Shards harm no blocks.
+  - The ice is drawn round them and isn't real blocks, so it can't damage builds. Ice skeletons freezing a player show it too.
 
 - **Winter piglin** (owner). White and grey fur, frost on the tusks. Lives in the frozen forts and attacks on sight unless you're wearing the right thing.
   - **Owner (decided 2026-12-30):** safe while wearing a **Christmas jumper** (ugly sweater), any design or colour. A Santa hat alone doesn't count. Jumpers are as weak as leather, so being safe costs you protection, as gold does in the Nether.
@@ -271,7 +325,8 @@ Rough effort: stage 1 is a day or so, plus playtesting. Everything together is w
   - 4 states: facing. The nine colours are in the block entity and the item's `xmas:sugar_pattern`; it's drawn into the chunk like the lights.
   - **Decided (owner, 2026-12-30):** the gate's canes are 2 wide and stand one block out from the wall, like pillars (2 deep). With the doors that makes the arch 18 wide and 13 high. The left half faces out and the right half is turned round, so the stripes mirror. Chosen over 3 wide with a raised line, after seeing both in the game.
 - **Ice bricks (owner, 2026-12-30; 0.32.0-alpha.9):** blocks, stairs, slabs and walls, from packed ice or a stonecutter. Not slippery, never melt (proposed).
-- Not yet: coming home by dropping down the chimney, the ice skeleton, the village, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
+- **Down the chimney (owner; alpha.28):** the fireplace the game builds in Frostheim has an open chimney with a ladder up the back. Drop in and you're home at once; the glow goes out with the fire. Walking into the fire still works too. Fireplaces already built, or built by players, don't have it. Nobody comes out inside Santa's village: the fireplace is put outside the gates.
+- Not yet: the ice skeleton, tree saplings. While you wait in the fire, the screen may still show the Nether portal's purple swirl.
 - Checked: an existing world gains the North Pole without errors. Not checked: land claims, memory on the server, taking the mod out again.
 
 ## To check in stage 1

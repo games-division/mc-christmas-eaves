@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmas:freeze_rod"
+  ],
+  "result": {
+    "count": 2,
+    "id": "xmas:frost_powder"
+  }
+}

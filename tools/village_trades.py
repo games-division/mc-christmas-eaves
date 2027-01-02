@@ -49,6 +49,9 @@ SHOPS = {
     "stall_lanterns": ["coal*15 lantern=1", "torch*16=1", "soul_lantern=1", "@string_lights*6=2", "@icicle_lights*6=3"],
     "stall_little_trees": ["@radiata_log*32 @radiata_sapling=2", "spruce_sapling*2=1", "@pine_garland*6=1", "@tree_pot=1", "@gold_star=8"],
     "stall_roast_dinners": ["porkchop*7 @ham_slice*3=1", "potato*26 baked_potato*6=1", "@turkey_leg*3=1", "@ham=4", "@turkey=5"],
+    # ---- the small elf villages (build_hamlet.py)
+    "hamlet_pathfinder": ["sweet_berries*10 torch*16=1 @north_pole_compass=12", "leather*6 lead=2", "string*20 map=7", "iron_ingot*4 spyglass=5", "saddle=6 iron_horse_armor=8"],
+    "hamlet_store": ["white_wool*18 bread*6=1 @hot_chocolate=1", "snowball*16 @holly_jumper=6", "coal*15 lantern=1 campfire=2", "leather*6 red_bed=3", "golden_carrot*3=3 @pine_garland*6=1"],
     # ---- themselves
     "santa": ["cookie*24 carrot*22 @santa_hat=3", "milk_bucket @santa_mug=1 @santa_jumper=8", "saddle=6 @yule_log*2=3", "golden_carrot*3=3 @inflatable=10", "@radiant_star=40 @santa_ice_carving*2=2"],
     "mrs_claus": ["egg*16 cookie*18=3 @gingerbread_man*4=1", "sugar*24 @fruit_mince_pie*4=2", "milk_bucket @pavlova=3 @chocolate_cake=3", "@fruit_cake=2 @turkey=5", "enchanted_golden_apple=64 @mrs_claus_ice_carving*2=2"],
@@ -93,6 +96,9 @@ def write(put):
                 ids.append(f"xmas:village/{shop}/{n + 1}/{name}")
                 put(f"data/xmas/villager_trade/village/{shop}/{n + 1}/{name}.json", t)
             put(f"data/xmas/trade_set/village/{shop}/level_{n + 1}.json", {"trades": ids, "amount": len(ids)})
+
+
+def village(): return {k for k in SHOPS if not k.startswith("hamlet_")}
 
 
 def lang(): return {f"xmas.trade.{k}": v[1] for k, v in MYSTIC.items()}

@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.xmas.frostheim.FireplaceTravel;
 import dev.xmas.frostheim.Frostheim;
 import dev.xmas.frostheim.FrostheimWeather;
+import dev.xmas.village.Hamlets;
 import dev.xmas.village.Village;
 import java.util.Collection;
 import java.util.List;
@@ -30,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>{@code /frostheim go [players]}: there without a fireplace, to where one from here would lead; {@code /frostheim home
  * [players]}: back to where they'd respawn, or the Overworld's spawn if their bed is in Frostheim.
  *
- * <p>{@code /frostheim village}: how far Santa's village is; {@code go} takes you to its gates; {@code save} writes it, as it
+ * <p>{@code /frostheim village}: how far Santa's village is; {@code go} takes you to its gates; {@code elves} to the nearest of the elves' small ones, {@code giants} of the Frost Giants', {@code castle} to a frozen castle and {@code yeti} to a yeti's cave; {@code save} writes it, as it
  * stands now, to the folder xmas_village, to be put in the mod.
  *
  * <p>{@code /frostheim snow}: is it snowing, and how long for; {@code on} and {@code off} change it, for a while.
@@ -56,6 +57,10 @@ public final class FrostheimCommand {
 				.then(Commands.literal("village")
 						.executes(FrostheimCommand::village)
 						.then(Commands.literal("go").executes(FrostheimCommand::toVillage))
+						.then(Commands.literal("elves").executes(ctx -> toSmall(ctx, Hamlets.ELVES)))
+						.then(Commands.literal("giants").executes(ctx -> toSmall(ctx, Hamlets.GIANTS)))
+						.then(Commands.literal("castle").executes(ctx -> toSmall(ctx, Hamlets.CASTLES)))
+						.then(Commands.literal("yeti").executes(FrostheimCommand::toYeti))
 						.then(Commands.literal("save").executes(FrostheimCommand::saveVillage)))
 				.then(Commands.literal("snow")
 						.executes(FrostheimCommand::weather)
@@ -75,13 +80,7 @@ public final class FrostheimCommand {
 
 	private static int home(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
 		return trip(ctx, players, false, p -> {
-			TeleportTransition bed = p.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
-			if (bed.newLevel().dimension() == Frostheim.LEVEL) { // their bed is there
-				ServerLevel overworld = ctx.getSource().getServer().overworld();
-				BlockPos at = FireplaceTravel.landing(overworld, overworld.getRespawnData().pos());
-				bed = new TeleportTransition(overworld, Vec3.atBottomCenterOf(at), Vec3.ZERO, p.getYRot(), p.getXRot(), Set.of(), TeleportTransition.DO_NOTHING);
-			}
-			p.teleport(bed);
+			p.teleport(FireplaceTravel.home(p, TeleportTransition.DO_NOTHING));
 		});
 	}
 
@@ -125,6 +124,39 @@ public final class FrostheimCommand {
 		Village.Site site = level == null ? null : Village.site(level);
 		if (site == null) return none(ctx);
 		player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(site.onPlan(4, 1, 108)), Vec3.ZERO, 180 + 90 * site.turns(), 0, Set.of(), TeleportTransition.DO_NOTHING));
+		return 1;
+	}
+
+	/** To the way into the nearest yeti's cave. */
+	private static int toYeti(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ServerLevel level = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		if (level == null) return none(ctx);
+		var cave = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, dev.xmas.Xmas.id("yeti_cave")));
+		var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(cave), player.level() == level ? player.blockPosition() : BlockPos.ZERO, 60, false);
+		var start = found == null ? null : level.getChunk(found.getFirst()).getStartForStructure(cave.value());
+		if (start == null || !start.isValid() || !(start.getPieces().getFirst() instanceof dev.xmas.yeti.YetiCave.Piece piece) || Village.near(level, piece.middle(), 3)) {
+			ctx.getSource().sendFailure(Component.translatable("commands.xmas.frostheim.yeti.none"));
+			return 0;
+		}
+		BlockPos at = FireplaceTravel.landing(level, piece.mouth()), in = piece.middle();
+		float yaw = (float) Math.toDegrees(Math.atan2(at.getX() - in.getX(), in.getZ() - at.getZ()));
+		player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(at), Vec3.ZERO, yaw, 0, Set.of(), TeleportTransition.DO_NOTHING));
+		return 1;
+	}
+
+	/** To the nearest of the elves' small villages, the giants', or a frozen castle: outside its gate. */
+	private static int toSmall(CommandContext<CommandSourceStack> ctx, Hamlets kind) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ServerLevel level = ctx.getSource().getServer().getLevel(Frostheim.LEVEL);
+		if (level == null) return none(ctx);
+		Village.Site site = kind.nearest(level, player.level() == level ? player.blockPosition() : BlockPos.ZERO, 5);
+		if (site == null) {
+			ctx.getSource().sendFailure(Component.translatable("commands.xmas.frostheim.village.small.none"));
+			return 0;
+		}
+		BlockPos at = FireplaceTravel.landing(level, site.onPlan(0, 1, kind == Hamlets.CASTLES ? 58 : 40));
+		player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(at), Vec3.ZERO, 180 + 90 * site.turns(), 0, Set.of(), TeleportTransition.DO_NOTHING));
 		return 1;
 	}
 

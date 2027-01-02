@@ -56,7 +56,7 @@ public final class Stable {
 		List<Village.Site> sites = Village.sites(level);
 		for (int s = 0; s < sites.size(); s++) {
 			for (int n = 0; n < Reindeer.SANTAS.size(); n++) {
-				int key = s << 16 | NUMBER + n;
+				int key = s << 16 | NUMBER + n; // the same as Townsfolk.person, as Santa's villages are so few
 				if (ABOUT.containsKey(key)) continue;
 				Vec3 at = stall(sites.get(s), n);
 				BlockPos pos = BlockPos.containing(at);

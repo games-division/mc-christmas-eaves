@@ -251,6 +251,9 @@ public final class ModBlocks {
 	public static final Block YULE_LOG = witch("yule_log", dev.xmas.frostheim.YuleLogBlock::new,
 			Properties.of().mapColor(BARK).instrument(NoteBlockInstrument.BASS).strength(1.0f).sound(SoundType.WOOD).noOcclusion()
 					.lightLevel(s -> s.getValue(dev.xmas.frostheim.YuleLogBlock.LIT) ? 12 : 0));
+	/** The same magic down the chimney of a fireplace in Frostheim (no item): drop in to go home. 1 state. */
+	public static final Block CHIMNEY_PORTAL = block("chimney_portal", dev.xmas.frostheim.ChimneyPortalBlock::new,
+			Properties.of().noCollision().noOcclusion().strength(-1.0f).sound(SoundType.GLASS).lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE).noLootTable());
 	/** The magic fire in a lit fireplace (no item). 2 states: axis. */
 	public static final Block FIREPLACE_PORTAL = block("fireplace_portal", dev.xmas.frostheim.FireplacePortalBlock::new,
 			Properties.of().noCollision().noOcclusion().strength(-1.0f).sound(SoundType.GLASS).lightLevel(s -> 13).pushReaction(PushReaction.IMMOVEABLE).noLootTable());

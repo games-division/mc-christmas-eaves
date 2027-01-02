@@ -7,12 +7,14 @@ a new save from /frostheim village save, run village_owner.py on it before chang
 
 Map coordinates are the ones in the plan: x east, z south, 0,0 in the middle of the square. y 0 is the top of the ground.
 """
-import gzip, io, math, os, random, struct, sys
+import io, math, os, random, sys
 import numpy as np
 from scipy import ndimage
 from shapely import affinity, contains_xy, distance, points
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+
+from village_nbt import Bytes, Flag, filled, pack, state
 
 OUT = os.environ.get("VILLAGE_OUT") or os.path.join(os.path.dirname(__file__), "../src/main/resources/data/xmas")
 TILES, N = 15, 31 * 16             # tiles each way from the middle one; blocks across. As in Village.java
@@ -31,17 +33,6 @@ ENTITIES = {}
 def st(name):
     name = name if ":" in name else "minecraft:" + name
     return PALETTE.setdefault(name, len(PALETTE))
-
-
-class Flag(int):
-    """Saved as a byte."""
-
-
-def filled(name, n):
-    """What's in a mug or on a plate: an empty mug can't be seen (the owner found one on Santa's desk)."""
-    mug = name.endswith("mug")
-    good = ["xmas:hot_chocolate", "xmas:santa_hot_chocolate", "xmas:reindeer_hot_chocolate", "xmas:snowman_hot_chocolate"] if mug else ["minecraft:cookie", "xmas:gingerbread_man", "xmas:fruit_mince_pie", "xmas:candy_cane", "xmas:gingerbread_woman", "minecraft:cookie", "minecraft:carrot"]
-    return {"id": "xmas:treats", "Items": [{"Slot": Flag(k), "id": good[(n + k * (1 + n % 3)) % len(good)], "count": 1} for k in range(1 if mug else 2 + n % 3)], "turn": n * 5 % 16}
 
 
 def put(x, y, z, name, nbt=None):
@@ -543,31 +534,6 @@ import village_folk
 folk = village_folk.plan(globals())
 
 # ---------------------------------------------------------------- files
-class Bytes(bytes): pass
-class Ints(list): pass
-
-
-def tag(v): return 4 if isinstance(v, village_trim.Long) else 1 if isinstance(v, (bool, Flag)) else 3 if isinstance(v, int) else 7 if isinstance(v, Bytes) else 8 if isinstance(v, str) else 9 if isinstance(v, list) else 10
-
-
-def pay(v):
-    t = tag(v)
-    if t == 1: return struct.pack(">b", v)
-    if t == 3: return struct.pack(">i", v)
-    if t == 4: return struct.pack(">q", v)
-    if t == 7: return struct.pack(">i", len(v)) + v
-    if t == 8: s = v.encode(); return struct.pack(">H", len(s)) + s
-    if t == 9: return struct.pack(">bi", tag(v[0]) if v else 0, len(v)) + b"".join(map(pay, v))
-    return b"".join(struct.pack(">bH", tag(q), len(k)) + k.encode() + pay(q) for k, q in v.items()) + b"\0"
-
-
-def state(s):
-    name, _, rest = s.partition("[")
-    out = {"id": name}
-    if rest: out["properties"] = dict(p.split("=") for p in rest[:-1].split(","))
-    return out
-
-
 def write(folder, plain=None):
     """Every tile; for another look, only those that aren't the same as the plain design's."""
     os.makedirs(folder, exist_ok=True)
@@ -587,7 +553,7 @@ def write(folder, plain=None):
             idx = idx[:-1]
             root = {"y": Y0, "palette": [state(names[k]) for k in used], "blocks": Bytes(idx.astype(np.uint8).tobytes()), "edge": Bytes(e.T.tobytes()),
                     "entities": [{"x": a % 16, "y": b, "z": c % 16, "nbt": n} for (a, b, c), n in sorted(ENTITIES.items(), key=lambda q: q[0]) if a // 16 == i and c // 16 == j]}
-            data = gzip.compress(b"\x0a\0\0" + pay(root), mtime=0); total += len(data)
+            data = pack(root); total += len(data)
             open(path, "wb").write(data)
     print("tallest", H.max(), "| blocks", int((B > 0).sum()), "|", total // 1024, "KB |", len(TOWERS), "towers,", len(posts), "lamps")
 
@@ -611,7 +577,7 @@ def preview(path):
 import village_styles
 plain, bad = B.copy(), 0
 os.makedirs(OUT, exist_ok=True)
-open(os.path.join(OUT, "village_folk.nbt"), "wb").write(gzip.compress(b"\x0a\0\0" + pay(village_folk.nbt(folk)), mtime=0))
+open(os.path.join(OUT, "village_folk.nbt"), "wb").write(pack(village_folk.nbt(folk)))
 children = []
 for style in ("", *village_styles.LOOKS):
     sys.stdout.flush()

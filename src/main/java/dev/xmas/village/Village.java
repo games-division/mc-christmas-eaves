@@ -68,16 +68,33 @@ public final class Village {
 			return Rotation.values()[turns];
 		}
 
+		/** One of the elves' or giants' small ones, or a castle ({@link Hamlets}), not Santa's. */
+		public boolean hamlet() {
+			return Hamlets.is(look);
+		}
+
+		/** Tiles each way from the middle one. */
+		int tiles() {
+			return hamlet() ? Hamlets.of(this).tiles : TILES;
+		}
+
 		/** Is this chunk part of it, or this many chunks from it? */
 		public boolean covers(int chunkX, int chunkZ, int margin) {
-			return Math.abs(chunkX - x) <= TILES + margin && Math.abs(chunkZ - z) <= TILES + margin;
+			return Math.abs(chunkX - x) <= tiles() + margin && Math.abs(chunkZ - z) <= tiles() + margin;
 		}
 
 		/** A place on the plan (0,0 is the middle of the square, z towards the gates), in the world. */
 		public BlockPos onPlan(int planX, int up, int planZ) {
-			int bx = planX - PLAN_X, bz = planZ - PLAN_Z;
-			int[] tile = turn(Math.floorDiv(bx, 16) - TILES, Math.floorDiv(bz, 16) - TILES, turns), in = turnIn(Math.floorMod(bx, 16), Math.floorMod(bz, 16), turns);
+			// The small ones' plans begin in the middle of their middle tile.
+			int bx = planX - (hamlet() ? -8 : PLAN_X + TILES * 16), bz = planZ - (hamlet() ? -8 : PLAN_Z + TILES * 16);
+			int[] tile = turn(Math.floorDiv(bx, 16), Math.floorDiv(bz, 16), turns), in = turnIn(Math.floorMod(bx, 16), Math.floorMod(bz, 16), turns);
 			return new BlockPos((x + tile[0] << 4) + in[0], y + up, (z + tile[1] << 4) + in[1]);
+		}
+
+		/** The other way about. */
+		BlockPos toPlan(BlockPos at) {
+			int[] tile = turn((at.getX() >> 4) - x, (at.getZ() >> 4) - z, -turns), in = turnIn(at.getX() & 15, at.getZ() & 15, -turns);
+			return new BlockPos(tile[0] * 16 + in[0] + (hamlet() ? -8 : PLAN_X + TILES * 16), at.getY() - y, tile[1] * 16 + in[1] + (hamlet() ? -8 : PLAN_Z + TILES * 16));
 		}
 	}
 
@@ -127,7 +144,10 @@ public final class Village {
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Frostheim.LEVEL) SITES.put(level, choose(level));
 		});
-		ServerLevelEvents.UNLOAD.register((server, level) -> SITES.remove(level));
+		ServerLevelEvents.UNLOAD.register((server, level) -> {
+			SITES.remove(level);
+			Hamlets.forget(level);
+		});
 	}
 
 	public static @Nullable Site site(ServerLevel level) {
@@ -139,12 +159,31 @@ public final class Village {
 		return SITES.getOrDefault(level, List.of());
 	}
 
-	/** The village this chunk is part of, or this many chunks from. */
+	/** Which of the world's villages this is, for what's remembered about it: a small one has a number of its own. */
+	static int number(ServerLevel level, @Nullable Site site) {
+		return site == null ? -1 : site.hamlet() ? Hamlets.of(site).number(site) : sites(level).indexOf(site);
+	}
+
+	/** The village this chunk is part of, or this many chunks from, Santa's or a small one. */
 	static @Nullable Site site(ServerLevel level, int chunkX, int chunkZ, int margin) {
 		for (int near = 0; near <= margin; near++) {
 			for (Site site : sites(level)) if (site.covers(chunkX, chunkZ, near)) return site;
 		}
-		return null;
+		return Hamlets.any(level, chunkX, chunkZ, margin);
+	}
+
+	/** Where the village itself stands, as its tiles have it, and not only the land round it. Each village's, by chunk. */
+	private static final Map<Site, Map<Long, java.util.BitSet>> STANDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** Is this column part of Santa's village itself, up to the outside of its walls and the back of its mountain? */
+	static boolean holds(ServerLevel level, BlockPos pos) {
+		int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+		for (Site site : sites(level)) {
+			if (!site.covers(cx, cz, 0)) continue;
+			return STANDS.computeIfAbsent(site, s -> new java.util.concurrent.ConcurrentHashMap<>())
+					.computeIfAbsent(ChunkPos.pack(cx, cz), k -> VillageTile.stands(site, cx, cz)).get((pos.getZ() & 15) * 16 + (pos.getX() & 15));
+		}
+		return false;
 	}
 
 	private static List<Site> choose(ServerLevel level) {
@@ -235,12 +274,28 @@ public final class Village {
 	}
 
 	/** Monsters don't turn up by themselves anywhere in the village or just outside its walls. Animals and the villagers to come may. */
-	public static boolean safeFrom(net.minecraft.world.entity.EntityType<?> type, ServerLevel level, BlockPos pos) {
+	public static boolean safeFrom(net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.entity.EntitySpawnReason reason, ServerLevel level, BlockPos pos) {
 		if (type.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER || level.dimension() != Frostheim.LEVEL) return false;
-		return site(level, pos.getX() >> 4, pos.getZ() >> 4, 0) != null;
+		Site site = site(level, pos.getX() >> 4, pos.getZ() >> 4, 0);
+		// A castle has its garrison and nobody else, but what's in its keep still works.
+		return site != null && !(net.minecraft.world.entity.EntitySpawnReason.isSpawner(reason) && Hamlets.CASTLES.looks.contains(site.look()));
+	}
+
+	/** The way from here to Santa's village, in radians round from east towards south, or NaN if there isn't one or it's all around. */
+	public static double bearing(ServerLevel level, double x, double z, double near) {
+		Site site = level.dimension() == Frostheim.LEVEL ? site(level) : null;
+		if (site == null) return Double.NaN;
+		BlockPos to = site.onPlan(0, 0, 0);
+		double dx = to.getX() + 0.5 - x, dz = to.getZ() + 0.5 - z;
+		return dx * dx + dz * dz < near * near ? Double.NaN : Math.atan2(dz, dx);
 	}
 
 	/** Is this in the village or just outside its walls? */
+	/** Is there a village or a castle within this many chunks? */
+	public static boolean near(ServerLevel level, BlockPos pos, int margin) {
+		return level.dimension() == Frostheim.LEVEL && site(level, pos.getX() >> 4, pos.getZ() >> 4, margin) != null;
+	}
+
 	public static boolean covers(ServerLevel level, BlockPos pos) {
 		return level.dimension() == Frostheim.LEVEL && site(level, pos.getX() >> 4, pos.getZ() >> 4, 0) != null;
 	}

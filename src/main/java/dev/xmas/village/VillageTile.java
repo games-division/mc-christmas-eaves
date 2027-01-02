@@ -38,18 +38,22 @@ import org.jspecify.annotations.Nullable;
  * from the game. {@code edge} is 0 where the village itself stands; elsewhere it's how far away that is, and the land is
  * reshaped to meet it.
  */
-record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, ListTag entities) {
+record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, ListTag entities, ListTag giants, ListTag garrison, byte[] rim) {
 	/** How far out the land is reshaped, as in tools/build_village.py. */
 	private static final int BLEND = 24;
 	/** The furthest down to fill, over caves. */
 	private static final int DEEP = 48;
 	private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
+	/** How much higher than the site the land should meet it, in each column. Only a castle's isn't level. */
+	private static final byte[] FLAT = new byte[256];
+
 	private static String file(int i, int j) {
 		return i + "_" + j + ".nbt";
 	}
 
 	private static @Nullable InputStream open(int i, int j, String look) {
+		if (Hamlets.is(look)) return Village.class.getResourceAsStream("/data/xmas/" + look + "/" + file(i, j));
 		InputStream own = look.equals(Village.LOOKS.getFirst()) ? null : Village.class.getResourceAsStream("/data/xmas/village_" + look + "/" + file(i, j));
 		return own != null ? own : Village.class.getResourceAsStream("/data/xmas/village/" + file(i, j));
 	}
@@ -61,10 +65,34 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 			ListTag names = tag.getListOrEmpty("palette");
 			BlockState[] palette = new BlockState[names.size()];
 			for (int n = 0; n < palette.length; n++) palette[n] = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, names.getCompoundOrEmpty(n));
-			return new VillageTile(tag.getIntOr("y", 0), palette, tag.getByteArray("blocks").orElseThrow(), tag.getByteArray("edge").orElseThrow(), tag.getListOrEmpty("entities"));
+			return new VillageTile(tag.getIntOr("y", 0), palette, tag.getByteArray("blocks").orElseThrow(), tag.getByteArray("edge").orElseThrow(), tag.getListOrEmpty("entities"), tag.getListOrEmpty("giants"),
+					tag.getListOrEmpty("garrison"), tag.getByteArray("rim").orElse(FLAT));
 		} catch (IOException e) {
 			throw new IllegalStateException("Can't read part of Santa's village: " + file(i, j), e);
 		}
+	}
+
+	/** Which columns of this chunk the village itself stands on, by z * 16 + x. */
+	static java.util.BitSet stands(Village.Site site, int chunkX, int chunkZ) {
+		java.util.BitSet out = new java.util.BitSet(256);
+		int[] at = Village.turn(chunkX - site.x(), chunkZ - site.z(), -site.turns());
+		VillageTile tile = load(at[0], at[1], site.look());
+		if (tile == null) return out;
+		for (int z = 0; z < 16; z++) {
+			for (int x = 0; x < 16; x++) {
+				int[] in = Village.turnIn(x, z, site.turns());
+				if (tile.edge[z * 16 + x] == 0) out.set(in[1] * 16 + in[0]);
+			}
+		}
+		return out;
+	}
+
+	/** What the plan has here: {@code plan} as in {@link Village.Site#onPlan}, for the small ones. */
+	static BlockState planned(String look, BlockPos plan) {
+		VillageTile tile = load(Math.floorDiv(plan.getX() + 8, 16), Math.floorDiv(plan.getZ() + 8, 16), look);
+		int up = tile == null ? -1 : plan.getY() - tile.y;
+		if (up < 0 || up >= tile.height()) return Blocks.AIR.defaultBlockState();
+		return tile.palette[tile.blocks[(up * 16 + Math.floorMod(plan.getZ() + 8, 16)) * 16 + Math.floorMod(plan.getX() + 8, 16)] & 0xFF];
 	}
 
 	int height() {
@@ -92,7 +120,7 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 				if (edge == 0) {
 					tile.column(level, chunk, pos, x, z, site.y(), top, turned);
 				} else {
-					blend(level, pos, site.y(), top, edge);
+					blend(level, pos, site.y() + tile.rim[z * 16 + x], top, edge);
 				}
 			}
 		}
@@ -103,6 +131,22 @@ record VillageTile(int y, BlockState[] palette, byte[] blocks, byte[] edge, List
 			BlockEntity be = level.getBlockEntity(pos);
 			if (be != null) be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), entry.getCompoundOrEmpty("nbt")));
 			if (be instanceof LightsBlockEntity lights) lights.turn(site.rotation());
+		}
+		tile.garrison(level, chunk, site);
+		for (int n = 0; n < tile.giants.size(); n++) { // who lives here, at their places round the fire
+			CompoundTag entry = tile.giants.getCompoundOrEmpty(n);
+			int[] in = Village.turnIn(entry.getIntOr("x", 0), entry.getIntOr("z", 0), site.turns());
+			pos.set(chunk.getPos().getMinBlockX() + in[0], site.y() + entry.getIntOr("y", 0), chunk.getPos().getMinBlockZ() + in[1]);
+			dev.xmas.giant.GiantVillage.moveIn(level, pos.immutable(), site.onPlan(0, 1, 0), entry.getIntOr("look", 0));
+		}
+	}
+
+	private void garrison(WorldGenLevel level, ChunkAccess chunk, Village.Site site) {
+		for (int n = 0; n < garrison.size(); n++) {
+			CompoundTag entry = garrison.getCompoundOrEmpty(n);
+			int[] in = Village.turnIn(entry.getIntOr("x", 0), entry.getIntOr("z", 0), site.turns());
+			BlockPos post = new BlockPos(chunk.getPos().getMinBlockX() + in[0], site.y() + entry.getIntOr("y", 0), chunk.getPos().getMinBlockZ() + in[1]);
+			dev.xmas.frost.Castle.post(level, post, entry.getIntOr("yaw", 0) + 90 * site.turns(), entry.getIntOr("kind", 0));
 		}
 	}
 

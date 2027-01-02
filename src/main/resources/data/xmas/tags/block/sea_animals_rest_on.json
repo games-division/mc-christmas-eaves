@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:frosted_ice",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:grass_block"
+  ]
+}

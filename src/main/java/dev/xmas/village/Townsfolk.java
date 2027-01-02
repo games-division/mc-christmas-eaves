@@ -90,15 +90,20 @@ public final class Townsfolk {
 		}
 	}
 
-	private static @Nullable List<Resident> all;
+	private static final Map<String, List<Resident>> ALL = new java.util.concurrent.ConcurrentHashMap<>();
 
-	static synchronized List<Resident> all() {
-		if (all == null) all = load();
-		return all;
+	/** Who lives in Santa's village. */
+	static List<Resident> all() {
+		return all(Village.LOOKS.getFirst());
 	}
 
-	private static List<Resident> load() {
-		try (InputStream in = Townsfolk.class.getResourceAsStream("/data/xmas/village_folk.nbt")) {
+	/** Who lives in a village that looks like this: the same people in all of Santa's, and others in each of the small ones. */
+	static List<Resident> all(String look) {
+		return ALL.computeIfAbsent(Hamlets.is(look) ? look + "_folk" : "village_folk", Townsfolk::load);
+	}
+
+	private static List<Resident> load(String file) {
+		try (InputStream in = Townsfolk.class.getResourceAsStream("/data/xmas/" + file + ".nbt")) {
 			if (in == null) return List.of();
 			List<Resident> out = new ArrayList<>();
 			ListTag folk = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()).getListOrEmpty("folk");
@@ -124,7 +129,7 @@ public final class Townsfolk {
 			}
 			return List.copyOf(out);
 		} catch (IOException e) {
-			throw new IllegalStateException("Can't read who lives in Santa's village", e);
+			throw new IllegalStateException("Can't read who lives in " + file, e);
 		}
 	}
 
@@ -140,7 +145,11 @@ public final class Townsfolk {
 	}
 
 	/** Who's about now, by which village it is and their number in it. */
-	private static final Map<Integer, Townsperson> ABOUT = new HashMap<>();
+	private static final Map<Long, Townsperson> ABOUT = new HashMap<>();
+
+	static long person(int village, int number) {
+		return (long) village << 16 | number;
+	}
 
 	public static void init() {
 		SantasLists.init();
@@ -176,7 +185,7 @@ public final class Townsfolk {
 	/** Somebody's hurt one of them. Hurt one and you've hurt them all. */
 	static void wronged(ServerLevel level, Townsperson by, ServerPlayer player) {
 		Village.Site site = by.site() != null ? by.site() : Village.site(level, by.getBlockX() >> 4, by.getBlockZ() >> 4, 0);
-		wronged(level, site == null ? -1 : Village.sites(level).indexOf(site), player);
+		wronged(level, Village.number(level, site), player);
 	}
 
 	static void wronged(ServerLevel level, int village, ServerPlayer player) {
@@ -187,7 +196,7 @@ public final class Townsfolk {
 
 	/** Whoever their village is angry with, or they're after themselves because of {@link SantasLists}, if they're this near to one of its people and can be fought. */
 	private static @Nullable ServerPlayer culprit(ServerLevel level, Townsperson one, int far) {
-		int village = Village.sites(level).indexOf(one.site());
+		int village = Village.number(level, one.site());
 		ServerPlayer nearest = null;
 		for (ServerPlayer p : level.players()) {
 			if (p.isCreative() || !one.canAttack(p) || one.distanceToSqr(p) > (double) far * far 
@@ -205,7 +214,7 @@ public final class Townsfolk {
 
 	/** Santa himself, if he's about. */
 	static @Nullable Townsperson santa(int village) {
-		for (Map.Entry<Integer, Townsperson> e : ABOUT.entrySet()) {
+		for (Map.Entry<Long, Townsperson> e : ABOUT.entrySet()) {
 			if (e.getKey() >> 16 == village && e.getValue().getType() == ModEntities.SANTA && !e.getValue().isRemoved()) return e.getValue();
 		}
 		return null;
@@ -272,17 +281,22 @@ public final class Townsfolk {
 		apprentices(level);
 		SantasLists.look(level);
 		Stable.look(level, delivering(XmasDate.today(), java.time.LocalTime.now().getHour()));
-		List<Village.Site> sites = Village.sites(level);
 		if (level.players().isEmpty()) return;
-		for (int s = 0; s < sites.size(); s++) {
-			if (!anyone(level, sites.get(s).onPlan(0, 0, 0), Village.TILES * 16 * 2)) continue;
-			for (int i = 0; i < all().size(); i++) {
-				Resident r = all().get(i);
-				if (ABOUT.containsKey(s << 16 | i) || away(r) || grudges(level).dead(s << 16 | i, level.getGameTime())) continue;
+		List<Village.Site> sites = new ArrayList<>(Village.sites(level));
+		sites.addAll(Hamlets.ELVES.near(level));
+		for (Village.Site site : sites) {
+			if (!anyone(level, site.onPlan(0, 0, 0), site.tiles() * 16 * 2)) continue;
+			int village = Village.number(level, site);
+			List<Resident> folk = all(site.look());
+			for (int i = 0; i < folk.size(); i++) {
+				Resident r = folk.get(i);
+				long person = person(village, i);
+				if (ABOUT.containsKey(person) || away(r) || grudges(level).dead(person, level.getGameTime())) continue;
 				int place = r.start(time(level, i));
 				if (place < 0) continue;
-				BlockPos at = sites.get(s).onPlan(r.places.get(place).at.getX(), r.places.get(place).at.getY(), r.places.get(place).at.getZ());
+				BlockPos at = on(site, r.places.get(place).at);
 				if (!anyone(level, at, r.places.get(place).doing == Doing.AWAY ? GATES : NEAR) || !level.isPositionEntityTicking(at)) continue;
+				if (site.hamlet() && !housed(level, site, r)) continue;
 				EntityType<Townsperson> type = switch (r.kind) {
 					case "santa" -> ModEntities.SANTA;
 					case "mrs_claus" -> ModEntities.MRS_CLAUS;
@@ -290,10 +304,24 @@ public final class Townsfolk {
 				};
 				Townsperson who = type.create(level, EntitySpawnReason.STRUCTURE);
 				if (who == null) continue;
-				who.settle(r, i, sites.get(s), place);
-				if (level.addFreshEntity(who)) ABOUT.put(s << 16 | i, who);
+				who.settle(r, i, site, place);
+				if (level.addFreshEntity(who)) ABOUT.put(person, who);
 			}
 		}
+	}
+
+	private static BlockPos on(Village.Site site, BlockPos plan) {
+		return site.onPlan(plan.getX(), plan.getY(), plan.getZ());
+	}
+
+	/** Is their bed there? Not if that land was made before the mod had small villages, or somebody's pulled the house down. */
+	private static boolean housed(ServerLevel level, Village.Site site, Resident r) {
+		for (Place p : r.places) {
+			if (p.doing != Doing.SLEEP || p.on == null) continue;
+			BlockPos bed = on(site, p.on);
+			return level.isLoaded(bed) && level.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock;
+		}
+		return false;
 	}
 
 	/** The time of day for one of them: they don't all get up on the same tick. */

@@ -1,0 +1,93 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "xmas:entities/gingerbread_man",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:gingerbread",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 2
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmas:gumdrop",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 2
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:white_icing",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:red_icing",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:green_icing",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmas:pink_icing",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

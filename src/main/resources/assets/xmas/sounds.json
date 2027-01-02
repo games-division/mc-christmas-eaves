@@ -7,5 +7,265 @@
         "stream": true
       }
     ]
+  },
+  "giant.grunt": {
+    "subtitle": "subtitles.xmas.giant.grunt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "giant.roar": {
+    "subtitle": "subtitles.xmas.giant.roar",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "giant.hurt": {
+    "subtitle": "subtitles.xmas.giant.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "giant.death": {
+    "subtitle": "subtitles.xmas.giant.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.death",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "penguin.calls": {
+    "subtitle": "subtitles.xmas.penguin.calls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.donkey.ambient",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "seal.calls": {
+    "subtitle": "subtitles.xmas.seal.calls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "sea_lion.barks": {
+    "subtitle": "subtitles.xmas.sea_lion.barks",
+    "sounds": [
+      {
+        "name": "minecraft:entity.hoglin.retreat",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.6
+      }
+    ]
+  },
+  "walrus.bellows": {
+    "subtitle": "subtitles.xmas.walrus.bellows",
+    "sounds": [
+      {
+        "name": "minecraft:entity.hoglin.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "snow_leopard.calls": {
+    "subtitle": "subtitles.xmas.snow_leopard.calls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ocelot.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "snow_leopard.growls": {
+    "subtitle": "subtitles.xmas.snow_leopard.growls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.aggressive_ambient",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "snow_tiger.growls": {
+    "subtitle": "subtitles.xmas.snow_tiger.growls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "snow_tiger.roars": {
+    "subtitle": "subtitles.xmas.snow_tiger.roars",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "yeti.growls": {
+    "subtitle": "subtitles.xmas.yeti.growls",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "yeti.roars": {
+    "subtitle": "subtitles.xmas.yeti.roars",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "yeti.snores": {
+    "subtitle": "subtitles.xmas.yeti.snores",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sleep",
+        "type": "event",
+        "pitch": 0.35,
+        "volume": 1.0
+      }
+    ]
+  },
+  "gingerbread_man.ambient": {
+    "subtitle": "subtitles.xmas.gingerbread_man.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_mud.step",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "gingerbread_man.wake": {
+    "subtitle": "subtitles.xmas.gingerbread_man.wake",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.insert_fail",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "gingerbread_man.hurt": {
+    "subtitle": "subtitles.xmas.gingerbread_man.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_mud.break",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "gingerbread_man.crumble": {
+    "subtitle": "subtitles.xmas.gingerbread_man.crumble",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.shatter",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "freeze.ambient": {
+    "subtitle": "subtitles.xmas.freeze.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "freeze.gather": {
+    "subtitle": "subtitles.xmas.freeze.gather",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "freeze.shoot": {
+    "subtitle": "subtitles.xmas.freeze.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.snow_golem.shoot",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "freeze.hurt": {
+    "subtitle": "subtitles.xmas.freeze.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "freeze.death": {
+    "subtitle": "subtitles.xmas.freeze.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
   }
 }

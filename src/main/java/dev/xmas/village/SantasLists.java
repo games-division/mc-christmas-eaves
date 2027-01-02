@@ -74,7 +74,8 @@ public final class SantasLists {
 
 	/** Which village these lists are for: -1 anywhere else. */
 	private static int village(ServerLevel level, BlockPos pos) {
-		return Village.covers(level, pos) ? Village.sites(level).indexOf(Village.site(level, pos.getX() >> 4, pos.getZ() >> 4, 0)) : -1;
+		Village.Site site = Village.covers(level, pos) ? Village.site(level, pos.getX() >> 4, pos.getZ() >> 4, 0) : null;
+		return site == null || site.hamlet() ? -1 : Village.number(level, site);
 	}
 
 	static void open(ServerPlayer player, BlockPos pos) {
@@ -148,7 +149,7 @@ public final class SantasLists {
 	/** An elf has come across somebody. True if they're on the Nice List and there's something for them. */
 	static boolean give(ServerLevel level, Townsperson elf, ServerPlayer player) {
 		if (elf.site() == null) return false;
-		int village = Village.sites(level).indexOf(elf.site());
+		int village = Village.number(level, elf.site());
 		long now = level.getGameTime();
 		NaughtyNice lists = lists(level);
 		if (!lists.nice(village, Gifts.name(player), now) || !lists.owed(player.getUUID(), now)) return false;

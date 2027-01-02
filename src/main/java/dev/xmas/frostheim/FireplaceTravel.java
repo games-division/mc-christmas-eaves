@@ -4,12 +4,15 @@
 package dev.xmas.frostheim;
 
 import dev.xmas.registry.ModBlocks;
+import dev.xmas.village.Village;
+import dev.xmas.village.VillageGuard;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.BlockUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -23,6 +26,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Going through a fireplace: to the one it's paired with, or to a new one built for it at the other end. */
 public final class FireplaceTravel {
@@ -30,6 +34,8 @@ public final class FireplaceTravel {
 
 	/** How far from the exact spot to look for a level place to build. */
 	private static final int SEARCH = 16;
+	/** As far down Santa's village's plan as its gates. */
+	private static final int GATES = 100;
 	private static final int WIDTH = Hearth.MIN_WIDTH;
 	private static final int HEIGHT = Hearth.MIN_HEIGHT;
 
@@ -38,6 +44,7 @@ public final class FireplaceTravel {
 		ServerLevel to = other == null ? null : from.getServer().getLevel(other);
 		BlockState fire = from.getBlockState(inside);
 		if (to == null || !fire.is(ModBlocks.FIREPLACE_PORTAL)) return null;
+		if (VillageGuard.holds(from, inside)) return home(from, entity);
 		Direction.Axis axis = fire.getValue(FireplacePortalBlock.AXIS);
 		GlobalPos here = GlobalPos.of(from.dimension(), opening(from, inside).minCorner);
 		FireplaceLinks links = FireplaceLinks.get(from.getServer());
@@ -45,11 +52,35 @@ public final class FireplaceTravel {
 		if (there == null || !to.getBlockState(there.pos()).is(ModBlocks.FIREPLACE_PORTAL)) {
 			if (entity.isSpectator()) return null;
 			double scale = DimensionType.getTeleportationScale(from.dimensionType(), to.dimensionType());
-			BlockPos near = there != null ? there.pos() : to.getWorldBorder().clampToBounds(entity.getX() * scale, entity.getY(), entity.getZ() * scale);
+			BlockPos near = there != null ? there.pos() : outside(to, to.getWorldBorder().clampToBounds(entity.getX() * scale, entity.getY(), entity.getZ() * scale));
 			there = GlobalPos.of(to.dimension(), build(to, near, axis));
 			links.link(here, there);
 		}
 		return arriveAt(to, there.pos(), axis, entity);
+	}
+
+	/** The fireplace in Santa's village only goes one way (owner): home to your bed, or wherever you'd wake up without one. */
+	private static @Nullable TeleportTransition home(ServerLevel from, Entity entity) {
+		return entity instanceof ServerPlayer player && !player.isSpectator() ? home(player, TeleportTransition.PLAY_PORTAL_SOUND) : null;
+	}
+
+	/** If their bed is in Frostheim, then the Overworld's spawn. */
+	public static TeleportTransition home(ServerPlayer p, TeleportTransition.PostTeleportTransition then) {
+		TeleportTransition bed = p.findRespawnPositionAndUseSpawnBlock(false, then);
+		if (bed.newLevel().dimension() != Frostheim.LEVEL) return bed;
+		ServerLevel overworld = p.level().getServer().overworld();
+		BlockPos at = landing(overworld, overworld.getRespawnData().pos());
+		return new TeleportTransition(overworld, Vec3.atBottomCenterOf(at), Vec3.ZERO, p.getYRot(), p.getXRot(), Set.of(), then);
+	}
+
+	/** Nobody comes out in the middle of Santa's village: outside its gates, on the way to it, instead. */
+	static BlockPos outside(ServerLevel level, BlockPos near) {
+		Village.Site site = level.dimension() == Frostheim.LEVEL ? Village.site(level) : null;
+		if (site == null || !VillageGuard.holds(level, near)) return near;
+		for (int out = GATES; ; out += 4) {
+			BlockPos at = site.onPlan(4, 1, out);
+			if (!VillageGuard.holds(level, at)) return site.onPlan(4, 1, out + SEARCH + 8).atY(near.getY());
+		}
 	}
 
 	private static BlockUtil.FoundRectangle opening(ServerLevel level, BlockPos inside) {
@@ -170,7 +201,8 @@ public final class FireplaceTravel {
 						Blocks.BRICK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP).setValue(StairBlock.FACING, side.getOpposite()));
 			}
 		}
-		for (int w = 0; w < WIDTH; w++) {
+		if (level.dimension() == Frostheim.LEVEL) chimney(level, corner, right, front);
+		else for (int w = 0; w < WIDTH; w++) {
 			for (int h = 1; h <= 3; h++) {
 				trim(level, corner.relative(right, w).above(HEIGHT + h), bricks);
 			}
@@ -180,6 +212,29 @@ public final class FireplaceTravel {
 		for (BlockPos cell : new Hearth(right.getAxis(), corner, WIDTH, HEIGHT).cells()) {
 			level.setBlock(cell, fire, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
+	}
+
+	/** In Frostheim the chimney's open, with a ladder up the back: climb up and drop in to go home (owner). Two across and one deep inside. */
+	private static void chimney(ServerLevel level, BlockPos corner, Direction right, Direction front) {
+		BlockState bricks = Blocks.BRICKS.defaultBlockState();
+		Direction back = front.getOpposite();
+		for (int h = HEIGHT + 1; h <= HEIGHT + 4; h++) {
+			for (int w = -1; w <= WIDTH; w++) {
+				for (int out = -1; out <= 1; out++) {
+					BlockPos pos = corner.relative(right, w).relative(front, out).above(h);
+					boolean flue = out == 0 && w >= 0 && w < WIDTH;
+					if (flue) level.setBlockAndUpdate(pos, h == HEIGHT + 1 ? ModBlocks.CHIMNEY_PORTAL.defaultBlockState() : Blocks.AIR.defaultBlockState());
+					else trim(level, pos, bricks);
+				}
+			}
+		}
+		// From the ground behind, past the mantelpiece: a brick pier to hold the ladder.
+		BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, back);
+		for (int h = 0; h <= HEIGHT; h++) {
+			BlockPos pier = corner.relative(right, -1).relative(back).above(h);
+			if (h == HEIGHT || free(level.getBlockState(pier))) level.setBlockAndUpdate(pier, bricks);
+		}
+		for (int h = 0; h <= HEIGHT + 4; h++) trim(level, corner.relative(right, -1).relative(back, 2).above(h), ladder);
 	}
 
 	private static void trim(ServerLevel level, BlockPos pos, BlockState state) {

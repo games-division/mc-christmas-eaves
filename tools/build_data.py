@@ -1348,10 +1348,23 @@ def tag(kind, ns, name, values):
 def tags():
     tag("entity_type", NS, "not_inflatable", [mc("ender_dragon")])  # its renderer needs its flight history
     for t_ in ("can_equip_saddle", "powder_snow_walkable_mobs", "freeze_immune_entity_types"):
-        tag("entity_type", "minecraft", t_, [x("reindeer")])
+        tag("entity_type", "minecraft", t_, [x("reindeer")] + [x("frost_giant")] * (t_ != "can_equip_saddle") + [x(n) for n in {
+            "powder_snow_walkable_mobs": ("winter_piglin", "freeze", "penguin", "snow_leopard", "snow_tiger", "yeti"), "freeze_immune_entity_types": ("freeze", "winter_piglin", "winter_zombie_piglin", "ice_skeleton", "penguin", "seal", "sea_lion", "walrus", "snow_leopard", "snow_tiger", "yeti")}.get(t_, ())])
+    for t_, who in {"zombies": "winter_zombie_piglin", "skeletons": "ice_skeleton", "burn_in_daylight": "ice_skeleton", "fall_damage_immune": "freeze", "freeze_hurts_extra_types": None}.items():
+        if who: tag("entity_type", "minecraft", t_, [x(who)])
+    tag("block", NS, "guarded_by_winter_piglins", [mc(n) for n in ("diamond_ore", "deepslate_diamond_ore", "diamond_block")])
+    icy = [mc(n) for n in ("ice", "packed_ice", "blue_ice", "frosted_ice", "snow_block", "powder_snow")]
+    for t_ in ("bow", "durability"): tag("item", "minecraft", f"enchantable/{t_}", [x("crystal_bow")])
+    tag("item", "c", "tools/bow", [x("crystal_bow")])
+    tag("entity_type", NS, "never_frozen_solid", ["#minecraft:freeze_immune_entity_types", mc("ender_dragon"), mc("warden"), mc("elder_guardian")])
+    tag("item", NS, "snow_cat_food", [mc(n) for n in ("rabbit", "chicken", "mutton", "beef", "porkchop")])
+    tag("block", NS, "sea_animals_rest_on", icy + [mc("gravel"), mc("sand"), mc("grass_block")])
+    tag("block", NS, "penguins_slide_on", icy + [mc("snow")])
+    tag("block", NS, "wakes_gingerbread_men", [x(f"{c}_block") for c in CANDY_CANES] + [x("gingerbread_block"), x(GUMDROP)])
     tag("item", NS, "reindeer_food", ["#minecraft:horse_food", mc("sweet_berries"), mc("moss_block"), mc("moss_carpet"), mc("glow_lichen")])
     snowy = [mc(n) for n in ("snow", "snow_block", "powder_snow", "ice", "packed_ice", "blue_ice")] + [x("polished_ice"), x("ice_bricks")]
     tag("block", NS, "reindeer_quick_on", snowy)
+    tag("block", NS, "giants_dont_mind", [mc(n) for n in ("snow", "snow_block", "dirt", "coarse_dirt", "gravel", "stone", "packed_mud")])
     tag("block", NS, "reindeer_spawnable_on", [mc(n) for n in ("grass_block", "snow_block", "snow", "dirt", "coarse_dirt", "podzol", "moss_block")])
     for colour, foods in NOSES.items():
         tag("item", NS, f"rudolph_nose/{colour}", foods)
@@ -1510,6 +1523,14 @@ def lang():
     out[f"block.{NS}.candy_cane_wall"] = "Candy Cane Wall"
     out[f"message.{NS}.grand_door.no_room"] = "%s: needs a space %s wide and %s high"
     out[f"block.{NS}.fireplace_portal"] = "Fireplace to Frostheim"
+    out[f"block.{NS}.chimney_portal"] = "Chimney Home"
+    out[f"item.{NS}.north_pole_compass"] = "North Pole Compass"
+    out[f"{NS}.village.protected"] = "Nothing in Santa's village can be changed"
+    out[f"commands.{NS}.frostheim.yeti.none"] = "There's no yeti's cave near here"
+    out[f"commands.{NS}.frostheim.village.small.none"] = "There's no such village near here"
+    for n, v in enumerate(("Santa's village? It's %1$s of here, %2$s.", "You'll be after Santa. Head %1$s. It's %2$s.", "See the lights at night? They all lead there: %1$s, and it's %2$s.", "My cousin makes toys for Santa! That's %1$s, %2$s."), 1): out[f"{NS}.folk.way.{n}"] = v
+    for n, v in enumerate(("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")): out[f"{NS}.folk.compass.{n}"] = v
+    for k, v in {"near": "not far at all", "some": "a fair walk", "long": "a long way", "very_long": "a very long way"}.items(): out[f"{NS}.folk.far.{k}"] = v
     out[f"commands.{NS}.frostheim.go"] = "Players sent to Frostheim: %s"
     out[f"commands.{NS}.frostheim.go.already"] = "Already in Frostheim"
     out[f"commands.{NS}.frostheim.home"] = "Players sent home from Frostheim: %s"
@@ -1683,6 +1704,17 @@ def lang():
                 f"{NS}.folk.says": "%s: %s", f"{NS}.folk.asleep": "Zzz…", f"{NS}.folk.busy": "One at a time! You're next.",
                 **__import__("village_trades").lang(), f"{NS}.folk.ouch": "Oi! That's no way to get on the Nice List.",
                 f"{NS}.folk.snow.santa": "Ho ho ho! Right in the beard!", f"{NS}.folk.snow.mrs_claus": "I heard that, dear. Hold still.",
+                f"entity.{NS}.frost_giant": "Frost Giant", f"entity.{NS}.ice_boulder": "Ice Boulder", f"item.{NS}.{GIANT_EGG}": "Frost Giant Spawn Egg",
+                **{f"entity.{NS}.{k}": v for k, v in COLD_ONES.items()}, **{f"item.{NS}.{k}_spawn_egg": v + " Spawn Egg" for k, v in COLD_ONES.items()}, f"entity.{NS}.frost_bolt": "Frost Bolt", f"entity.{NS}.ice_shard": "Ice Shard",
+                f"item.{NS}.freeze_rod": "Freeze Rod", f"item.{NS}.crystal_bow": "Crystal Bow", f"item.{NS}.frost_powder": "Frost Powder", f"item.{NS}.frost_charge": "Frost Charge",
+                f"effect.{NS}.frozen": "Frozen", f"{NS}.frozen": "You're frozen solid! Keep tapping jump to break out",
+                **{f"subtitles.{NS}.{k}": v for k, v in {"penguin.calls": "Penguin calls", "seal.calls": "Seal calls", "sea_lion.barks": "Sea Lion barks", "walrus.bellows": "Walrus bellows", "snow_leopard.calls": "Snow Leopard calls", "snow_leopard.growls": "Snow Leopard growls", "snow_tiger.growls": "Snow Tiger growls", "snow_tiger.roars": "Snow Tiger roars", "yeti.growls": "Yeti growls", "yeti.roars": "Yeti roars", "yeti.snores": "Yeti snores"}.items()},
+                **{f"subtitles.{NS}.gingerbread_man.{k}": f"Gingerbread Man {v}" for k, v in {"ambient": "snaps", "wake": "wakes", "hurt": "cracks", "crumble": "crumbles"}.items()},
+                **{f"subtitles.{NS}.freeze.{k}": f"Freeze {v}" for k, v in {"ambient": "creaks", "gather": "gathers its ice", "shoot": "throws frost", "hurt": "cracks", "death": "shatters"}.items()},
+                f"{NS}.giant.turned": "The Frost Giants have seen what you did!",
+                **{f"{NS}.giant.says.{i + 1}": t for i, t in enumerate(("Hmph. Small one. Mind you don't get stood on.", "Hands off what isn't yours, and we'll get along.", "Too warm today.", "That's my mug. Look, don't touch.",
+                                                                        "No fires but ours, little one.", "My cousin sneezed once. That's how we got the mountains.", "You smell of elves. And biscuits."))},
+                **{f"subtitles.{NS}.giant.{k}": f"Frost Giant {v}" for k, v in {"grunt": "grunts", "roar": "roars", "hurt": "hurts", "death": "falls"}.items()},
                 f"{NS}.folk.turned": "The whole village has turned on you!", f"{NS}.folk.angry.1": "Naughty List. For good.", f"{NS}.folk.angry.2": "You'll get worse than coal.", f"{NS}.folk.angry.3": "Get out of our village!"})
     for job, lines in FOLK_LINES.items():
         for n, line in enumerate(lines): out[f"{NS}.folk.{job}.{n + 1}"] = line
@@ -1942,7 +1974,8 @@ def maypole():
 
 BANISTER = "candy_cane_banister"
 BARS, OVEN, CRUMBS, GUMDROP, NIBBLED = "candy_cane_bars", "witch_oven", "gingerbread_crumbs", "gumdrop", "nibbled_gingerbread"
-ELF_EGG, REINDEER_EGG = "elf_spawn_egg", "reindeer_spawn_egg"
+COLD_ONES = {"freeze": "Freeze", "winter_piglin": "Winter Piglin", "winter_zombie_piglin": "Winter Zombie Piglin", "ice_skeleton": "Ice Skeleton", "gingerbread_man": "Gingerbread Man", "penguin": "Penguin", "seal": "Seal", "sea_lion": "Sea Lion", "walrus": "Walrus", "snow_leopard": "Snow Leopard", "snow_tiger": "Snow Tiger", "yeti": "Yeti"}
+ELF_EGG, REINDEER_EGG, GIANT_EGG = "elf_spawn_egg", "reindeer_spawn_egg", "frost_giant_spawn_egg"
 # What each food does to Rudolph's nose (owner: different foods and flowers, different colours). Any other gets a colour of its own (Nose.java).
 NOSES = {
     "red": [mc("apple"), mc("beetroot"), mc("beetroot_soup"), mc("sweet_berries"), mc("poppy"), mc("red_tulip"), mc("rose_bush")],
@@ -2010,7 +2043,10 @@ FOLK_LINES = {
     "balloonist": ["Stand back, it's nearly full.", "If it hisses, run."],
     "armourer": ["Not everything out there is made of snow and sugar.", "We don't put these ones in stockings."],
     "shopkeeper": ["Everything on the shelf was made on this street.", "Take your time. Have a rummage."],
-    "innkeeper": ["There's a bed made up and a fire lit.", "Wipe your boots, find a chair."],
+    "innkeeper": ["There's a bed made up and a fire lit.", "Homesick? Walk into our fire. It only goes one way, mind."],
+    "storekeeper": ["Two shelves and a barrel. That's the whole shop.", "If we haven't got it, you don't need it. Or it's out the back."],
+    "pathfinder": ["I make compasses that only know one place. It's the only place worth knowing.", "Lost? Lovely. Lost is how you find things."],
+    "woodcutter": ["Chop it, stack it, burn it, chop some more.", "Mind your toes."],
 }
 WITCH_HAT, GB_MAP, WITCH_EGG = "witch_hat", "gingerbread_map", "gingerbread_witch_spawn_egg"
 GUMDROP_COLOURS = ("red", "green", "yellow", "purple")
@@ -2107,9 +2143,16 @@ def witch_house_assets():
     for i in range(6):  # drips
         hat += [cuboid([-3 + 4 * i, 12.6 + i % 2 * 0.8, -3.95], [-1.4 + 4 * i, 14, -2.65], "#icing"), cuboid([-3 + 4 * i, 12.6 + (i + 1) % 2 * 0.8, 18.65], [-1.4 + 4 * i, 14, 19.95], "#icing")]
     put(f"assets/{NS}/models/item/{WITCH_HAT}_worn.json", {"textures": {"particle": b(GB), "felt": b(GB), "icing": b("icing"), "band": b("giant_candy_cane"), "buckle": mc("block/yellow_concrete")}, "elements": hat})
-    for name in (WITCH_HAT, GB_MAP, WITCH_EGG, ELF_EGG, REINDEER_EGG):
+    for name in (WITCH_HAT, GB_MAP, WITCH_EGG, ELF_EGG, REINDEER_EGG, GIANT_EGG, *(k + "_spawn_egg" for k in COLD_ONES), "freeze_rod", "frost_powder", "frost_charge"):
         put(f"assets/{NS}/models/item/{name}.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/{name}"}})
         item_def(name, f"{NS}:item/{name}")
+    put(f"assets/{NS}/models/item/ice_shard.json", {"parent": mc("item/generated"), "textures": {"layer0": f"{NS}:item/ice_shard"}})
+    put(f"assets/{NS}/items/ice_shard.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/ice_shard"}})
+    for n in ("", "_pulling_0", "_pulling_1", "_pulling_2"):
+        put(f"assets/{NS}/models/item/crystal_bow{n}.json", {"parent": mc("item/bow"), "textures": {"layer0": f"{NS}:item/crystal_bow{n}"}})
+    bow = lambda n: {"type": "minecraft:model", "model": f"{NS}:item/crystal_bow{n}"}
+    put(f"assets/{NS}/items/crystal_bow.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": bow(""), "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05,
+        "entries": [{"threshold": 0.65, "model": bow("_pulling_1")}, {"threshold": 0.9, "model": bow("_pulling_2")}], "fallback": bow("_pulling_0")}}})
     put(f"assets/{NS}/items/{WITCH_HAT}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": "head", "model": {"type": "minecraft:model", "model": f"{NS}:item/{WITCH_HAT}_worn"}}],
         "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{WITCH_HAT}"}}})
@@ -2159,6 +2202,56 @@ def witch_house_data():
         {"rolls": 1, "entries": [nothing(1), ours("gingerbread_jumper", 1)]},
         {"rolls": 2, "entries": [item("emerald", 3, 2, 6), item("diamond", 1, 1, 2), item("experience_bottle", 2, 3, 6)]}], "gift")
     more = {"type": "minecraft:enchanted_count_increase", "count": few(0, 1), "enchantment": "minecraft:looting"}
+    table("entities/frost_giant", [
+        {"rolls": 1, "entries": [item("packed_ice", 2, 2, 5, more), item("blue_ice", 1, 1, 2, more)]}, {"rolls": 1, "entries": [item("leather", 1, 2, 5, more)]},
+        {"rolls": 1, "entries": [item("bone", 1, 1, 4, more)]}, {"rolls": 1, "entries": [nothing(3), item("diamond", 1)]}], "entity")
+    beaten = {"type": "minecraft:killed_by_player"}
+    now_and_then = lambda chance, each: [beaten, {"type": "minecraft:random_chance_with_enchanted_bonus", "enchanted_chance": {"type": "minecraft:linear", "base": chance + each, "per_level_above_first": each}, "enchantment": "minecraft:looting", "unenchanted_chance": chance}]
+    rare = lambda chance, each, entry: {"condition": {"type": "minecraft:all_of", "terms": now_and_then(chance, each)}, "rolls": 1, "entries": [entry]}
+    table("entities/freeze", [{"condition": beaten, "rolls": 1, "entries": [ours("freeze_rod", 1, 0, 1, more)]}, {"rolls": 1, "entries": [item("snowball", 1, 0, 3, more)]}], "entity")
+    table("entities/winter_piglin", [{"rolls": 1, "entries": [item("leather", 2, 0, 1, more), item("porkchop", 2, 0, 2, more), item("arrow", 1, 0, 3, more)]}, rare(.05, .02, item("diamond", 1))], "entity")
+    table("entities/winter_zombie_piglin", [{"rolls": 1, "entries": [item("rotten_flesh", 1, 0, 1, more)]}, {"rolls": 1, "entries": [item("iron_nugget", 2, 0, 3, more), item("ice", 1, 0, 1, more)]}, rare(.025, .01, item("diamond", 1))], "entity")
+    table("entities/penguin", [{"rolls": 1, "entries": [item("feather", 1, 0, 2, more)]}, {"rolls": 1, "entries": [item("cod", 1, 0, 1, more)]}], "entity")
+    for who, hide in (("seal", 1), ("sea_lion", 2), ("walrus", 4)):
+        table(f"entities/{who}", [{"rolls": 1, "entries": [item("leather", 1, 0, hide, more)]}, {"rolls": 1, "entries": [item("cod", 2, 0, 2, more), item("salmon", 1, 0, 2, more)]}] + ([{"rolls": 1, "entries": [item("bone", 1, 0, 2, more)]}] if who == "walrus" else []), "entity")
+    table("entities/snow_leopard", [{"rolls": 1, "entries": [item("rabbit_hide", 1, 0, 2, more)]}], "entity")
+    table("entities/snow_tiger", [{"rolls": 1, "entries": [item("leather", 1, 1, 3, more)]}, {"rolls": 1, "entries": [item("bone", 1, 0, 2, more)]}], "entity")
+    table("entities/yeti", [{"rolls": 1, "entries": [item("leather", 1, 3, 6, more)]}, {"rolls": 1, "entries": [item("bone", 1, 2, 5, more)]}, {"rolls": 1, "entries": [item("diamond", 1, 2, 4, more)]}], "entity")
+    table("entities/gingerbread_man", [{"rolls": 1, "entries": [ours("gingerbread", 1, 0, 2, more)]}, {"rolls": 1, "entries": [ours(GUMDROP, 1, 0, 2, more)]},
+        {"rolls": 1, "entries": [nothing(2), *(ours(c + "_icing", 1) for c in ("white", "red", "green", "pink"))]}], "entity")
+    slow = ours("", 1, 0, 1, more); slow["name"] = mc("tipped_arrow"); slow["modifier"] = (slow["modifier"] if isinstance(slow.get("modifier"), list) else [slow["modifier"]]) + [{"type": "minecraft:set_potion", "id": "minecraft:slowness"}]
+    table("entities/ice_skeleton", [{"rolls": 1, "entries": [item("arrow", 1, 0, 2, more)]}, {"rolls": 1, "entries": [item("bone", 1, 0, 2, more)]}, {"condition": beaten, "rolls": 1, "entries": [slow]}], "entity")
+    # What a winter piglin gives for a diamond (proposed): one thing, and never another diamond.
+    table("gameplay/winter_piglin_swaps", [{"rolls": 1, "entries": [
+        item("emerald", 10, 2, 5), item("gold_ingot", 10, 4, 9), item("iron_ingot", 12, 6, 14), item("blue_ice", 12, 4, 12), item("ender_pearl", 9, 2, 5), item("experience_bottle", 9, 4, 9), item("golden_carrot", 8, 4, 10),
+        item("amethyst_shard", 8, 6, 16), item("spectral_arrow", 8, 8, 20), item("leather", 8, 4, 10), ours("frost_charge", 12, 6, 16), ours("freeze_rod", 5, 1, 2), ours("hot_chocolate", 6),
+        item("golden_apple", 4, 1, 2), item("name_tag", 4), item("echo_shard", 2, 1, 2), item("totem_of_undying", 1)]}], "barter")
+    # A giant's small change (proposed): worth climbing for.
+    table("chests/giants_hall", [
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [item("gold_ingot", 5, 4, 12), item("iron_ingot", 6, 6, 16), item("emerald", 5, 3, 10), item("diamond", 3, 1, 4), item("amethyst_shard", 2, 4, 10)]},
+        {"rolls": 2, "entries": [item("iron_block", 2, 1, 2), item("gold_block", 2), item("golden_apple", 3, 1, 2), item("saddle", 2), item("experience_bottle", 4, 4, 12), item("diamond_horse_armor", 1), item("blue_ice", 3, 4, 10)]},
+        {"rolls": 1, "entries": [nothing(4), item("enchanted_golden_apple", 1), item("diamond_block", 1)]}])
+    table("chests/giants_larder", [
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [item("cooked_salmon", 4, 4, 12), item("cod", 3, 6, 16), item("cooked_mutton", 3, 4, 10), item("sweet_berries", 4, 8, 20), item("honey_bottle", 2, 2, 5), ours("hot_chocolate", 2)]},
+        {"rolls": 1, "entries": [item("leather", 3, 4, 12), item("string", 2, 4, 10), item("bone", 2, 4, 12), item("charcoal", 2, 6, 16)]}])
+    # The frozen castles (proposed): what the garrison lives on, what's kept in the hall, and the one good chest at the top of the keep.
+    span = lambda lo, hi: {"type": "minecraft:uniform", "min": lo, "max": hi}
+    table("chests/castle_stores", [
+        {"rolls": span(3, 6), "entries": [item("cooked_porkchop", 5, 2, 6), item("baked_potato", 4, 3, 8), item("sweet_berries", 3, 4, 12), item("arrow", 5, 6, 20), item("leather", 3, 2, 6), item("iron_ingot", 4, 2, 7), item("coal", 3, 4, 12), ours("frost_charge", 4, 3, 8), item("packed_ice", 3, 4, 12), ours("frost_powder", 2, 1, 3)]},
+        {"rolls": 1, "entries": [nothing(5), item("crossbow", 2), item("iron_axe", 2), item("iron_sword", 2), item("shield", 2), item("iron_chestplate", 1), item("spectral_arrow", 2, 4, 12)]}])
+    table("chests/castle_hall", [
+        {"rolls": span(3, 5), "entries": [item("diamond", 5, 1, 3), item("emerald", 5, 3, 8), item("iron_ingot", 5, 5, 12), item("gold_ingot", 4, 3, 9), item("blue_ice", 3, 4, 10), ours("freeze_rod", 3, 1, 2), item("golden_carrot", 3, 4, 10)]},
+        {"rolls": 1, "entries": [nothing(2), item("golden_apple", 3, 1, 2), item("experience_bottle", 3, 5, 14), item("name_tag", 2), item("ender_pearl", 2, 2, 6)]}])
+    spells = lambda lo, hi: {"type": "minecraft:enchant_with_levels", "levels": span(lo, hi), "options": "#minecraft:on_random_loot"}
+    table("chests/castle_treasury", [
+        {"rolls": 1, "entries": [item(n, w, extra=spells(25, 36)) for n, w in (("diamond_sword", 3), ("diamond_axe", 2), ("diamond_chestplate", 2), ("diamond_helmet", 2), ("diamond_boots", 2), ("diamond_leggings", 2), ("diamond_pickaxe", 3), ("crossbow", 2), ("book", 4))]},
+        {"rolls": span(4, 6), "entries": [item("diamond", 6, 3, 7), item("emerald", 4, 6, 16), item("gold_block", 2, 1, 3), item("iron_block", 3, 1, 4), ours("freeze_rod", 5, 2, 4), item("experience_bottle", 4, 8, 20), item("echo_shard", 2, 1, 3)]},
+        {"rolls": 1, "entries": [nothing(3), item("enchanted_golden_apple", 2), item("totem_of_undying", 2), item("diamond_block", 2), item("heart_of_the_sea", 1)]}])
+    # The yeti's hoard (proposed), three chests of it: whatever shines, and whatever it's carried off.
+    table("chests/yeti_hoard", [
+        {"rolls": span(4, 7), "entries": [item("gold_ingot", 5, 3, 10), item("iron_ingot", 5, 4, 12), item("emerald", 5, 3, 9), item("diamond", 4, 1, 4), item("gold_nugget", 3, 8, 24), item("amethyst_shard", 3, 4, 12), ours("freeze_rod", 2, 1, 2), item("leather", 3, 3, 8), item("bone", 3, 3, 9)]},
+        {"rolls": span(1, 3), "entries": [item("spyglass", 2), item("clock", 2), item("compass", 2), item("saddle", 2), item("lead", 2, 1, 3), item("name_tag", 3), item("goat_horn", 2), item("experience_bottle", 3, 5, 14), item("golden_apple", 3, 1, 2)]},
+        {"rolls": 1, "entries": [nothing(4), item("book", 3, extra=spells(25, 36)), item("diamond_axe", 2, extra=spells(25, 36)), item("totem_of_undying", 1), item("diamond_block", 1), item("enchanted_golden_apple", 1)]}])
     table("entities/reindeer", [{"rolls": 1, "entries": [item("leather", 1, 0, 2, more)]}], "entity")
     table("entities/gingerbread_witch", [
         {"rolls": 1, "entries": [ours(GB, 1, 1, 3, more)]}, {"rolls": 1, "entries": [ours("white_icing", 1, 0, 4, more), ours("pink_icing", 1, 0, 4, more), ours("red_icing", 1, 0, 4, more)]},
@@ -2187,6 +2280,8 @@ def witch_house_data():
         put(f"data/{NS}/worldgen/structure_set/{name}.json", {
             "placement": {"type": x("near_village"), "salt": 25122026, "villages": "minecraft:villages", "nearest": 16, "furthest": 24, "turn": turn},
             "structures": [{"structure": x("witch_house"), "weight": 1}]})
+    put(f"data/{NS}/worldgen/structure/yeti_cave.json", {"type": x("yeti_cave"), "biomes": x("ice_mountains"), "spawn_overrides": {}, "step": "top_layer_modification"})
+    put(f"data/{NS}/worldgen/structure_set/yeti_caves.json", {"placement": {"type": "minecraft:random_spread", "salt": 7150931, "spacing": 16, "separation": 7}, "structures": [{"structure": x("yeti_cave"), "weight": 1}]})
     put(f"data/{NS}/worldgen/structure/witch_trail.json", {"type": x("witch_trail"), "biomes": "#minecraft:is_overworld", "spawn_overrides": {}, "step": "surface_structures"})
     put(f"data/{NS}/worldgen/structure_set/witch_trails.json", {"placement": {"type": x("witch_trail"), "houses": [x(s) for s in sets]},
                                                                "structures": [{"structure": x("witch_trail"), "weight": 1}]})
@@ -2214,27 +2309,32 @@ ORES = [mc(n) for n in ("ore_dirt ore_gravel ore_granite_upper ore_granite_lower
 # Every biome lists shared features in the same order: the game refuses to load a world where two disagree.
 POLE_BIOMES = {
     "ice_fields": {"surface": [x("pole_pond"), x("pole_arch"), x("pole_ridge"), x("pole_dune"), mc("ice_spike"), mc("ice_patch")], "plants": [x("pole_ice_boulder"), x("pole_snow_drift"), mc("patch_berry_rare"), x("trees_pole_spruce")],
-                   "animals": [(x("reindeer"), 2, 2, 4), ("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
+                   "animals": [(x("reindeer"), 2, 2, 4), (x("penguin"), 4, 3, 6), (x("seal"), 3, 2, 4), ("polar_bear", 6, 1, 2), ("rabbit", 6, 2, 3), ("fox", 5, 1, 3)], "herds": 0.15},
     "tundra": {"surface": [x("pole_open_pond"), x("pole_crag_small")],
                "plants": [x("pole_boulder"), x("trees_dwarf_spruce"), x("pole_fallen_spruce"), mc("patch_red_shrub"), mc("patch_grass_taiga_2"), x("pole_lichen"),
                           x("pole_heath"), x("pole_poppies"), mc("patch_berry_common")], "snow": False,
-               "animals": [(x("reindeer"), 20, 3, 6), ("fox", 6, 2, 4), ("rabbit", 8, 2, 3), ("polar_bear", 1, 1, 2)], "herds": 0.14, "grass": "#9a8f55"},
+               "animals": [(x("reindeer"), 20, 3, 6), (x("snow_tiger"), 1, 1, 1), ("fox", 6, 2, 4), ("rabbit", 8, 2, 3), ("polar_bear", 1, 1, 2)], "herds": 0.14, "grass": "#9a8f55"},
     "candy_forest": {"surface": [], "plants": [x("trees_candy_cane"), x("trees_gingerbread"), x("pole_gumdrops")], "animals": [("rabbit", 6, 2, 3)],
                      "sky": "#f2b8d8", "fog": "#ffe3f0", "water": "#6b3a1e"},
     "snowy_pine_forest": {"surface": [], "plants": [x("trees_pole_radiata"), mc("trees_taiga"), mc("patch_berry_common")],
-                          "animals": [(x("reindeer"), 9, 2, 4), ("fox", 8, 2, 4), ("rabbit", 6, 2, 3)], "herds": 0.08},
+                          "animals": [(x("reindeer"), 9, 2, 4), (x("snow_leopard"), 2, 1, 2), (x("snow_tiger"), 1, 1, 2), ("fox", 8, 2, 4), ("rabbit", 6, 2, 3)], "herds": 0.08},
     "frozen_sea": {"icebergs": [mc("iceberg_packed"), mc("iceberg_blue")], "surface": [mc("blue_ice")], "plants": [], "modifier": "frozen",
-                   "animals": [("polar_bear", 2, 1, 2)], "water": "#3938c9"},
-    "ice_mountains": {"surface": [x("pole_crag"), x("pole_serac"), x("pole_fall"), x("pole_dune")], "plants": [x("trees_dwarf_spruce_rare")], "animals": [("goat", 5, 1, 3)]},
+                   "animals": [("polar_bear", 2, 1, 2), (x("penguin"), 8, 3, 6), (x("seal"), 8, 2, 5), (x("sea_lion"), 5, 2, 4), (x("walrus"), 3, 2, 3)], "herds": 0.2, "water": "#3938c9"},
+    "ice_mountains": {"surface": [x("pole_crag"), x("pole_serac"), x("pole_fall"), x("pole_dune")], "plants": [x("trees_dwarf_spruce_rare")], "animals": [("goat", 5, 1, 3), (x("snow_leopard"), 2, 1, 2)]},
 }
+
+
+# Who else is about in the open: winter piglins out hunting after dark, and their dead at any hour (proposed).
+COLD_COMPANY = {"ice_fields": [(x("winter_piglin"), 18, 2, 3), (x("winter_zombie_piglin"), 12, 2, 4)], "ice_mountains": [(x("winter_piglin"), 24, 2, 3), (x("winter_zombie_piglin"), 10, 2, 3)],
+                "tundra": [(x("winter_zombie_piglin"), 12, 2, 4)], "candy_forest": [(x("gingerbread_man"), 200, 1, 3)]}
 
 
 def pole_biome(name, b_):
     def spawns(kinds):
         return [{"type": kind if ":" in kind else mc(kind), "weight": w, "count": lo if lo == hi else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}}
                 for kind, w, lo, hi in kinds]
-    # No creepers or endermen (proposed). The ice skeleton will take the stray's place.
-    mobs = {"creature": spawns(b_["animals"]), "monster": spawns([("stray", 80, 2, 4), ("skeleton", 30, 1, 3), ("zombie", 30, 1, 3), ("spider", 30, 1, 3)]),
+    # No creepers or endermen (proposed). The ice skeleton has the stray's place.
+    mobs = {"creature": spawns(b_["animals"]), "monster": spawns(COLD_COMPANY.get(name, []) + [(x("ice_skeleton"), 80, 2, 4), ("skeleton", 30, 1, 3), ("zombie", 30, 1, 3), ("spider", 30, 1, 3)]),
             "ambient": spawns([("bat", 10, 8, 8)]), "underground_water_creature": spawns([("glow_squid", 10, 4, 6)])}
     if name == "frozen_sea":
         mobs["water_creature"] = spawns([("squid", 1, 1, 4)])
@@ -2439,9 +2539,12 @@ def frostheim():
         "polished_andesite sandstone cut_sandstone smooth_sandstone chiseled_sandstone red_sandstone cut_red_sandstone smooth_red_sandstone chiseled_red_sandstone").split()]
         + [x(k) for k in ("gingerbread_block", "candy_cane_block", "ice_bricks", *ICE_VARIATIONS, RED_TILES)])
     # Kept clear of snow in Santa's village: what tools/build_village.py paves and builds with.
-    tag("block", NS, "village_paving", [x(n) for n in ("ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
+    tag("block", NS, "village_paving", [mc("packed_mud"), mc("coarse_dirt")] + [x(n) for n in ("ice_bricks", *ICE_VARIATIONS, *ICE_CARVINGS)] + [mc(n) for n in (
         "stone_bricks", "cracked_stone_bricks", "chiseled_stone_bricks", "stone_brick_slab", "cobblestone", "andesite", "polished_andesite", "gravel", "spruce_planks", "bricks", "quartz_bricks", "quartz_block")])
-    tag("block", "minecraft", "portals", [x("fireplace_portal")])
+    tag("block", "minecraft", "portals", [x("fireplace_portal"), x("chimney_portal")])
+    # All that players can use in Santa's village, where nothing can be changed (VillageGuard).
+    tag("block", NS, "village_usable", ["#minecraft:doors", "#minecraft:fence_gates", "#minecraft:buttons", "#minecraft:beds", x("grand_door"), x("arched_door"), x("north_pole_letterbox"), x("naughty_nice_list")]
+        + [mc(k) for k in ("crafting_table", "stonecutter", "loom", "cartography_table", "smithing_table", "grindstone", "enchanting_table", "ender_chest", "bell")])
     tag("block", "minecraft", "polar_bears_spawnable_on_alternate", [mc("snow_block")])
     tag("worldgen/biome", "minecraft", "polar_bears_spawn_on_alternate_blocks", [x("ice_fields"), x("frozen_sea")])
     for t_ in ("spawns_snow_foxes", "spawns_white_rabbits", "spawns_cold_variant_farm_animals", "spawns_cold_variant_frogs"):
@@ -2561,9 +2664,19 @@ def frostheim():
     drop_self("arched_door")
     shaped("arched_door", "redstone", None, ["PG", "PP", "PP"], {"P": "#minecraft:planks", "G": mc("gold_ingot")})
     shaped(YULE_LOG, "misc", None, [" B ", "LLL", " P "], {"B": mc("sweet_berries"), "L": f"#{NS}:{W}_logs", "P": mc("blaze_powder")})
+    recipe("frost_powder", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [x("freeze_rod")], "result": {"count": 2, "id": x("frost_powder")}})
+    recipe("frost_charge", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [mc("gunpowder"), x("frost_powder"), mc("snowball")], "result": {"count": 3, "id": x("frost_charge")}})
     portal = "fireplace_portal"
     put(f"assets/{NS}/models/block/{portal}.json", {"textures": {"particle": b(portal), "portal": b(portal)}, "elements": [
         {"from": [0, 0, 6], "to": [16, 16, 10], "faces": {f: face([0, 0, 16, 16], "#portal") for f in ("north", "south")}}]})
+    put(f"assets/{NS}/models/block/chimney_portal.json", {"textures": {"particle": b(portal), "portal": b(portal)}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 8, 16], "faces": {"up": face([0, 0, 16, 16], "#portal")}}]})
+    put(f"assets/{NS}/blockstates/chimney_portal.json", {"variants": {"": variant(b("chimney_portal"))}})
+    # As the game's own compass: 32 pictures, one for each way the needle can point.
+    compass = lambda n: f"{NS}:item/north_pole_compass_{n:02}"
+    for n in range(32): put(f"assets/{NS}/models/item/north_pole_compass_{n:02}.json", {"parent": mc("item/generated"), "textures": {"layer0": compass(n)}})
+    entries = [{"model": {"type": "minecraft:model", "model": compass(n % 32)}, "threshold": n - 0.5 if n else 0.0} for n in range(33)]
+    put(f"assets/{NS}/items/north_pole_compass.json", {"model": {"type": "minecraft:range_dispatch", "property": "minecraft:compass", "target": "lodestone", "scale": 32.0, "entries": entries}})
     put(f"assets/{NS}/blockstates/{portal}.json", {"variants": {"axis=x": variant(b(portal)), "axis=z": variant(b(portal), 0, 90)}})
 
 
@@ -2584,5 +2697,14 @@ if __name__ == "__main__":
     enchantment()
     lang()
     put(f"assets/{NS}/sounds.json", {"santa.sleigh_bells": {"subtitle": f"subtitles.{NS}.santa.sleigh_bells",
-                                                             "sounds": [{"name": f"{NS}:santa/sleigh_bells", "stream": True}]}})
+                                                             "sounds": [{"name": f"{NS}:santa/sleigh_bells", "stream": True}]},
+        **{f"giant.{k}": {"subtitle": f"subtitles.{NS}.giant.{k}", "sounds": [{"name": f"minecraft:entity.ravager.{v}", "type": "event", "pitch": 0.62}]} for k, v in {"grunt": "ambient", "roar": "roar", "hurt": "hurt", "death": "death"}.items()},
+        **{k: {"subtitle": f"subtitles.{NS}.{k}", "sounds": [{"name": mc(v), "type": "event", "pitch": pitch, "volume": volume}]} for k, (v, pitch, volume) in {
+            "penguin.calls": ("entity.donkey.ambient", 1.7, 0.5), "seal.calls": ("entity.dolphin.ambient", 0.6, 0.8), "sea_lion.barks": ("entity.hoglin.retreat", 1.4, 0.6), "walrus.bellows": ("entity.hoglin.ambient", 0.6, 1.0),
+            "snow_leopard.calls": ("entity.ocelot.ambient", 0.6, 0.7), "snow_leopard.growls": ("entity.panda.aggressive_ambient", 1.3, 0.8), "snow_tiger.growls": ("entity.ravager.ambient", 1.5, 0.7), "snow_tiger.roars": ("entity.ravager.roar", 1.5, 0.7),
+            "yeti.growls": ("entity.ravager.ambient", 0.75, 1.0), "yeti.roars": ("entity.ravager.roar", 0.7, 1.0), "yeti.snores": ("entity.fox.sleep", 0.35, 1.0)}.items()},
+        **{f"gingerbread_man.{k}": {"subtitle": f"subtitles.{NS}.gingerbread_man.{k}", "sounds": [{"name": mc(v), "type": "event", "pitch": pitch, "volume": volume}]} for k, (v, pitch, volume) in {
+            "ambient": ("block.packed_mud.step", 0.7, 0.8), "wake": ("block.decorated_pot.insert_fail", 0.7, 1.0), "hurt": ("block.packed_mud.break", 1.2, 1.0), "crumble": ("block.decorated_pot.shatter", 0.7, 0.9)}.items()},
+        **{f"freeze.{k}": {"subtitle": f"subtitles.{NS}.freeze.{k}", "sounds": [{"name": mc(v), "type": "event", "pitch": pitch, "volume": volume}]} for k, (v, pitch, volume) in {
+            "ambient": ("block.amethyst_block.resonate", 0.7, 0.9), "gather": ("block.beacon.power_select", 1.5, 0.5), "shoot": ("entity.snow_golem.shoot", 1.2, 1.0), "hurt": ("entity.player.hurt_freeze", 0.8, 1.0), "death": ("block.glass.break", 0.6, 1.0)}.items()}})
     print("data written under", os.path.normpath(ROOT))

@@ -40,7 +40,15 @@ public class Xmas implements ModInitializer {
 		dev.xmas.witch.WitchHouses.init();
 		dev.xmas.frostheim.Frostheim.init();
 		dev.xmas.village.Village.init();
+		dev.xmas.village.VillageGuard.init();
+		dev.xmas.giant.GiantVillage.init();
+		dev.xmas.frost.WinterPiglin.init();
+		dev.xmas.frostheim.GingerbreadMan.init();
+		dev.xmas.frost.Frozen.init();
+		dev.xmas.yeti.YetiCave.init();
+		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(dev.xmas.registry.ModItems.FROST_CHARGE);
 		dev.xmas.village.Townsfolk.init();
+		dev.xmas.frostheim.VillageWay.init();
 		ModCreativeTab.init();
 		dev.xmas.gift.Gifts.init();
 		dev.xmas.command.XmasCommand.init();

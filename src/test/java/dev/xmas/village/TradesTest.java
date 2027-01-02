@@ -53,6 +53,8 @@ class TradesTest {
 		Set<String> shops = new HashSet<>();
 		for (Townsfolk.Resident r : Townsfolk.all()) if (!r.trades().isEmpty()) shops.add(r.trades());
 		assertEquals(40, shops.size());
+		for (String look : Hamlets.ELVES.looks) for (Townsfolk.Resident r : Townsfolk.all(look)) if (!r.trades().isEmpty()) shops.add(r.trades());
+		assertEquals(42, shops.size(), "the small villages have a store and a pathfinder");
 		assertTrue(shops.contains("santa") && shops.contains("mrs_claus"));
 		Map<String, Double> cheapest = new HashMap<>(), most = new HashMap<>();
 		for (String shop : shops) {

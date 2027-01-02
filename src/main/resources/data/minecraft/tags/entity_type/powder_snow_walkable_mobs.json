@@ -1,5 +1,12 @@
 {
   "values": [
-    "xmas:reindeer"
+    "xmas:reindeer",
+    "xmas:frost_giant",
+    "xmas:winter_piglin",
+    "xmas:freeze",
+    "xmas:penguin",
+    "xmas:snow_leopard",
+    "xmas:snow_tiger",
+    "xmas:yeti"
   ]
 }

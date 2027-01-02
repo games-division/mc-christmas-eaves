@@ -91,7 +91,7 @@ def tidy(g):
 def chinks(g):
     """Indoor places the sky reaches through the open part of a step, half a block at a time."""
     B, X0, Y0, Z0 = (g[k] for k in ("B", "X0", "Y0", "Z0"))
-    x0, x1, z0, z1, y0, y1 = -165, 166, -195, 150, 1, 76
+    x0, x1, z0, z1, y0, y1 = g.get("ROOMS", (-165, 166, -195, 150, 1, 76))
     part = B[x0 - X0:x1 - X0, y0 - Y0:y1 - Y0, z0 - Z0:z1 - Z0]
     full = list(g["PALETTE"]); names = [n.split("[")[0] for n in full]
     # Each block's eight corners: east is bit 1, south 2, up 4.

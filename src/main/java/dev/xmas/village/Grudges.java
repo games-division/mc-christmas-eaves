@@ -25,8 +25,8 @@ final class Grudges extends SavedData {
 	}
 
 	/** {@code person} is the village and their number in it, as in Townsfolk. */
-	record Death(int person, long until) {
-		static final Codec<Death> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("person").forGetter(Death::person),
+	record Death(long person, long until) {
+		static final Codec<Death> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.LONG.fieldOf("person").forGetter(Death::person),
 				Codec.LONG.fieldOf("until").forGetter(Death::until)).apply(i, Death::new));
 	}
 
@@ -66,13 +66,13 @@ final class Grudges extends SavedData {
 	}
 
 	/** They're back at the next dawn. */
-	void died(int person, long now, long timeOfDay) {
+	void died(long person, long now, long timeOfDay) {
 		deaths.removeIf(d -> d.until <= now);
 		deaths.add(new Death(person, now + untilDawn(timeOfDay)));
 		setDirty();
 	}
 
-	boolean dead(int person, long now) {
+	boolean dead(long person, long now) {
 		for (Death d : deaths) if (d.person == person && d.until > now) return true;
 		return false;
 	}

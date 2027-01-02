@@ -909,6 +909,37 @@ A world of its own, reached through a brick fireplace lit with a row of enchante
 
 - **Owner:** ice arches and small ponds came up too often, and the tundra had odd gravel rings. Arches and ponds are much rarer, and the rings are gone. Details are in [FROSTHEIM.md](FROSTHEIM.md).
 
+### 0.32.0-alpha.34: the crystal bow redrawn (2027-01-02)
+- Owner: it needed refining, the icons at least. Slim limbs in the shape of a vanilla bow, one shard on each, a dark grip and a thin string.
+- **Owner:** a frozen creeper can still explode: ice shards in all directions, and a slightly smaller crater, as the ice holds some of it in.
+
+### 0.32.0-alpha.33: the crystal bow (2027-01-02)
+- **Owner:** ice skeletons now and then carry a crystal bow. A rare drop, not craftable, mended only with another in the anvil, more enchantable than other bows (like gold), more durable than netherite, and what it shoots may freeze in ice. Numbers are proposed, in [FROSTHEIM.md](FROSTHEIM.md).
+- Anyone frozen is now seen inside blocks of ice, drawn and not placed.
+
+### 0.32.0-alpha.32: snow leopards, snow tigers and the yeti (2027-01-02)
+- **Owner:** the white leopard, the snow tiger, and the yeti in a cave with a hoard. What's proposed is in [FROSTHEIM.md](FROSTHEIM.md).
+- The caves are a structure (`xmas:yeti_cave`), made last so that springs and crags don't end up inside them.
+- New: three spawn eggs and `/frostheim village yeti`.
+
+### 0.32.0-alpha.31: animals of the frozen sea (2027-01-02)
+- **Owner:** penguins, seals, sea lions and walruses. All built, with young of their own; details and what's proposed are in [FROSTHEIM.md](FROSTHEIM.md).
+- New: four spawn eggs.
+
+### 0.32.0-alpha.30: frozen castles, the cold ones and gingerbread men (2027-01-02)
+- **Owner:** the Freeze, winter piglins, winter zombie piglins, ice skeletons, frozen castles and hostile gingerbread men. All built; details and what's proposed are in [FROSTHEIM.md](FROSTHEIM.md).
+- New: five spawn eggs, the freeze rod, frost powder and frost charge, and `/frostheim village castle`.
+
+### 0.32.0-alpha.29: Frost Giants (2027-01-01)
+- **Owner:** Frost Giants, and villages for them in the ice forests. Gruff until provoked: they ignore you until you steal or hit one. Built; details and what's proposed are in [FROSTHEIM.md](FROSTHEIM.md).
+- `/frostheim village giants` goes to the nearest village. New: a Frost Giant spawn egg.
+- Not checked: several players at once, and giants chasing over rough ground.
+
+### 0.32.0-alpha.28: finding Santa's village, and getting home (2027-01-01)
+- **Owner:** Santa's village is protected; there are clues to find it (lights, elf villages, a compass); and two ways home (the inn's fireplace, down the chimney). All built; details and what's proposed are in [FROSTHEIM.md](FROSTHEIM.md).
+- `/frostheim village elves` goes to the nearest small elf village.
+- Checked in the game: breaking, building, looting, TNT, fire and lava in Santa's village; both ways home; the compass and the lights from a small village 480 blocks away. Not checked: pistons, several players at once, land claims.
+
 ### 0.32.0-alpha.27: trading for emeralds, and a lighter village (2027-01-01)
 - **Owner:** trade with the elves, shopkeepers above all, and with Santa and Mrs Claus, in emeralds; no new currency. **Built** with the game's own trading screen and trade files: 22 shops, the market stalls, Santa and Mrs Claus each have their own stock, five levels of it (361 trades, `tools/village_trades.py`). Right-click to trade, sneak and right-click for a chat.
   - **Proposed:** what each sells and for how much; they stock up every half day, as villagers do; a shop's level belongs to the shop, in that village, and is shared by all players. One customer at a time. Nobody trades while the village is angry.

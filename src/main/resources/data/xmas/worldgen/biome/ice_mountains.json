@@ -13,11 +13,38 @@
                 "min_inclusive": 1,
                 "max_inclusive": 3
               }
+            },
+            {
+              "type": "xmas:snow_leopard",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "monster": [
             {
-              "type": "minecraft:stray",
+              "type": "xmas:winter_piglin",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "xmas:winter_zombie_piglin",
+              "weight": 10,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "xmas:ice_skeleton",
               "weight": 80,
               "count": {
                 "type": "minecraft:uniform",

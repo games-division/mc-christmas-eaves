@@ -37,6 +37,10 @@ public class XmasClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.xmas.registry.ModEntities.SNOW_PERSON, SnowPersonRenderer::new);
 		TownspersonRenderer.register();
 		ReindeerRenderer.register();
+		FrostGiantRenderer.register();
+		FrostRenderers.register();
+		SeaRenderers.register();
+		WildRenderers.register();
 		BlockEntityRendererRegistry.register(ModBlockEntities.SNOWMAN, SnowPersonRenderer.Still::new);
 		BlockEntityRendererRegistry.register(ModBlockEntities.INFLATABLE, ctx -> new InflatableRenderer());
 		BlockEntityRendererRegistry.register(ModBlockEntities.GRAND_DOOR, ctx -> new GrandDoorRenderer());
